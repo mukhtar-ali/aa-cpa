@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -51,14 +52,24 @@ export function ResourceManager<T extends Item>({
   const [editing, setEditing] = useState<{ id: string | null; value: FormValue } | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [deleting, setDeleting] = useState<T | null>(null)
+  // ADM-14: the record as opened, to tell whether the form has unsaved changes; and an Edit/Add/Cancel that would
+  // throw those changes away, waiting for confirmation.
+  const [opened, setOpened] = useState('')
+  const [pendingSwitch, setPendingSwitch] = useState<{ item: T | null } | 'close' | null>(null)
+  const dirty = Boolean(editing) && snapshot(editing?.value) !== opened
+  useUnsavedChanges(dirty)
   const uploading = useUploading()
   const refresh = () => queryClient.invalidateQueries({ queryKey: [queryKey] })
   const label = noun.charAt(0).toUpperCase() + noun.slice(1)
 
-  const open = (item: T | null) => {
+  const openNow = (item: T | null) => {
     setErrors({})
-    setEditing({ id: item?.id ?? null, value: toFormValue(fields, (item ?? {}) as FormValue) })
+    const value = toFormValue(fields, (item ?? {}) as FormValue)
+    setOpened(snapshot(value))
+    setEditing({ id: item?.id ?? null, value })
   }
+  const open = (item: T | null) => (dirty ? setPendingSwitch({ item }) : openNow(item))
+  const close = () => (dirty ? setPendingSwitch('close') : setEditing(null))
 
   const save = useMutation({
     mutationFn: ({ id, payload }: { id: string | null; payload: FormValue }) =>
@@ -118,7 +129,7 @@ export function ResourceManager<T extends Item>({
                   {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
                   Save {noun}
                 </Button>
-                <Button type='button' variant='outline' disabled={save.isPending} onClick={() => setEditing(null)}>
+                <Button type='button' variant='outline' disabled={save.isPending} onClick={close}>
                   Cancel
                 </Button>
               </div>
@@ -163,6 +174,22 @@ export function ResourceManager<T extends Item>({
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={pendingSwitch !== null}
+        onOpenChange={(next) => !next && setPendingSwitch(null)}
+        title='Discard unsaved changes?'
+        desc={`The ${noun} you are editing has changes that are not saved.`}
+        cancelBtnText='Keep editing'
+        confirmText='Discard changes'
+        destructive
+        handleConfirm={() => {
+          const target = pendingSwitch
+          setPendingSwitch(null)
+          if (target === 'close') setEditing(null)
+          else if (target) openNow(target.item)
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

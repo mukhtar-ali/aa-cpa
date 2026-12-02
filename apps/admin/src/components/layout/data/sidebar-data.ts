@@ -6,9 +6,7 @@ import {
     UserCog,
     Users,
     Command,
-    Info,
     Mail,
-    Share2,
     Search,
     Landmark,
     Activity,
@@ -30,6 +28,7 @@ import {
     Bell,
     Shield,
     ArrowRightLeft,
+    MailWarning,
 } from 'lucide-react'
 import { PermissionEnum } from '@repo/shared'
 import { type SidebarData } from '../types'
@@ -206,16 +205,6 @@ export const sidebarData: SidebarData = {
                     permission: PermissionEnum.AdminPortalManageContent,
                     items: [
                         {
-                            title: 'General Info',
-                            url: '/settings',
-                            icon: Info,
-                        },
-                        {
-                            title: 'Social Media',
-                            url: '/settings/social',
-                            icon: Share2,
-                        },
-                        {
                             title: 'SEO Settings',
                             url: '/settings/seo',
                             icon: Search,
@@ -234,6 +223,12 @@ export const sidebarData: SidebarData = {
                             title: 'Notifications & Retention',
                             url: '/settings/notifications',
                             icon: Bell,
+                        },
+                        {
+                            title: 'Email delivery',
+                            url: '/settings/email-delivery',
+                            icon: MailWarning,
+                            permission: PermissionEnum.AdminPortalSettingsNotifications,
                         },
                         {
                             title: 'Spam & Bot Protection',

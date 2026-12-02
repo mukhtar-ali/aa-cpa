@@ -45,35 +45,35 @@ export function SiteContent() {
           <TabsTrigger value='legal'>Legal pages</TabsTrigger>
         </TabsList>
 
-        <TabsContent value='offices' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='offices' className='mt-4 max-w-3xl'>
           <ResourceManager noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
             list={api.getAdminOffices} create={api.createAdminOffice} update={api.updateAdminOffice} remove={api.deleteAdminOffice}
             itemTitle={(office) => office.city?.ar || office.city?.en} itemDetail={(office) => office.address?.ar || office.address?.en || ''} />
         </TabsContent>
-        <TabsContent value='faqs' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='faqs' className='mt-4 max-w-3xl'>
           <ResourceManager noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
             list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
             itemTitle={(faq) => faq.question?.ar || faq.question?.en} itemDetail={(faq) => `Shown on: ${faq.scope}`} />
         </TabsContent>
-        <TabsContent value='testimonials' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='testimonials' className='mt-4 max-w-3xl'>
           <ResourceManager noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
             list={api.getAdminTestimonials} create={api.createAdminTestimonial} update={api.updateAdminTestimonial} remove={api.deleteAdminTestimonial}
             itemTitle={(item) => item.name?.ar || item.name?.en} itemDetail={(item) => item.quote?.ar || item.quote?.en} />
         </TabsContent>
-        <TabsContent value='logos' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='logos' className='mt-4 max-w-3xl'>
           <ResourceManager noun='client logo' queryKey='admin-client-logos' fields={clientLogoFields} schema={ClientLogoFormSchema}
             list={api.getAdminClientLogos} create={api.createAdminClientLogo} update={api.updateAdminClientLogo} remove={api.deleteAdminClientLogo}
             itemTitle={(logo) => logo.name} />
         </TabsContent>
-        <TabsContent value='credentials' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='credentials' className='mt-4 max-w-3xl'>
           <ResourceManager noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
             list={api.getAdminCredentials} create={api.createAdminCredential} update={api.updateAdminCredential} remove={api.deleteAdminCredential}
             itemTitle={(item) => item.name?.ar || item.name?.en} />
         </TabsContent>
-        <TabsContent value='chrome' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='chrome' className='mt-4 max-w-3xl'>
           <SectionEditor type='site-chrome' fields={siteChromeFields} schema={SiteChromeSectionSchema} />
         </TabsContent>
-        <TabsContent value='legal' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='legal' className='mt-4 max-w-3xl'>
           <Tabs defaultValue={LEGAL[0].type}>
             <TabsList>
               {LEGAL.map((page) => (
@@ -81,7 +81,7 @@ export function SiteContent() {
               ))}
             </TabsList>
             {LEGAL.map((page) => (
-              <TabsContent key={page.type} value={page.type} className='mt-4'>
+              <TabsContent keepMounted key={page.type} value={page.type} className='mt-4'>
                 <SectionEditor type={page.type} fields={legalPageFields} schema={LegalPageSectionSchema} initial={{ version: '1.0' }} />
               </TabsContent>
             ))}

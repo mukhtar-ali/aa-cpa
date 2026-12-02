@@ -60,7 +60,7 @@ export function News() {
             <TabsTrigger value='seo'>SEO</TabsTrigger>
           </TabsList>
 
-          <TabsContent value='list' className='mt-4'>
+          <TabsContent keepMounted value='list' className='mt-4'>
               {isLoading ? (
                 <TableSkeleton columnCount={4} />
               ) : error ? (
@@ -78,11 +78,11 @@ export function News() {
               )}
           </TabsContent>
 
-          <TabsContent value='page' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='page' className='mt-4 max-w-2xl'>
             <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
           </TabsContent>
 
-          <TabsContent value='seo' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
             <PageSeoForm pageKey={SeoPage.News} />
           </TabsContent>
         </Tabs>

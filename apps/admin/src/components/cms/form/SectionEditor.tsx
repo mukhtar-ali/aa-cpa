@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useUploading } from '@/components/upload/upload-tracker'
@@ -61,6 +62,9 @@ export function SectionForm({
 }: Omit<Props, 'initial' | 'prepare'> & { data: FormValue }) {
   const resolve = (value: FormValue) => (typeof fields === 'function' ? fields(value) : fields)
   const [value, setValue] = useState<FormValue>(() => toFormValue(resolve(data), data))
+  // What was loaded or last saved: the form is "unsaved" while it differs (ADM-14).
+  const [saved, setSaved] = useState(() => snapshot(value))
+  useUnsavedChanges(snapshot(value) !== saved)
   const [errors, setErrors] = useState<FormErrors>({})
   const current = resolve(value)
   const queryClient = useQueryClient()
@@ -68,6 +72,7 @@ export function SectionForm({
   const save = useMutation({
     mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
     onSuccess: (_, payload) => {
+      setSaved(snapshot(value))
       queryClient.setQueryData(['admin-section', type], payload)
       toast.success('Saved. The public site updates within a minute.')
     },

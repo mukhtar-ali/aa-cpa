@@ -1,22 +1,29 @@
 import { useState } from 'react'
+import { ChevronDown, ChevronUp, FileText, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { FileText, Loader2, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { canMoveApplicationStatus, type JobApplicationModel } from '@repo/shared'
+import { canMoveApplicationStatus, PermissionEnum, type JobApplicationModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { AssigneeSelect } from '@/components/assignee-select'
+import { useHasPermission } from '@/hooks/use-has-permission'
 import { getJobApplicationResumeLink } from '@/lib/careers-api'
-import { useDeleteJobApplication, useUpdateJobApplicationStatus } from '../hooks/use-job-applications'
+import {
+  useAddJobApplicationNote,
+  useDeleteJobApplication,
+  useJobApplication,
+  useUpdateJobApplication,
+} from '../hooks/use-job-applications'
 
 interface ApplicationsListProps {
   items: JobApplicationModel[]
   isLoading: boolean
 }
 
-const STATUS_OPTIONS = [
+export const APPLICATION_STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending' },
   { value: 'reviewed', label: 'Reviewed' },
   { value: 'shortlisted', label: 'Shortlisted' },
@@ -36,8 +43,167 @@ const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructiv
   rejected: 'destructive',
 }
 
+// Opened through the API so each view is logged. The tab is opened first (inside the click) so pop-up blockers
+// allow it, then pointed at the short-lived link.
+async function openResume(id: string) {
+  const tab = window.open('about:blank', '_blank')
+  try {
+    const { url } = await getJobApplicationResumeLink(id)
+    if (tab) {
+      tab.opener = null
+      tab.location.href = url
+    } else {
+      window.location.assign(url)
+    }
+  } catch {
+    tab?.close()
+    toast.error('Could not open the CV. Please try again.')
+  }
+}
+
+const applicantName = (app: JobApplicationModel) => app.fullName || 'Applicant'
+const jobTitle = (app: JobApplicationModel) => app.job?.title?.en || app.job?.title?.ar || 'a job posting'
+
+/** One applicant: summary line, status and assignee, and on demand the full details (FR-041, ADM-09). */
+function ApplicationRow({ application, onDelete }: { application: JobApplicationModel; onDelete: (id: string) => void }) {
+  const canUpdate = useHasPermission(PermissionEnum.AdminPortalApplicationsUpdate)
+  const canErase = useHasPermission(PermissionEnum.AdminPortalApplicationsErase)
+  const update = useUpdateJobApplication()
+  const addNote = useAddJobApplicationNote()
+  const [open, setOpen] = useState(false)
+  const [note, setNote] = useState('')
+  const detail = useJobApplication(application.id, open)
+  const name = applicantName(application)
+  const full = detail.data
+
+  return (
+    <Card className='space-y-3 p-4' data-testid={`application-row-${application.id}`}>
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='min-w-0'>
+          <p className='font-medium' dir='auto'>
+            {name}
+          </p>
+          <p className='text-xs text-muted-foreground'>
+            <bdi>{application.email}</bdi> · <bdi dir='ltr'>{application.mobile}</bdi> · applying for <bdi>{jobTitle(application)}</bdi> ·{' '}
+            {application.language} · {new Date(application.createdAt).toLocaleString()}
+          </p>
+        </div>
+        <div className='flex flex-wrap items-center gap-2'>
+          <Badge variant={STATUS_BADGE_VARIANT[application.status] ?? 'outline'} className='capitalize'>
+            {application.status}
+          </Badge>
+          {canUpdate && (
+            <select
+              aria-label={`Status of ${name}`}
+              className='rounded-md border bg-background px-2 py-1 text-sm'
+              value={application.status}
+              disabled={update.isPending}
+              onChange={(e) => update.mutate({ id: application.id, data: { status: e.target.value } })}
+            >
+              {/* Only the current status and the moves the API accepts (ADM-09). */}
+              {APPLICATION_STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          )}
+          <AssigneeSelect
+            area='applications'
+            label={`Assignee of ${name}`}
+            value={application.assignedToId}
+            currentName={application.assignedTo?.name}
+            disabled={!canUpdate || update.isPending}
+            onChange={(assignedToId) => update.mutate({ id: application.id, data: { assignedToId } })}
+          />
+          {application.resumeName && (
+            <Button variant='ghost' size='icon' title='View CV' aria-label={`View CV of ${name}`} onClick={() => void openResume(application.id)}>
+              <FileText className='h-4 w-4' />
+            </Button>
+          )}
+          {canErase && (
+            <Button variant='ghost' size='icon' aria-label={`Delete the application of ${name}`} onClick={() => onDelete(application.id)}>
+              <Trash2 className='h-4 w-4 text-destructive' />
+            </Button>
+          )}
+          <Button variant='outline' size='sm' aria-expanded={open} aria-label={`Details of ${name}`} onClick={() => setOpen(!open)}>
+            {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
+          </Button>
+        </div>
+      </div>
+
+      {open && (
+        <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
+          {detail.isLoading && <p>Loading…</p>}
+          {detail.error && <p className='text-destructive'>Could not load the details. Close and open them again.</p>}
+          {application.linkedinUrl && (
+            <p>
+              LinkedIn:{' '}
+              <a href={application.linkedinUrl} target='_blank' rel='noopener noreferrer' className='underline [overflow-wrap:anywhere]'>
+                {application.linkedinUrl}
+              </a>
+            </p>
+          )}
+          {application.motivation && (
+            <div>
+              <p className='font-medium'>Motivation</p>
+              <p className='whitespace-pre-wrap [overflow-wrap:anywhere]' dir='auto'>
+                {application.motivation}
+              </p>
+            </div>
+          )}
+          {application.resumeName && (
+            <p>
+              CV: <bdi>{application.resumeName}</bdi> ({Math.max(1, Math.round(application.resumeSize / 1024))} KB)
+            </p>
+          )}
+          {full && (
+            <p>
+              Consent:{' '}
+              {full.consentRecord
+                ? `policy ${full.consentRecord.policyVersion}, ${new Date(full.consentRecord.consentedAt).toLocaleString()}`
+                : 'no consent record found'}
+            </p>
+          )}
+          {full && (
+            <div>
+              <p className='font-medium'>Notes</p>
+              {full.notes.length === 0 ? (
+                <p className='text-muted-foreground'>No notes yet.</p>
+              ) : (
+                <ul className='space-y-1'>
+                  {full.notes.map((entry, i) => (
+                    <li key={`${String(entry.at)}-${i}`} dir='auto' className='[overflow-wrap:anywhere]'>
+                      {new Date(entry.at).toLocaleString()} · {entry.authorName ?? 'Staff'}: {entry.body}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {canUpdate && (
+            <form
+              className='flex gap-2'
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (addNote.isPending) return
+                if (!note.trim()) return toast.error('Write the note first')
+                addNote.mutate({ id: application.id, body: note.trim() }, { onSuccess: () => setNote('') })
+              }}
+            >
+              <Input aria-label={`Internal note on ${name}`} placeholder='Add an internal note…' value={note} onChange={(e) => setNote(e.target.value)} />
+              <Button type='submit' size='sm' disabled={addNote.isPending}>
+                Add note
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
+    </Card>
+  )
+}
+
 export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
-  const updateStatus = useUpdateJobApplicationStatus()
   const deleteApplication = useDeleteJobApplication()
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
@@ -52,85 +218,16 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
   }
 
   if (items.length === 0) {
-    return <p className='py-8 text-center text-muted-foreground'>No applications yet.</p>
+    return <p className='py-8 text-center text-muted-foreground'>No applications found.</p>
   }
 
   const pendingDelete = items.find((i) => i.id === pendingDeleteId) ?? null
-  // Opened through the API so each view is logged. The tab is opened first (inside the click) so pop-up blockers
-  // allow it, then pointed at the short-lived link.
-  const openResume = async (id: string) => {
-    const tab = window.open('about:blank', '_blank')
-    try {
-      const { url } = await getJobApplicationResumeLink(id)
-      if (tab) {
-        tab.opener = null
-        tab.location.href = url
-      } else {
-        window.location.assign(url)
-      }
-    } catch {
-      tab?.close()
-      toast.error('Could not open the CV. Please try again.')
-    }
-  }
-
-  const getApplicantName = (app: JobApplicationModel) => {
-    return app.fullName || 'Applicant'
-  }
 
   return (
     <div className='space-y-2'>
-      {items.map((application) => {
-        const hasResume = Boolean(application.resumeName)
-
-        return (
-          <Card key={application.id} className='flex flex-wrap items-center justify-between gap-3 p-4'>
-            <div>
-              <p className='font-medium'>{getApplicantName(application)}</p>
-              <p className='text-xs text-muted-foreground'>
-                {application.email} · applying for{' '}
-                {application.job?.title?.ar || application.job?.title?.en || 'a job posting'}
-              </p>
-            </div>
-            <div className='flex items-center gap-2'>
-              <Badge variant={STATUS_BADGE_VARIANT[application.status] ?? 'outline'} className='capitalize'>
-                {application.status}
-              </Badge>
-              {hasResume && (
-                <Button
-                  variant='ghost'
-                  size='icon'
-                  title='View CV'
-                  aria-label={`View CV of ${getApplicantName(application)}`}
-                  onClick={() => openResume(application.id)}
-                >
-                  <FileText className='h-4 w-4' />
-                </Button>
-              )}
-            <Select
-              value={application.status}
-              onValueChange={(status) =>
-                updateStatus.mutate({ id: application.id, data: { status: status as JobApplicationModel['status'] } })
-              }
-            >
-              <SelectTrigger className='w-36'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {/* Only the current status and the moves the API accepts (ADM-09: Pending could jump to Hired). */}
-                {STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button variant='ghost' size='icon' onClick={() => setPendingDeleteId(application.id)}>
-              <Trash2 className='h-4 w-4 text-destructive' />
-            </Button>
-          </div>
-        </Card>
-      )})}
+      {items.map((application) => (
+        <ApplicationRow key={application.id} application={application} onDelete={setPendingDeleteId} />
+      ))}
 
       {pendingDelete && (
         <ConfirmDialog
@@ -143,7 +240,7 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
             setPendingDeleteId(null)
           }}
           title={<span className='text-destructive'>Delete Application</span>}
-          desc={`Delete the application from ${getApplicantName(pendingDelete)}? This action cannot be undone.`}
+          desc={`Delete the application from ${applicantName(pendingDelete)}, with their CV, consent record and the emails about it? This cannot be undone.`}
           confirmText={
             <>
               {deleteApplication.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}

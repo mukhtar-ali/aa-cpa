@@ -19,7 +19,7 @@ export function Sectors() {
           <TabsTrigger value='list'>Sectors</TabsTrigger>
           <TabsTrigger value='page'>Listing page</TabsTrigger>
         </TabsList>
-        <TabsContent value='list' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
             noun='sector'
             queryKey='admin-sectors'
@@ -34,7 +34,7 @@ export function Sectors() {
             itemActions={(sector) => <PreviewButton kind='sector' slug={sector.slug} />}
           />
         </TabsContent>
-        <TabsContent value='page' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-sectors' fields={sectorsPageFields} schema={SectorsPageSectionSchema} />
         </TabsContent>
       </Tabs>

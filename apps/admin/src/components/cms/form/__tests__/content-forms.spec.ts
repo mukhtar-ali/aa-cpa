@@ -76,6 +76,22 @@ describe('record forms', () => {
     expect(payload).toMatchObject({ mapUrl: '', image: null, mapX: null, mapY: null, isPublished: true })
   })
 
+  it('edits office coordinates: decimals kept, out-of-range refused, emptied ones cleared (ADM-16)', () => {
+    const saved = { id: '1', city: ml('الرياض'), address: ml('طريق'), mapUrl: null, mapX: null, mapY: null, latitude: 24.7136, longitude: 46.6753, image: null, isHeadquarters: true, order: 0, isPublished: true }
+    const kept = validateForm(f.officeFields, toFormValue(f.officeFields, saved), OfficeFormSchema)
+    expect(kept.errors).toEqual({})
+    expect(kept.payload).toMatchObject({ latitude: 24.7136, longitude: 46.6753 })
+
+    const wrong = toFormValue(f.officeFields, saved)
+    wrong.latitude = '124'
+    expect(Object.keys(validateForm(f.officeFields, wrong, OfficeFormSchema).errors)).toContain('latitude')
+
+    const cleared = toFormValue(f.officeFields, saved)
+    cleared.latitude = ''
+    cleared.longitude = ''
+    expect(validateForm(f.officeFields, cleared, OfficeFormSchema).payload).toMatchObject({ latitude: null, longitude: null })
+  })
+
   it('sends emptied optional values of a record, so the saved ones are removed', () => {
     const saved = { id: '1', quote: ml('رأي'), name: ml('اسم'), role: ml('دور'), company: ml(''), rating: null, order: '', placement: [], isPublished: true }
     const testimonial = validateForm(f.testimonialFields, toFormValue(f.testimonialFields, saved), TestimonialFormSchema)

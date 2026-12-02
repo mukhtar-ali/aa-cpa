@@ -65,3 +65,34 @@ export async function getJobApplicationResumeLink(id: string) {
   })
   return res.data
 }
+
+export type ApplicationFilters = { q?: string; jobId?: string; status?: string }
+
+/** Applications for the admin (needs applications.view): searchable by name, email and mobile. */
+export async function getAdminApplications(params: ApplicationFilters & { pageNumber: number; pageSize: number }) {
+  const res = await api.get<JobApplicationsResponse>(endpoint.adminApplications.list, { params })
+  return res.data
+}
+
+/** One application with its notes (and authors), assignee and consent record. */
+export async function getAdminApplicationById(id: string) {
+  const res = await api.get<JobApplicationModel>(endpoint.adminApplications.getById(id))
+  return res.data
+}
+
+/** Status (allowed moves only) and/or assignee; needs applications.update. */
+export async function updateAdminApplication(id: string, data: { status?: string; assignedToId?: string | null }) {
+  const res = await api.patch(endpoint.adminApplications.update(id), data)
+  return res.data
+}
+
+export async function addAdminApplicationNote(id: string, body: string) {
+  const res = await api.post(endpoint.adminApplications.addNote(id), { body })
+  return res.data
+}
+
+export async function exportAdminApplicationsCsv(params: ApplicationFilters) {
+  // Through the API client: a plain link would carry no sign-in.
+  const res = await api.get<Blob>(endpoint.adminApplications.exportCsv, { params, responseType: 'blob' })
+  return res.data
+}

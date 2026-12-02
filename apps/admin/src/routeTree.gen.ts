@@ -49,6 +49,7 @@ import { Route as AuthenticatedSettingsSocialRouteImport } from './routes/_authe
 import { Route as AuthenticatedSettingsSeoTrackingRouteImport } from './routes/_authenticated/settings/seo-tracking'
 import { Route as AuthenticatedSettingsSeoRouteImport } from './routes/_authenticated/settings/seo'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
+import { Route as AuthenticatedSettingsEmailDeliveryRouteImport } from './routes/_authenticated/settings/email-delivery'
 import { Route as AuthenticatedSettingsEmailRouteImport } from './routes/_authenticated/settings/email'
 import { Route as AuthenticatedMonitoringErrorsRouteImport } from './routes/_authenticated/monitoring/errors'
 import { Route as AuthenticatedMonitoringAnalyticsRouteImport } from './routes/_authenticated/monitoring/analytics'
@@ -274,6 +275,12 @@ const AuthenticatedSettingsNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedSettingsEmailDeliveryRoute =
+  AuthenticatedSettingsEmailDeliveryRouteImport.update({
+    id: '/email-delivery',
+    path: '/email-delivery',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
 const AuthenticatedSettingsEmailRoute =
   AuthenticatedSettingsEmailRouteImport.update({
     id: '/email',
@@ -310,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/monitoring/analytics': typeof AuthenticatedMonitoringAnalyticsRoute
   '/monitoring/errors': typeof AuthenticatedMonitoringErrorsRoute
   '/settings/email': typeof AuthenticatedSettingsEmailRoute
+  '/settings/email-delivery': typeof AuthenticatedSettingsEmailDeliveryRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/seo': typeof AuthenticatedSettingsSeoRoute
   '/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
@@ -352,6 +360,7 @@ export interface FileRoutesByTo {
   '/monitoring/analytics': typeof AuthenticatedMonitoringAnalyticsRoute
   '/monitoring/errors': typeof AuthenticatedMonitoringErrorsRoute
   '/settings/email': typeof AuthenticatedSettingsEmailRoute
+  '/settings/email-delivery': typeof AuthenticatedSettingsEmailDeliveryRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/seo': typeof AuthenticatedSettingsSeoRoute
   '/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
@@ -398,6 +407,7 @@ export interface FileRoutesById {
   '/_authenticated/monitoring/analytics': typeof AuthenticatedMonitoringAnalyticsRoute
   '/_authenticated/monitoring/errors': typeof AuthenticatedMonitoringErrorsRoute
   '/_authenticated/settings/email': typeof AuthenticatedSettingsEmailRoute
+  '/_authenticated/settings/email-delivery': typeof AuthenticatedSettingsEmailDeliveryRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/seo': typeof AuthenticatedSettingsSeoRoute
   '/_authenticated/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
     | '/monitoring/analytics'
     | '/monitoring/errors'
     | '/settings/email'
+    | '/settings/email-delivery'
     | '/settings/notifications'
     | '/settings/seo'
     | '/settings/seo-tracking'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/monitoring/analytics'
     | '/monitoring/errors'
     | '/settings/email'
+    | '/settings/email-delivery'
     | '/settings/notifications'
     | '/settings/seo'
     | '/settings/seo-tracking'
@@ -531,6 +543,7 @@ export interface FileRouteTypes {
     | '/_authenticated/monitoring/analytics'
     | '/_authenticated/monitoring/errors'
     | '/_authenticated/settings/email'
+    | '/_authenticated/settings/email-delivery'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/seo'
     | '/_authenticated/settings/seo-tracking'
@@ -855,6 +868,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/settings/email-delivery': {
+      id: '/_authenticated/settings/email-delivery'
+      path: '/email-delivery'
+      fullPath: '/settings/email-delivery'
+      preLoaderRoute: typeof AuthenticatedSettingsEmailDeliveryRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
     '/_authenticated/settings/email': {
       id: '/_authenticated/settings/email'
       path: '/email'
@@ -881,6 +901,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsEmailRoute: typeof AuthenticatedSettingsEmailRoute
+  AuthenticatedSettingsEmailDeliveryRoute: typeof AuthenticatedSettingsEmailDeliveryRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsSeoRoute: typeof AuthenticatedSettingsSeoRoute
   AuthenticatedSettingsSeoTrackingRoute: typeof AuthenticatedSettingsSeoTrackingRoute
@@ -892,6 +913,8 @@ interface AuthenticatedSettingsRouteRouteChildren {
 const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren =
   {
     AuthenticatedSettingsEmailRoute: AuthenticatedSettingsEmailRoute,
+    AuthenticatedSettingsEmailDeliveryRoute:
+      AuthenticatedSettingsEmailDeliveryRoute,
     AuthenticatedSettingsNotificationsRoute:
       AuthenticatedSettingsNotificationsRoute,
     AuthenticatedSettingsSeoRoute: AuthenticatedSettingsSeoRoute,

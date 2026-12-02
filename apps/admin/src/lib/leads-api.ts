@@ -54,8 +54,29 @@ export async function erasePdplData(email: string) {
   return res.data
 }
 
-export async function getAdminOutbox(status?: string) {
-  const res = await api.get(endpoint.adminOutbox.list, { params: status ? { status } : undefined })
+export type OutboxStatus = 'pending' | 'sending' | 'sent' | 'failed'
+
+/**
+ * An email as the delivery screen sees it (ADM-20): its type, a masked address for members of the public, and an error
+ * category with its code. No subject, contents or raw server error: those name applicants and enquirers.
+ */
+export type OutboxItem = {
+  id: string
+  template: string | null
+  type: string
+  to: string | null
+  language: string
+  status: OutboxStatus
+  attempts: number
+  error: string | null
+  sentAt: string | null
+  createdAt: string
+}
+
+export async function getAdminOutbox(status?: OutboxStatus) {
+  const res = await api.get<{ items: OutboxItem[]; counts: Record<OutboxStatus, number> }>(endpoint.adminOutbox.list, {
+    params: status ? { status } : undefined,
+  })
   return res.data
 }
 

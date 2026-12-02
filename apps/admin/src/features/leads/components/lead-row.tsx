@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { toast } from 'sonner'
-import { type LeadAdmin, type LeadStatus } from '@repo/shared'
+import { PermissionEnum, type LeadAdmin, type LeadStatus } from '@repo/shared'
+import { AssigneeSelect } from '@/components/assignee-select'
+import { useHasPermission } from '@/hooks/use-has-permission'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +34,16 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
     void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
   }
 
+  const canUpdate = useHasPermission(PermissionEnum.AdminPortalLeadsUpdate)
+  const assign = useMutation({
+    mutationFn: (assignedToId: string | null) => updateAdminLead(lead.id, { assignedToId }),
+    onSuccess: () => {
+      refresh()
+      toast.success('Assignment saved')
+    },
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not save the assignment')),
+  })
+
   const status = useMutation({
     mutationFn: (next: LeadStatus) => updateAdminLead(lead.id, { status: next }),
     onSuccess: () => {
@@ -51,7 +63,7 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
   })
 
   return (
-    <li className='space-y-3 p-4' data-testid={`lead-row-${lead.id}`}>
+    <li className='space-y-3 p-4 [overflow-wrap:anywhere]' data-testid={`lead-row-${lead.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='min-w-0'>
           <p className='font-semibold' dir='auto'>
@@ -79,6 +91,15 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
               </option>
             ))}
           </select>
+          {/* Who handles this enquiry (FR-041, ADM-10). */}
+          <AssigneeSelect
+            area='leads'
+            label={`Assignee of ${lead.fullName}`}
+            value={lead.assignedToId}
+            currentName={lead.assignedTo?.username}
+            disabled={!canUpdate || assign.isPending}
+            onChange={(assignedToId) => assign.mutate(assignedToId)}
+          />
           <Button variant='outline' size='sm' aria-expanded={open} aria-label={`Details of ${lead.fullName}`} onClick={() => setOpen(!open)}>
             {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
           </Button>
@@ -121,7 +142,7 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
           <ul className='space-y-1'>
             {(detail.data?.notes ?? []).map((entry) => (
               <li key={String(entry.at)} dir='auto'>
-                {new Date(entry.at).toLocaleString()}: {entry.body}
+                {new Date(entry.at).toLocaleString()} · {entry.authorName ?? 'Staff'}: {entry.body}
               </li>
             ))}
           </ul>

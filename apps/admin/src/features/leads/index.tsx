@@ -12,6 +12,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { apiErrorMessage } from '@/lib/api-error'
 import { downloadFile } from '@/lib/download'
 import { exportAdminLeadsCsv, getAdminLeads } from '@/lib/leads-api'
+import { getAdminServices } from '@/lib/services-api'
 import { LEAD_STATUSES, LeadRow, SOURCE_LABELS } from './components/lead-row'
 import { PrivacyCard } from './components/privacy-card'
 
@@ -22,10 +23,22 @@ export function Leads() {
   const [status, setStatus] = useState('')
   const [source, setSource] = useState('')
   const [search, setSearch] = useState('')
+  const [serviceId, setServiceId] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [page, setPage] = useState(1)
+  // Services for the filter (ADM-10). The list API caps a page at 100, more than this site will have.
+  const services = useQuery({ queryKey: ['admin-services', 'lead-filter'], queryFn: () => getAdminServices({ page: 1, limit: 100 }), staleTime: 60_000 })
   // ADM-11: one request per keystroke hit the rate limit; the list follows the search box after a short pause.
   const debouncedSearch = useDebouncedValue(search.trim())
-  const filters = { status: status || undefined, source: source || undefined, q: debouncedSearch || undefined }
+  const filters = {
+    status: status || undefined,
+    source: source || undefined,
+    q: debouncedSearch || undefined,
+    serviceId: serviceId || undefined,
+    from: from || undefined,
+    to: to || undefined,
+  }
   const params = { ...filters, pageNumber: page, pageSize: PAGE_SIZE }
   const leads = useQuery({
     queryKey: ['admin-leads', params],
@@ -44,6 +57,9 @@ export function Leads() {
     setPage(1)
   }
   const selectClass = 'rounded-md border bg-background px-3 py-2 text-sm'
+  const serviceOptions = ((services.data as { items?: { id: string; title?: { en?: string; ar?: string }; slug?: string }[] } | undefined)?.items ?? []).map(
+    (item) => ({ id: item.id, title: item.title?.en || item.title?.ar || item.slug || item.id }),
+  )
 
   return (
     <PageShell title='Inquiries' description='Quote requests and contact messages sent from the website, with privacy (PDPL) tools.'>
@@ -64,6 +80,22 @@ export function Leads() {
               </option>
             ))}
           </select>
+          <select aria-label='Filter by service' className={`${selectClass} max-w-56`} value={serviceId} onChange={filter(setServiceId)}>
+            <option value=''>All services</option>
+            {serviceOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.title}
+              </option>
+            ))}
+          </select>
+          <label className='flex items-center gap-1 text-sm'>
+            From
+            <Input type='date' className='w-auto' aria-label='Received from' value={from} max={to || undefined} onChange={filter(setFrom)} />
+          </label>
+          <label className='flex items-center gap-1 text-sm'>
+            To
+            <Input type='date' className='w-auto' aria-label='Received until' value={to} min={from || undefined} onChange={filter(setTo)} />
+          </label>
           <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
             <Download className='me-1 h-4 w-4' /> Export CSV
           </Button>

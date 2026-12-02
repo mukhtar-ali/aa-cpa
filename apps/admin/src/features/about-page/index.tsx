@@ -13,10 +13,10 @@ export function AboutPage() {
           <TabsTrigger value='content'>Content</TabsTrigger>
           <TabsTrigger value='seo'>SEO</TabsTrigger>
         </TabsList>
-        <TabsContent value='content' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='content' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-about' fields={aboutPageFields} schema={AboutPageSectionSchema} />
         </TabsContent>
-        <TabsContent value='seo' className='mt-4 max-w-2xl'>
+        <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
           <PageSeoForm pageKey={SeoPage.About} />
         </TabsContent>
       </Tabs>

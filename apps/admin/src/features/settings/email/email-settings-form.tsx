@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2, Send } from 'lucide-react'
 import { getDefaultEmailSettings, EmailSettingsSchema, type EmailSettingsModel } from '@repo/shared'
@@ -21,6 +22,9 @@ export function EmailSettingsForm() {
     resolver: formResolver(EmailSettingsSchema),
     defaultValues: getDefaultEmailSettings(),
   })
+
+  // ADM-14: leaving the page or reloading with unsaved changes asks first.
+  useUnsavedChanges(form.formState.isDirty)
 
   useEffect(() => {
     if (data) form.reset(data)

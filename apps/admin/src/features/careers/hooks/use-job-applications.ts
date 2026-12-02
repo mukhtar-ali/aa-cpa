@@ -1,22 +1,21 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
-import type {
-  JobApplicationModel,
-  JobApplicationQueryModel,
-  JobApplicationStatusModel,
-  PaginatorModel,
-} from '@repo/shared'
+import type { JobApplicationModel, PaginatorModel } from '@repo/shared'
 import {
+  addAdminApplicationNote,
   deleteJobApplication,
-  getJobApplications,
-  updateJobApplicationStatus,
+  getAdminApplicationById,
+  getAdminApplications,
+  updateAdminApplication,
+  type ApplicationFilters,
 } from '@/lib/careers-api'
 
-export function useJobApplications(query: JobApplicationQueryModel, enabled = true) {
+/** The admin applications list (applications.view). `enabled` is false for users without that permission. */
+export function useJobApplications(query: ApplicationFilters & { pageNumber: number; pageSize: number }, enabled = true) {
   return useQuery<PaginatorModel<JobApplicationModel>>({
     queryKey: ['job-applications', query],
-    queryFn: () => getJobApplications(query),
+    queryFn: () => getAdminApplications(query),
     enabled,
     // Keep showing the previous page/search while the next one loads: without it a new page or search term
     // has no cached data, so the whole table (including the search box) is replaced by a skeleton.
@@ -24,29 +23,56 @@ export function useJobApplications(query: JobApplicationQueryModel, enabled = tr
   })
 }
 
-export function useUpdateJobApplicationStatus() {
-  const queryClient = useQueryClient()
+/** Notes (with authors), assignee and consent for one application, loaded when its details are opened. */
+export function useJobApplication(id: string, enabled: boolean) {
+  return useQuery({ queryKey: ['job-application', id], queryFn: () => getAdminApplicationById(id), enabled })
+}
 
+function useRefreshApplications() {
+  const queryClient = useQueryClient()
+  return (id?: string) => {
+    void queryClient.invalidateQueries({ queryKey: ['job-applications'] })
+    if (id) void queryClient.invalidateQueries({ queryKey: ['job-application', id] })
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+  }
+}
+
+/** Status (only allowed moves) or assignee. */
+export function useUpdateJobApplication() {
+  const refresh = useRefreshApplications()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: JobApplicationStatusModel }) =>
-      updateJobApplicationStatus(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['job-applications'] })
-      toast.success('Application status updated')
+    mutationFn: ({ id, data }: { id: string; data: { status?: string; assignedToId?: string | null } }) =>
+      updateAdminApplication(id, data),
+    onSuccess: (_data, { id, data }) => {
+      refresh(id)
+      toast.success(data.status ? 'Application status updated' : 'Assignment saved')
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to update application status'))
+      toast.error(apiErrorMessage(error, 'Failed to update the application'))
+    },
+  })
+}
+
+export function useAddJobApplicationNote() {
+  const refresh = useRefreshApplications()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: string }) => addAdminApplicationNote(id, body),
+    onSuccess: (_data, { id }) => {
+      refresh(id)
+      toast.success('Note added')
+    },
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Could not add the note'))
     },
   })
 }
 
 export function useDeleteJobApplication() {
-  const queryClient = useQueryClient()
-
+  const refresh = useRefreshApplications()
   return useMutation({
     mutationFn: (id: string) => deleteJobApplication(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['job-applications'] })
+      refresh()
       toast.success('Application deleted')
     },
     onError: (error) => {

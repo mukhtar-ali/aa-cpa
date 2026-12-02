@@ -18,11 +18,11 @@ export function SettingsSeo() {
           <TabsTrigger value='site-defaults'>Site Defaults & Tracking</TabsTrigger>
         </TabsList>
 
-        <TabsContent value='per-page' className='space-y-4'>
+        <TabsContent keepMounted value='per-page' className='space-y-4'>
           <PageSeoForm />
         </TabsContent>
 
-        <TabsContent value='site-defaults' className='space-y-4'>
+        <TabsContent keepMounted value='site-defaults' className='space-y-4'>
           <SeoTrackingForm section='defaults' />
         </TabsContent>
       </Tabs>

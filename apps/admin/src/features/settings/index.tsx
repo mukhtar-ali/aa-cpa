@@ -1,5 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
-import { Bell, Info, Share2, Search as SearchIcon, Radar, Send, Shield } from 'lucide-react'
+import { Bell, MailWarning, Search as SearchIcon, Radar, Send, Shield } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -14,16 +14,6 @@ const sidebarNavGroups = [
   {
     title: 'System Settings',
     items: [
-      {
-        title: 'General Info',
-        href: '/settings',
-        icon: <Info size={18} />,
-      },
-      {
-        title: 'Social Media',
-        href: '/settings/social',
-        icon: <Share2 size={18} />,
-      },
       {
         title: 'SEO Defaults',
         href: '/settings/seo',
@@ -43,6 +33,11 @@ const sidebarNavGroups = [
         title: 'Notifications & Retention',
         href: '/settings/notifications',
         icon: <Bell size={18} />,
+      },
+      {
+        title: 'Email delivery',
+        href: '/settings/email-delivery',
+        icon: <MailWarning size={18} />,
       },
       {
         title: 'Spam & Bot Protection',

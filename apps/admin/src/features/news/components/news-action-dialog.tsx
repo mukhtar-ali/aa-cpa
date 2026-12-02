@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useQuery } from '@tanstack/react-query'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -117,354 +119,378 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
     }
   }
 
+  const [confirmClose, setConfirmClose] = useState(false)
+  useUnsavedChanges(open && form.formState.isDirty)
   const isLoading = createNews.isPending || updateNews.isPending
   const uploading = useUploading()
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(state) => {
-        if (!isLoading) onOpenChange(state)
-      }}
-    >
-      <DialogContent className='sm:max-w-3xl'>
-        <DialogHeader className='text-start'>
-          <DialogTitle>{isEdit ? 'Edit Article' : 'Add Article'}</DialogTitle>
-          <DialogDescription>
-            Manage bilingual CPA articles, categories, authors, and SEO metadata.
-          </DialogDescription>
-        </DialogHeader>
-        <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
-          <Form {...form}>
-            <form id='news-form' onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
-              <LanguageTabs value={lang} onValueChange={setLang} />
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(state) => {
+          if (isLoading) return
+          // ADM-14: Escape, a click outside or Close used to throw the whole draft away.
+          if (!state && form.formState.isDirty) {
+            setConfirmClose(true)
+            return
+          }
+          onOpenChange(state)
+        }}
+      >
+        <DialogContent className='sm:max-w-3xl'>
+          <DialogHeader className='text-start'>
+            <DialogTitle>{isEdit ? 'Edit Article' : 'Add Article'}</DialogTitle>
+            <DialogDescription>
+              Manage bilingual CPA articles, categories, authors, and SEO metadata.
+            </DialogDescription>
+          </DialogHeader>
+          <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
+            <Form {...form}>
+              <form id='news-form' onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+                <LanguageTabs value={lang} onValueChange={setLang} />
 
-            <SearchSnippetPreview
-              title={form.watch(`metaTitle.${lang}`) || form.watch(`title.${lang}`) || ''}
-              description={form.watch(`metaDescription.${lang}`) || form.watch(`excerpt.${lang}`) || ''}
-              slug={form.watch('slug') || ''}
-              pathPrefix='articles'
-              lang={lang}
-              noindex={form.watch('noindex')}
-            />
+              <SearchSnippetPreview
+                title={form.watch(`metaTitle.${lang}`) || form.watch(`title.${lang}`) || ''}
+                description={form.watch(`metaDescription.${lang}`) || form.watch(`excerpt.${lang}`) || ''}
+                slug={form.watch('slug') || ''}
+                pathPrefix='articles'
+                lang={lang}
+                noindex={form.watch('noindex')}
+              />
 
-              {LANGUAGES.map((l) => (
-                <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
-                  <FormField
-                    control={form.control}
-                    name={`title.${l.code}`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          Title ({l.label}) {l.code === 'ar' && <span className='text-destructive'>*</span>}
-                        </FormLabel>
-                        <FormControl>
-                          <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='Article title' {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`excerpt.${l.code}`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Excerpt ({l.label})</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            dir={l.code === 'ar' ? 'rtl' : 'ltr'}
-                            rows={2}
-                            placeholder='Short summary shown on listing pages'
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`body.${l.code}`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Body ({l.label})</FormLabel>
-                        <FormControl>
-                          <RichTextEditor
-                            value={field.value}
-                            onChange={field.onChange}
-                            language={l.code}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className='rounded-md border p-3'>
-                    <p className='mb-2 text-xs font-medium text-muted-foreground'>SEO ({l.label})</p>
-                    <div className='space-y-3'>
-                      <FormField
-                        control={form.control}
-                        name={`metaTitle.${l.code}`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Meta title</FormLabel>
-                            <FormControl>
-                              <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`metaDescription.${l.code}`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Meta description</FormLabel>
-                            <FormControl>
-                              <Textarea dir={l.code === 'ar' ? 'rtl' : 'ltr'} rows={2} {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`keywords.${l.code}`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Keywords</FormLabel>
-                            <FormControl>
-                              <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='comma, separated' {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                {LANGUAGES.map((l) => (
+                  <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
+                    <FormField
+                      control={form.control}
+                      name={`title.${l.code}`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Title ({l.label}) {l.code === 'ar' && <span className='text-destructive'>*</span>}
+                          </FormLabel>
+                          <FormControl>
+                            <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='Article title' {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`excerpt.${l.code}`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Excerpt ({l.label})</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              dir={l.code === 'ar' ? 'rtl' : 'ltr'}
+                              rows={2}
+                              placeholder='Short summary shown on listing pages'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`body.${l.code}`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Body ({l.label})</FormLabel>
+                          <FormControl>
+                            <RichTextEditor
+                              value={field.value}
+                              onChange={field.onChange}
+                              language={l.code}
+                              disabled={isLoading}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className='rounded-md border p-3'>
+                      <p className='mb-2 text-xs font-medium text-muted-foreground'>SEO ({l.label})</p>
+                      <div className='space-y-3'>
+                        <FormField
+                          control={form.control}
+                          name={`metaTitle.${l.code}`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Meta title</FormLabel>
+                              <FormControl>
+                                <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`metaDescription.${l.code}`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Meta description</FormLabel>
+                              <FormControl>
+                                <Textarea dir={l.code === 'ar' ? 'rtl' : 'ltr'} rows={2} {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`keywords.${l.code}`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Keywords</FormLabel>
+                              <FormControl>
+                                <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='comma, separated' {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     </div>
                   </div>
+                ))}
+
+                <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='slug'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Slug</FormLabel>
+                        <FormControl>
+                          <Input placeholder='auto-generated from title' {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='categoryId'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className='w-full'>
+                              <SelectValue placeholder='Select category' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {categories.map((cat) => (
+                              <SelectItem key={cat.id} value={cat.id}>
+                                {cat.name?.ar || cat.name?.en || cat.slug}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='authorId'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Author</FormLabel>
+                        <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || null)}>
+                          <FormControl>
+                            <SelectTrigger className='w-full'>
+                              <SelectValue placeholder='Select author' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {authors.map((auth) => (
+                              <SelectItem key={auth.id} value={auth.id}>
+                                {auth.name?.ar || auth.name?.en}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='readingMinutes'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reading Minutes (optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='number'
+                            min={1}
+                            placeholder='Auto-calculated if empty'
+                            value={field.value ?? ''}
+                            onChange={(e) =>
+                              field.onChange(e.target.value ? Number(e.target.value) : null)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='publishedAt'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Publish Date (optional)</FormLabel>
+                        <FormControl>
+                          <PublishDateInput value={field.value} onChange={field.onChange} />
+                        </FormControl>
+                        <p className='text-xs text-muted-foreground'>Empty means the day it is published. A future date keeps it hidden until then.</p>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='ogImage'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Custom Open Graph Image URL</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder='https://...'
+                            value={ogImageUrl(field.value)}
+                            onChange={(e) => field.onChange(e.target.value)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              ))}
 
-              <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                <FormField
-                  control={form.control}
-                  name='slug'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Slug</FormLabel>
-                      <FormControl>
-                        <Input placeholder='auto-generated from title' {...field} value={field.value ?? ''} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='categoryId'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                <div className='flex flex-wrap items-center gap-8'>
+                  <FormField
+                    control={form.control}
+                    name='noindex'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-row items-center gap-2'>
+                        <FormLabel className='mb-0'>noindex (Hide from Search)</FormLabel>
                         <FormControl>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select category' />
-                          </SelectTrigger>
+                          <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
                         </FormControl>
-                        <SelectContent>
-                          {categories.map((cat) => (
-                            <SelectItem key={cat.id} value={cat.id}>
-                              {cat.name?.ar || cat.name?.en || cat.slug}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name='thumbnail'
+                  render={({ field, fieldState }) => (
+                    <FormItem>
+                      <ImageInput
+                        label='Cover Image'
+                        name='thumbnail'
+                        value={coverImageForInput(field.value)}
+                        error={fieldState.error?.message}
+                        // An empty string, not null, is how a removed cover is stored.
+                        onChange={(image) => field.onChange(image ?? '')}
+                      />
                     </FormItem>
                   )}
                 />
 
                 <FormField
                   control={form.control}
-                  name='authorId'
-                  render={({ field }) => (
+                  name='pageImage'
+                  render={({ field, fieldState }) => (
                     <FormItem>
-                      <FormLabel>Author</FormLabel>
-                      <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || null)}>
+                      <ImageInput
+                        label='Picture on the article page (optional; the cover is used when empty)'
+                        name='pageImage'
+                        value={coverImageForInput(field.value)}
+                        error={fieldState.error?.message}
+                        onChange={(image) => field.onChange(image ?? '')}
+                      />
+                    </FormItem>
+                  )}
+                />
+
+                <div className='flex flex-wrap items-center gap-8'>
+                  <FormField
+                    control={form.control}
+                    name='isPublished'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-row items-center gap-2'>
+                        <FormLabel className='mb-0'>Published</FormLabel>
                         <FormControl>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select author' />
-                          </SelectTrigger>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
                         </FormControl>
-                        <SelectContent>
-                          {authors.map((auth) => (
-                            <SelectItem key={auth.id} value={auth.id}>
-                              {auth.name?.ar || auth.name?.en}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='readingMinutes'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reading Minutes (optional)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type='number'
-                          min={1}
-                          placeholder='Auto-calculated if empty'
-                          value={field.value ?? ''}
-                          onChange={(e) =>
-                            field.onChange(e.target.value ? Number(e.target.value) : null)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='publishedAt'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Publish Date (optional)</FormLabel>
-                      <FormControl>
-                        <PublishDateInput value={field.value} onChange={field.onChange} />
-                      </FormControl>
-                      <p className='text-xs text-muted-foreground'>Empty means the day it is published. A future date keeps it hidden until then.</p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='ogImage'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Custom Open Graph Image URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder='https://...'
-                          value={ogImageUrl(field.value)}
-                          onChange={(e) => field.onChange(e.target.value)}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className='flex flex-wrap items-center gap-8'>
-                <FormField
-                  control={form.control}
-                  name='noindex'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-row items-center gap-2'>
-                      <FormLabel className='mb-0'>noindex (Hide from Search)</FormLabel>
-                      <FormControl>
-                        <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name='thumbnail'
-                render={({ field, fieldState }) => (
-                  <FormItem>
-                    <ImageInput
-                      label='Cover Image'
-                      name='thumbnail'
-                      value={coverImageForInput(field.value)}
-                      error={fieldState.error?.message}
-                      // An empty string, not null, is how a removed cover is stored.
-                      onChange={(image) => field.onChange(image ?? '')}
-                    />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='pageImage'
-                render={({ field, fieldState }) => (
-                  <FormItem>
-                    <ImageInput
-                      label='Picture on the article page (optional; the cover is used when empty)'
-                      name='pageImage'
-                      value={coverImageForInput(field.value)}
-                      error={fieldState.error?.message}
-                      onChange={(image) => field.onChange(image ?? '')}
-                    />
-                  </FormItem>
-                )}
-              />
-
-              <div className='flex flex-wrap items-center gap-8'>
-                <FormField
-                  control={form.control}
-                  name='isPublished'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-row items-center gap-2'>
-                      <FormLabel className='mb-0'>Published</FormLabel>
-                      <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='isFeatured'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-row items-center gap-2'>
-                      <FormLabel className='mb-0'>Featured</FormLabel>
-                      <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='tocEnabled'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-row items-center gap-2'>
-                      <FormLabel className='mb-0'>Table of Contents</FormLabel>
-                      <FormControl>
-                        <Switch checked={field.value ?? true} onCheckedChange={field.onChange} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </form>
-          </Form>
-        </div>
-        <DialogFooter>
-          <Button type='submit' form='news-form' disabled={isLoading || uploading}>
-            {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-            {isLoading ? 'Saving...' : 'Save changes'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='isFeatured'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-row items-center gap-2'>
+                        <FormLabel className='mb-0'>Featured</FormLabel>
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='tocEnabled'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-row items-center gap-2'>
+                        <FormLabel className='mb-0'>Table of Contents</FormLabel>
+                        <FormControl>
+                          <Switch checked={field.value ?? true} onCheckedChange={field.onChange} />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </form>
+            </Form>
+          </div>
+          <DialogFooter>
+            <Button type='submit' form='news-form' disabled={isLoading || uploading}>
+              {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {isLoading ? 'Saving...' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <ConfirmDialog
+        open={confirmClose}
+        onOpenChange={setConfirmClose}
+        title='Discard unsaved changes?'
+        desc='This article has changes that are not saved. Closing the window throws them away.'
+        cancelBtnText='Keep editing'
+        confirmText='Discard changes'
+        destructive
+        handleConfirm={() => {
+          setConfirmClose(false)
+          form.reset()
+          onOpenChange(false)
+        }}
+      />
+    </>
   )
 }

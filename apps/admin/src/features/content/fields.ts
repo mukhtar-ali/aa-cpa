@@ -97,6 +97,14 @@ export const officeFields: FieldDef[] = [
   text('mapUrl', 'Map link', { help: 'Full https:// address of the location on a map.', maxLength: 500 }),
   number('mapX', 'Map pin: distance from the left (%)', { min: 0, max: 100, whenEmpty: null }),
   number('mapY', 'Map pin: distance from the top (%)', { min: 0, max: 100, whenEmpty: null }),
+  // ADM-16: used in the site's structured data (search engines' map of the office). Empty = not published.
+  number('latitude', 'Latitude', {
+    min: -90,
+    max: 90,
+    whenEmpty: null,
+    help: 'Decimal degrees, e.g. 24.7136 for Riyadh. On Google Maps: right-click the office, click the numbers to copy them (latitude first).',
+  }),
+  number('longitude', 'Longitude', { min: -180, max: 180, whenEmpty: null, help: 'Decimal degrees, e.g. 46.6753 for Riyadh.' }),
   image('image', 'Photo', { nullable: true }),
   toggle('isHeadquarters', 'Head office'),
   order(),

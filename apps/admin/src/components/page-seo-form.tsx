@@ -1,6 +1,7 @@
 import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
 import { getDefaultSeoContent, SeoContentSchema, type SeoContentModel } from '@repo/shared'
@@ -22,6 +23,9 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
     resolver: formResolver(SeoContentSchema),
     defaultValues: getDefaultSeoContent(),
   })
+
+  // ADM-14: leaving the page or reloading with unsaved changes asks first.
+  useUnsavedChanges(form.formState.isDirty)
 
   useEffect(() => {
     if (data) form.reset(data)

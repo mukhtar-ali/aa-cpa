@@ -49,12 +49,17 @@ function TabsTrigger({
 
 function TabsContent({
   className,
+  keepMounted,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Content>) {
+}: React.ComponentProps<typeof TabsPrimitive.Content> & {
+  /** Keeps the content (and anything typed in it) while another tab is shown (ADM-14); hidden, not removed. */
+  keepMounted?: boolean
+}) {
   return (
     <TabsPrimitive.Content
       data-slot='tabs-content'
-      className={cn('flex-1 outline-none', className)}
+      className={cn('flex-1 outline-none', keepMounted && 'data-[state=inactive]:hidden', className)}
+      {...(keepMounted ? { forceMount: true as const } : {})}
       {...props}
     />
   )

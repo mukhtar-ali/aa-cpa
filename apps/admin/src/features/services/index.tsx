@@ -20,7 +20,7 @@ export function Services() {
           <TabsTrigger value='page'>Listing page</TabsTrigger>
           <TabsTrigger value='shared'>Service page cards</TabsTrigger>
         </TabsList>
-        <TabsContent value='list' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
             noun='service'
             queryKey='admin-services'
@@ -35,10 +35,10 @@ export function Services() {
             itemActions={(service) => <PreviewButton kind='service' slug={service.slug} />}
           />
         </TabsContent>
-        <TabsContent value='page' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-services' fields={servicesPageFields} schema={ServicesPageSectionSchema} />
         </TabsContent>
-        <TabsContent value='shared' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='shared' className='mt-4 max-w-3xl'>
           <SectionEditor type='service-shared' fields={serviceSharedFields} schema={ServiceSharedSectionSchema} />
         </TabsContent>
       </Tabs>

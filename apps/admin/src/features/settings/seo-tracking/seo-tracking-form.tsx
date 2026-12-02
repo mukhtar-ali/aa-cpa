@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
 import { getDefaultGlobalSeoSettings, GlobalSeoSettingsSchema, type GlobalSeoSettingsModel } from '@repo/shared'
@@ -34,6 +35,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
     resolver: formResolver(GlobalSeoSettingsSchema),
     defaultValues: getDefaultGlobalSeoSettings(),
   })
+
+  // ADM-14: leaving the page or reloading with unsaved changes asks first.
+  useUnsavedChanges(form.formState.isDirty)
 
   useEffect(() => {
     if (data) form.reset(data)

@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
 import { cn } from '@/lib/utils'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
@@ -30,6 +31,7 @@ export function AuthenticatedLayout({ children }: { children?: React.ReactNode }
                         )}
                     >
                         {children ?? <Outlet />}
+                        <UnsavedChangesGuard />
                     </SidebarInset>
                 </SidebarProvider>
             </LayoutProvider>

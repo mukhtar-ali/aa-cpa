@@ -18,6 +18,8 @@ import { SectionEditor } from '@/components/cms/form'
 import { careersPageFields } from '@/features/content/fields'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
 import { ApplicationsList } from './components/applications-list'
+import { ApplicationsToolbar } from './components/applications-toolbar'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { JobsDialogs } from './components/jobs-dialogs'
 import { JobsPrimaryButtons } from './components/jobs-primary-buttons'
 import { JobsProvider } from './components/jobs-provider'
@@ -50,13 +52,27 @@ export function Careers() {
   const canViewApplications = useAuthStore((state) =>
     (state.auth.user?.permissions ?? []).includes(PermissionEnum.AdminPortalApplicationsView),
   )
+  const [applicationSearch, setApplicationSearch] = useState('')
+  const [applicationJob, setApplicationJob] = useState('')
+  const [applicationStatus, setApplicationStatus] = useState('')
+  const debouncedApplicationSearch = useDebouncedValue(applicationSearch.trim())
+  const applicationFilters = {
+    q: debouncedApplicationSearch || undefined,
+    jobId: applicationJob || undefined,
+    status: applicationStatus || undefined,
+  }
   const applicationsQuery = useJobApplications(
     {
+      ...applicationFilters,
       pageNumber: applicationsPage,
       pageSize: applicationsPageSize,
     },
     canViewApplications,
   )
+  const filterApplications = (set: (value: string) => void) => (value: string) => {
+    set(value)
+    setApplicationsPage(1)
+  }
   const applicationsTotal = applicationsQuery.data?.totalCount ?? 0
   const applicationsPages = Math.max(1, applicationsQuery.data?.totalPages ?? 1)
 
@@ -93,7 +109,7 @@ export function Careers() {
             <TabsTrigger value='seo'>SEO</TabsTrigger>
           </TabsList>
 
-          <TabsContent value='jobs' className='mt-4'>
+          <TabsContent keepMounted value='jobs' className='mt-4'>
             {jobsQuery.isLoading ? (
               <TableSkeleton columnCount={4} />
             ) : jobsQuery.error ? (
@@ -111,7 +127,7 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent value='applications' className='mt-4'>
+          <TabsContent keepMounted value='applications' className='mt-4'>
             {!canViewApplications ? (
               <Alert>
                 <AlertCircle className='h-4 w-4' />
@@ -124,6 +140,15 @@ export function Careers() {
               </Alert>
             ) : (
               <>
+                <ApplicationsToolbar
+                  search={applicationSearch}
+                  jobId={applicationJob}
+                  status={applicationStatus}
+                  applied={applicationFilters}
+                  onSearch={filterApplications(setApplicationSearch)}
+                  onJob={filterApplications(setApplicationJob)}
+                  onStatus={filterApplications(setApplicationStatus)}
+                />
                 <ApplicationsList
                   items={applicationsQuery.data?.items ?? []}
                   isLoading={applicationsQuery.isLoading}
@@ -148,11 +173,11 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent value='page-settings' className='mt-4 max-w-3xl'>
+          <TabsContent keepMounted value='page-settings' className='mt-4 max-w-3xl'>
             <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
           </TabsContent>
 
-          <TabsContent value='seo' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
             <PageSeoForm pageKey={SeoPage.Careers} />
           </TabsContent>
         </Tabs>
