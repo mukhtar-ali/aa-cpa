@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { PhotoQuoteBand, ServiceCard, Statement } from '@repo/design-system/sections';
+import { PhotoQuoteBand, ServiceStack, Statement } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
 import { buildMetadata } from '@/src/lib/seo/page-metadata';
@@ -44,17 +44,11 @@ export default async function ServicesPage({ params }: Props) {
     return (
         <>
             <JsonLd data={breadcrumbJsonLd} />
-            {s.hero.image && <PageHero title={s.hero.title} subtitle={s.hero.subtitle} image={s.hero.image} breadcrumbs={s.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={s.hero.action} />}
-            <Section tone="ice">
+            <PageHero title={s.hero.title} subtitle={s.hero.subtitle} image={s.hero.image} breadcrumbs={s.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={s.hero.action} />
+            <Section tone="page" pattern="ribbon-inner" className="lg:py-20">
                 <Container className="flex flex-col gap-12">
                     <Statement>{s.statement}</Statement>
-                    <ul className="flex flex-col gap-8">
-                        {s.services.map((service) => (
-                            <li key={service.id}>
-                                <ServiceCard service={service} />
-                            </li>
-                        ))}
-                    </ul>
+                    <ServiceStack services={s.services} counterLabel={labels.services.counter} />
                 </Container>
             </Section>
             {s.quote?.image && <PhotoQuoteBand title={s.quote.title} body={s.quote.body} action={s.quote.action} image={s.quote.image} />}

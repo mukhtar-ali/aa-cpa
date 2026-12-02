@@ -16,9 +16,20 @@ export function safeLink(href: string): string {
     return ALLOWED_SCHEMES.has(`${scheme[1].toLowerCase()}:`) ? href.trim() : '#';
 }
 
-/** Internal paths get the locale prefix; absolute URLs, mailto:, tel: and #anchors are left alone (unsafe schemes become `#`). */
+/** The contact page with the quote popup open, optionally with a service chosen. Without JavaScript it is the contact form. */
+export const quotePath = (service?: string) => `/contact?quote=1${service ? `&service=${encodeURIComponent(service)}` : ''}`;
+
+/** What an editor types as a link to open the quote popup: `#quote`, or `#quote:<service slug>`. */
+const QUOTE_LINK = /^#quote(?::([^\s?&#]+))?$/;
+
+/**
+ * Internal paths get the locale prefix; absolute URLs, mailto:, tel: and #anchors are left alone (unsafe schemes become `#`).
+ * `#quote` links become the quote address.
+ */
 export function localizeHref(lang: Lang, href: string): string {
     href = safeLink(href);
+    const quote = QUOTE_LINK.exec(href);
+    if (quote) href = quotePath(quote[1]);
     if (!href.startsWith('/') || href.startsWith('//')) return href;
     if (href === `/${lang}` || href.startsWith(`/${lang}/`) || href.startsWith(`/${lang}?`) || href.startsWith(`/${lang}#`)) return href;
     return href === '/' ? `/${lang}` : `/${lang}${href}`;

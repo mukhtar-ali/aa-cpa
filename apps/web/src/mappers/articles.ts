@@ -3,6 +3,7 @@ import type { ArticleSummary, Author, ImageRef, SanitizedHtml, TocItem } from '@
 import type { Lang } from '@/src/lib/i18n/dictionaries';
 import { toPageHero, type HeroApi } from './hero';
 import { localizeHref } from './href';
+import { arabicFallback } from './text-lang';
 import { toImageRef, type ImageLike } from './image';
 
 interface ArticleSummaryApi {
@@ -17,6 +18,8 @@ interface ArticleSummaryApi {
     excerpt?: string;
     author?: { name: string; role?: string; bio?: string; avatar?: ImageLike };
     isCaseStory?: boolean;
+    /** Title and excerpt come from Arabic because there is no translation. */
+    isFallback?: boolean;
 }
 
 export interface ArticlesPageApi {
@@ -32,6 +35,8 @@ export interface ArticlesPageApi {
 }
 
 export interface ArticleDetailApi extends ArticleSummaryApi {
+    /** Set when the article page has its own picture. */
+    pageImage?: ImageLike;
     body: string;
     toc?: TocItem[];
     tags?: string[];
@@ -53,6 +58,7 @@ export function toArticleSummary(a: ArticleSummaryApi, lang: Lang): ArticleSumma
         image: toImageRef(a.image) as ImageRef,
         href: localizeHref(lang, a.href || articlePath(a.slug)),
         excerpt: a.excerpt,
+        ...arabicFallback(a, lang),
     };
 }
 
@@ -110,11 +116,30 @@ export function toArticleDetailProps(api: ArticleDetailApi, lang: Lang) {
         readingMinutes: api.readingMinutes,
         isCaseStory: Boolean(api.isCaseStory),
         author,
-        cover: toImageRef(api.image),
+        cover: toImageRef(api.pageImage) ?? toImageRef(api.image),
         toc: api.toc ?? [],
         bodyHtml: markSanitizedHtml(withHeadingIds(api.body, api.toc)) as SanitizedHtml,
         tags: api.tags ?? [],
         related: (api.related ?? []).map((r) => toArticleSummary(r, lang)),
         isFallback: Boolean(api.isFallback),
+        ...arabicFallback(api, lang),
     };
+}
+
+interface ReadingWords {
+    /** After a number: "3 دقائق قراءة", "3 min read". */
+    minRead: string;
+    /** Whole phrases for one and two minutes, which Arabic says without a figure. */
+    minReadOne: string;
+    minReadTwo: string;
+    /** After a number of eleven or more, where Arabic returns to the singular noun. */
+    minReadMany: string;
+}
+
+/** "How long it takes to read", with the noun form the number calls for. */
+export function readingTime(minutes: number, words: ReadingWords, lang: Lang): string {
+    const form = new Intl.PluralRules(lang).select(minutes);
+    if (form === 'one') return words.minReadOne;
+    if (form === 'two') return words.minReadTwo;
+    return `${minutes} ${form === 'few' ? words.minRead : words.minReadMany}`;
 }

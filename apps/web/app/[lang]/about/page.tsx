@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { Button, Heading, Text } from '@repo/design-system/primitives';
-import { LogoMarquee, OfficeCard, PhotoQuoteBand, SectionHeading, Statement } from '@repo/design-system/sections';
+import { Button } from '@repo/design-system/primitives';
+import { LogoMarquee, OfficeCard, PhotoQuoteBand, SignatorySection, Statement } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
 import { buildMetadata } from '@/src/lib/seo/page-metadata';
@@ -34,7 +34,7 @@ export default async function AboutPage({ params }: Props) {
     if (!isLang(lang)) notFound();
     const labels = getLabels(lang);
     const raw = await getPage<AboutApi & WithEstimator>(endpoint.pages.about, 'about', lang);
-    const a = toAboutProps(raw, lang, labels.home.getDirections);
+    const a = toAboutProps(raw, lang, labels.home.viewOnMap);
 
     const breadcrumbs = [
         { label: labels.home.home, href: localizeHref(lang, '/') },
@@ -47,67 +47,68 @@ export default async function AboutPage({ params }: Props) {
             city: o.city,
             address: o.address,
             isHeadquarters: o.isHeadquarters,
-            coordinates: o.coordinates,
+            latitude: o.latitude,
+            longitude: o.longitude,
         })),
     });
 
     return (
         <>
             <JsonLd data={[orgJsonLd, breadcrumbJsonLd].filter(Boolean) as Record<string, unknown>[]} />
-            {a.hero.image && <PageHero title={a.hero.title} subtitle={a.hero.subtitle} image={a.hero.image} breadcrumbs={a.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={a.hero.action} />}
-            <Section tone="page">
-                <Container className="flex flex-col gap-12">
+            <PageHero title={a.hero.title} subtitle={a.hero.subtitle} image={a.hero.image} breadcrumbs={a.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={a.hero.action} />
+            <Section tone="page" pattern="ribbon" className="lg:pt-20 lg:pb-10">
+                <Container className="flex flex-col gap-14">
                     <Statement>{a.intro.statement}</Statement>
-                    <div className="flex flex-col items-start gap-6 lg:ms-auto lg:max-w-188">
-                        <Text size="lg">{a.intro.body}</Text>
-                        {a.intro.action && <Button href={a.intro.action.href} variant={a.intro.action.variant ?? 'primary'}>{a.intro.action.label}</Button>}
+                    {/* Figma 445:40169: the text at the start of the line, the two accreditation logos at its end. */}
+                    <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="flex flex-col items-start gap-10 lg:max-w-188">
+                            {/* Line breaks typed in the admin are kept. */}
+                            <p className="text-h5 font-bold whitespace-pre-line text-text-heading">{a.intro.body}</p>
+                            {a.intro.action && <Button href={a.intro.action.href} variant={a.intro.action.variant ?? 'primary'} className="px-5">{a.intro.action.label}</Button>}
+                        </div>
+                        {a.accreditations.length > 0 && (
+                            <ul className="flex flex-wrap items-center gap-8 lg:-mt-2.5 lg:w-74 lg:flex-col lg:gap-16">
+                                {a.accreditations.map((logo) => (
+                                    <li key={logo.name}>
+                                        <img src={logo.image.src} alt={logo.name} width={logo.image.width} height={logo.image.height} className="max-h-36 w-auto max-w-59 object-contain mix-blend-multiply" />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </Container>
-                {a.marqueeRows.length > 0 && <LogoMarquee className="pt-12" label={labels.home.clients} rows={a.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
+                {a.marqueeRows.length > 0 && <LogoMarquee className="bg-transparent pt-16 pb-10" label={labels.home.clients} rows={a.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
             </Section>
-            {a.signatory && (
-                <Section tone="ice">
-                    <Container className="grid items-center gap-12 lg:grid-cols-2">
-                        <div className="flex flex-col items-start gap-6">
-                            <SectionHeading eyebrow={a.signatory.eyebrow} title={a.signatory.title} accent={a.signatory.accent} />
-                            {a.signatory.paragraphs.map((p) => (
-                                <p key={p} className="text-body-lg text-text-body">{p}</p>
-                            ))}
-                            {a.signatory.action && <Button href={a.signatory.action.href} variant={a.signatory.action.variant ?? 'primary'}>{a.signatory.action.label}</Button>}
+            {a.signatory && <SignatorySection {...a.signatory} />}
+            {a.commitments.items.length > 0 && (
+                <Section tone="inverse" rounded="both" className="lg:py-20">
+                    <Container className="flex flex-col gap-10">
+                        <div className="flex flex-col gap-4">
+                            <h2 className="text-h2 font-bold">{a.commitments.title}</h2>
+                            {a.commitments.subtitle && <p className="text-h5 font-bold">{a.commitments.subtitle}</p>}
                         </div>
-                        {a.signatory.image && (
-                            <figure className="flex flex-col overflow-hidden rounded-cta bg-bg-inverse text-text-inverse">
-                                <img src={a.signatory.image.src} alt={a.signatory.image.alt} width={a.signatory.image.width} height={a.signatory.image.height} className="h-auto w-full object-cover" />
-                                {a.signatory.caption && <figcaption className="p-6 text-body-sm">{a.signatory.caption}</figcaption>}
-                            </figure>
-                        )}
+                        <ol className="flex flex-col">
+                            {a.commitments.items.map((item, i) => (
+                                <li key={item.title} className={`flex items-start gap-12 border-b border-solid border-bg-surface-ice/20 last:border-b-0 ${['pt-3.5 pb-11.75', 'pt-9.25 pb-8.25', 'pt-6.5'][i] ?? 'pt-6.5 pb-8'}`}>
+                                    <span aria-hidden="true" className="-mt-3.5 w-6 shrink-0 text-h1 font-bold text-emerald-500">{i + 1}</span>
+                                    {/* Each commitment reads as one passage: its title, then its text, on the same lines. */}
+                                    <div className={`text-h4 font-bold ${i === 2 ? 'text-emerald-100' : 'text-emerald-50'}`}>
+                                        <h3 className="inline">{item.title}</h3> <p className="inline">{item.body}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
                     </Container>
                 </Section>
             )}
-            <Section tone="page">
-                <Container className="flex flex-col gap-10">
-                    <SectionHeading title={a.commitments.title} description={a.commitments.subtitle} />
-                    <ol className="flex flex-col">
-                        {a.commitments.items.map((item, i) => (
-                            <li key={item.title} className="flex items-start gap-6 border-b border-solid border-border-subtle py-6">
-                                <span aria-hidden="true" className="text-h2 font-bold text-text-accent">{i + 1}</span>
-                                <div className="flex flex-col gap-2">
-                                    <Heading level={3} size="h5">{item.title}</Heading>
-                                    <Text size="lg">{item.body}</Text>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
-                </Container>
-            </Section>
             {a.offices.items.length > 0 && (
-                <Section tone="ice">
+                <Section tone="page" className="lg:py-20">
                     <Container className="flex flex-col gap-10">
-                        {a.offices.title && <SectionHeading title={a.offices.title} />}
+                        {a.offices.title && <h2 className="text-h2 font-bold text-text-strong">{a.offices.title}</h2>}
                         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {a.offices.items.map((office) => (
                                 <li key={office.city}>
-                                    <OfficeCard office={office} />
+                                    <OfficeCard office={office} variant="photo" />
                                 </li>
                             ))}
                         </ul>

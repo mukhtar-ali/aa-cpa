@@ -55,7 +55,7 @@ export default async function HomePage({ params }: Props) {
                 <HomeHero title={h.hero.title} body={h.hero.body} actions={h.hero.actions} image={h.hero.image} />
             </div>
             <GapSection {...h.gap} images={h.gap.images as never} className="relative z-10 -mt-8 rounded-t-section" />
-            {h.marquee.rows.length > 0 && <LogoMarquee className="py-9" label={labels.home.clients} rows={h.marquee.rows} pauseLabel={labels.home.pauseMarquee} />}
+            {h.marquee.rows.length > 0 && <LogoMarquee className="pt-9 pb-20" label={labels.home.clients} rows={h.marquee.rows} pauseLabel={labels.home.pauseMarquee} />}
             {h.services.items.length > 0 && (
                 <ServiceTabs
                     eyebrow={h.services.head?.eyebrow}
@@ -66,24 +66,25 @@ export default async function HomePage({ params }: Props) {
                     tabsLabel={labels.home.servicesTabs}
                 />
             )}
-            {h.reasons.image && <ReasonsSection {...h.reasons} image={h.reasons.image} locale={lang} className="pb-0" />}
-            {h.credentials.logos.length > 0 && <CredentialsGrid {...h.credentials} />}
-            <Section tone="page">
-                <Container className="flex flex-col gap-12">
-                    <SectionHeading eyebrow={h.process.eyebrow} title={h.process.title} accent={h.process.accent} description={h.process.description} split />
+            {/* One dark block in Figma (411:3728 + 585:6030): rounded at the top of the reasons and the bottom of the credentials. */}
+            {h.reasons.image && <ReasonsSection {...h.reasons} image={h.reasons.image} locale={lang} className={h.credentials.logos.length > 0 ? 'rounded-b-none pb-0' : undefined} />}
+            {h.credentials.logos.length > 0 && <CredentialsGrid {...h.credentials} className="rounded-b-section pt-16 pb-16" />}
+            <Section tone="page" className="lg:py-20">
+                <Container className="flex flex-col gap-10">
+                    <SectionHeading eyebrow={h.process.eyebrow} eyebrowTone="plain" title={h.process.title} accent={h.process.accent} description={h.process.description} descriptionClassName="font-bold lg:max-w-115 lg:pb-3.5 lg:leading-[1.42]" className="[&>div:first-child]:gap-3.5" split />
                     <ProcessSteps steps={h.process.steps} locale={lang} />
                 </Container>
             </Section>
-            {h.quote.image && <PhotoQuoteBand {...h.quote} image={h.quote.image} />}
+            {h.quote.image && <PhotoQuoteBand variant="home" {...h.quote} image={h.quote.image} />}
             {h.news.articles.length > 0 && (
-                <Section tone="ice" className="lg:pt-15">
-                    <Container className="flex flex-col gap-12">
+                <Section tone="ice" className="lg:pt-15 lg:pb-26">
+                    <Container className="flex flex-col gap-7">
                         <SectionHeading eyebrow={h.news.head?.eyebrow} title={h.news.head?.title ?? ''} split action={{ label: h.news.head?.action?.label ?? labels.common.viewAll, href: localizeHref(lang, h.news.head?.action?.href ?? '/articles') }} />
-                        <NewsGrid articles={h.news.articles} readMoreLabel={labels.home.readMore} locale={lang} />
+                        <NewsGrid articles={h.news.articles} readMoreLabel={labels.home.readMore} locale={lang} badgeTone="gradient" />
                     </Container>
                 </Section>
             )}
-            <EstimatorBlock lang={lang} estimator={api.estimator} testimonial={api.testimonial} />
+            <EstimatorBlock variant="home" lang={lang} estimator={api.estimator} testimonial={api.testimonial} />
         </>
     );
 }

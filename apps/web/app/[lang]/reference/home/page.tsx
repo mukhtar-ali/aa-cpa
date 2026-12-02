@@ -30,10 +30,9 @@ export default async function ReferenceHomePage({ params }: { params: Promise<{ 
     return (
         <DesignSystemProvider locale={lang}>
             {/* Parity harness: heights below mirror the Figma frame (411:169) section heights at 1512 px. */}
-            <div className="relative bg-bg-hero lg:min-h-[787px]">
+            <div className="relative bg-bg-hero">
                 <UtilityBar {...chrome.utility} localeSwitch={toggle} />
                 <Header
-                    className="absolute inset-x-0 top-11"
                     theme="hero"
                     desktopLocaleSwitch={false}
                     logo={logo}
@@ -46,22 +45,22 @@ export default async function ReferenceHomePage({ params }: { params: Promise<{ 
                 />
                 <HomeHero {...c.hero} />
             </div>
-            <GapSection {...c.gap} className="relative z-10 -mt-8 rounded-t-section lg:min-h-[795px]" />
-            <LogoMarquee className="py-9" label={c.marquee.label} rows={c.marquee.rows} pauseLabel={c.marquee.pauseLabel} />
+            <GapSection {...c.gap} className="relative z-10 -mt-8 rounded-t-section lg:min-h-[788px]" />
+            <LogoMarquee className="pt-9 pb-20" label={c.marquee.label} rows={c.marquee.rows} pauseLabel={c.marquee.pauseLabel} />
             <ServiceTabs className="lg:min-h-[1033px]" eyebrow={c.services.eyebrow} title={c.services.title} headline={c.services.headline} headlineAccent={c.services.headlineAccent} services={c.services.items} tabsLabel={c.labels.services} />
-            <ReasonsSection {...c.reasons} locale={lang} className="pb-0 lg:min-h-[983px]" />
-            <CredentialsGrid {...c.credentials} showPlaceholders className="lg:min-h-[339px]" />
-            <section className="bg-bg-page py-section-lg lg:min-h-[676px]">
-                <Container className="flex flex-col gap-12">
-                    <SectionHeading eyebrow={c.process.eyebrow} title={c.process.title} accent={c.process.accent} description={c.process.description} split />
+            <ReasonsSection {...c.reasons} locale={lang} className="rounded-b-none pb-0 lg:min-h-[983px]" />
+            <CredentialsGrid {...c.credentials} showPlaceholders className="rounded-b-section pt-16 pb-16 lg:min-h-[339px]" />
+            <section className="bg-bg-page py-section-lg lg:min-h-[676px] lg:py-20">
+                <Container className="flex flex-col gap-10">
+                    <SectionHeading eyebrow={c.process.eyebrow} eyebrowTone="plain" title={c.process.title} accent={c.process.accent} description={c.process.description} descriptionClassName="font-bold lg:max-w-115 lg:pb-3.5 lg:leading-[1.42]" className="[&>div:first-child]:gap-3.5" split />
                     <ProcessSteps steps={c.process.steps} locale={lang} />
                 </Container>
             </section>
-            <PhotoQuoteBand {...c.quote} />
-            <section className="bg-bg-surface-ice py-section-lg lg:pt-15">
-                <Container className="flex flex-col gap-12">
+            <PhotoQuoteBand variant="home" {...c.quote} />
+            <section className="bg-bg-surface-ice py-section-lg lg:pt-15 lg:pb-26">
+                <Container className="flex flex-col gap-7">
                     <SectionHeading eyebrow={c.news.eyebrow} title={c.news.title} split action={{ label: c.news.allLabel, href: '#' }} />
-                    <NewsGrid articles={c.news.articles} readMoreLabel={c.news.readMore} locale={lang} />
+                    <NewsGrid articles={c.news.articles} readMoreLabel={c.news.readMore} locale={lang} badgeTone="gradient" />
                 </Container>
             </section>
             <ReferenceEstimator content={c.estimator} locale={lang} />

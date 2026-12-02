@@ -4,20 +4,24 @@ import { notFound } from 'next/navigation';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import { endpoint, GA_ID_REGEX, GTM_ID_REGEX, type GlobalSeoSettingsModelWeb } from '@repo/shared';
-import { DesignSystemProvider, Footer, Header, UtilityBar } from '@repo/design-system/layout';
+import { DesignSystemProvider, Footer, UtilityBar } from '@repo/design-system/layout';
 import { Logo } from '@repo/design-system/primitives';
 import { SkipLink } from '@repo/design-system/sections';
 import { ChromeSwitch } from '@/src/reference/ChromeSwitch';
 import { ConsentGate } from '@/src/components/chrome/ConsentGate';
+import { HumanCheckProvider } from '@/src/components/HumanCheck';
+import { QuoteDialogGate } from '@/src/components/QuoteDialogGate';
 import { MonitoringReporter } from '@/src/monitoring/MonitoringReporter';
 import { ContactClickTracker } from '@/src/components/chrome/ContactClickTracker';
 import { LocaleToggleLink } from '@/src/components/chrome/LocaleToggleLink';
 import { PreviewBannerGate } from '@/src/components/chrome/PreviewBannerGate';
 import { RouteFocus } from '@/src/components/chrome/RouteFocus';
+import { SiteHeader } from '@/src/components/chrome/SiteHeader';
 import { WhatsAppFloatGate } from '@/src/components/chrome/WhatsAppFloatGate';
 import { defaultLocale, dirOf, getLabels, isLang, locales } from '@/src/lib/i18n/dictionaries';
 import { defaultDescription } from '@/src/lib/seo/page-metadata';
 import { getChrome } from '@/src/lib/api/site';
+import { webServerHeaders } from '@/src/lib/api/server-headers';
 import { toChromeProps } from '@/src/mappers/chrome';
 import '@/src/assets/styles/tailwind.css';
 
@@ -31,6 +35,9 @@ const almaraiLatin = localFont({
     ],
     variable: '--font-almarai-latin',
     display: 'swap',
+    // Next's metric fallback is local Arial. It would sit before the Arabic family in the chain, and Arial has Arabic letters,
+    // so the browser would draw all Arabic text in it and never download Almarai Arabic. The Arabic family keeps the fallback.
+    adjustFontFallback: false,
 });
 const almaraiArabic = localFont({
     src: [
@@ -47,8 +54,8 @@ const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3001';
 async function getGlobalSeo(lang: string): Promise<GlobalSeoSettingsModelWeb | null> {
     try {
         const res = await fetch(`${BASE_URL}${endpoint.common.seoGlobalWeb}?lang=${lang}`, {
-            headers: { 'Accept-Language': lang },
-            next: { revalidate: 3600 },
+            headers: { 'Accept-Language': lang, ...webServerHeaders() },
+            next: { revalidate: 3600, tags: ['seo'] },
         });
         if (!res.ok) return null;
         return (await res.json()) as GlobalSeoSettingsModelWeb;
@@ -72,11 +79,8 @@ export async function generateMetadata({
         description: seo?.metaDescription || defaultDescription(fallbackLang, ''),
         keywords: seo?.keywords || undefined,
         robots: seo?.robotsDirective || 'index, follow',
-        // Favicon set lives in public/images/favicon (generated with realfavicongenerator).
+        // Firm mark favicon set in public/images/favicon (exported from packages/design-system/assets/brand/mark-on-light.svg).
         icons: {
-            // icon.svg recolours itself (black on light themes, white on dark ones) with an embedded
-            // prefers-color-scheme rule. `media` on <link rel=icon> is not honoured by every browser (Firefox
-            // ignores it), so the PNG/ICO fallbacks below are plain black for browsers without SVG favicons.
             icon: [
                 { url: '/images/favicon/icon.svg', type: 'image/svg+xml', sizes: 'any' },
                 { url: '/images/favicon/favicon.ico', sizes: '48x48' },
@@ -84,8 +88,8 @@ export async function generateMetadata({
                 { url: '/images/favicon/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
             ],
             apple: [{ url: '/images/favicon/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-            // allow-raw: browser pinned-tab colour in the icon manifest, not a style
-        other: [{ rel: 'mask-icon', url: '/images/favicon/safari-pinned-tab.svg', color: '#000000' }],
+            // allow-raw: browser pinned-tab colour (emerald-600 token) in the icon manifest, not a style
+            other: [{ rel: 'mask-icon', url: '/images/favicon/safari-pinned-tab.svg', color: '#238b68' }],
         },
         manifest: '/images/favicon/site.webmanifest',
         other: { 'msapplication-config': '/images/favicon/browserconfig.xml' },
@@ -145,7 +149,8 @@ export default async function RootLayout({
         chrome && headerLogo ? (
             <div data-contact-location="header" className="bg-bg-hero">
                 <UtilityBar {...chrome.utility} localeSwitch={toggle} />
-                <Header
+                <SiteHeader
+                    lang={lang}
                     theme="hero"
                     desktopLocaleSwitch={false}
                     logo={headerLogo}
@@ -210,9 +215,12 @@ export default async function RootLayout({
                 <DesignSystemProvider locale={lang}>
                     <SkipLink label={labels.a11y.skipToContent} />
                     <PreviewBannerGate message={labels.preview.banner} exitLabel={labels.preview.exit} />
-                    <ChromeSwitch header={header} footer={footer}>
-                        {children}
-                    </ChromeSwitch>
+                    <HumanCheckProvider siteKey={chrome?.humanCheck?.siteKey} lang={lang}>
+                        <ChromeSwitch header={header} footer={footer}>
+                            {children}
+                        </ChromeSwitch>
+                        {chrome ? <QuoteDialogGate lang={lang} labels={labels} services={chrome.quoteServices} /> : null}
+                    </HumanCheckProvider>
                     {chrome?.whatsapp ? <WhatsAppFloatGate href={chrome.whatsapp.href} label={labels.common.whatsapp} /> : null}
                 </DesignSystemProvider>
                 {/* Last in the DOM so the skip link stays the first tab stop; the banner is fixed to the bottom of the viewport. */}

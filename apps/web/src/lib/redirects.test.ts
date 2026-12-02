@@ -21,3 +21,11 @@ describe('redirect lookup', () => {
         expect(matchRedirect(map, '/en/services/other')).toBeNull();
     });
 });
+
+describe('matchRedirect never takes over the homepage (QA round 2, blocker 5)', () => {
+    const map = { '/': { to: '/old-home', type: 'permanent' as const }, '/api/health': { to: '/x', type: 'temporary' as const } };
+
+    it.each(['/', '/ar', '/en', '/en/', '/api/health'])('ignores a stored rule for %s', (path) => {
+        expect(matchRedirect(map, path)).toBeNull();
+    });
+});

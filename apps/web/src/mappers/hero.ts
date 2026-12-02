@@ -20,7 +20,7 @@ export interface PageHeroModel {
     action?: ActionRef;
 }
 
-/** Inner-page hero from any `*PageWeb.hero`. `image` can be missing when the CMS has none; the page then skips the photo hero. */
+/** Inner-page hero from any `*PageWeb.hero`. `image` can be missing; the hero then shows on its plain dark background. */
 export function toPageHero(hero: HeroApi, lang: Lang): PageHeroModel {
     return {
         title: hero.title,

@@ -87,7 +87,7 @@ export const homeEn: HomeContent = {
     pillars: [
       { icon: 'globe-check', title: 'Licensed, and globally connected.', body: 'SOCPA licence no. 522, backed by the 3E Accounting network when your business goes beyond the Kingdom.' },
       { icon: 'scan', title: 'Technology that shortens the work, not the judgement.', body: 'Our analytics find deviations faster than manual sampling, so partner time goes to thinking, not counting.' },
-      { icon: 'location', title: 'Rare depth in local content.', body: 'We are one of the few SOCPA-licensed firms with specialist experience in local content certification.' },
+      { icon: 'hexagon-dot', title: 'Rare depth in local content.', body: 'We are one of the few SOCPA-licensed firms with specialist experience in local content certification.' },
     ],
     image: img('reasons', 461, 542),
     action: { label: 'Request a quote', href: '#' },

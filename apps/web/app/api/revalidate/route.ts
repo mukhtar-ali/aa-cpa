@@ -25,6 +25,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'invalid tags' }, { status: 400 });
     }
     const unique = [...new Set(tags as string[])];
-    for (const tag of unique) revalidateTag(tag, 'max');
+    for (const tag of unique) revalidateTag(tag, { expire: 0 });
     return NextResponse.json({ revalidated: unique });
 }

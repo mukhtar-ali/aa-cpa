@@ -1,4 +1,5 @@
-import { endpoint, RedirectMapWebSchema, type RedirectMapWeb } from '@repo/shared';
+import { endpoint, isProtectedRedirectSource, RedirectMapWebSchema, type RedirectMapWeb } from '@repo/shared';
+import { webServerHeaders } from './api/server-headers';
 
 /** Cache tag the API revalidates when a redirect changes (feature 004, research R4). */
 export const REDIRECTS_TAG = 'redirects';
@@ -21,6 +22,7 @@ export async function getRedirectMap(): Promise<RedirectMapWeb> {
     try {
         const base = process.env.BASE_URL ?? 'http://localhost:3001';
         const res = await fetch(`${base}${endpoint.redirects.map}`, {
+            headers: webServerHeaders(),
             signal: AbortSignal.timeout(2000),
             next: { revalidate: 60, tags: [REDIRECTS_TAG] },
         } as RequestInit);
@@ -62,7 +64,8 @@ export function matchRedirect(map: RedirectMapWeb, pathname: string, search = ''
             hit = map[key];
         }
     }
-    if (!hit) return null;
+    // A rule stored before the API refused them (e.g. from /) must never take the homepage or system paths down.
+    if (!hit || isProtectedRedirectSource(key)) return null;
     const external = /^https?:\/\//i.test(hit.to);
     const target = !external && locale && !LOCALE_PREFIX.test(hit.to) ? `/${locale}${hit.to}` : hit.to;
     return { key, location: external ? target : `${target}${search}`, status: hit.type === 'permanent' ? 308 : 307 };
@@ -77,12 +80,12 @@ export function resetRedirectCache() {
  * Tells the API a redirect was served so the admin can see which legacy URLs are still used (hypercare). Fire and forget: it must
  * never slow down or break the redirect itself.
  */
-export function reportRedirectHit(pathname: string): void {
+export function reportRedirectHit(pathname: string, visitorIp?: string): void {
     try {
         const base = process.env.BASE_URL ?? 'http://localhost:3001';
         void fetch(`${base}${endpoint.redirects.hit}`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json' },
+            headers: { 'content-type': 'application/json', ...webServerHeaders(visitorIp) },
             body: JSON.stringify({ path: normalizePath(pathname) }),
             signal: AbortSignal.timeout(1500),
         }).catch(() => undefined);

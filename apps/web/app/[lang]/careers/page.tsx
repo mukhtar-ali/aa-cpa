@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { EmptyState, JobRow, PerkTile, SectionHeading, TimelineStepper } from '@repo/design-system/sections';
+import { EmptyState, JobRow, PerkTile, SectionHeading, TeamSection, TimelineStepper } from '@repo/design-system/sections';
 import { FilterLinks } from '@/src/components/FilterLinks';
 import { apiGet } from '@/src/lib/api/client';
 import { tags } from '@/src/lib/api/endpoints';
@@ -48,33 +48,28 @@ export default async function CareersPage({ params, searchParams }: Props) {
     return (
         <>
             <JsonLd data={breadcrumbJsonLd} />
-            {c.hero.image && <PageHero title={c.hero.title} subtitle={c.hero.subtitle} image={c.hero.image} breadcrumbs={c.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={c.hero.action} />}
+            <PageHero title={c.hero.title} subtitle={c.hero.subtitle} image={c.hero.image} breadcrumbs={c.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={c.hero.action} />
             {c.perks.items.length > 0 && (
-                <Section tone="page">
-                    <Container className="flex flex-col gap-10">
+                <Section tone="page" className="lg:pt-20 lg:pb-19.5">
+                    <Container className="flex flex-col gap-12">
                         <SectionHeading eyebrow={c.perks.eyebrow} title={c.perks.title} />
-                        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {c.perks.items.map((perk) => (
-                                <li key={perk.title}>
-                                    <PerkTile perk={perk} />
+                                <li key={perk.title} className="grid">
+                                    <PerkTile perk={perk} variant="card" />
                                 </li>
                             ))}
                         </ul>
                     </Container>
                 </Section>
             )}
-            {c.team && (
-                <Section tone="ice">
-                    <Container className="grid items-center gap-12 lg:grid-cols-2">
-                        <SectionHeading eyebrow={c.team.eyebrow} title={c.team.title} accent={c.team.accent} description={c.team.body} />
-                        {c.team.image && <img src={c.team.image.src} alt="" width={c.team.image.width} height={c.team.image.height} className="h-auto w-full rounded-card object-cover" />}
-                    </Container>
-                </Section>
-            )}
-            <Section tone="page" id="jobs">
+            {c.team && <TeamSection {...c.team} locale={lang} />}
+            <Section tone="ice" rounded="both" id="jobs" className="lg:py-20">
                 <Container className="flex flex-col gap-10">
-                    <SectionHeading eyebrow={c.jobs.eyebrow} title={c.jobs.title} />
-                    {c.departments.length > 0 && <FilterLinks label={t.filterLabel} items={[{ label: t.allDepartments, href: c.allHref, active: !department }, ...c.departments]} />}
+                    <div className="flex flex-col gap-7">
+                        <SectionHeading eyebrow={c.jobs.eyebrow} title={c.jobs.title} />
+                        {c.departments.length > 0 && <FilterLinks label={t.filterLabel} items={[{ label: t.allDepartments, href: c.allHref, active: !department }, ...c.departments]} />}
+                    </div>
                     {c.jobs.items.length === 0 ? (
                         <EmptyState title={t.noJobs} body={t.noJobsBody} />
                     ) : (
@@ -89,10 +84,10 @@ export default async function CareersPage({ params, searchParams }: Props) {
                 </Container>
             </Section>
             {c.hiring && c.hiring.steps.length > 0 && (
-                <Section tone="ice">
-                    <Container className="flex flex-col gap-10">
+                <Section tone="page" className="lg:pt-20 lg:pb-12">
+                    <Container className="flex flex-col gap-17">
                         <SectionHeading eyebrow={c.hiring.eyebrow} title={c.hiring.title} />
-                        <TimelineStepper steps={c.hiring.steps} locale={lang} />
+                        <TimelineStepper steps={c.hiring.steps} current={1} locale={lang} />
                     </Container>
                 </Section>
             )}

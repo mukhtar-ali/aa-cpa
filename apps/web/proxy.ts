@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLabels } from '@/src/lib/i18n/dictionaries';
 import { getRedirectMap, matchRedirect, reportRedirectHit } from '@/src/lib/redirects';
+import { clientIpFrom } from '@/src/lib/client-ip';
 import { createNonce, cspHeaderName, buildCsp, securityHeaders } from '@/src/lib/security-headers';
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS, localeOfPath, negotiateLocale } from '@/src/lib/i18n/negotiate';
 
@@ -35,8 +36,11 @@ async function handle(request: NextRequest, nonce: string) {
     const { pathname } = request.nextUrl;
     const pathLocale = localeOfPath(pathname);
     const cookie = request.cookies.get(LOCALE_COOKIE)?.value;
+    // A name with an extension is a file (robots.txt, sitemap.xml) or an address of the old website (about.php). Under a
+    // language prefix it is a page address like any other (answered 404), and `/.well-known/` is never a page.
+    const isFile = !pathLocale && (/\.[^/]*$/.test(pathname) || pathname.startsWith('/.well-known/'));
 
-    if (process.env.MAINTENANCE_MODE === 'true') {
+    if (process.env.MAINTENANCE_MODE === 'true' && !isFile) {
         return maintenanceResponse(
             pathLocale ?? negotiateLocale({ cookie, acceptLanguage: request.headers.get('accept-language') }),
         );
@@ -45,10 +49,13 @@ async function handle(request: NextRequest, nonce: string) {
     // Legacy and renamed URLs (feature 004): looked up before locale handling because old paths carry no locale prefix.
     const redirect = matchRedirect(await getRedirectMap(), pathname, request.nextUrl.search);
     if (redirect) {
-        reportRedirectHit(redirect.key);
+        reportRedirectHit(redirect.key, clientIpFrom(request.headers));
         const target = redirect.location.startsWith('/') ? new URL(redirect.location, request.url) : redirect.location;
         return NextResponse.redirect(target, redirect.status);
     }
+
+    // Files are served (or answered 404) as they are: no language prefix.
+    if (isFile) return NextResponse.next();
 
     if (pathLocale) {
         const requestHeaders = new Headers(request.headers);
@@ -76,5 +83,6 @@ async function handle(request: NextRequest, nonce: string) {
 }
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|favicon|.*\\..*).*)'],
+    // Paths with a dot are included so that old `.html` and `.php` addresses can redirect; the site's own asset folders are not.
+    matcher: ['/((?!api|_next/static|_next/image|favicon|images/|uploads/|reference/).*)'],
 };

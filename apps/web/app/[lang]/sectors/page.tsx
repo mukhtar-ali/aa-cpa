@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { NewsGrid, SectionHeading, SectorIndex, Statement } from '@repo/design-system/sections';
+import { CaseStoryCard, LogoMarquee, PhotoQuoteBand, SectionHeading, SectorIndex, Statement } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
 import { buildMetadata } from '@/src/lib/seo/page-metadata';
@@ -33,7 +33,7 @@ export default async function SectorsPage({ params }: Props) {
     if (!isLang(lang)) notFound();
     const labels = getLabels(lang);
     const raw = await getPage<SectorsPageApi & WithEstimator>(endpoint.pages.sectors, 'sectors', lang);
-    const s = toSectorsProps(raw, lang);
+    const s = toSectorsProps(raw, lang, labels.articles.readStory);
 
     const breadcrumbs = [
         { label: labels.home.home, href: localizeHref(lang, '/') },
@@ -44,19 +44,32 @@ export default async function SectorsPage({ params }: Props) {
     return (
         <>
             <JsonLd data={breadcrumbJsonLd} />
-            {s.hero.image && <PageHero title={s.hero.title} subtitle={s.hero.subtitle} image={s.hero.image} breadcrumbs={s.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={s.hero.action} />}
-            <Section tone="page">
-                <Container className="flex flex-col gap-12">
-                    <Statement>{s.statement}</Statement>
-                    <SectionHeading title={s.index.title} description={s.index.description} />
-                    <SectorIndex sectors={s.index.sectors} label={labels.pages.sectorsLabel} />
+            <PageHero title={s.hero.title} subtitle={s.hero.subtitle} image={s.hero.image} breadcrumbs={s.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={s.hero.action} />
+            <Section tone="page" pattern="ribbon-inner" className="lg:pt-20 lg:pb-10">
+                <Container className="flex flex-col gap-22">
+                    {/* Figma 547:4690 gives the statement a 192 px block. */}
+                    <div className="lg:min-h-48">
+                        <Statement>{s.statement}</Statement>
+                    </div>
+                    <div className="flex flex-col gap-10">
+                        <SectionHeading title={s.index.title} description={s.index.description} split className="lg:items-center" descriptionClassName="lg:w-130" />
+                        <SectorIndex sectors={s.index.sectors} label={labels.pages.sectorsLabel} />
+                    </div>
                 </Container>
+                {s.marqueeRows.length > 0 && <LogoMarquee className="bg-transparent pt-20 pb-10" label={labels.home.clients} rows={s.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
             </Section>
+            {s.featured && <PhotoQuoteBand {...s.featured} />}
             {s.caseStories && s.caseStories.items.length > 0 && (
-                <Section tone="ice">
-                    <Container className="flex flex-col gap-12">
+                <Section tone="ice" className="lg:py-20">
+                    <Container className="flex flex-col gap-7">
                         <SectionHeading eyebrow={s.caseStories.eyebrow} title={s.caseStories.title} split action={s.caseStories.action} />
-                        <NewsGrid articles={s.caseStories.items} readMoreLabel={labels.home.readMore} locale={lang} />
+                        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+                            {s.caseStories.items.map((story) => (
+                                <li key={story.href}>
+                                    <CaseStoryCard story={story} />
+                                </li>
+                            ))}
+                        </ul>
                     </Container>
                 </Section>
             )}

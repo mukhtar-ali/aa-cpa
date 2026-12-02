@@ -11,7 +11,6 @@ export const tags = {
     article: (slug: string) => `article:${slug}`,
     jobs: 'jobs',
     job: (slug: string) => `job:${slug}`,
-    legal: (key: string) => `legal:${key}`,
     estimator: 'estimator',
 } as const;
 

@@ -2,16 +2,19 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { Button, Heading } from '@repo/design-system/primitives';
-import { CtaCards, FaqAccordion, MethodologyList, PerkTile, SectionHeading, Statement } from '@repo/design-system/sections';
+import { Button } from '@repo/design-system/primitives';
+import { textLangProps } from '@repo/design-system/lib';
+import { CtaCards, FaqAccordion, MethodologyList, PhotoQuoteBand, Statement } from '@repo/design-system/sections';
 import { ApiError, apiGet } from '@/src/lib/api/client';
+import { tryGetPage } from '@/src/lib/api/pages';
 import { tags } from '@/src/lib/api/endpoints';
 import { EstimatorBlock } from '@/src/components/EstimatorBlock';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
 import { buildMetadata } from '@/src/lib/seo/page-metadata';
 import { localizeHref } from '@/src/mappers/href';
 import { toPageSeo } from '@/src/mappers/seo';
-import { servicePath, toServiceDetailProps, type ServiceDetailApi } from '@/src/mappers/services';
+import { servicePath, toServiceCards, toServiceDetailProps, toServicesProps, type ServiceDetailApi, type ServicesPageApi } from '@/src/mappers/services';
+import { type WithEstimator } from '@/src/mappers/estimator';
 import { JsonLd } from '@/src/components/JsonLd';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildServiceJsonLd } from '@/src/lib/seo/json-ld';
 
@@ -47,6 +50,11 @@ export default async function ServicePage({ params }: Props) {
 
     const s = toServiceDetailProps(api, lang);
     const t = labels.services;
+    // The estimator, the testimonial and the shared cards come with the services listing; without it the page still renders.
+    const listing = await tryGetPage<ServicesPageApi & WithEstimator>(endpoint.pages.services, 'services', lang);
+    // The partner quote band is saved with the services page.
+    const quote = listing ? toServicesProps(listing, lang, labels.common.learnMore).quote : undefined;
+    const cta = toServiceCards(listing?.shared, t, s.contactHref, lang, { hasFaqs: s.faqs.length > 0 });
 
     const breadcrumbs = [
         { label: labels.home.home, href: localizeHref(lang, '/') },
@@ -62,45 +70,52 @@ export default async function ServicePage({ params }: Props) {
         image: api.image?.src,
         audience: api.audience,
     });
+    // Figma lists what the client receives and why us as two more rows of the methodology.
+    const rows = [
+        ...s.methodology,
+        ...(s.deliverables.length > 0 ? [{ title: t.deliverables, body: s.deliverables.map((d) => (d.body ? `${d.title}: ${d.body}` : d.title)).join(' · ') }] : []),
+        ...(s.whyUs ? [{ title: t.whyUs, body: s.whyUs }] : []),
+    ];
     const faqJsonLd = api.faqs && api.faqs.length > 0 ? buildFaqJsonLd({ lang, items: api.faqs }) : null;
 
     return (
         <>
             <JsonLd data={[breadcrumbJsonLd, serviceJsonLd, faqJsonLd].filter(Boolean) as Record<string, unknown>[]} />
-            {s.image && (
-                <PageHero
-                    title={s.title}
-                    subtitle={s.subtitle}
-                    image={s.image}
-                    breadcrumbs={[
-                        { label: labels.home.home, href: localizeHref(lang, '/') },
-                        { label: labels.home.servicesTabs, href: localizeHref(lang, '/services') },
-                    ]}
-                    breadcrumbsLabel={labels.home.breadcrumbs}
-                    action={{ label: t.requestQuote, href: s.contactHref }}
-                />
-            )}
-            <Section tone="page">
+            <PageHero
+                title={s.title}
+                subtitle={s.subtitle}
+                image={s.image}
+                breadcrumbs={breadcrumbs}
+                breadcrumbsLabel={labels.home.breadcrumbs}
+                action={{ label: t.requestQuote, href: s.quoteHref }}
+                textLang={s.textLang}
+            />
+            <Section tone="page" pattern="ribbon-inner" className="lg:py-20">
                 <Container className="flex flex-col gap-12">
-                    {s.statement && <Statement>{s.statement}</Statement>}
-                    {s.audience && <SectionHeading title={t.audience} description={s.audience} />}
-                    {s.whyUs && <SectionHeading title={t.whyUs} description={s.whyUs} />}
-                    {s.methodology.length > 0 && <MethodologyList title={t.methodology} rows={s.methodology} />}
-                    {s.deliverables.length > 0 && (
-                        <div className="flex flex-col gap-6">
-                            <Heading level={2}>{t.deliverables}</Heading>
-                            <ul className="grid gap-4 md:grid-cols-2">
-                                {s.deliverables.map((d) => (
-                                    <li key={d.title}>
-                                        <PerkTile perk={{ title: d.title, body: d.body ?? '' }} />
-                                    </li>
-                                ))}
-                            </ul>
+                    {s.textLang && <p className="rounded-cta bg-bg-surface-ice p-4 text-body-sm">{labels.common.translationFallback}</p>}
+                    {/* Arabic-only text on an English page is marked so screen readers and the layout switch direction. */}
+                    <div className="flex flex-col gap-12" {...textLangProps(s.textLang)}>
+                        {s.statement && <Statement>{s.statement}</Statement>}
+                        {/* Figma 448:41873: the question at the start of the line, the answer in the other half. */}
+                        {s.audience && (
+                            <div className="grid gap-4 lg:grid-cols-12 lg:gap-x-6">
+                                <h2 className="text-body-lg font-bold text-text-heading lg:col-span-4">{t.audience}</h2>
+                                <p className="text-h5 font-bold text-text-heading lg:col-span-6 lg:col-start-7">{s.audience}</p>
+                            </div>
+                        )}
+                    </div>
+                </Container>
+            </Section>
+            <Section tone="ice" rounded="both" className="lg:py-20">
+                <Container className="flex flex-col gap-20">
+                    {rows.length > 0 && (
+                        <div {...textLangProps(s.textLang)}>
+                            <MethodologyList title={t.methodology} rows={rows} />
                         </div>
                     )}
                     {s.sectors.length > 0 && (
-                        <div className="flex flex-col gap-4">
-                            <Heading level={2}>{t.sectors}</Heading>
+                        <div className="flex flex-col gap-4" {...textLangProps(s.textLang)}>
+                            <h2 className="text-h5 font-bold text-text-heading">{t.sectors}</h2>
                             <ul className="flex flex-wrap gap-3">
                                 {s.sectors.map((sector) => (
                                     <li key={sector.id}>
@@ -110,21 +125,19 @@ export default async function ServicePage({ params }: Props) {
                             </ul>
                         </div>
                     )}
+                    <CtaCards title={cta.title} cards={cta.cards} />
                 </Container>
             </Section>
-            <Section tone="ice">
-                <Container className="flex flex-col gap-12">
-                    {s.faqs.length > 0 && <FaqAccordion id="faq" title={t.faqHeading} items={s.faqs} />}
-                    <CtaCards
-                        title={t.notSure}
-                        cards={[
-                            { icon: 'help', title: t.faqTitle, body: t.faqBody, action: { label: t.faqCta, href: '#faq' } },
-                            { icon: 'message', title: t.expertTitle, body: t.expertBody, action: { label: t.expertCta, href: s.contactHref }, tone: 'dark' },
-                        ]}
-                    />
-                </Container>
-            </Section>
-            <EstimatorBlock lang={lang} serviceId={api.id} />
+            {s.faqs.length > 0 && (
+                <Section tone="page" className="lg:py-20">
+                    <Container>
+                        {/* Figma 463:3590: the first question sits straight under the heading. */}
+                        <FaqAccordion id="faq" title={cta.faqTitle} items={s.faqs} defaultOpenId={s.faqs[0]!.id} className="[&>div>div:first-child_button]:pt-0" />
+                    </Container>
+                </Section>
+            )}
+            {quote?.image && <PhotoQuoteBand title={quote.title} body={quote.body} action={quote.action} image={quote.image} />}
+            <EstimatorBlock lang={lang} serviceId={api.id} estimator={listing?.estimator} testimonial={listing?.testimonial} />
         </>
     );
 }

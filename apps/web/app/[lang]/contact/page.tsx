@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
+import { IconButton } from '@repo/design-system/primitives';
 import { ContactItem, FaqAccordion, OfficeCard, OfficeMap, SectionHeading } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getChrome } from '@/src/lib/api/site';
@@ -35,8 +36,9 @@ export default async function ContactPage({ params, searchParams }: Props) {
     if (!isLang(lang)) notFound();
     const labels = getLabels(lang);
     const [page, chrome] = await Promise.all([getPage<ContactPageApi>(endpoint.pages.contact, 'contact', lang), getChrome(lang)]);
-    const c = toContactProps(page, lang, labels.home.getDirections, chrome ? toChromeProps(chrome, lang).footer.contacts : []);
+    const c = toContactProps(page, lang, labels.home.directionsCta, chrome ? toChromeProps(chrome, lang).footer.contacts : []);
 
+    const socials = (chrome ? toChromeProps(chrome, lang).footer.socials : []).filter((s) => s.network !== 'whatsapp');
     const breadcrumbs = [
         { label: labels.home.home, href: localizeHref(lang, '/') },
         { label: c.hero.title, href: localizeHref(lang, '/contact') },
@@ -55,7 +57,8 @@ export default async function ContactPage({ params, searchParams }: Props) {
             telephone: phoneChannel?.value,
             openingHoursSpecification: hoursChannel?.value,
             isHeadquarters: o.isHeadquarters,
-            coordinates: o.coordinates,
+            latitude: o.latitude,
+            longitude: o.longitude,
         })),
     });
     const faqJsonLd = page.faq?.items && page.faq.items.length > 0 ? buildFaqJsonLd({ lang, items: page.faq.items }) : null;
@@ -63,19 +66,9 @@ export default async function ContactPage({ params, searchParams }: Props) {
     return (
         <>
             <JsonLd data={[breadcrumbJsonLd, orgJsonLd, faqJsonLd].filter(Boolean) as Record<string, unknown>[]} />
-            {c.hero.image && <PageHero title={c.hero.title} subtitle={c.hero.subtitle} image={c.hero.image} breadcrumbs={c.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={c.hero.action} />}
-            <Section tone="page" data-contact-location="contact">
-                <Container className="grid gap-12 lg:grid-cols-2">
-                    <div className="flex flex-col gap-8 lg:order-2">
-                        <SectionHeading eyebrow={c.intro.eyebrow} title={c.intro.title} description={c.intro.body} />
-                        <ul className="flex flex-col gap-6">
-                            {c.channels.map((channel) => (
-                                <li key={`${channel.type}-${channel.value}`}>
-                                    <ContactItem channel={channel} />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+            <PageHero title={c.hero.title} subtitle={c.hero.subtitle} image={c.hero.image} breadcrumbs={c.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={c.hero.action} />
+            <Section tone="page" data-contact-location="contact" className="lg:py-20">
+                <Container>
                     <ContactForm
                         lang={lang}
                         labels={labels.contactForm}
@@ -84,15 +77,39 @@ export default async function ContactPage({ params, searchParams }: Props) {
                         services={c.serviceOptions.map((o) => ({ value: o.id, label: o.title }))}
                         defaultService={c.serviceOptions.find((o) => o.slug === service)?.id}
                         successMessage={`${c.form.successTitle}. ${c.form.successBody}`}
+                        aside={
+                            <>
+                                <SectionHeading eyebrow={c.intro.eyebrow} title={c.intro.title} description={c.intro.body} descriptionClassName="lg:text-body-md" />
+                                <ul className="flex flex-col divide-y divide-border-subtle">
+                                    {c.channels.map((channel) => (
+                                        <li key={`${channel.type}-${channel.value}`} className="py-3 first:pt-0 last:pb-0">
+                                            <ContactItem channel={channel} />
+                                        </li>
+                                    ))}
+                                </ul>
+                                {socials.length > 0 && (
+                                    <div className="flex items-center gap-2">
+                                        <p className="min-w-13 text-body-sm font-bold text-text-muted">{labels.contactForm.followUs}</p>
+                                        <ul className="flex gap-2.5">
+                                            {socials.map((social) => (
+                                                <li key={social.network}>
+                                                    <IconButton label={social.label} icon={social.network} href={social.href} variant="outline" className="size-11" external />
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </>
+                        }
                     />
                 </Container>
             </Section>
             {c.offices.items.length > 0 && (
-                <Section tone="ice">
+                <Section tone="ice" rounded="both" className="lg:py-20">
                     <Container className="flex flex-col gap-10">
                         <SectionHeading eyebrow={c.offices.eyebrow || undefined} title={c.offices.title} />
                         {c.offices.mapImage && <OfficeMap offices={c.offices.items} map={c.offices.mapImage} label={c.offices.title} />}
-                        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <ul className="-mt-3 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {c.offices.items.map((office) => (
                                 <li key={office.city}>
                                     <OfficeCard office={office} />
@@ -103,10 +120,10 @@ export default async function ContactPage({ params, searchParams }: Props) {
                 </Section>
             )}
             {c.faq && c.faq.items.length > 0 && (
-                <Section tone="page">
+                <Section tone="page" className="lg:py-20">
                     <Container className="flex flex-col gap-10">
                         <SectionHeading eyebrow={c.faq.eyebrow} title={c.faq.title} />
-                        <FaqAccordion items={c.faq.items} />
+                        <FaqAccordion items={c.faq.items} defaultOpenId={c.faq.items[0]?.id} />
                     </Container>
                 </Section>
             )}

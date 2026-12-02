@@ -30,6 +30,15 @@ describe('locale negotiation (research R5)', () => {
 });
 
 describe('proxy', () => {
+    it('passes well-known addresses through and treats a dotted address under a language as a page', async () => {
+        const wellKnown = await proxy(req('/.well-known/change-password'));
+        expect(wellKnown.headers.get('location')).toBeNull();
+        const localized = await proxy(req('/en/old.php'));
+        expect(localized.headers.get('location')).toBeNull();
+        // The page that answers needs the nonce on the request for its scripts.
+        expect(localized.headers.get('x-middleware-request-x-nonce')).toBeTruthy();
+    });
+
     it('redirects / to the negotiated locale and remembers it', async () => {
         const res = await proxy(req('/', { 'accept-language': 'en-US,en;q=0.9' }));
         expect(res.status).toBe(307);
@@ -73,6 +82,30 @@ describe('proxy', () => {
         const res = await proxy(req('/Old-Services/audit/?utm=x'));
         expect(res.status).toBe(308);
         expect(res.headers.get('location')).toBe('http://localhost/ar/services/audit?utm=x');
+    });
+
+    it('redirects old addresses that end in an extension', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ '/old-services.html': { to: '/en/services', type: 'permanent' } }))));
+        const res = await proxy(req('/Old-Services.html'));
+        expect(res.status).toBe(308);
+        expect(res.headers.get('location')).toBe('http://localhost/en/services');
+    });
+
+    it('leaves other files alone: no language prefix, also during maintenance', async () => {
+        for (const path of ['/robots.txt', '/sitemap.xml', '/unknown.php']) {
+            const res = await proxy(req(path));
+            expect(res.headers.get('location')).toBeNull();
+            expect(res.status).toBe(200);
+        }
+        process.env.MAINTENANCE_MODE = 'true';
+        expect((await proxy(req('/robots.txt'))).status).toBe(200);
+    });
+
+    it('runs for dotted paths but not for the site\'s own assets', async () => {
+        const { config } = await import('./proxy');
+        const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
+        for (const path of ['/old.html', '/index.php', '/ar/about', '/robots.txt']) expect(matches(path), path).toBe(true);
+        for (const path of ['/_next/static/a.js', '/images/clients/client-1.svg', '/uploads/placeholder.webp', '/api/health', '/favicon.ico']) expect(matches(path), path).toBe(false);
     });
 
     it('uses 307 for temporary redirects and passes absolute targets through', async () => {

@@ -1,5 +1,6 @@
+import { getLabels } from '@/src/lib/i18n/dictionaries';
 import { describe, expect, it } from 'vitest';
-import { listHref, parsePage, toArticlesProps, toArticleDetailProps, withHeadingIds } from './articles';
+import { listHref, parsePage, toArticlesProps, toArticleDetailProps, withHeadingIds, readingTime } from './articles';
 
 const item = { id: '1', slug: 'a', title: 'A', category: 'c', date: '2026-01-01', href: '/articles/a', image: { src: '/a.jpg', alt: 'a' } };
 
@@ -34,5 +35,17 @@ describe('article detail', () => {
         expect(d.related[0].href).toBe('/ar/articles/a');
         expect(d.bodyHtml).toContain('id="one"');
         expect(d.isCaseStory).toBe(true);
+    });
+});
+
+describe('readingTime', () => {
+    it('uses the Arabic noun form each number calls for', () => {
+        const ar = getLabels('ar').articles;
+        expect([1, 2, 6, 11].map((n) => readingTime(n, ar, 'ar'))).toEqual(['دقيقة قراءة واحدة', 'دقيقتا قراءة', '6 دقائق قراءة', '11 دقيقة قراءة']);
+    });
+
+    it('keeps English simple', () => {
+        const en = getLabels('en').articles;
+        expect([1, 6].map((n) => readingTime(n, en, 'en'))).toEqual(['1 min read', '6 min read']);
     });
 });

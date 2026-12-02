@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Container, Section } from '@repo/design-system/layout';
-import { Heading, Text } from '@repo/design-system/primitives';
+import { Container, PageHero, Section } from '@repo/design-system/layout';
 import { LegalDocument } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
@@ -26,7 +25,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang, legal } = await params;
     if (!isLang(lang) || !isLegalKey(legal)) return {};
-    const page = await tryGetPage<LegalPageApi>(path(legal), `legal:${legal}`, lang);
+    const page = await tryGetPage<LegalPageApi>(path(legal), `legal-${legal}`, lang);
     return buildMetadata({ lang, path: `/${legal}`, seo: toPageSeo(page?.seo), fallbackTitle: getLabels(lang).meta[legal] });
 }
 
@@ -35,7 +34,7 @@ export default async function LegalPage({ params }: Props) {
     const { lang, legal } = await params;
     if (!isLang(lang) || !isLegalKey(legal)) notFound();
     const labels = getLabels(lang);
-    const l = toLegalProps(await getPage<LegalPageApi>(path(legal), `legal:${legal}`, lang), lang);
+    const l = toLegalProps(await getPage<LegalPageApi>(path(legal), `legal-${legal}`, lang), lang);
     const p = labels.pages;
 
     const breadcrumbs = [
@@ -47,18 +46,13 @@ export default async function LegalPage({ params }: Props) {
     return (
         <>
             <JsonLd data={breadcrumbJsonLd} />
-            <Section tone="hero">
-                <Container className="flex flex-col gap-4 pt-24">
-                    <Heading level={1} tone="inverse">{l.title}</Heading>
-                    {l.subtitle && <Text tone="inverse">{l.subtitle}</Text>}
-                </Container>
-            </Section>
-            <Section tone="ice">
+            <PageHero title={l.title} subtitle={l.subtitle} image={l.image} />
+            <Section tone="page" className="lg:py-20">
                 <Container>
                     <LegalDocument
                         document={l.document}
                         locale={lang}
-                        labels={{ tocTitle: p.tocTitle, tocLabel: p.tocLabel, updated: p.updated, summary: p.summary, helpTitle: l.questionCard?.title ?? p.helpTitle, helpBody: l.questionCard?.body ?? p.helpBody, download: p.download }}
+                        labels={{ tocTitle: p.tocTitle, tocLabel: p.tocLabel, updated: p.updated, effective: p.effective, summary: p.summary, helpTitle: l.questionCard?.title ?? p.helpTitle, helpBody: l.questionCard?.body ?? p.helpBody, download: p.download, helpAction: l.questionCard?.action }}
                     />
                 </Container>
             </Section>

@@ -3,6 +3,7 @@ import type { ActionRef } from '@repo/design-system/types';
 import type { Lang } from '@/src/lib/i18n/dictionaries';
 import { toActionRef } from './actions';
 import { localizeHref } from './href';
+import { arabicFallback } from './text-lang';
 import { toImageRef } from './image';
 
 /** The fields of `/api/pages/home` the page reads (shape: `HomePageWebSchema` plus `clients`, `testimonial`). Loose on purpose: CMS-owned. */
@@ -31,7 +32,9 @@ function services(src: HomeApi['services'], lang: Lang): { items: ServiceSummary
         image: toImageRef(s.image, { decorative: false }),
         href: s.href ? localizeHref(lang, String(s.href)) : undefined,
         ctaLabel: s.ctaLabel as string | undefined,
+        detailsHref: s.detailsHref ? localizeHref(lang, String(s.detailsHref)) : undefined,
         highlight: s.highlight as ServiceSummary['highlight'],
+        ...arabicFallback(s, lang),
     }));
     return { items, head: Array.isArray(src) ? null : src };
 }
@@ -48,6 +51,7 @@ export function toHomeProps(api: HomeApi, lang: Lang) {
         image: toImageRef(n.image) as ImageRef,
         href: localizeHref(lang, String(n.href)),
         excerpt: n.excerpt,
+        ...arabicFallback(n, lang),
     }));
     const steps: ProcessStep[] = api.process.steps.map((s, i) => ({ index: s.index ?? i + 1, title: s.title, body: s.body }));
     const heroImage = toImageRef(api.hero.image);

@@ -8,7 +8,8 @@ export type Lang = 'ar' | 'en';
 
 export type AnalyticsEvent =
     | { name: 'lead_submitted'; properties: { source: 'contact'; service_id?: string; lang: Lang } }
-    | { name: 'quote_requested'; properties: { service_id?: string; range_band: string; lang: Lang } }
+    /** `range_band` only for requests that followed an estimate (the popup has none). */
+    | { name: 'quote_requested'; properties: { service_id?: string; range_band?: string; lang: Lang } }
     | { name: 'estimate_completed'; properties: { service_id?: string; lang: Lang } }
     | { name: 'job_applied'; properties: { department: string; lang: Lang } }
     | {
