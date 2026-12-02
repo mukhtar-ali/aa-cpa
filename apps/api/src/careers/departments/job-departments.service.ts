@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { JobDepartmentForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
 @Injectable()
 export class JobDepartmentsService {
@@ -37,11 +38,8 @@ export class JobDepartmentsService {
             throw new BadRequestException('Department name must be a multi-language object.');
         }
 
-        const existing = await this.prisma.jobDepartment.findUnique({
-            where: { slug: data.slug },
-        });
-        if (existing && !existing.isDeleted) {
-            throw new BadRequestException(`Department slug "${data.slug}" already exists.`);
+        if (await releaseNameFromDeleted(this.prisma.jobDepartment as never, 'slug', data.slug, 120)) {
+            throw duplicateNameConflict('slug', `Department slug "${data.slug}" already exists.`);
         }
 
         return this.prisma.jobDepartment.create({
@@ -62,11 +60,8 @@ export class JobDepartmentsService {
         }
 
         if (data.slug && data.slug !== existing.slug) {
-            const conflict = await this.prisma.jobDepartment.findUnique({
-                where: { slug: data.slug },
-            });
-            if (conflict && conflict.id !== id && !conflict.isDeleted) {
-                throw new BadRequestException(`Department slug "${data.slug}" already exists.`);
+            if (await releaseNameFromDeleted(this.prisma.jobDepartment as never, 'slug', data.slug, 120)) {
+                throw duplicateNameConflict('slug', `Department slug "${data.slug}" already exists.`);
             }
         }
 

@@ -169,10 +169,10 @@ describe('Service Actions', () => {
 
     describe('UpdateServiceService', () => {
         it('writes to Redirect table when slug changes', async () => {
-            mockPrisma.service.findUnique.mockResolvedValue({
-                id: 's-1',
-                slug: 'old-slug',
-            });
+            // By id: the service being edited. By slug: nobody holds the new address yet.
+            mockPrisma.service.findUnique.mockImplementation(({ where }: any) =>
+                Promise.resolve(where.slug ? null : { id: 's-1', slug: 'old-slug' }),
+            );
             mockPrisma.service.update.mockResolvedValue({
                 id: 's-1',
                 slug: 'new-slug',

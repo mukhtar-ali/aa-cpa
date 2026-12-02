@@ -5,7 +5,7 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import { JobApplicationSchema } from '@repo/shared';
+import { canMoveApplicationStatus, JobApplicationSchema } from '@repo/shared';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ResourceService, decodeUploadFilename } from '@/resource/resource.service';
@@ -17,16 +17,6 @@ import { failedHumanCheck, minFillMs, passesHumanCheck, readSpamSettings } from 
 
 /** How long a CV link stays valid once an admin opened it (the open itself is audited). */
 export const RESUME_LINK_TTL_SECONDS = 5 * 60;
-
-const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
-    pending: ['reviewed', 'rejected'],
-    reviewed: ['shortlisted', 'rejected'],
-    shortlisted: ['interview', 'rejected'],
-    interview: ['offer', 'rejected'],
-    offer: ['hired', 'rejected'],
-    hired: ['rejected'],
-    rejected: [],
-};
 
 @Injectable()
 export class CreateJobApplicationService {
@@ -229,6 +219,7 @@ export class CreateJobApplicationService {
                     to: created.email,
                     language: lang,
                     payload: {
+                        applicationId: created.id,
                         subject:
                             lang === 'en'
                                 ? `Application received for ${jobTitle} — Abdulrahman Al-Shabibshiri Professional Consulting`
@@ -287,8 +278,7 @@ export class CreateJobApplicationService {
         }
 
         if (input.status && input.status !== app.status) {
-            const allowed = VALID_STATUS_TRANSITIONS[app.status] || [];
-            if (!allowed.includes(input.status)) {
+            if (!canMoveApplicationStatus(app.status, input.status)) {
                 throw new BadRequestException(
                     `Invalid status transition from '${app.status}' to '${input.status}'`,
                 );

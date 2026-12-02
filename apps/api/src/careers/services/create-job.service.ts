@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createUniqueSlug, getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, firstFreeSlug, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { JobMapper } from '../helpers/job.mapper';
 import { requestedDate } from '@/common/publish-date';
@@ -16,7 +17,11 @@ export class CreateJobService {
         }
 
         const englishTitle = getLangValue(data.title, LanguageEnum.En);
-        const slug = await this.generateUniqueSlug(data.slug || englishTitle || arTitle);
+        // ADM-19: a slug typed by the admin that is already used is refused on the field (it used to be saved as
+        // slug_1, which job validation then rejected). A generated one gets -2, -3 … Names of deleted items are reused.
+        const slug = data.slug
+            ? await this.claimSlug(data.slug)
+            : await firstFreeSlug(this.prisma.job as never, createUniqueSlug(englishTitle || arTitle) || 'job', 300);
 
         // Ensure department
         let departmentId = (data as any).departmentId;
@@ -82,13 +87,9 @@ export class CreateJobService {
         return JobMapper.toAdmin(job);
     }
 
-    private async generateUniqueSlug(text: string): Promise<string> {
-        let slug = createUniqueSlug(text);
-        let exists = await this.prisma.job.findUnique({ where: { slug } });
-        let counter = 1;
-        while (exists) {
-            slug = `${slug}_${counter++}`;
-            exists = await this.prisma.job.findUnique({ where: { slug } });
+    private async claimSlug(slug: string): Promise<string> {
+        if (await releaseNameFromDeleted(this.prisma.job as never, 'slug', slug, 300)) {
+            throw duplicateNameConflict('slug', `The address "${slug}" is already used by another job`);
         }
         return slug;
     }

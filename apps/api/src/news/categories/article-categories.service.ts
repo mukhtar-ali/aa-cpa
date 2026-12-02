@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ArticleCategoryForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
 @Injectable()
 export class ArticleCategoriesService {
@@ -28,11 +29,8 @@ export class ArticleCategoriesService {
             throw new BadRequestException('Category name must be a multi-language object.');
         }
 
-        const existing = await this.prisma.articleCategory.findUnique({
-            where: { slug: data.slug },
-        });
-        if (existing && !existing.isDeleted) {
-            throw new BadRequestException(`Category slug "${data.slug}" already exists.`);
+        if (await releaseNameFromDeleted(this.prisma.articleCategory as never, 'slug', data.slug, 120)) {
+            throw duplicateNameConflict('slug', `Category slug "${data.slug}" already exists.`);
         }
 
         return this.prisma.articleCategory.create({
@@ -54,11 +52,8 @@ export class ArticleCategoriesService {
         }
 
         if (data.slug && data.slug !== existing.slug) {
-            const conflict = await this.prisma.articleCategory.findUnique({
-                where: { slug: data.slug },
-            });
-            if (conflict && conflict.id !== id && !conflict.isDeleted) {
-                throw new BadRequestException(`Category slug "${data.slug}" already exists.`);
+            if (await releaseNameFromDeleted(this.prisma.articleCategory as never, 'slug', data.slug, 120)) {
+                throw duplicateNameConflict('slug', `Category slug "${data.slug}" already exists.`);
             }
         }
 

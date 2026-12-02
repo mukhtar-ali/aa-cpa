@@ -27,6 +27,7 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
                         id: 'app-1',
                         email: 'subject@example.com',
                         resumeKey: 'http://localhost:3011/private-files/resumes/cv-1.pdf',
+                        createdAt: new Date('2025-01-01T10:00:00Z'),
                     },
                 ]),
                 deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -37,6 +38,13 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
                     { id: 'c-2', email: 'subject@example.com', subjectId: 'app-1' },
                 ]),
                 deleteMany: jest.fn().mockResolvedValue({ count: 2 }),
+            },
+            emailOutbox: {
+                deleteMany: jest.fn().mockResolvedValue({ count: 3 }),
+                findMany: jest.fn().mockResolvedValue([
+                    { id: 'legacy-ack', payload: { fullName: 'Subject' } },
+                    { id: 'ack-with-id', payload: { applicationId: 'app-9' } },
+                ]),
             },
             erasureLog: {
                 create: jest.fn().mockImplementation(({ data }: any) =>
@@ -82,11 +90,23 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
                     leadsCount: 1,
                     applicationsCount: 1,
                     consentRecordsCount: 2,
+                    emailsCount: 3,
                     resumesDeletedCount: 1,
                 },
             }),
         });
         expect(JSON.stringify(res.erasureLog)).not.toContain('subject@example.com');
+        // ADM-03: the staff and acknowledgement emails about this person go too.
+        expect(prisma.emailOutbox.deleteMany).toHaveBeenCalledWith({
+            where: {
+                OR: [
+                    { to: 'subject@example.com' },
+                    { payload: { path: '$.email', equals: 'subject@example.com' } },
+                    { payload: { path: '$.leadId', equals: 'lead-1' } },
+                    { payload: { path: '$.applicationId', equals: 'app-1' } },
+                ],
+            },
+        });
     });
 
     it('stops without erasing any record when a CV file cannot be deleted', async () => {
@@ -103,6 +123,17 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
         resourceService.deleteStoredFile.mockRejectedValueOnce(new Error('storage down'));
         expect(await service.purgeExpiredApplications()).toBe(0);
         expect(prisma.jobApplication.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('retention also deletes acknowledgements queued without an application id, matched by address and time', async () => {
+        prisma.jobApplication.findMany.mockResolvedValueOnce([
+            { id: 'app-1', email: 'subject@example.com', createdAt: new Date('2025-01-01T10:00:00Z'), resumeKey: 'k' },
+        ]);
+        await service.purgeExpiredApplications();
+        const query = prisma.emailOutbox.findMany.mock.calls[0][0];
+        expect(query.where.template).toBe('application-ack');
+        expect(query.where.OR[0].to).toBe('subject@example.com');
+        expect(prisma.emailOutbox.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['legacy-ack'] } } });
     });
 
     it('rejects erasure when confirm is not true', async () => {

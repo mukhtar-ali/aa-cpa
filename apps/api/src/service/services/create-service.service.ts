@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { ServiceFormModel, ServiceFormSchema } from '@repo/shared';
 import { ServiceMapper } from '../service.mapper';
 
@@ -18,11 +19,9 @@ export class CreateServiceService {
 
         const data = parsed.data;
 
-        const existing = await this.prisma.service.findUnique({
-            where: { slug: data.slug },
-        });
-        if (existing) {
-            throw new BadRequestException(`Slug already in use: ${data.slug}`);
+        // ADM-18: a deleted service's address can be used again.
+        if (await releaseNameFromDeleted(this.prisma.service as never, 'slug', data.slug, 120)) {
+            throw duplicateNameConflict('slug', `Slug already in use: ${data.slug}`);
         }
 
         const maxOrder = await this.prisma.service.findFirst({

@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ResourceService } from '@/resource/resource.service';
+import { legacyApplicationAckIds, outboxWhereForPerson } from '@/privacy/personal-data-outbox';
 
 @Injectable()
 export class DeleteJobApplicationService {
@@ -11,7 +12,11 @@ export class DeleteJobApplicationService {
         private resources: ResourceService,
     ) {}
 
-    /** Deletes the CV file first; if that fails the record is kept so the CV is never orphaned without a trace. */
+    /**
+     * Deletes an application with everything that holds the applicant's data (ADM-03): the CV file first (if that fails
+     * the record is kept, so the CV is never orphaned), then in one transaction the record, its consent record and the
+     * staff and acknowledgement emails about it.
+     */
     async execute(id: string) {
         const application = await this.prisma.jobApplication.findUnique({ where: { id } });
         if (!application) throw new NotFoundException('Job application not found');
@@ -23,6 +28,13 @@ export class DeleteJobApplicationService {
                 throw new InternalServerErrorException('The CV file could not be deleted, so the application was kept. Try again.');
             }
         }
-        await this.prisma.jobApplication.delete({ where: { id } });
+        const outboxWhere = outboxWhereForPerson({ applicationIds: [id] });
+        await this.prisma.$transaction(async (tx) => {
+            await tx.consentRecord.deleteMany({ where: { subjectType: 'application', subjectId: id } });
+            if (outboxWhere) await tx.emailOutbox.deleteMany({ where: outboxWhere });
+            const legacyAckIds = await legacyApplicationAckIds(tx.emailOutbox, [application]);
+            if (legacyAckIds.length > 0) await tx.emailOutbox.deleteMany({ where: { id: { in: legacyAckIds } } });
+            await tx.jobApplication.delete({ where: { id } });
+        });
     }
 }

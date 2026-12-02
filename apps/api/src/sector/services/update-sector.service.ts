@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { SectorForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { SectorMapper } from '../sector.mapper';
 
 @Injectable()
@@ -24,11 +25,8 @@ export class UpdateSectorService {
         return this.prisma.$transaction(async (tx) => {
             // Slug change detection -> record redirect
             if (data.slug && data.slug !== existing.slug) {
-                const slugConflict = await tx.sector.findUnique({
-                    where: { slug: data.slug },
-                });
-                if (slugConflict && slugConflict.id !== id && !slugConflict.isDeleted) {
-                    throw new BadRequestException(`Sector slug "${data.slug}" is already taken.`);
+                if (await releaseNameFromDeleted(tx.sector as never, 'slug', data.slug, 120)) {
+                    throw duplicateNameConflict('slug', `Sector slug "${data.slug}" is already taken.`);
                 }
 
                 const fromPath = `/sectors/${existing.slug}`;

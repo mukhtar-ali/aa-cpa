@@ -8,6 +8,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ResourceService } from '@/resource/resource.service';
 import { ConsentService } from './consent.service';
+import { legacyApplicationAckIds, outboxWhereForPerson } from './personal-data-outbox';
 
 @Injectable()
 export class PrivacyService {
@@ -83,10 +84,19 @@ export class PrivacyService {
 
         const emailHash = this.consentService.hashEmail(email);
 
+        const leads = await this.prisma.contact.findMany({ where: { email }, select: { id: true } });
+        const outboxWhere = outboxWhereForPerson({
+            email,
+            leadIds: leads.map((l: { id: string }) => l.id),
+            applicationIds: applications.map((a: { id: string }) => a.id),
+        });
+
         const erasureLog = await this.prisma.$transaction(async (tx: any) => {
             const deletedLeads = await tx.contact.deleteMany({ where: { email } });
             const deletedApps = await tx.jobApplication.deleteMany({ where: { email } });
             const deletedConsents = await tx.consentRecord.deleteMany({ where: { email } });
+            // Queued and sent emails keep name, email, mobile and the message or motivation (ADM-03).
+            const deletedEmails = outboxWhere ? await tx.emailOutbox.deleteMany({ where: outboxWhere }) : { count: 0 };
 
             return tx.erasureLog.create({
                 data: {
@@ -96,6 +106,7 @@ export class PrivacyService {
                         leadsCount: deletedLeads.count ?? 0,
                         applicationsCount: deletedApps.count ?? 0,
                         consentRecordsCount: deletedConsents.count ?? 0,
+                        emailsCount: deletedEmails.count ?? 0,
                         resumesDeletedCount,
                     },
                 },
@@ -162,6 +173,12 @@ export class PrivacyService {
             await tx.jobApplication.deleteMany({
                 where: { id: { in: appIds } },
             });
+            const outboxWhere = outboxWhereForPerson({ applicationIds: appIds });
+            if (outboxWhere) await tx.emailOutbox.deleteMany({ where: outboxWhere });
+            // Older acknowledgements carry no application id: matched by recipient and creation time instead.
+            const purged = expiredApps.filter((app: { id: string }) => appIds.includes(app.id));
+            const legacyAckIds = await legacyApplicationAckIds(tx.emailOutbox, purged);
+            if (legacyAckIds.length > 0) await tx.emailOutbox.deleteMany({ where: { id: { in: legacyAckIds } } });
             await tx.erasureLog.create({
                 data: {
                     emailHash: this.consentService.hashEmail(`retention-batch-${cutoff.toISOString()}`),

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { ServiceFormModel, ServiceFormSchema } from '@repo/shared';
 import { ServiceMapper } from '../service.mapper';
 
@@ -27,6 +28,10 @@ export class UpdateServiceService {
 
         // If slug changed, write redirect
         if (current.slug !== data.slug) {
+            // ADM-18/19: a live service keeps its address; a deleted one gives it up.
+            if (await releaseNameFromDeleted(this.prisma.service as never, 'slug', data.slug, 120)) {
+                throw duplicateNameConflict('slug', `Slug already in use: ${data.slug}`);
+            }
             const fromPath = `/services/${current.slug}`;
             const toPath = `/services/${data.slug}`;
 

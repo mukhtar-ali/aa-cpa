@@ -171,6 +171,7 @@ export class LeadsService {
                     to: created.email,
                     language: lang,
                     payload: {
+                        leadId: created.id,
                         subject:
                             lang === 'en'
                                 ? 'We received your inquiry — Abdulrahman Al-Shabibshiri Professional Consulting'
@@ -262,6 +263,7 @@ export class LeadsService {
                     to: created.email,
                     language: lang,
                     payload: {
+                        leadId: created.id,
                         subject:
                             lang === 'en'
                                 ? 'Your fee estimate & quote request — Abdulrahman Al-Shabibshiri Professional Consulting'
@@ -362,6 +364,7 @@ export class LeadsService {
                     to: created.email,
                     language: lang,
                     payload: {
+                        leadId: created.id,
                         subject:
                             lang === 'en'
                                 ? 'We received your quote request — Abdulrahman Al-Shabibshiri Professional Consulting'

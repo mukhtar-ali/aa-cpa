@@ -10,6 +10,7 @@ import { customEnv } from '@/config/custom-env';
 import { EmailService } from '@/email/email.service';
 import { PrismaService } from '@/prisma/prisma.service';
 import { buildPaginationResult } from '@/common/pagination/pagination.util';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
 @Injectable()
 export class UsersService {
@@ -21,8 +22,10 @@ export class UsersService {
     ) {}
 
     async addUserToAdminPortal(data: AddUserToAdminPortalModel) {
-        const existingUser = await this.findByEmail(data.email, false);
-        if (existingUser) throw new BadRequestException('User with this email already exists');
+        // ADM-18: a deleted user's email can be used for a new account (the deleted record keeps a renamed address).
+        if (await releaseNameFromDeleted(this.prisma.user as never, 'email', data.email, 100)) {
+            throw duplicateNameConflict('email', 'A user with this email already exists');
+        }
 
         const createdPassword = createRandomPassword();
         let username = createUsername(data.fullName);

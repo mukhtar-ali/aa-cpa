@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { publishDateAfterEdit } from '@/common/publish-date';
 import { JobMapper } from '../helpers/job.mapper';
@@ -23,9 +24,8 @@ export class UpdateJobService {
 
         // Slug redirect if changed
         if (data.slug && data.slug !== existing.slug) {
-            const conflict = await this.prisma.job.findUnique({ where: { slug: data.slug } });
-            if (conflict && conflict.id !== jobId && !conflict.isDeleted) {
-                throw new BadRequestException(`Slug "${data.slug}" already exists.`);
+            if (await releaseNameFromDeleted(this.prisma.job as never, 'slug', data.slug, 300)) {
+                throw duplicateNameConflict('slug', `Slug "${data.slug}" already exists.`);
             }
 
             if (existing.slug) {

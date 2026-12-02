@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createUniqueSlug, getLangValue, LanguageEnum, NewsFormModel } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, firstFreeSlug, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { NewsMapper } from '../helpers/news.mapper';
 import { requestedDate } from '@/common/publish-date';
@@ -17,7 +18,11 @@ export class CreateNewsService {
         }
 
         const englishTitle = getLangValue(data.title, LanguageEnum.En);
-        const slug = await this.generateUniqueSlug(data.slug || englishTitle || arTitle);
+        // ADM-19: a slug typed by the admin that is already used is refused on the field (it used to be saved as
+        // slug_1, which job validation then rejected). A generated one gets -2, -3 … Names of deleted items are reused.
+        const slug = data.slug
+            ? await this.claimSlug(data.slug)
+            : await firstFreeSlug(this.prisma.news as never, createUniqueSlug(englishTitle || arTitle) || 'article', 300);
 
         // Ensure category
         let categoryId = data.categoryId;
@@ -105,13 +110,9 @@ export class CreateNewsService {
         return NewsMapper.toAdmin(news);
     }
 
-    private async generateUniqueSlug(text: string): Promise<string> {
-        let slug = createUniqueSlug(text);
-        let exists = await this.prisma.news.findUnique({ where: { slug } });
-        let counter = 1;
-        while (exists) {
-            slug = `${slug}_${counter++}`;
-            exists = await this.prisma.news.findUnique({ where: { slug } });
+    private async claimSlug(slug: string): Promise<string> {
+        if (await releaseNameFromDeleted(this.prisma.news as never, 'slug', slug, 300)) {
+            throw duplicateNameConflict('slug', `The address "${slug}" is already used by another article`);
         }
         return slug;
     }

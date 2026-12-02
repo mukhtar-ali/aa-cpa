@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { getLangValue, LanguageEnum, NewsFormModel } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { publishDateAfterEdit } from '@/common/publish-date';
 import { NewsMapper } from '../helpers/news.mapper';
@@ -38,9 +39,8 @@ export class UpdateNewsService {
         const news = await this.prisma.$transaction(async (tx) => {
             // Check slug redirect
             if (data.slug && data.slug !== existing.slug) {
-                const slugConflict = await tx.news.findUnique({ where: { slug: data.slug } });
-                if (slugConflict && slugConflict.id !== newsId && !slugConflict.isDeleted) {
-                    throw new BadRequestException(`Slug "${data.slug}" already exists.`);
+                if (await releaseNameFromDeleted(tx.news as never, 'slug', data.slug, 300)) {
+                    throw duplicateNameConflict('slug', `Slug "${data.slug}" already exists.`);
                 }
 
                 if (existing.slug) {
