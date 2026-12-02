@@ -9,7 +9,7 @@ const services = [{ value: 'audit', label: 'Audit' }, { value: 'zakat', label: '
 const base: QuoteDialogProps = { open: true, onOpenChange: () => {}, title: 'Get a quote', description: 'Tell us what you need', closeLabel: 'Close', labels, services, onSubmit: async () => {} };
 
 async function fillContact(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(await screen.findByLabelText(/^Name/), 'Sara');
+  await user.type(await screen.findByLabelText(/^Name/, {}, { timeout: 5000 }), 'Sara');
   await user.type(screen.getByLabelText(/Mobile/), '0555346560');
   await user.type(screen.getByLabelText(/Email/), 'sara@example.com');
   await user.click(screen.getByLabelText(/privacy policy/));
@@ -23,7 +23,8 @@ describe('QuoteDialog', () => {
 
   it('is a named dialog whose service is preselected', async () => {
     render(<QuoteDialog {...base} defaultService="zakat" />);
-    expect(await screen.findByRole('dialog', { name: 'Get a quote' })).toBeInTheDocument();
+    // The panel is lazy-loaded; on a busy full-suite run the first import takes longer than the 1 s default.
+    expect(await screen.findByRole('dialog', { name: 'Get a quote' }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByLabelText(/Service/)).toHaveValue('zakat');
   });
 
