@@ -34,8 +34,10 @@ export function formatEmailRange(range: { min: number; max: number; currency: st
 
 export function normalizeSaudiMobile(mobile: string): string {
     const cleaned = normalizeMobile(mobile.trim());
-    if (/^05\d{8}$/.test(cleaned)) {
-        return `+966${cleaned.slice(1)}`;
+    // Every accepted Saudi form (05…, 5…, 9665…, 009665…, +9665…) is stored as +9665XXXXXXXX.
+    const saudi = /^(?:\+966|00966|966|0)?(5\d{8})$/.exec(cleaned);
+    if (saudi) {
+        return `+966${saudi[1]}`;
     }
     return cleaned;
 }

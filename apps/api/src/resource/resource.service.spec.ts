@@ -304,6 +304,18 @@ describe('ResourceService with local disk storage', () => {
         expect(link).toContain('sig=');
     });
 
+    it('deleteStoredFile removes a CV by the URL the database stores (PDPL erasure)', async () => {
+        const url = await service.uploadFile(pdf('السيرة.pdf'), { visibility: 'private' });
+        const path = join(dir, ...(service.keyFromStoredUrl(url) as string).split('/'));
+        await expect(fs.access(path)).resolves.toBeUndefined();
+        await service.deleteStoredFile(url);
+        await expect(fs.access(path)).rejects.toThrow();
+    });
+
+    it('deleteStoredFile refuses a value that is not one of our files instead of reporting success', async () => {
+        await expect(service.deleteStoredFile('https://elsewhere.example.com/cv.pdf')).rejects.toThrow();
+    });
+
     it('images are still compressed to webp on local disk', async () => {
         const sharp = (await import('sharp')).default;
         const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#c2410c' } }).png().toBuffer();

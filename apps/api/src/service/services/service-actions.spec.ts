@@ -107,6 +107,18 @@ describe('Service Actions', () => {
         });
     });
 
+    describe('what a public service page lists', () => {
+        it('asks only for published sectors, and for questions in the order the editor set', async () => {
+            mockPrisma.service.findFirst.mockResolvedValue({ id: 's-1', slug: 'external-audit', translations: [], sectors: [], faqs: [] });
+
+            await new GetServiceBySlugService(mockPrisma).getBySlugWeb('external-audit', 'ar');
+
+            const { include } = mockPrisma.service.findFirst.mock.calls.at(-1)[0];
+            expect(include.sectors.where).toEqual({ sector: expect.objectContaining({ isPublished: true, isDeleted: false }) });
+            expect(include.faqs.orderBy).toEqual({ order: 'asc' });
+        });
+    });
+
     describe('PublishServiceService', () => {
         it('rejects publishing when Arabic title or summary is missing', async () => {
             mockPrisma.service.findUnique.mockResolvedValue({

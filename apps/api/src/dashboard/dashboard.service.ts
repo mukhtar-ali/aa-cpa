@@ -1,12 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { LeadStatsModel, LeadStatsQueryModel } from '@repo/shared';
+import { LeadStatsModel, LeadStatsQueryModel, PermissionEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 
 @Injectable()
 export class DashboardService {
     constructor(private prisma: PrismaService) {}
 
-    async getStats() {
+    /**
+     * Dashboard numbers, blanked per area the user may not view (QA round 2: a user with no permissions saw enquiry
+     * names and site totals). The shape never changes, so the admin needs no special cases.
+     */
+    async getStats(permissions: readonly string[] = []) {
+        const stats = await this.collectStats();
+        return redactStats(stats, new Set(permissions));
+    }
+
+    private async collectStats() {
         const today = new Date().toISOString().slice(0, 10);
         const sevenDaysAgo = new Date(Date.now() - 7 * 86400000);
 
@@ -335,4 +344,39 @@ export class DashboardService {
             estimatorCompletions,
         };
     }
+}
+
+type DashboardStats = Awaited<ReturnType<DashboardService['collectStats']>>;
+
+/** Exported for tests. Zeroes or empties every part of the stats the permission set does not cover. */
+export function redactStats(stats: DashboardStats, can: Set<string>): DashboardStats {
+    const has = (p: PermissionEnum) => can.has(p);
+    const zero = { total: 0, published: 0, draft: 0 };
+    const leads = has(PermissionEnum.AdminPortalLeadsView);
+    const apps = has(PermissionEnum.AdminPortalApplicationsView);
+    const news = has(PermissionEnum.AdminPortalNewsView);
+    const jobs = has(PermissionEnum.AdminPortalCareersView);
+    const monitoring = has(PermissionEnum.MonitoringView);
+    return {
+        users: has(PermissionEnum.AdminPortalUsersView) ? stats.users : { total: 0 },
+        services: has(PermissionEnum.AdminPortalServicesView) ? stats.services : zero,
+        sectors: has(PermissionEnum.AdminPortalSectorsView) ? stats.sectors : zero,
+        news: news ? stats.news : zero,
+        jobs: {
+            ...(jobs ? stats.jobs : { ...zero, pendingApplications: 0 }),
+            pendingApplications: apps ? stats.jobs.pendingApplications : 0,
+        },
+        leads: leads ? stats.leads : { total: 0, new7d: 0 },
+        applications: apps ? stats.applications : { total: 0, new7d: 0 },
+        outbox: monitoring ? stats.outbox : { failed: 0 },
+        contact: leads ? stats.contact : { new: 0 },
+        activity: monitoring ? stats.activity : { pageviewsToday: 0, errorsToday: 0 },
+        pageviewsTrend: monitoring ? stats.pageviewsTrend : [],
+        recentActivity: stats.recentActivity.filter((item) => (item.type === 'contact' ? leads : apps)),
+        contentByType: stats.contentByType.filter((item) => (item.type === 'news' ? news : jobs)),
+        recentContent: {
+            news: news ? stats.recentContent.news : [],
+            jobs: jobs ? stats.recentContent.jobs : [],
+        },
+    };
 }

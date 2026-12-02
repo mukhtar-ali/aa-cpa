@@ -274,4 +274,14 @@ describe('validate-env', () => {
             expect(problems[0]).toContain('STORAGE_DRIVER');
         });
     });
+
+    describe.each(['WEB_SERVER_API_KEY', 'WEB_REVALIDATE_SECRET', 'PREVIEW_SECRET'])('%s (shared with the web app)', (name) => {
+        it('is optional', () => {
+            expect(validateProductionEnv({ ...VALID_PROD_ENV, [name]: '' })).toEqual([]);
+        });
+
+        it.each(['short', 'CHANGE_ME_CHANGE_ME_CHANGE_ME_CHANGE_ME'])('refuses the weak value %s', (value) => {
+            expect(validateProductionEnv({ ...VALID_PROD_ENV, [name]: value }).join(' ')).toContain(name);
+        });
+    });
 });

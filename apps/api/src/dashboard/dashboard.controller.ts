@@ -9,8 +9,8 @@ export class DashboardController {
 
     @Protected()
     @Get(endpoint.dashboard.stats)
-    async getStats() {
-        return this.dashboardService.getStats();
+    async getStats(@Req() req: any) {
+        return this.dashboardService.getStats(req?.user?.permissions ?? []);
     }
 
     @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsView)

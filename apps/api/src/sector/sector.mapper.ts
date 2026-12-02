@@ -1,3 +1,4 @@
+import { hasContent, mergeTranslation, pickTranslation } from '@/common/prisma-language.util';
 import {
     SectorAdmin,
     SectorDetailWeb,
@@ -14,8 +15,9 @@ export class SectorMapper {
     static toSummaryWeb(sector: any, lang: string): SectorSummaryWeb & { isFallback?: boolean } {
         const arTr = sector.translations?.find((t: any) => t.language === 'ar');
         const langTr = sector.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || sector.translations?.[0] || {};
-        const isFallback = lang !== 'ar' && !langTr && !!arTr;
+        const tr = mergeTranslation(langTr, arTr ?? sector.translations?.[0]);
+        // Fallback also when the English row exists but its title was left empty.
+        const isFallback = lang !== 'ar' && !!arTr && !hasContent(langTr?.title);
 
         let bandImgRef: any = undefined;
         if (sector.bandImage) {
@@ -50,7 +52,7 @@ export class SectorMapper {
 
         const services = (sector.services || []).map((rel: any) => {
             const serv = rel.service || rel;
-            const servTr = serv.translations?.find((t: any) => t.language === lang) || serv.translations?.find((t: any) => t.language === 'ar') || {};
+            const servTr = pickTranslation(serv.translations, lang);
             return {
                 id: serv.id,
                 slug: serv.slug,

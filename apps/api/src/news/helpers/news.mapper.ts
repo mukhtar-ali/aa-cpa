@@ -7,13 +7,16 @@ import {
     NewsModel,
     TocItem,
 } from '@repo/shared';
-import { withSharedLang } from '@/common/prisma-language.util';
+import { hasContent, mergeTranslation, pickTranslation, withSharedLang } from '@/common/prisma-language.util';
 
 function resolveField(val: any, lang: string): string {
     if (!val) return '';
     if (typeof val === 'string') return val;
     return val[lang] || val.ar || val.en || '';
 }
+
+/** The contents list numbers its own rows, so a number the writer typed before a heading ("1. ...") is left out of it. */
+const withoutNumber = (label: string) => label.replace(/^[0-9\u0660-\u0669]{1,2}\s*[.)\-\u2013]\s+/, '') || label;
 
 function extractToc(body: string): TocItem[] {
     if (!body) return [];
@@ -30,8 +33,8 @@ function extractToc(body: string): TocItem[] {
                 .toLowerCase()
                 .replace(/[^\w\u0600-\u06FF]+/g, '-')
                 .replace(/^-|-$/g, '') || `heading-${index}`;
-            toc.push({ id, label: rawLabel, index });
             index++;
+            toc.push({ id, label: withoutNumber(rawLabel), index });
         }
     }
 
@@ -44,8 +47,8 @@ function extractToc(body: string): TocItem[] {
                     .toLowerCase()
                     .replace(/[^\w\u0600-\u06FF]+/g, '-')
                     .replace(/^-|-$/g, '') || `heading-${index}`;
-                toc.push({ id, label: rawLabel, index });
                 index++;
+                toc.push({ id, label: withoutNumber(rawLabel), index });
             }
         }
     }
@@ -67,8 +70,9 @@ export class NewsMapper {
     static toSummaryWeb(news: any, lang: string): ArticleSummaryWeb & { isFallback?: boolean } {
         const arTr = news.translations?.find((t: any) => t.language === 'ar');
         const langTr = news.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || news.translations?.[0] || {};
-        const isFallback = lang !== 'ar' && !langTr && !!arTr;
+        const tr = mergeTranslation(langTr, arTr ?? news.translations?.[0]);
+        // Fallback also when the English row exists but its title was left empty.
+        const isFallback = lang !== 'ar' && !!arTr && !hasContent(langTr?.title);
 
         let imgRef: any = undefined;
         const img = news.coverImage || news.thumbnail;
@@ -106,6 +110,15 @@ export class NewsMapper {
 
         const readingMinutes = news.readingMinutes || calculateReadingMinutes(tr.body || '');
 
+        // The first linked sector and service that visitors can see (case-story cards name them).
+        const linkedTitle = (links: any[] | undefined, key: 'sector' | 'service') => {
+            const found = (links ?? []).map((link) => link?.[key]).find((x) => x?.isPublished && !x.isDeleted);
+            const translation = (found ? pickTranslation(found.translations, lang) : undefined);
+            return (translation?.title as string) || undefined;
+        };
+        const sector = linkedTitle(news.sectors, 'sector');
+        const service = linkedTitle(news.services, 'service');
+
         return {
             id: news.id,
             slug: news.slug,
@@ -119,6 +132,8 @@ export class NewsMapper {
             author: authorWeb,
             isFeatured: news.isFeatured ?? false,
             isCaseStory: news.category?.isCaseStory ?? false,
+            ...(sector ? { sector } : {}),
+            ...(service ? { service } : {}),
             isFallback,
         };
     }
@@ -127,7 +142,7 @@ export class NewsMapper {
         const summary = this.toSummaryWeb(news, lang);
         const arTr = news.translations?.find((t: any) => t.language === 'ar');
         const langTr = news.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || news.translations?.[0] || {};
+        const tr = mergeTranslation(langTr, arTr ?? news.translations?.[0]);
 
         const toc = tr.tocEnabled !== false ? extractToc(tr.body || '') : [];
 
@@ -138,8 +153,14 @@ export class NewsMapper {
 
         const related = (relatedArticles || []).map((rel) => this.toSummaryWeb(rel, lang));
 
+        const page = news.pageImage;
+        const pageSrc = page?.url || page?.src || (typeof page === 'string' ? page : '');
+
         return {
             ...summary,
+            ...(pageSrc
+                ? { pageImage: { src: pageSrc, alt: resolveField(page.alt, lang) || tr.title || '', width: page.width || 1200, height: page.height || 800 } }
+                : {}),
             body: tr.body || '',
             toc,
             tags: parsedTags,
@@ -170,6 +191,7 @@ export class NewsMapper {
             id: news.id,
             slug: news.slug,
             thumbnail: news.coverImage || news.thumbnail || null,
+            pageImage: news.pageImage || null,
             categoryId: news.categoryId,
             authorId: news.authorId || null,
             readingMinutes: news.readingMinutes || null,

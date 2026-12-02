@@ -1,3 +1,5 @@
+import { hasContent, mergeTranslation, pickTranslation } from '@/common/prisma-language.util';
+import { plainText } from '@/common/plain-text';
 import {
     ServiceAdminModel,
     ServiceDetailWeb,
@@ -14,8 +16,9 @@ export class ServiceMapper {
     static toSummaryWeb(service: any, lang: string): ServiceSummaryWeb & { isFallback?: boolean } {
         const arTr = service.translations?.find((t: any) => t.language === 'ar');
         const langTr = service.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || service.translations?.[0] || {};
-        const isFallback = lang !== 'ar' && !langTr && !!arTr;
+        const tr = mergeTranslation(langTr, arTr ?? service.translations?.[0]);
+        // Fallback also when the English row exists but its title was left empty.
+        const isFallback = lang !== 'ar' && !!arTr && !hasContent(langTr?.title);
 
         let imgRef: any = undefined;
         if (service.image) {
@@ -44,7 +47,7 @@ export class ServiceMapper {
             summary: tr.summary || '',
             image: imgRef,
             href: `/${lang}/services/${service.slug}`,
-            ctaLabel: lang === 'ar' ? 'تفاصيل الخدمة' : 'Service Details',
+            ctaLabel: lang === 'ar' ? 'تعرف على الخدمة' : 'About the service',
             highlight,
             isFallback,
         };
@@ -54,7 +57,7 @@ export class ServiceMapper {
         const summary = this.toSummaryWeb(service, lang);
         const arTr = service.translations?.find((t: any) => t.language === 'ar');
         const langTr = service.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || service.translations?.[0] || {};
+        const tr = mergeTranslation(langTr, arTr ?? service.translations?.[0]);
 
         const methodology = (service.methodology || []).map((m: any) => ({
             title: resolveField(m.title, lang),
@@ -68,7 +71,7 @@ export class ServiceMapper {
 
         const sectors = (service.sectors || []).map((rel: any) => {
             const sec = rel.sector || rel;
-            const secTr = sec.translations?.find((t: any) => t.language === lang) || sec.translations?.find((t: any) => t.language === 'ar') || {};
+            const secTr = pickTranslation(sec.translations, lang);
             return {
                 id: sec.id,
                 slug: sec.slug,
@@ -79,7 +82,7 @@ export class ServiceMapper {
         const faqs = (service.faqs || []).map((f: any) => ({
             id: f.id,
             question: resolveField(f.question, lang),
-            answer: resolveField(f.answer, lang),
+            answer: plainText(resolveField(f.answer, lang)),
         }));
 
         return {

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PermissionEnum, SectionType } from '@repo/shared';
 import { AdminSectionController } from './admin-section.controller';
 import { SectionService } from './section.service';
@@ -22,6 +22,21 @@ describe('AdminSectionController', () => {
             const res = await controller.getSection(SectionType.SpamSettings);
             expect(res).toEqual({ some: 'data' });
             expect(sectionService.getSection).toHaveBeenCalledWith(SectionType.SpamSettings);
+        });
+
+        it.each(['email-settings', 'website-info', 'no-such-section'])('does not hand out %s, which it does not edit', async (type) => {
+            await expect(controller.getSection(type)).rejects.toThrow(NotFoundException);
+            expect(sectionService.getSection).not.toHaveBeenCalled();
+        });
+
+        it('keeps the notification and bot check settings from someone who may only view content', async () => {
+            const viewer = { user: { permissions: [PermissionEnum.AdminPortalSiteContentView] } };
+            for (const type of [SectionType.NotificationSettings, SectionType.SpamSettings]) {
+                await expect(controller.getSection(type, viewer)).rejects.toThrow(ForbiddenException);
+            }
+            sectionService.getSection.mockResolvedValue({});
+            await expect(controller.getSection(SectionType.SiteChrome, viewer)).resolves.toBeDefined();
+            await expect(controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalManageContent] } })).resolves.toBeDefined();
         });
     });
 

@@ -118,4 +118,17 @@ describe('JobMapper', () => {
         expect(detail.seo?.ogImage).toBe('https://example.com/job-og.jpg');
         expect(detail.seo?.noindex).toBe(true);
     });
+
+    it('says nothing about experience when none was entered', () => {
+        for (const lang of ['ar', 'en']) {
+            expect(JobMapper.toSummaryWeb({ ...mockJob, experienceMin: null, experienceMax: null }, lang).experience).toBe('');
+        }
+    });
+
+    it('sends a duration only when one was entered', () => {
+        const job = { ...mockJob, translations: [{ language: 'ar', title: 'متدرب', duration: '6 أشهر' }] };
+        expect(JobMapper.toSummaryWeb(job, 'ar').duration).toBe('6 أشهر');
+        expect(JobMapper.toSummaryWeb(mockJob, 'ar')).not.toHaveProperty('duration');
+        expect(JobMapper.toAdmin(job).duration).toEqual({ ar: '6 أشهر', en: '' });
+    });
 });

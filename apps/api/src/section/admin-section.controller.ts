@@ -4,6 +4,7 @@ import {
     Controller,
     ForbiddenException,
     Get,
+    NotFoundException,
     Param,
     Put,
     Req,
@@ -11,7 +12,10 @@ import {
 import { PermissionEnum, SectionType } from '@repo/shared';
 import { ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
 import { SectionService } from './section.service';
-import { validateSectionData } from './section-registry';
+import { hasSectionSchema, validateSectionData } from './section-registry';
+import { normalizeSectionData } from './normalize-section';
+
+const SETTINGS_TYPES: string[] = [SectionType.NotificationSettings, SectionType.SpamSettings];
 
 @Controller('api/admin/sections')
 export class AdminSectionController {
@@ -24,8 +28,15 @@ export class AdminSectionController {
         PermissionEnum.AdminPortalEstimatorUpdate,
         PermissionEnum.AdminPortalSettingsNotifications,
     )
-    async getSection(@Param('type') type: string) {
-        return this.sectionService.getSection(type);
+    async getSection(@Param('type') type: string, @Req() req?: any) {
+        // Only the content this editor edits. Other stored settings (the mail server and its password) have their own guarded
+        // routes and must not be readable here with a view permission.
+        if (!hasSectionSchema(type)) throw new NotFoundException(`Unknown section type '${type}'`);
+        // Notification addresses and the bot check are settings: reading them takes the same permission as changing them.
+        if (SETTINGS_TYPES.includes(type) && req?.user?.permissions) {
+            this.assertPermissionForType(type, req.user.permissions);
+        }
+        return normalizeSectionData(type, await this.sectionService.getSection(type));
     }
 
     @Put(':type')

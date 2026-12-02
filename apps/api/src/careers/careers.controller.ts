@@ -346,15 +346,20 @@ export class CareersController {
     @Get('/api/admin/applications/:id/resume')
     async downloadApplicationResume(
         @Param('id') id: string,
+        @Query('format') format: string | undefined,
         @Req() req: any,
         @Res() res: any,
     ) {
         const adminId = req?.user?.id || 'admin';
         const signed = await this.createApplicationAction.issueSignedResumeUrl(id, adminId);
+        // The admin app authenticates with a header, so it asks for JSON and opens the short-lived link itself.
+        if (format === 'json') {
+            return res.status(HttpStatus.OK).json(signed);
+        }
         return res.redirect(HttpStatus.FOUND, signed.url);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsView)
     @Get(endpoint.jobApplication.list)
     async getAllApplications(
         @Query(new CustomZodValidationPipe(JobApplicationQuerySchema)) query: JobApplicationQueryModel,
@@ -362,7 +367,7 @@ export class CareersController {
         return this.getAllApplicationsAction.execute(query);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsView)
     @Get(endpoint.jobApplication.listForJob + '/:jobId')
     async getApplicationsForJob(
         @Param('jobId') jobId: string,
@@ -371,13 +376,13 @@ export class CareersController {
         return this.getAllApplicationsAction.execute(query, jobId);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsView)
     @Get(endpoint.jobApplication.getById + '/:id')
     async getApplicationById(@Param('id') id: string) {
         return this.getApplicationByIdAction.execute(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsUpdate)
     @Put(endpoint.jobApplication.updateStatus + '/:id/status')
     async updateApplicationStatus(
         @Param('id') id: string,
@@ -387,7 +392,7 @@ export class CareersController {
         return { message: 'Application status updated' };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersDelete)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsErase)
     @Delete(endpoint.jobApplication.delete + '/:id')
     async deleteApplication(@Param('id') id: string) {
         await this.deleteApplicationAction.execute(id);

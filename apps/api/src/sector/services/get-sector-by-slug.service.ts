@@ -16,6 +16,7 @@ export class GetSectorBySlugService {
             include: {
                 translations: true,
                 services: {
+                    where: { service: publishedNow() },
                     include: {
                         service: {
                             include: { translations: true },

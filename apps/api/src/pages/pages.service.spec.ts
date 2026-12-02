@@ -45,7 +45,7 @@ describe('PagesService', () => {
                                 footerDescription: ml('مكتب محاسبة قانونية ومراجعة', 'CPA Firm'),
                                 registryNumbers: { cr: '1010000000', vat: '300000000000003' },
                                 copyright: ml('جميع الحقوق محفوظة', 'All rights reserved'),
-                                wordmark: ml('أحمد بن عبدالله', 'Ahmad Abdullah CPA'),
+                                wordmark: ml('عبدالرحمن الشبيبشيري', 'Abdulrahman Al-Shabibshiri Professional Consulting'),
                                 socials: [{ network: 'linkedin', url: 'https://linkedin.com' }],
                                 contactChannels: [
                                     {
@@ -403,7 +403,7 @@ describe('PagesService', () => {
     });
 
     it('offers the switch to the other language in both languages', async () => {
-        expect((await service.getSiteChrome('ar')).localeSwitch).toEqual({ current: 'ar', label: 'English', href: '/en' });
+        expect((await service.getSiteChrome('ar')).localeSwitch).toEqual({ current: 'ar', label: 'EN', href: '/en' });
         expect((await service.getSiteChrome('en')).localeSwitch).toEqual({ current: 'en', label: 'العربية', href: '/ar' });
     });
 
@@ -447,7 +447,7 @@ describe('PagesService', () => {
         const parsed = ArticlesPageWebSchema.safeParse(res);
         expect(parsed.success).toBe(true);
         expect(res.estimator).toBeDefined();
-        expect(res.pagination).toEqual({ page: 1, pageSize: 12, total: 1, totalPages: 1 });
+        expect(res.pagination).toEqual({ page: 1, pageSize: 8, total: 1, totalPages: 1 });
     });
 
     it('filters articles by sector', async () => {
@@ -503,6 +503,112 @@ describe('PagesService', () => {
         } finally {
             prisma.section.findUnique = original;
         }
+    });
+
+    describe('saved content the public pages show', () => {
+        const withSections = async (byType: Record<string, unknown>, work: () => Promise<void>) => {
+            const original = prisma.section.findUnique;
+            prisma.section.findUnique = jest.fn().mockImplementation(({ where }: any) => Promise.resolve(byType[where.type] ? { data: byType[where.type] } : null));
+            try {
+                await work();
+            } finally {
+                prisma.section.findUnique = original;
+            }
+        };
+
+        it('home: the card link label of the services block replaces the built-in one', async () => {
+            await withSections({ 'page-home': { services: { ctaLabel: ml('اطلب عرض سعر', 'Get a quote') } } }, async () => {
+                expect((await service.getHomePage('en')).services.items.map((s) => s.ctaLabel)).toEqual(['Get a quote']);
+            });
+            await withSections({}, async () => {
+                expect((await service.getHomePage('en')).services.items[0].ctaLabel).toBe('About the service');
+            });
+        });
+
+        it('home: card buttons can open the quote popup, keeping the service page for the photo, with the figure card', async () => {
+            const services = { ctaTarget: 'quote', highlight: { label: ml('الرد', 'Reply'), value: ml('يوم', 'One day') } };
+            await withSections({ 'page-home': { services } }, async () => {
+                const [item] = (await service.getHomePage('en')).services.items;
+                expect(item.href).toBe('#quote:external-audit');
+                expect(item.detailsHref).toContain('/services/external-audit');
+                expect(item.highlight).toEqual({ label: 'Reply', value: 'One day' });
+            });
+            await withSections({}, async () => {
+                const [item] = (await service.getHomePage('en')).services.items;
+                expect(item.href).toContain('/services/external-audit');
+                expect(item).not.toHaveProperty('detailsHref');
+            });
+        });
+
+        it('chrome: offers the services to the quote popup, an offices column, registry text per language and the bot check key', async () => {
+            const original = process.env.TURNSTILE_SECRET;
+            process.env.TURNSTILE_SECRET = 'secret';
+            const sections = {
+                'site-chrome': { footer: { registry: [ml('سجل 1', 'CR 1'), 'VAT 2'] } },
+                'spam-settings': { turnstileEnabled: true, turnstileSiteKey: 'site-key' },
+            };
+            await withSections(sections, async () => {
+                const chrome = await service.getSiteChrome('en');
+                expect(SiteChromeWebSchema.safeParse(chrome).success).toBe(true);
+                expect(chrome.quoteServices).toEqual([expect.objectContaining({ id: 'srv-1', slug: 'external-audit' })]);
+                expect(chrome.footer.columns.at(-1)).toEqual({ title: 'Our offices', links: [{ label: 'الرياض', href: '/contact' }] });
+                expect(chrome.footer.legal.registry).toEqual(['CR 1', 'VAT 2']);
+                expect(chrome.humanCheck).toEqual({ siteKey: 'site-key' });
+            });
+            await withSections({}, async () => {
+                expect(await service.getSiteChrome('en')).not.toHaveProperty('humanCheck');
+            });
+            if (original === undefined) delete process.env.TURNSTILE_SECRET;
+            else process.env.TURNSTILE_SECRET = original;
+        });
+
+        it('services: the cards shown on every service page, in one language', async () => {
+            const card = (title: string) => ({ title: ml(title, `${title} EN`), body: ml('نص', 'Text'), action: { label: ml('زر', 'Button'), href: '/contact' } });
+            await withSections({ 'service-shared': { faqTitle: ml('أسئلة', 'Questions'), notSureTitle: ml('متردد', 'Unsure'), ctaCards: { expert: card('خبير'), faq: card('أجوبة') } } }, async () => {
+                const { shared } = await service.getServicesPage('en');
+                expect(shared).toEqual({
+                    faqTitle: 'Questions',
+                    notSureTitle: 'Unsure',
+                    ctaCards: {
+                        expert: { title: 'خبير EN', body: 'Text', action: { label: 'Button', href: '/contact' } },
+                        faq: { title: 'أجوبة EN', body: 'Text', action: { label: 'Button', href: '/contact' } },
+                    },
+                });
+            });
+            await withSections({}, async () => {
+                expect((await service.getServicesPage('en')).shared).toEqual({});
+            });
+        });
+
+        it('sectors: sends the testimonial the estimator needs', async () => {
+            expect((await service.getSectorsPage('ar')).testimonial?.name).toBe('خالد العتيبي');
+        });
+
+        it('careers: the team quote, figures and photos, and the question card', async () => {
+            const careers = {
+                team: {
+                    title: ml('فريق', 'Team'),
+                    quote: { text: ml('اقتباس', 'Quote'), name: ml('سارة', 'Sarah'), role: ml('مراجعة', 'Auditor'), avatar: imgField },
+                    stats: [{ value: '92%', label: ml('البقاء', 'Retention') }],
+                    photos: [imgField],
+                },
+                jobSidebarQuestionCard: { title: ml('سؤال؟', 'Question?'), body: ml('راسلنا', 'Write to us'), action: { label: ml('تواصل', 'Contact'), href: '/contact' } },
+            };
+            await withSections({ 'page-careers': careers }, async () => {
+                const page = await service.getCareersPage('en');
+                expect(CareersPageWebSchema.safeParse(page).success).toBe(true);
+                expect(page.team?.quote).toEqual({ text: 'Quote', name: 'Sarah', role: 'Auditor', avatar: expect.objectContaining({ src: imgField.url }) });
+                expect(page.team?.stats).toEqual([{ value: '92%', label: 'Retention' }]);
+                expect(page.team?.photos).toEqual([expect.objectContaining({ src: imgField.url })]);
+                expect(page.jobSidebarQuestionCard).toEqual({ title: 'Question?', body: 'Write to us', action: { label: 'Contact', href: '/contact' } });
+            });
+            await withSections({ 'page-careers': { team: { title: ml('فريق') } } }, async () => {
+                const page = await service.getCareersPage('ar');
+                expect(page.team).not.toHaveProperty('quote');
+                expect(page.team).not.toHaveProperty('stats');
+                expect(page).not.toHaveProperty('jobSidebarQuestionCard');
+            });
+        });
     });
 
     it('throws NotFoundException for unknown legal page key', async () => {

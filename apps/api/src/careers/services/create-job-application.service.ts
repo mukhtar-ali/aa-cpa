@@ -5,7 +5,6 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import * as crypto from 'crypto';
 import { JobApplicationSchema } from '@repo/shared';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -13,9 +12,11 @@ import { ResourceService, decodeUploadFilename } from '@/resource/resource.servi
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
 import { escapeCsvCell, normalizeSaudiMobile } from '@/leads/leads.service';
-import { customEnv } from '@/config/custom-env';
 import { validateResumeFile } from '../helpers/resume-validator';
 import { failedHumanCheck, minFillMs, passesHumanCheck, readSpamSettings } from '@/common/human-check';
+
+/** How long a CV link stays valid once an admin opened it (the open itself is audited). */
+export const RESUME_LINK_TTL_SECONDS = 5 * 60;
 
 const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
     pending: ['reviewed', 'rejected'],
@@ -253,46 +254,26 @@ export class CreateJobApplicationService {
             throw new NotFoundException(`Job application not found: ${applicationId}`);
         }
 
-        // Write audit event (R9 / T064)
-        await this.prisma.monitoringEvent
-            ?.create({
-                data: {
-                    sessionId: adminId || 'admin',
-                    type: 'audit',
-                    name: 'cv.download',
-                    page: `/api/admin/applications/${applicationId}/resume`,
-                    properties: JSON.stringify({
-                        applicationId,
-                        adminId,
-                        resumeKey: app.resumeKey,
-                    }),
-                    props: {
-                        applicationId,
-                        adminId,
-                        resumeKey: app.resumeKey,
-                    },
-                    timestamp: new Date(),
-                } as any,
-            })
-            .catch(() => null);
+        if (!app.resumeKey) {
+            throw new NotFoundException('This application has no CV');
+        }
 
-        const secret = customEnv.PREVIEW_SECRET || customEnv.JWT_SECRET || 'resume-sign-secret';
-        const exp = Math.floor(Date.now() / 1000) + 300; // 5 minutes
-        const payload = Buffer.from(
-            JSON.stringify({
-                applicationId: app.id,
-                resumeKey: app.resumeKey,
-                exp,
-            }),
-        ).toString('base64url');
-        const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
-        const token = `${payload}.${sig}`;
-        const url = `/api/admin/applications/${applicationId}/resume/file?token=${encodeURIComponent(token)}`;
+        // Audit event (R9 / T064). Written BEFORE the link is issued and not swallowed: no log, no CV.
+        await this.prisma.monitoringEvent.create({
+            data: {
+                sessionId: (adminId || 'admin').slice(0, 36),
+                type: 'audit',
+                name: 'cv.download',
+                page: `/api/admin/applications/${applicationId}/resume`,
+                properties: JSON.stringify({ applicationId, adminId }),
+                timestamp: new Date(),
+            },
+        });
 
+        const url = await this.resourceService.signedReadUrl(app.resumeKey, RESUME_LINK_TTL_SECONDS);
         return {
             url,
-            token,
-            expiresAt: new Date(exp * 1000).toISOString(),
+            expiresAt: new Date(Date.now() + RESUME_LINK_TTL_SECONDS * 1000).toISOString(),
         };
     }
 

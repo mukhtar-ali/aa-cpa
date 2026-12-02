@@ -19,6 +19,7 @@
         "admin:reset-password": "ts-node -P tsconfig.json -r tsconfig-paths/register prisma/reset-admin-password.ts",
         "fix:sections-gr-to-ar": "ts-node -P tsconfig.json -r tsconfig-paths/register prisma/fix-section-gr-to-ar.ts",
         "content:audit": "ts-node -P tsconfig.json -r tsconfig-paths/register scripts/content-audit.ts",
+        "content:figma": "node --env-file-if-exists=.env scripts/figma-content/load.mjs",
         "test": "jest",
         "test:watch": "jest --watch",
         "test:cov": "jest --coverage",

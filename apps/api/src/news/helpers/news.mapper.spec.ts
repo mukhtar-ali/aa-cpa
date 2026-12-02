@@ -68,6 +68,7 @@ describe('NewsMapper', () => {
         expect(detail.toc).toHaveLength(2);
         expect(detail.toc![0].label).toBe('مقدمة عامة');
         expect(detail.toc![1].label).toBe('التطبيق العملي');
+        expect(detail.toc!.map((item) => item.index)).toEqual([1, 2]);
     });
 
     it('computes reading time when not explicitly stored', () => {
@@ -108,5 +109,27 @@ describe('NewsMapper', () => {
         const detail = NewsMapper.toDetailWeb(newsWithSeo, 'ar');
         expect(detail.seo?.ogImage).toBe('https://example.com/article-og.png');
         expect(detail.seo?.noindex).toBe(true);
+    });
+
+    it('names the first published sector and service an article is linked to', () => {
+        const linked = (slug: string, title: string, isPublished: boolean) => ({ slug, isPublished, isDeleted: false, translations: [{ language: 'ar', title }] });
+        const summary = NewsMapper.toSummaryWeb(
+            {
+                ...mockNews,
+                sectors: [{ sector: linked('hidden', 'قطاع مخفي', false) }, { sector: linked('retail', 'التجزئة', true) }],
+                services: [{ service: linked('tax', 'الزكاة والضريبة', true) }],
+            },
+            'ar',
+        );
+        expect(summary.sector).toBe('التجزئة');
+        expect(summary.service).toBe('الزكاة والضريبة');
+        expect(NewsMapper.toSummaryWeb(mockNews, 'ar').sector).toBeUndefined();
+    });
+
+    it('sends the article page picture only when there is one', () => {
+        const own = { ...mockNews, pageImage: { url: '/uploads/wide.jpg', alt: { ar: 'واسعة', en: 'Wide' }, width: 1600, height: 600 } };
+        expect(NewsMapper.toDetailWeb(own, 'en').pageImage).toEqual({ src: '/uploads/wide.jpg', alt: 'Wide', width: 1600, height: 600 });
+        expect(NewsMapper.toDetailWeb({ ...mockNews, pageImage: '' }, 'en')).not.toHaveProperty('pageImage');
+        expect(NewsMapper.toAdmin(own).pageImage).toEqual(own.pageImage);
     });
 });

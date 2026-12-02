@@ -37,8 +37,8 @@ export class RedirectsController {
     /**
      * Called by the web proxy for every redirect it serves (fire and forget); counts are batched in memory and flushed every 30 s.
      * Public, and it only ever increments the counter of an existing redirect. Anyone can nudge the hit statistics (the global
-     * throttle only slows that), so treat hits as a hint for retiring legacy URLs, never as proof. A per-IP @Throttle here would
-     * also throttle the web proxy itself, since every hit comes from its one address.
+     * throttle only slows that), so treat hits as a hint for retiring legacy URLs, never as proof. The web proxy names the visitor
+     * it reports for (`WEB_SERVER_HEADERS`), so the limit applies to that visitor rather than to the proxy.
      */
     @Post('/api/redirects/hit')
     @HttpCode(HttpStatus.NO_CONTENT)

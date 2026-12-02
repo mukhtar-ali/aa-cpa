@@ -19,7 +19,7 @@ export function tagsForEntity(kind: RevalidateEntityKind, slugOrKey?: string): s
             if (slugOrKey) tags.add(`service:${slugOrKey}`);
             tags.add('page:home');
             tags.add('page:services');
-            tags.add('site:chrome');
+            tags.add('chrome');
             break;
         case 'sector':
             tags.add('sectors');
@@ -46,7 +46,7 @@ export function tagsForEntity(kind: RevalidateEntityKind, slugOrKey?: string): s
             tags.add('page:services');
             tags.add('page:sectors');
             tags.add('page:contact');
-            tags.add('site:chrome');
+            tags.add('chrome');
             break;
         case 'redirects':
             // The web proxy caches the redirect map under this tag (apps/web/src/lib/redirects.ts).
@@ -63,7 +63,7 @@ export function tagsForEntity(kind: RevalidateEntityKind, slugOrKey?: string): s
                     tags.add(`page:${slugOrKey}`);
                 }
                 if (slugOrKey === 'site-chrome') {
-                    tags.add('site:chrome');
+                    tags.add('chrome');
                 }
             }
             break;

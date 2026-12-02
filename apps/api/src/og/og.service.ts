@@ -1,3 +1,4 @@
+import { pickTranslation } from '@/common/prisma-language.util';
 import { Injectable, Logger } from '@nestjs/common';
 import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -106,9 +107,7 @@ export class OgService {
             }
 
             const tr =
-                service.translations.find((t) => t.language === lang) ||
-                service.translations.find((t) => t.language === 'ar') ||
-                service.translations[0];
+                pickTranslation(service.translations, lang);
 
             const title = tr?.title?.trim() || tr?.heroSubtitle?.trim() || cleanKey;
             return {
@@ -135,9 +134,7 @@ export class OgService {
             }
 
             const tr =
-                article.translations.find((t) => t.language === lang) ||
-                article.translations.find((t) => t.language === 'ar') ||
-                article.translations[0];
+                pickTranslation(article.translations, lang);
 
             const title = tr?.title?.trim() || cleanKey;
             const categoryName = resolveLocalizedText(article.category?.name, lang);
@@ -165,9 +162,7 @@ export class OgService {
             }
 
             const tr =
-                job.translations.find((t) => t.language === lang) ||
-                job.translations.find((t) => t.language === 'ar') ||
-                job.translations[0];
+                pickTranslation(job.translations, lang);
 
             const title = tr?.title?.trim() || cleanKey;
             const deptName = resolveLocalizedText(job.department?.name, lang);
@@ -194,9 +189,7 @@ export class OgService {
             }
 
             const tr =
-                sector.translations.find((t) => t.language === lang) ||
-                sector.translations.find((t) => t.language === 'ar') ||
-                sector.translations[0];
+                pickTranslation(sector.translations, lang);
 
             const title = tr?.title?.trim() || cleanKey;
             return {

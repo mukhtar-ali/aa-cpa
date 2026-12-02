@@ -77,6 +77,12 @@ export function validateProductionEnv(
         validateSecret('CSRF_SECRET', csrfSecret, problems);
     }
 
+    // Optional secrets shared with the web app: unset switches the feature off, a weak value would hand it to anyone.
+    for (const name of ['WEB_SERVER_API_KEY', 'WEB_REVALIDATE_SECRET', 'PREVIEW_SECRET'] as const) {
+        const value = env[name];
+        if (value !== undefined && value !== '') validateSecret(name, value, problems);
+    }
+
     const databaseUrl = env.DATABASE_URL;
     if (databaseUrl === undefined || databaseUrl.trim() === '') {
         problems.push('DATABASE_URL is required and must not be empty in production.');

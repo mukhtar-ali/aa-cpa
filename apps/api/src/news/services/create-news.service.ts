@@ -3,6 +3,7 @@ import { createUniqueSlug, getLangValue, LanguageEnum, NewsFormModel } from '@re
 import { PrismaService } from '@/prisma/prisma.service';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { NewsMapper } from '../helpers/news.mapper';
+import { requestedDate } from '@/common/publish-date';
 
 @Injectable()
 export class CreateNewsService {
@@ -57,13 +58,14 @@ export class CreateNewsService {
                 data: {
                     slug,
                     coverImage: (data.thumbnail as any) || null,
+                    pageImage: (data.pageImage as any) || undefined,
                     categoryId,
                     authorId: data.authorId || null,
                     readingMinutes: data.readingMinutes || null,
                     tags: data.tags || [],
                     isPublished,
                     isFeatured: data.isFeatured ?? false,
-                    publishedAt: isPublished ? (data.publishedAt ? new Date(data.publishedAt) : new Date()) : null,
+                    publishedAt: requestedDate(data.publishedAt) ?? (isPublished ? new Date() : null),
                     ogImage: (data.ogImage as any) || null,
                     noindex: data.noindex ?? false,
                     translations: { create: translations },

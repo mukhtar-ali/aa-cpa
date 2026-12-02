@@ -9,6 +9,9 @@ import * as fs from 'node:fs';
 
 const EMAIL_SETTINGS_SECTION_TYPE = 'email-settings';
 
+/** A mail server that stops answering fails the send (to be retried) instead of holding every email behind it. */
+export const SMTP_TIMEOUTS = { connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 30_000 };
+
 interface EmailSettingsData {
     smtpHost?: string;
     smtpPort?: number;
@@ -64,6 +67,7 @@ export class EmailService {
             port,
             secure: settings.smtpSecure ?? true,
             auth: user ? { user, pass } : undefined,
+            ...SMTP_TIMEOUTS,
         });
 
         return { transporter, from: fromName ? `"${fromName}" <${fromEmail}>` : fromEmail };

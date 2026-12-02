@@ -43,6 +43,16 @@ describe('EmailService SMTP password handling', () => {
         expect(sendMail).toHaveBeenCalledTimes(1);
     });
 
+    it('gives up on a mail server that stops answering, so the next email is not held', async () => {
+        prisma.section.findUnique.mockResolvedValue(section(undefined));
+        await service.sendTestEmail('to@example.com');
+        expect((nodemailer.createTransport as jest.Mock).mock.calls[0][0]).toMatchObject({
+            connectionTimeout: 15_000,
+            greetingTimeout: 15_000,
+            socketTimeout: 30_000,
+        });
+    });
+
     it('still accepts a legacy plaintext password', async () => {
         prisma.section.findUnique.mockResolvedValue(section('legacy-plaintext'));
         await service.sendTestEmail('to@example.com');

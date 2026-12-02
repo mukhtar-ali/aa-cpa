@@ -7,7 +7,7 @@ import {
     JobModel,
     JobSummaryWeb,
 } from '@repo/shared';
-import { withSharedLang } from '@/common/prisma-language.util';
+import { hasContent, mergeTranslation, pickTranslation, withSharedLang } from '@/common/prisma-language.util';
 
 function resolveField(val: any, lang: string): string {
     if (!val) return '';
@@ -33,15 +33,17 @@ function formatExperience(min?: number | null, max?: number | null, lang: string
     if (max != null) {
         return lang === 'ar' ? `حتى ${max} سنوات` : `Up to ${max} Years`;
     }
-    return lang === 'ar' ? 'غير محدد' : 'Not specified';
+    // Nothing entered: pages leave the line out instead of printing "not specified".
+    return '';
 }
 
 export class JobMapper {
     static toSummaryWeb(job: any, lang: string): JobSummaryWeb & { isFallback?: boolean } {
         const arTr = job.translations?.find((t: any) => t.language === 'ar');
         const langTr = job.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || job.translations?.[0] || {};
-        const isFallback = lang !== 'ar' && !langTr && !!arTr;
+        const tr = mergeTranslation(langTr, arTr ?? job.translations?.[0]);
+        // Fallback also when the English row exists but its title was left empty.
+        const isFallback = lang !== 'ar' && !!arTr && !hasContent(langTr?.title);
 
         const departmentName = job.department
             ? resolveField(job.department.name, lang) || job.department.slug
@@ -58,6 +60,8 @@ export class JobMapper {
         const experience = formatExperience(job.experienceMin, job.experienceMax, lang);
 
         const closesAtStr = job.closesAt ? new Date(job.closesAt).toISOString().split('T')[0] : undefined;
+        const posted = job.publishedAt ?? job.createdAt;
+        const postedAtStr = posted ? new Date(posted).toISOString().split('T')[0] : undefined;
 
         return {
             id: job.id,
@@ -67,8 +71,10 @@ export class JobMapper {
             city: cityName,
             contract: contractType,
             experience,
+            ...(tr.duration ? { duration: tr.duration } : {}),
             summary: tr.summary || undefined,
             closesAt: closesAtStr,
+            ...(postedAtStr ? { postedAt: postedAtStr } : {}),
             href: `/${lang}/careers/${job.slug}`,
             isFallback,
         };
@@ -78,7 +84,7 @@ export class JobMapper {
         const summary = this.toSummaryWeb(job, lang);
         const arTr = job.translations?.find((t: any) => t.language === 'ar');
         const langTr = job.translations?.find((t: any) => t.language === lang);
-        const tr = langTr || arTr || job.translations?.[0] || {};
+        const tr = mergeTranslation(langTr, arTr ?? job.translations?.[0]);
 
         const isOpen = job.isPublished && (!job.closesAt || new Date(job.closesAt) > new Date());
 
@@ -148,6 +154,7 @@ export class JobMapper {
             summary: { ar: arTr.summary || '', en: enTr.summary || '' },
             body: { ar: arTr.body || '', en: enTr.body || '' },
             location: { ar: arTr.location || '', en: enTr.location || '' },
+            duration: { ar: arTr.duration || '', en: enTr.duration || '' },
             metaTitle: { ar: arTr.metaTitle || '', en: enTr.metaTitle || '' },
             metaDescription: { ar: arTr.metaDescription || '', en: enTr.metaDescription || '' },
             keywords: { ar: arTr.keywords || '', en: enTr.keywords || '' },
@@ -169,7 +176,7 @@ type JobApplicationWithJob = Prisma.JobApplicationGetPayload<{
     include: { job: { include: { translations: true } } };
 }>;
 
-const TRANSLATABLE_FIELDS = ['title', 'summary', 'body', 'location'] as const;
+const TRANSLATABLE_FIELDS = ['title', 'summary', 'body', 'location', 'duration'] as const;
 
 export const jobMapEntityToModel = (job: JobWithTranslations): JobModel => {
     const { translations, isDeleted, deletedAt, createdAt, updatedAt, ...rest } = job;
@@ -190,7 +197,8 @@ export const jobMapEntityToModel = (job: JobWithTranslations): JobModel => {
 };
 
 export const jobApplicationMapEntityToModel = (application: JobApplicationWithJob): JobApplicationModel => {
-    const { job, createdAt, updatedAt, notes, ...rest } = application;
+    // resumeKey is the stored file address: never sent out. CVs open only through the logged /resume endpoint.
+    const { job, createdAt, updatedAt, notes, resumeKey: _resumeKey, ...rest } = application;
 
     const sharedTranslations = withSharedLang(job.translations);
     const title = buildMultiLangField(sharedTranslations, 'title');

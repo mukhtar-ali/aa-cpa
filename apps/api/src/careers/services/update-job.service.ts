@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
+import { publishDateAfterEdit } from '@/common/publish-date';
 import { JobMapper } from '../helpers/job.mapper';
 
 @Injectable()
@@ -59,6 +60,7 @@ export class UpdateJobService {
             summary: getLangValue((data as any).summary || (data as any).description, language) || '',
             body: sanitizeRichText(getLangValue(data.body, language) || ''),
             location: getLangValue(data.location, language) || null,
+            duration: getLangValue(data.duration, language) || null,
             metaTitle: getLangValue(data.metaTitle, language) || null,
             metaDescription: getLangValue(data.metaDescription, language) || null,
             keywords: getLangValue(data.keywords, language) || null,
@@ -80,7 +82,7 @@ export class UpdateJobService {
                 benefits: (data as any).benefits !== undefined ? (data as any).benefits : existing.benefits,
                 order: (data as any).order !== undefined ? (data as any).order : existing.order,
                 isPublished: willBePublished,
-                publishedAt: willBePublished && !existing.isPublished ? new Date() : existing.publishedAt,
+                publishedAt: publishDateAfterEdit(data.publishedAt, willBePublished, existing),
                 ogImage: data.ogImage !== undefined ? (data.ogImage as any) : undefined,
                 noindex: data.noindex !== undefined ? data.noindex : undefined,
                 translations: {

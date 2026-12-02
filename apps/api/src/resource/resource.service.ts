@@ -148,6 +148,20 @@ export class ResourceService {
         return this.driver.delete(key);
     }
 
+    /**
+     * Deletes a file by what the database stored for it: the URL uploadFile returned (normal case) or a bare object
+     * key. Throws when the value cannot be mapped to one of our objects, so callers that must guarantee deletion
+     * (PDPL erasure, retention) never report success for a file that is still there.
+     */
+    async deleteStoredFile(stored: string): Promise<void> {
+        const key = this.keyFromStoredUrl(stored)
+            ?? (stored.startsWith(PRIVATE_KEY_PREFIX) || stored.startsWith(UPLOAD_KEY_PREFIX) ? stored : undefined);
+        if (!key) {
+            throw new Error(`Not a file stored by this service: ${stored.slice(0, 80)}`);
+        }
+        await this.driver.delete(key);
+    }
+
     /** The object key behind a URL uploadFile returned, or undefined for any other URL. */
     keyFromStoredUrl(url: string): string | undefined {
         return this.driver.keyFromStoredUrl(url);

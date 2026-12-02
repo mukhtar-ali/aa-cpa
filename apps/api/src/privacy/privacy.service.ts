@@ -1,5 +1,6 @@
 import {
     BadRequestException,
+    InternalServerErrorException,
     Injectable,
     Logger,
 } from '@nestjs/common';
@@ -57,18 +58,27 @@ export class PrivacyService {
             where: { email },
         });
 
+        // Delete every CV file first. If any cannot be deleted, stop before touching the database: the records stay,
+        // the admin sees an error and can retry. Reporting success while a CV is still stored would break PDPL erasure.
         let resumesDeletedCount = 0;
+        const failedResumes: string[] = [];
         for (const app of applications) {
             if (app.resumeKey) {
                 try {
-                    await this.resourceService.deleteObject(app.resumeKey);
+                    await this.resourceService.deleteStoredFile(app.resumeKey);
                     resumesDeletedCount++;
                 } catch (err) {
-                    this.logger.warn(
-                        `Could not delete resume file ${app.resumeKey} during PDPL erasure: ${(err as Error).message}`,
+                    failedResumes.push(app.id);
+                    this.logger.error(
+                        `Could not delete the CV of application ${app.id} during PDPL erasure: ${(err as Error).message}`,
                     );
                 }
             }
+        }
+        if (failedResumes.length > 0) {
+            throw new InternalServerErrorException(
+                `Erasure stopped: ${failedResumes.length} CV file(s) could not be deleted. No records were erased; try again.`,
+            );
         }
 
         const emailHash = this.consentService.hashEmail(email);
@@ -121,19 +131,26 @@ export class PrivacyService {
             return 0;
         }
 
+        // An application whose CV could not be deleted keeps its row, so the next run retries it.
         let resumesDeleted = 0;
+        const appIds: string[] = [];
         for (const app of expiredApps) {
             if (app.resumeKey) {
                 try {
-                    await this.resourceService.deleteObject(app.resumeKey);
+                    await this.resourceService.deleteStoredFile(app.resumeKey);
                     resumesDeleted++;
-                } catch {
-                    // Ignore missing files
+                } catch (err) {
+                    this.logger.error(
+                        `Retention: could not delete the CV of application ${app.id}, keeping it for the next run: ${(err as Error).message}`,
+                    );
+                    continue;
                 }
             }
+            appIds.push(app.id);
         }
-
-        const appIds = expiredApps.map((a: any) => a.id);
+        if (appIds.length === 0) {
+            return 0;
+        }
 
         await this.prisma.$transaction(async (tx: any) => {
             await tx.consentRecord.deleteMany({
@@ -150,7 +167,7 @@ export class PrivacyService {
                     emailHash: this.consentService.hashEmail(`retention-batch-${cutoff.toISOString()}`),
                     requestedById: 'system-retention',
                     itemsErased: {
-                        applicationsCount: expiredApps.length,
+                        applicationsCount: appIds.length,
                         resumesDeletedCount: resumesDeleted,
                         retentionMonths,
                     },
@@ -158,6 +175,6 @@ export class PrivacyService {
             });
         });
 
-        return expiredApps.length;
+        return appIds.length;
     }
 }

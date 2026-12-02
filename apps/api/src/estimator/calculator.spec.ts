@@ -66,3 +66,29 @@ describe('Estimator Calculator (R10)', () => {
         expect(res.max).toBeGreaterThanOrEqual(res.min);
     });
 });
+
+describe('calculateEstimate with the seeded question ids', () => {
+    const config = {
+        spreadPercent: 10,
+        roundingTo: 100,
+        pricing: {
+            serviceBases: { 'external-audit': 20000, 'internal-audit': 30000 },
+            revenueBands: [
+                { maxRevenue: 5_000_000, factor: 1 },
+                { maxRevenue: 100_000_000, factor: 2 },
+            ],
+            entityFactors: { llc: 1, joint_stock: 1.5 },
+            booksFactors: { organized_erp: 1, manual_sheets: 1.3 },
+        },
+    };
+    const answers = { service_type: 'external-audit', revenue_scale: 5_000_000, entity_type: 'llc', books_condition: 'organized_erp' };
+
+    it.each([
+        [{ service_type: 'internal-audit' }],
+        [{ revenue_scale: 100_000_000 }],
+        [{ entity_type: 'joint_stock' }],
+        [{ books_condition: 'manual_sheets' }],
+    ])('prices the answer %o', (change) => {
+        expect(calculateEstimate(config, { ...answers, ...change }).min).toBeGreaterThan(calculateEstimate(config, answers).min);
+    });
+});

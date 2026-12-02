@@ -7,7 +7,7 @@ import {
     LeadSourceSchema,
     LeadStatusSchema,
 } from '@repo/shared';
-import { LeadsService, escapeCsvCell, formatEmailRange } from './leads.service';
+import { LeadsService, escapeCsvCell, formatEmailRange, normalizeSaudiMobile } from './leads.service';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
 
@@ -323,6 +323,19 @@ describe('LeadsService', () => {
                 { lang: 'ar' },
             ),
         ).rejects.toThrow(BadRequestException);
+    });
+
+    describe('normalizeSaudiMobile', () => {
+        it.each(['0551234567', '551234567', '966551234567', '00966551234567', '+966551234567', '055 123 4567', '٠٥٥١٢٣٤٥٦٧'])(
+            'stores %s as +966551234567',
+            (input) => {
+                expect(normalizeSaudiMobile(input)).toBe('+966551234567');
+            },
+        );
+
+        it('keeps other international numbers as typed', () => {
+            expect(normalizeSaudiMobile('+971501234567')).toBe('+971501234567');
+        });
     });
 
     describe('Fix 1 - escapeCsvCell formula guard and phone preservation', () => {

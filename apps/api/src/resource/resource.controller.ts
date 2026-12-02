@@ -15,9 +15,9 @@ import { SizeValidator } from './size.validator';
 import { MAX_IMAGE_BYTES, MAX_PDF_BYTES, MAX_VIDEO_BYTES } from './upload-limits';
 import { ResourceService } from './resource.service';
 
-// Uploads are bandwidth/CPU-heavy (Sharp compression) — 50 per 15 min/IP, matching
-// wujud's uploadLimiter.
-@Throttle({ default: { limit: 50, ttl: 15 * 60 * 1000 } })
+// Uploads are bandwidth/CPU-heavy (Sharp compression), so they are limited per address. Every upload route needs a signed-in
+// editor, and entering a site's content takes a few hundred pictures.
+@Throttle({ default: { limit: 300, ttl: 15 * 60 * 1000 } })
 @Controller()
 export class ResourceController {
     constructor(private readonly resourceService: ResourceService) {}

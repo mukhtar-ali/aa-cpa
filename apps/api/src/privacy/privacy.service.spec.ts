@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { PrivacyService } from './privacy.service';
 import { ConsentService } from './consent.service';
 
@@ -26,7 +26,7 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
                     {
                         id: 'app-1',
                         email: 'subject@example.com',
-                        resumeKey: 'private/resumes/cv-1.pdf',
+                        resumeKey: 'http://localhost:3011/private-files/resumes/cv-1.pdf',
                     },
                 ]),
                 deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -46,7 +46,7 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
         };
 
         resourceService = {
-            deleteObject: jest.fn().mockResolvedValue(undefined),
+            deleteStoredFile: jest.fn().mockResolvedValue(undefined),
         };
 
         consentService = new ConsentService(prisma);
@@ -64,7 +64,7 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
     it('erases all records and resume files for an email and writes an anonymized ErasureLog without raw email', async () => {
         const res = await service.eraseForEmail('subject@example.com', true, 'admin-1');
 
-        expect(resourceService.deleteObject).toHaveBeenCalledWith('private/resumes/cv-1.pdf');
+        expect(resourceService.deleteStoredFile).toHaveBeenCalledWith('http://localhost:3011/private-files/resumes/cv-1.pdf');
         expect(prisma.contact.deleteMany).toHaveBeenCalledWith({
             where: { email: 'subject@example.com' },
         });
@@ -89,6 +89,22 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
         expect(JSON.stringify(res.erasureLog)).not.toContain('subject@example.com');
     });
 
+    it('stops without erasing any record when a CV file cannot be deleted', async () => {
+        resourceService.deleteStoredFile.mockRejectedValueOnce(new Error('storage down'));
+        await expect(service.eraseForEmail('subject@example.com', true, 'admin-1')).rejects.toThrow(
+            InternalServerErrorException,
+        );
+        expect(prisma.jobApplication.deleteMany).not.toHaveBeenCalled();
+        expect(prisma.contact.deleteMany).not.toHaveBeenCalled();
+        expect(prisma.erasureLog.create).not.toHaveBeenCalled();
+    });
+
+    it('retention keeps an application whose CV could not be deleted, for the next run', async () => {
+        resourceService.deleteStoredFile.mockRejectedValueOnce(new Error('storage down'));
+        expect(await service.purgeExpiredApplications()).toBe(0);
+        expect(prisma.jobApplication.deleteMany).not.toHaveBeenCalled();
+    });
+
     it('rejects erasure when confirm is not true', async () => {
         await expect(
             service.eraseForEmail('subject@example.com', false as any, 'admin-1'),
@@ -98,7 +114,7 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
     it('purges expired job applications older than retentionMonths in daily cron job', async () => {
         const count = await service.purgeExpiredApplications();
         expect(count).toBe(1);
-        expect(resourceService.deleteObject).toHaveBeenCalledWith('private/resumes/cv-1.pdf');
+        expect(resourceService.deleteStoredFile).toHaveBeenCalledWith('http://localhost:3011/private-files/resumes/cv-1.pdf');
         expect(prisma.jobApplication.deleteMany).toHaveBeenCalled();
     });
 });

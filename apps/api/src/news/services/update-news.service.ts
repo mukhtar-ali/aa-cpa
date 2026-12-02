@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { getLangValue, LanguageEnum, NewsFormModel } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
+import { publishDateAfterEdit } from '@/common/publish-date';
 import { NewsMapper } from '../helpers/news.mapper';
 
 @Injectable()
@@ -73,13 +74,15 @@ export class UpdateNewsService {
                 data: {
                     slug: data.slug || existing.slug,
                     coverImage: data.thumbnail !== undefined ? (data.thumbnail as any) : undefined,
+                    // An empty string, not null, is how a removed picture is stored (as for the cover).
+                    pageImage: data.pageImage !== undefined ? ((data.pageImage as any) || '') : undefined,
                     categoryId: data.categoryId || existing.categoryId,
                     authorId: data.authorId !== undefined ? data.authorId : existing.authorId,
                     readingMinutes: data.readingMinutes !== undefined ? data.readingMinutes : existing.readingMinutes,
                     tags: data.tags !== undefined ? data.tags : undefined,
                     isPublished: willBePublished,
                     isFeatured: data.isFeatured !== undefined ? data.isFeatured : existing.isFeatured,
-                    publishedAt: willBePublished && !existing.isPublished ? new Date() : existing.publishedAt,
+                    publishedAt: publishDateAfterEdit(data.publishedAt, willBePublished, existing),
                     ogImage: data.ogImage !== undefined ? (data.ogImage as any) : undefined,
                     noindex: data.noindex !== undefined ? data.noindex : undefined,
                     translations: {

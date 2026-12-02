@@ -3,6 +3,7 @@ import { createUniqueSlug, getLangValue, JobFormModel, LanguageEnum } from '@rep
 import { PrismaService } from '@/prisma/prisma.service';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { JobMapper } from '../helpers/job.mapper';
+import { requestedDate } from '@/common/publish-date';
 
 @Injectable()
 export class CreateJobService {
@@ -44,6 +45,7 @@ export class CreateJobService {
             summary: getLangValue((data as any).summary || (data as any).description, language) || '',
             body: sanitizeRichText(getLangValue(data.body, language) || ''),
             location: getLangValue(data.location, language) || null,
+            duration: getLangValue(data.duration, language) || null,
             metaTitle: getLangValue(data.metaTitle, language) || null,
             metaDescription: getLangValue(data.metaDescription, language) || null,
             keywords: getLangValue(data.keywords, language) || null,
@@ -65,7 +67,7 @@ export class CreateJobService {
                 benefits: (data as any).benefits || [],
                 order: (data as any).order ?? 0,
                 isPublished,
-                publishedAt: isPublished ? ((data as any).publishedAt ? new Date((data as any).publishedAt) : new Date()) : null,
+                publishedAt: requestedDate((data as any).publishedAt) ?? (isPublished ? new Date() : null),
                 ogImage: (data.ogImage as any) || null,
                 noindex: data.noindex ?? false,
                 translations: { create: translations },

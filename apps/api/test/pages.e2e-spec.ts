@@ -40,7 +40,7 @@ describe('Pages & Site Chrome Endpoints (E2E)', () => {
                             footerDescription: ml('مكتب محاسبة قانونية'),
                             registryNumbers: { cr: '1010000000', vat: '300000000000003' },
                             copyright: ml('جميع الحقوق محفوظة'),
-                            wordmark: ml('أحمد بن عبدالله'),
+                            wordmark: ml('عبدالرحمن الشبيبشيري'),
                             socials: [{ network: 'linkedin', url: 'https://linkedin.com' }],
                             contactChannels: [
                                 { type: 'phone', label: ml('الهاتف'), value: '+966110000000' },

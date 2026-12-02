@@ -36,6 +36,19 @@ export class LeadsController {
         });
     }
 
+    @Public()
+    @UseGuards(PublicFormGuard)
+    @Throttle({ default: { limit: 5, ttl: 600_000 } })
+    @Post('/api/quote-request')
+    @HttpCode(HttpStatus.CREATED)
+    async submitServiceQuote(@Body() body: unknown, @Req() req: any) {
+        return this.leadsService.submitServiceQuote(body, {
+            lang: req?.lang || 'ar',
+            ip: req?.ip || req?.headers?.['x-forwarded-for'] || '127.0.0.1',
+            userAgent: req?.headers?.['user-agent'] || 'unknown',
+        });
+    }
+
     @Get('/api/admin/leads/export.csv')
     @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsExport)
     async exportCsv(@Query() query: Record<string, any>, @Res() res: any) {

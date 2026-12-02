@@ -3,6 +3,8 @@ import { publishedNow } from '@/common/visibility';
 import { PrismaService } from '@/prisma/prisma.service';
 import { NewsMapper } from '../helpers/news.mapper';
 
+const RELATED = 6;
+
 @Injectable()
 export class GetNewsBySlugService {
     constructor(private prisma: PrismaService) {}
@@ -43,21 +45,23 @@ export class GetNewsBySlugService {
             return NewsMapper.toAdmin(news);
         }
 
-        // Fetch up to 3 related articles
-        const related = await this.prisma.news.findMany({
-            where: {
-                id: { not: news.id },
-                ...publishedNow(),
-                categoryId: news.categoryId,
-            },
-            take: 3,
-            orderBy: { publishedAt: 'desc' },
-            include: {
-                translations: true,
-                category: true,
-                author: true,
-            },
-        });
+        // Six related articles (Figma 506:4135 counts "01 / 06"): the same category first, then the newest of the others.
+        const find = (where: Record<string, unknown>, take: number) =>
+            this.prisma.news.findMany({
+                where: { ...publishedNow(), ...where },
+                take,
+                orderBy: { publishedAt: 'desc' },
+                include: {
+                    translations: true,
+                    category: true,
+                    author: true,
+                },
+            });
+        const related = await find({ id: { not: news.id }, categoryId: news.categoryId }, RELATED);
+        if (related.length < RELATED) {
+            const taken = [news.id, ...related.map((item) => item.id)];
+            related.push(...(await find({ id: { notIn: taken } }, RELATED - related.length)));
+        }
 
         return NewsMapper.toDetailWeb(news, lang, related);
     }

@@ -82,12 +82,32 @@ describe('Signed Resume Download & Audit Event (E2E)', () => {
             .expect(302);
 
         const location = res.headers['location'];
-        expect(location).toContain('/api/admin/applications/app-123/resume/file?token=');
+        expect(location).toBe('private/resumes/cv-123.pdf'); // local driver: not one of our URLs, returned unchanged
         expect(auditEvents).toHaveLength(1);
         expect(auditEvents[0].name).toBe('cv.download');
-        expect(auditEvents[0].props).toMatchObject({
-            applicationId: 'app-123',
-            adminId: 'admin-99',
-        });
+        expect(JSON.parse(auditEvents[0].properties)).toEqual({ applicationId: 'app-123', adminId: 'admin-99' });
+        expect(auditEvents[0]).not.toHaveProperty('props');
+    });
+
+    it('returns JSON for the admin app with format=json, and still logs the download', async () => {
+        currentUserPermissions = [PermissionEnum.AdminPortalApplicationsView];
+        const res = await request(app.getHttpServer())
+            .get('/api/admin/applications/app-123/resume?format=json')
+            .expect(200);
+        expect(res.body.url).toBe('private/resumes/cv-123.pdf');
+        expect(auditEvents).toHaveLength(1);
+    });
+
+    it('gives no CV when the audit event cannot be written', async () => {
+        currentUserPermissions = [PermissionEnum.AdminPortalApplicationsView];
+        mockPrisma.monitoringEvent.create.mockRejectedValueOnce(new Error('db down'));
+        await request(app.getHttpServer()).get('/api/admin/applications/app-123/resume').expect(500);
+    });
+
+    it('a careers-only user cannot list or read applications through the old routes', async () => {
+        currentUserPermissions = [PermissionEnum.AdminPortalCareersView];
+        await request(app.getHttpServer()).get('/api/job-applications').expect(403);
+        await request(app.getHttpServer()).get('/api/job-applications/app-123').expect(403);
+        await request(app.getHttpServer()).get('/api/admin/applications/app-123/resume').expect(403);
     });
 });

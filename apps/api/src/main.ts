@@ -98,6 +98,12 @@ async function bootstrap() {
         });
     }
 
+    if (process.env.NODE_ENV === 'production' && !process.env.WEB_SERVER_API_KEY) {
+        app.get(Logger).warn(
+            'WEB_SERVER_API_KEY is not set: the website server shares one rate limit for all its visitors. Set the same value on the api and web services.',
+        );
+    }
+
     await app.listen(customEnv.APP_PORT, '0.0.0.0');
     app.get(Logger).log(`API running on http://localhost:${customEnv.APP_PORT}`);
     if (swaggerEnabled) {

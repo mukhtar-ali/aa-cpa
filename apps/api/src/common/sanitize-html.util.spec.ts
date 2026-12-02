@@ -108,4 +108,38 @@ describe('sanitizeRichText', () => {
             expect(sanitizeRichText(html)).toBe(html);
         });
     });
+
+    describe('what the editor writes', () => {
+        it('keeps a picture caption, its size and its alignment', () => {
+            const html = '<figure class="image image_resized image-style-side" style="width:40%;"><img src="/a.png" alt="x"><figcaption>Signing day</figcaption></figure>';
+            const out = sanitizeRichText(html);
+            expect(out).toContain('<figure class="image image_resized image-style-side" style="width:40%">');
+            expect(out).toContain('<figcaption>Signing day</figcaption>');
+        });
+
+        it('keeps text alignment, text size, list numbering and merged table cells', () => {
+            const out = sanitizeRichText('<p style="text-align:right;"><span style="font-size:20px;" class="text-big">Big</span></p><ol start="3" reversed><li>c</li></ol><figure class="table"><table><tbody><tr><td colspan="2" rowspan="1" style="background-color:#eee;">m</td></tr></tbody></table></figure>');
+            expect(out).toContain('style="text-align:right"');
+            expect(out).toContain('font-size:20px');
+            expect(out).toContain('start="3"');
+            expect(out).toContain('colspan="2"');
+            expect(out).toContain('background-color:#eee');
+        });
+
+        it('keeps a checklist as disabled boxes and no other form field', () => {
+            const out = sanitizeRichText('<ul class="todo-list"><li><label class="todo-list__label"><input type="checkbox" checked="checked" onclick="x()" name="n"><span class="todo-list__label__description">Done</span></label></li></ul><input type="password"><input>');
+            expect(out).toContain('<input type="checkbox" checked="checked" disabled="disabled" />');
+            expect(out).not.toContain('password');
+            expect(out).not.toContain('onclick');
+            expect(out.match(/<input/g)).toHaveLength(1);
+        });
+
+        it('drops styles and classes that could cover the page or load a file', () => {
+            const out = sanitizeRichText('<p style="position:fixed;background-image:url(https://x.test/a)" class="fixed inset-0">a</p><td style="width:expression(alert(1))">b</td>');
+            expect(out).not.toContain('position');
+            expect(out).not.toContain('url(');
+            expect(out).not.toContain('inset-0');
+            expect(out).not.toContain('expression');
+        });
+    });
 });
