@@ -2,12 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { getDefaultSeoContent, type SeoContentModel } from '@repo/shared'
 import { getSeo, updateSeo } from '@/lib/seo-api'
+import { loadOrDefaultIfMissing } from '@/lib/load-or-default'
 
 export function useSeo(pageKey: string) {
   return useQuery({
     queryKey: ['site-settings', 'seo', pageKey],
     queryFn: async () => {
-      const result = await getSeo(pageKey)
+      // Defaults only when this page has no SEO saved yet; a failed load must surface as an error.
+      const result = await loadOrDefaultIfMissing(() => getSeo(pageKey), () => null)
       return result?.content ?? getDefaultSeoContent()
     },
     enabled: !!pageKey,

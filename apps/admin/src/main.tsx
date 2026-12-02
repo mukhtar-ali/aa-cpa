@@ -23,7 +23,6 @@ const queryClient = new QueryClient({
                 return !(error instanceof AxiosError && [401, 403, 429].includes(error.response?.status ?? 0))
             },
             refetchOnWindowFocus: import.meta.env.PROD,
-            refetchOnMount: false,
             staleTime: import.meta.env.DEV ? 5 * 60 * 1000 : 10 * 1000,
         },
         mutations: {

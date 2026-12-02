@@ -1,148 +1,101 @@
 import { useState } from 'react'
-import { type LeadAdmin, type LeadStatus } from '@repo/shared'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { Download } from 'lucide-react'
+import { toast } from 'sonner'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { PageShell } from '@/components/layout/page-shell'
+import { apiErrorMessage } from '@/lib/api-error'
+import { downloadFile } from '@/lib/download'
+import { exportAdminLeadsCsv, getAdminLeads } from '@/lib/leads-api'
+import { LEAD_STATUSES, LeadRow, SOURCE_LABELS } from './components/lead-row'
+import { PrivacyCard } from './components/privacy-card'
 
-export interface LeadsFeatureProps {
-  initialLeads?: LeadAdmin[]
-  onStatusChange?: (id: string, status: LeadStatus) => Promise<void> | void
-  onAddNote?: (id: string, body: string) => Promise<void> | void
-  onPrivacyExport?: (email: string) => Promise<void> | void
-  onPrivacyErase?: (email: string) => Promise<void> | void
-}
+const SOURCES = ['quote', 'contact', 'estimator', 'service_page']
+const PAGE_SIZE = 20
 
-export function Leads({
-  initialLeads = [],
-  onStatusChange,
-  onAddNote,
-  onPrivacyExport,
-  onPrivacyErase,
-}: LeadsFeatureProps) {
-  const [leads, setLeads] = useState<LeadAdmin[]>(initialLeads)
-  const [noteText, setNoteText] = useState<Record<string, string>>({})
-  const [privacyEmail, setPrivacyEmail] = useState('')
+export function Leads() {
+  const [status, setStatus] = useState('')
+  const [source, setSource] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const filters = { status: status || undefined, source: source || undefined, q: search.trim() || undefined }
+  const params = { ...filters, pageNumber: page, pageSize: PAGE_SIZE }
+  const leads = useQuery({
+    queryKey: ['admin-leads', params],
+    queryFn: () => getAdminLeads(params as never),
+    placeholderData: keepPreviousData,
+  })
+  const exportCsv = useMutation({
+    mutationFn: () => exportAdminLeadsCsv(filters),
+    onSuccess: (file) => downloadFile('inquiries.csv', file),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not export the inquiries')),
+  })
+  const items = leads.data?.items ?? []
+  const pages = Math.max(1, leads.data?.totalPages ?? 1)
+  const filter = (set: (value: string) => void) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
+    set(e.target.value)
+    setPage(1)
+  }
+  const selectClass = 'rounded-md border bg-background px-3 py-2 text-sm'
 
   return (
-    <div className='space-y-6 p-4' data-testid='leads-feature'>
-      <div className='flex items-center justify-between'>
-        <h1 className='text-2xl font-bold'>Leads & Contact Requests</h1>
-        <Button asChild variant='outline'>
-          <a href='/api/admin/leads/export.csv' data-testid='export-leads-csv'>
-            Export CSV
-          </a>
-        </Button>
-      </div>
+    <PageShell title='Inquiries' description='Quote requests and contact messages sent from the website, with privacy (PDPL) tools.'>
+      <div className='space-y-4' data-testid='leads-feature'>
+        <div className='flex flex-wrap items-center gap-2'>
+          <Input className='max-w-xs' aria-label='Search inquiries' placeholder='Search name, email, mobile…' value={search} onChange={filter(setSearch)} />
+          <select aria-label='Filter by status' className={selectClass} value={status} onChange={filter(setStatus)}>
+            <option value=''>All statuses</option>
+            {LEAD_STATUSES.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+          <select aria-label='Filter by source' className={selectClass} value={source} onChange={filter(setSource)}>
+            <option value=''>All sources</option>
+            {SOURCES.map((value) => (
+              <option key={value} value={value}>
+                {SOURCE_LABELS[value]}
+              </option>
+            ))}
+          </select>
+          <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
+            <Download className='me-1 h-4 w-4' /> Export CSV
+          </Button>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Active Leads</CardTitle>
-        </CardHeader>
-        <CardContent className='space-y-4'>
-          {leads.length === 0 ? (
-            <p className='text-sm text-muted-foreground'>No leads found.</p>
-          ) : (
-            leads.map((lead) => (
-              <div
-                key={lead.id}
-                data-testid={`lead-row-${lead.id}`}
-                className='space-y-2 rounded-md border p-4'
-              >
-                <div className='flex items-center justify-between'>
-                  <div>
-                    <p className='font-semibold'>{lead.fullName}</p>
-                    <p className='text-xs text-muted-foreground'>
-                      {lead.email} · {lead.mobile} · Source: {lead.source}
-                    </p>
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <Badge>{lead.status}</Badge>
-                    <select
-                      aria-label={`Status for ${lead.id}`}
-                      data-testid={`lead-status-select-${lead.id}`}
-                      value={lead.status}
-                      className='rounded border px-2 py-1 text-xs'
-                      onChange={(e) => {
-                        const nextStatus = e.target.value as LeadStatus
-                        setLeads(
-                          leads.map((l) =>
-                            l.id === lead.id ? { ...l, status: nextStatus } : l
-                          )
-                        )
-                        void onStatusChange?.(lead.id, nextStatus)
-                      }}
-                    >
-                      <option value='new'>New</option>
-                      <option value='contacted'>Contacted</option>
-                      <option value='qualified'>Qualified</option>
-                      <option value='closed'>Closed</option>
-                      <option value='spam'>Spam</option>
-                    </select>
-                  </div>
-                </div>
-                {lead.message && <p className='text-sm'>{lead.message}</p>}
-                <div className='flex gap-2'>
-                  <Input
-                    placeholder='Add internal note...'
-                    data-testid={`lead-note-input-${lead.id}`}
-                    value={noteText[lead.id] ?? ''}
-                    onChange={(e) =>
-                      setNoteText({ ...noteText, [lead.id]: e.target.value })
-                    }
-                  />
-                  <Button
-                    type='button'
-                    size='sm'
-                    data-testid={`lead-note-submit-${lead.id}`}
-                    onClick={() => {
-                      const body = noteText[lead.id]?.trim()
-                      if (!body) return
-                      void onAddNote?.(lead.id, body)
-                      setNoteText({ ...noteText, [lead.id]: '' })
-                    }}
-                  >
-                    Add Note
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>PDPL Data Subject Rights (Export / Erase)</CardTitle>
-        </CardHeader>
-        <CardContent className='space-y-3'>
-          <div className='flex gap-2'>
-            <Input
-              type='email'
-              placeholder='Data subject email...'
-              data-testid='pdpl-email-input'
-              value={privacyEmail}
-              onChange={(e) => setPrivacyEmail(e.target.value)}
-            />
-            <Button
-              type='button'
-              variant='secondary'
-              data-testid='pdpl-export-btn'
-              onClick={() => privacyEmail && void onPrivacyExport?.(privacyEmail)}
-            >
-              Export JSON
+        {leads.isLoading ? (
+          <Skeleton className='h-48 w-full' />
+        ) : leads.error ? (
+          <Alert variant='destructive'>
+            <AlertDescription>{apiErrorMessage(leads.error, 'Could not load the inquiries. Please reload the page.')}</AlertDescription>
+          </Alert>
+        ) : items.length === 0 ? (
+          <p className='rounded-md border border-dashed p-6 text-sm text-muted-foreground'>No inquiries found.</p>
+        ) : (
+          <Card className='py-0'>
+            <ul className='divide-y'>
+              {items.map((lead) => (
+                <LeadRow key={lead.id} lead={lead} />
+              ))}
+            </ul>
+          </Card>
+        )}
+        {pages > 1 && (
+          <div className='flex items-center justify-center gap-3 text-sm'>
+            <Button variant='outline' size='sm' disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              Previous
             </Button>
-            <Button
-              type='button'
-              variant='destructive'
-              data-testid='pdpl-erase-btn'
-              onClick={() => privacyEmail && void onPrivacyErase?.(privacyEmail)}
-            >
-              Erase Subject Data
+            Page {page} of {pages}
+            <Button variant='outline' size='sm' disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              Next
             </Button>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+        <PrivacyCard />
+      </div>
+    </PageShell>
   )
 }

@@ -1,5 +1,4 @@
 import type {
-  CareersPageSettingsModel,
   JobApplicationModel,
   JobApplicationQueryModel,
   JobFormModel,
@@ -9,7 +8,6 @@ import type {
 import type { JobApplicationsResponse, JobsResponse } from '@/lib/careers-api'
 
 export type {
-  CareersPageSettingsModel,
   JobApplicationModel,
   JobApplicationQueryModel,
   JobApplicationsResponse,

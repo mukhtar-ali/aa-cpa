@@ -25,12 +25,15 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ImageUploadField } from '@/components/upload/image-upload-field'
+import { ImageInput } from '@/components/cms/form/ImageInput'
+import { useUploading } from '@/components/upload/upload-tracker'
 import { RichTextEditor } from '@/components/rich-text/rich-text-editor'
+import { PublishDateInput } from '@/components/publish-date-input'
 import { LANGUAGES, LanguageTabs } from '@/components/language-tabs'
 import { SearchSnippetPreview } from '@/components/cms/search-snippet-preview'
 import { ogImageUrl } from '@/lib/og-image'
 import { getAdminArticleCategories, getAdminAuthors } from '@/lib/reference-api'
+import { coverImageForForm, coverImageForInput } from '../cover-image'
 import { useCreateNews, useUpdateNews } from '../hooks/use-news'
 
 type NewsActionDialogProps = {
@@ -51,7 +54,8 @@ function toFormValues(news?: NewsModel | null): NewsFormModel {
     metaTitle: news.metaTitle,
     metaDescription: news.metaDescription,
     keywords: news.keywords,
-    thumbnail: typeof news.thumbnail === 'string' ? news.thumbnail : (anyNews.thumbnail?.url ?? ''),
+    thumbnail: coverImageForForm(anyNews.thumbnail),
+    pageImage: coverImageForForm(anyNews.pageImage),
     categoryId: anyNews.categoryId ?? undefined,
     authorId: anyNews.authorId ?? undefined,
     readingMinutes: anyNews.readingMinutes ?? undefined,
@@ -114,6 +118,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
   }
 
   const isLoading = createNews.isPending || updateNews.isPending
+  const uploading = useUploading()
 
   return (
     <Dialog
@@ -332,6 +337,21 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
 
                 <FormField
                   control={form.control}
+                  name='publishedAt'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Publish Date (optional)</FormLabel>
+                      <FormControl>
+                        <PublishDateInput value={field.value} onChange={field.onChange} />
+                      </FormControl>
+                      <p className='text-xs text-muted-foreground'>Empty means the day it is published. A future date keeps it hidden until then.</p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name='ogImage'
                   render={({ field }) => (
                     <FormItem>
@@ -367,22 +387,34 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
               <FormField
                 control={form.control}
                 name='thumbnail'
-                render={({ field }) => {
-                  const thumbUrl = typeof field.value === 'string' ? field.value : (field.value?.url ?? '')
-                  return (
-                    <FormItem>
-                      <FormLabel>Cover Image</FormLabel>
-                      <FormControl>
-                        <ImageUploadField
-                          value={thumbUrl || undefined}
-                          onChange={field.onChange}
-                          disabled={isLoading}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )
-                }}
+                render={({ field, fieldState }) => (
+                  <FormItem>
+                    <ImageInput
+                      label='Cover Image'
+                      name='thumbnail'
+                      value={coverImageForInput(field.value)}
+                      error={fieldState.error?.message}
+                      // An empty string, not null, is how a removed cover is stored.
+                      onChange={(image) => field.onChange(image ?? '')}
+                    />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='pageImage'
+                render={({ field, fieldState }) => (
+                  <FormItem>
+                    <ImageInput
+                      label='Picture on the article page (optional; the cover is used when empty)'
+                      name='pageImage'
+                      value={coverImageForInput(field.value)}
+                      error={fieldState.error?.message}
+                      onChange={(image) => field.onChange(image ?? '')}
+                    />
+                  </FormItem>
+                )}
               />
 
               <div className='flex flex-wrap items-center gap-8'>
@@ -427,7 +459,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
           </Form>
         </div>
         <DialogFooter>
-          <Button type='submit' form='news-form' disabled={isLoading}>
+          <Button type='submit' form='news-form' disabled={isLoading || uploading}>
             {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
             {isLoading ? 'Saving...' : 'Save changes'}
           </Button>

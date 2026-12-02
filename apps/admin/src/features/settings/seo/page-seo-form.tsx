@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -49,7 +50,7 @@ export function PageSeoForm() {
   const [selectedPage, setSelectedPage] = useState<string>('home')
   const [lang, setLang] = useState<LanguageCode>('ar')
 
-  const { data, isLoading } = useSeo(selectedPage)
+  const { data, isLoading, isError, error, refetch } = useSeo(selectedPage)
   const updateSeoMutation = useUpdateSeo(selectedPage)
 
   const form = useForm<SeoContentModel>({
@@ -97,7 +98,9 @@ export function PageSeoForm() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : isLoading ? (
         <div className='space-y-4'>
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className='h-10 w-full' />

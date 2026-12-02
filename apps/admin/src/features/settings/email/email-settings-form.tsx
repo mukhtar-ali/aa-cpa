@@ -4,6 +4,7 @@ import { formResolver } from '@/lib/form-resolver'
 import { Loader2, Send } from 'lucide-react'
 import { getDefaultEmailSettings, EmailSettingsSchema, type EmailSettingsModel } from '@repo/shared'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/load-error'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -11,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useEmailSettings, useSendTestEmail, useUpdateEmailSettings } from '../hooks/use-email-settings'
 
 export function EmailSettingsForm() {
-  const { data, isLoading } = useEmailSettings()
+  const { data, isLoading, isError, error, refetch } = useEmailSettings()
   const updateEmailSettings = useUpdateEmailSettings()
   const sendTestEmail = useSendTestEmail()
   const [testEmailTo, setTestEmailTo] = useState('')
@@ -28,6 +29,10 @@ export function EmailSettingsForm() {
 
   const onSubmit = async (values: EmailSettingsModel) => {
     await updateEmailSettings.mutateAsync(values)
+  }
+
+  if (isError) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (isLoading) {

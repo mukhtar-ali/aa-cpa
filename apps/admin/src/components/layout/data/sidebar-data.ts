@@ -80,17 +80,10 @@ export const sidebarData: SidebarData = {
                 },
                 {
                     id: 'leads',
-                    title: 'Leads & PDPL',
+                    title: 'Inquiries',
                     url: '/leads',
                     icon: Mail,
                     permission: PermissionEnum.AdminPortalLeadsView,
-                },
-                {
-                    id: 'contact-submissions',
-                    title: 'Contact Submissions',
-                    url: '/contact-submissions',
-                    icon: Mail,
-                    permission: PermissionEnum.AdminPortalManageContent,
                 },
                 {
                     title: 'Users',

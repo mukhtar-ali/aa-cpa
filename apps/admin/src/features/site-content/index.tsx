@@ -1,125 +1,93 @@
-import React, { useState } from 'react'
-import { OfficeFormSchema, FaqItemFormSchema, type OfficeForm, type FaqItemForm } from '@repo/shared'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { BilingualField } from '@/components/cms'
+import {
+  ClientLogoFormSchema,
+  CredentialFormSchema,
+  FaqItemFormSchema,
+  LegalPageSectionSchema,
+  OfficeFormSchema,
+  SiteChromeSectionSchema,
+  TestimonialFormSchema,
+} from '@repo/shared'
+import { ResourceManager, SectionEditor } from '@/components/cms/form'
+import { PageShell } from '@/components/layout/page-shell'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  clientLogoFields,
+  credentialFields,
+  faqFields,
+  legalPageFields,
+  officeFields,
+  siteChromeFields,
+  testimonialFields,
+} from '@/features/content/fields'
+import { useServiceOptions } from '@/features/content/use-options'
+import * as api from '@/lib/reference-api'
 
-export function SiteContent({
-  onSaveOffice,
-  onSaveFaq,
-}: {
-  onSaveOffice?: (data: OfficeForm) => Promise<void> | void
-  onSaveFaq?: (data: FaqItemForm) => Promise<void> | void
-}) {
-  const [office, setOffice] = useState<OfficeForm>({
-    city: { ar: '', en: '' },
-    address: { ar: '', en: '' },
-    mapUrl: '',
-    mapX: 50,
-    mapY: 50,
-    image: null,
-    isHeadquarters: false,
-    order: 0,
-    isPublished: true,
-  })
-  const [faq, setFaq] = useState<FaqItemForm>({
-    question: { ar: '', en: '' },
-    answer: { ar: '', en: '' },
-    scope: 'global',
-    serviceId: null,
-    order: 0,
-    isPublished: true,
-  })
-  const [errors, setErrors] = useState<Record<string, string>>({})
+const LEGAL = [
+  { type: 'legal-privacy', label: 'Privacy' },
+  { type: 'legal-terms', label: 'Terms' },
+  { type: 'legal-accessibility', label: 'Accessibility' },
+] as const
 
-  const handleOfficeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const parsed = OfficeFormSchema.safeParse(office)
-    if (!parsed.success) {
-      const nextErr: Record<string, string> = {}
-      for (const issue of parsed.error.issues) {
-        nextErr[`office.${issue.path.join('.')}`] = issue.message
-      }
-      setErrors(nextErr)
-      return
-    }
-    setErrors({})
-    await onSaveOffice?.(parsed.data)
-  }
+const listFaqs = () => api.getAdminFaqs()
 
-  const handleFaqSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const parsed = FaqItemFormSchema.safeParse(faq)
-    if (!parsed.success) {
-      const nextErr: Record<string, string> = {}
-      for (const issue of parsed.error.issues) {
-        nextErr[`faq.${issue.path.join('.')}`] = issue.message
-      }
-      setErrors(nextErr)
-      return
-    }
-    setErrors({})
-    await onSaveFaq?.(parsed.data)
-  }
-
+export function SiteContent() {
+  const services = useServiceOptions()
   return (
-    <div className='space-y-6 p-4' data-testid='site-content-feature'>
-      <h1 className='text-2xl font-bold'>Site Content & Reference</h1>
+    <PageShell title='Site Content & References' description='Offices, questions, proof points, the header and footer, and the legal pages.'>
+      <Tabs defaultValue='offices'>
+        <TabsList className='h-auto flex-wrap'>
+          <TabsTrigger value='offices'>Offices</TabsTrigger>
+          <TabsTrigger value='faqs'>FAQs</TabsTrigger>
+          <TabsTrigger value='testimonials'>Testimonials</TabsTrigger>
+          <TabsTrigger value='logos'>Client logos</TabsTrigger>
+          <TabsTrigger value='credentials'>Credentials</TabsTrigger>
+          <TabsTrigger value='chrome'>Header &amp; footer</TabsTrigger>
+          <TabsTrigger value='legal'>Legal pages</TabsTrigger>
+        </TabsList>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Offices</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleOfficeSubmit} className='space-y-4' data-testid='office-form'>
-            <BilingualField
-              label='Office City'
-              namePrefix='office-city'
-              requiredAr
-              value={office.city}
-              errorAr={errors['office.city.ar']}
-              onChange={(city) => setOffice({ ...office, city })}
-            />
-            <BilingualField
-              label='Office Address'
-              namePrefix='office-address'
-              value={office.address}
-              onChange={(address) => setOffice({ ...office, address })}
-            />
-            <Button type='submit' data-testid='office-submit-btn'>
-              Save Office
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>FAQ Items</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleFaqSubmit} className='space-y-4' data-testid='faq-form'>
-            <BilingualField
-              label='Question'
-              namePrefix='faq-question'
-              requiredAr
-              value={faq.question}
-              errorAr={errors['faq.question.ar']}
-              onChange={(question) => setFaq({ ...faq, question })}
-            />
-            <BilingualField
-              label='Answer'
-              namePrefix='faq-answer'
-              multiline
-              value={faq.answer}
-              onChange={(answer) => setFaq({ ...faq, answer })}
-            />
-            <Button type='submit' data-testid='faq-submit-btn'>
-              Save FAQ
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        <TabsContent value='offices' className='mt-4 max-w-3xl'>
+          <ResourceManager noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
+            list={api.getAdminOffices} create={api.createAdminOffice} update={api.updateAdminOffice} remove={api.deleteAdminOffice}
+            itemTitle={(office) => office.city?.ar || office.city?.en} itemDetail={(office) => office.address?.ar || office.address?.en || ''} />
+        </TabsContent>
+        <TabsContent value='faqs' className='mt-4 max-w-3xl'>
+          <ResourceManager noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
+            list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
+            itemTitle={(faq) => faq.question?.ar || faq.question?.en} itemDetail={(faq) => `Shown on: ${faq.scope}`} />
+        </TabsContent>
+        <TabsContent value='testimonials' className='mt-4 max-w-3xl'>
+          <ResourceManager noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
+            list={api.getAdminTestimonials} create={api.createAdminTestimonial} update={api.updateAdminTestimonial} remove={api.deleteAdminTestimonial}
+            itemTitle={(item) => item.name?.ar || item.name?.en} itemDetail={(item) => item.quote?.ar || item.quote?.en} />
+        </TabsContent>
+        <TabsContent value='logos' className='mt-4 max-w-3xl'>
+          <ResourceManager noun='client logo' queryKey='admin-client-logos' fields={clientLogoFields} schema={ClientLogoFormSchema}
+            list={api.getAdminClientLogos} create={api.createAdminClientLogo} update={api.updateAdminClientLogo} remove={api.deleteAdminClientLogo}
+            itemTitle={(logo) => logo.name} />
+        </TabsContent>
+        <TabsContent value='credentials' className='mt-4 max-w-3xl'>
+          <ResourceManager noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
+            list={api.getAdminCredentials} create={api.createAdminCredential} update={api.updateAdminCredential} remove={api.deleteAdminCredential}
+            itemTitle={(item) => item.name?.ar || item.name?.en} />
+        </TabsContent>
+        <TabsContent value='chrome' className='mt-4 max-w-3xl'>
+          <SectionEditor type='site-chrome' fields={siteChromeFields} schema={SiteChromeSectionSchema} />
+        </TabsContent>
+        <TabsContent value='legal' className='mt-4 max-w-3xl'>
+          <Tabs defaultValue={LEGAL[0].type}>
+            <TabsList>
+              {LEGAL.map((page) => (
+                <TabsTrigger key={page.type} value={page.type}>{page.label}</TabsTrigger>
+              ))}
+            </TabsList>
+            {LEGAL.map((page) => (
+              <TabsContent key={page.type} value={page.type} className='mt-4'>
+                <SectionEditor type={page.type} fields={legalPageFields} schema={LegalPageSectionSchema} initial={{ version: '1.0' }} />
+              </TabsContent>
+            ))}
+          </Tabs>
+        </TabsContent>
+      </Tabs>
+    </PageShell>
   )
 }

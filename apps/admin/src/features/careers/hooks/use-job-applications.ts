@@ -12,10 +12,11 @@ import {
   updateJobApplicationStatus,
 } from '@/lib/careers-api'
 
-export function useJobApplications(query: JobApplicationQueryModel) {
+export function useJobApplications(query: JobApplicationQueryModel, enabled = true) {
   return useQuery<PaginatorModel<JobApplicationModel>>({
     queryKey: ['job-applications', query],
     queryFn: () => getJobApplications(query),
+    enabled,
     // Keep showing the previous page/search while the next one loads: without it a new page or search term
     // has no cached data, so the whole table (including the search box) is replaced by a skeleton.
     placeholderData: keepPreviousData,

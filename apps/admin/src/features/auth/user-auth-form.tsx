@@ -42,6 +42,8 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
                 const url = new URL(targetPath)
                 targetPath = url.pathname + url.search + url.hash
             } catch { /* relative path */ }
+            // Only a path inside this app: `//host` or `\\host` would leave it.
+            if (!/^\/(?![/\\])/.test(targetPath)) targetPath = '/'
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             await navigate({ to: targetPath as any, replace: true })
         } catch (err) {

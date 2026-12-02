@@ -29,7 +29,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       icon: MessageSquare,
       iconClass: 'text-muted-foreground',
       chipClass: 'bg-muted',
-      href: '/contact-submissions',
+      href: '/leads',
     },
     {
       title: 'Pending Applications',

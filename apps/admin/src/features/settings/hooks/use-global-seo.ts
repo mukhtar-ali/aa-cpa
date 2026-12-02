@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { loadOrDefaultIfMissing } from '@/lib/load-or-default'
 import { getDefaultGlobalSeoSettings, type GlobalSeoSettingsModel } from '@repo/shared'
 import { getGlobalSeo, updateGlobalSeo } from '@/lib/site-settings-api'
 
 export function useGlobalSeo() {
   return useQuery<GlobalSeoSettingsModel>({
     queryKey: ['site-settings', 'seo-global'],
-    queryFn: () => getGlobalSeo().catch(() => getDefaultGlobalSeoSettings()),
+    queryFn: () => loadOrDefaultIfMissing(getGlobalSeo, getDefaultGlobalSeoSettings),
   })
 }
 

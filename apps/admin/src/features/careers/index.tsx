@@ -12,10 +12,12 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { PageSeoForm } from '@/components/page-seo-form'
-import { SeoPage } from '@repo/shared'
+import { CareersPageSectionSchema, PermissionEnum, SeoPage } from '@repo/shared'
+import { useAuthStore } from '@/stores/auth-store'
+import { SectionEditor } from '@/components/cms/form'
+import { careersPageFields } from '@/features/content/fields'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
 import { ApplicationsList } from './components/applications-list'
-import { CareersPageSettingsForm } from './components/careers-page-settings-form'
 import { JobsDialogs } from './components/jobs-dialogs'
 import { JobsPrimaryButtons } from './components/jobs-primary-buttons'
 import { JobsProvider } from './components/jobs-provider'
@@ -44,10 +46,17 @@ export function Careers() {
   // Applications used to be fetched as a fixed first page of 50, so everyone after that was unreachable.
   const [applicationsPage, setApplicationsPage] = useState(1)
   const [applicationsPageSize, setApplicationsPageSize] = useState(20)
-  const applicationsQuery = useJobApplications({
-    pageNumber: applicationsPage,
-    pageSize: applicationsPageSize,
-  })
+  // Applicants' details and CVs need applications.view; careers.view alone covers job postings only.
+  const canViewApplications = useAuthStore((state) =>
+    (state.auth.user?.permissions ?? []).includes(PermissionEnum.AdminPortalApplicationsView),
+  )
+  const applicationsQuery = useJobApplications(
+    {
+      pageNumber: applicationsPage,
+      pageSize: applicationsPageSize,
+    },
+    canViewApplications,
+  )
   const applicationsTotal = applicationsQuery.data?.totalCount ?? 0
   const applicationsPages = Math.max(1, applicationsQuery.data?.totalPages ?? 1)
 
@@ -75,9 +84,11 @@ export function Careers() {
             <TabsTrigger value='jobs'>
               Job Postings {jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
             </TabsTrigger>
-            <TabsTrigger value='applications'>
-              Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
-            </TabsTrigger>
+            {canViewApplications && (
+              <TabsTrigger value='applications'>
+                Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
+              </TabsTrigger>
+            )}
             <TabsTrigger value='page-settings'>Page Settings</TabsTrigger>
             <TabsTrigger value='seo'>SEO</TabsTrigger>
           </TabsList>
@@ -101,7 +112,12 @@ export function Careers() {
           </TabsContent>
 
           <TabsContent value='applications' className='mt-4'>
-            {applicationsQuery.error ? (
+            {!canViewApplications ? (
+              <Alert>
+                <AlertCircle className='h-4 w-4' />
+                <AlertDescription>You do not have permission to view applications.</AlertDescription>
+              </Alert>
+            ) : applicationsQuery.error ? (
               <Alert variant='destructive'>
                 <AlertCircle className='h-4 w-4' />
                 <AlertDescription>Failed to load applications. Please try again.</AlertDescription>
@@ -132,8 +148,8 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent value='page-settings' className='mt-4'>
-            <CareersPageSettingsForm />
+          <TabsContent value='page-settings' className='mt-4 max-w-3xl'>
+            <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
           </TabsContent>
 
           <TabsContent value='seo' className='mt-4 max-w-2xl'>

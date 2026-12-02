@@ -21,7 +21,7 @@ export function SearchSnippetPreview({
   baseUrl = 'https://aacpa.sa',
 }: SearchSnippetPreviewProps) {
   const isRtl = lang === 'ar'
-  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيشيري' : 'Page Title | Abdulrahman Al-Shubaishiri')
+  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيبشيري' : 'Page Title | Abdulrahman Al-Shabibshiri')
   const cleanDesc = description.trim() || (isRtl ? 'أدخل وصفاً للمحتوى يظهر في نتائج محركات البحث لزيادة معدل النقر وجذب الزوار المستهدفين.' : 'Enter a description that will appear in search engine results to improve click-through rates.')
 
   const titleLen = title.trim().length

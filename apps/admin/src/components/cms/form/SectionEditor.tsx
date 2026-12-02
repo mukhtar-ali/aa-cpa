@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { useUploading } from '@/components/upload/upload-tracker'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { apiErrorMessage } from '@/lib/api-error'
+import { getAdminSection, updateAdminSection } from '@/lib/sections-api'
+import { ErrorSummary } from './ErrorSummary'
+import { FieldsForm } from './FieldsForm'
+import { serverErrors, toFormValue, validateForm, type FieldDef, type FormErrors, type FormValue } from './model'
+
+interface Props {
+  /** Section type in the API's registry, e.g. `page-home`. */
+  type: string
+  fields: FieldDef[] | ((value: FormValue) => FieldDef[])
+  schema: Parameters<typeof validateForm>[2]
+  /** Starting content when the section was never saved. */
+  initial?: FormValue
+  /** Adjusts what was stored before the form shows it (for example older key names). */
+  prepare?: (data: FormValue) => FormValue
+  description?: string
+}
+
+const isMissing = (err: unknown) => (err as { response?: { status?: number } } | null)?.response?.status === 404
+
+/** Loads and saves one block of page content (`/api/admin/sections/:type`). */
+export function SectionEditor({ type, fields, schema, initial = {}, prepare, description }: Props) {
+  const { data, isFetchedAfterMount, error } = useQuery({
+    queryKey: ['admin-section', type],
+    queryFn: () =>
+      getAdminSection<FormValue>(type).catch((err) => {
+        if (isMissing(err)) return initial
+        throw err
+      }),
+    // The form starts from what is stored now, not from a cached copy; later refetches must not replace what is being typed.
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+
+  if (!isFetchedAfterMount) return <Skeleton className='h-64 w-full' />
+  if (error || !data) {
+    return (
+      <Alert variant='destructive'>
+        <AlertDescription>{apiErrorMessage(error, 'Could not load this content. Please reload the page.')}</AlertDescription>
+      </Alert>
+    )
+  }
+  return <SectionForm key={type} type={type} fields={fields} schema={schema} data={prepare ? prepare(data) : data} description={description} />
+}
+
+export function SectionForm({
+  type,
+  fields,
+  schema,
+  data,
+  description,
+}: Omit<Props, 'initial' | 'prepare'> & { data: FormValue }) {
+  const resolve = (value: FormValue) => (typeof fields === 'function' ? fields(value) : fields)
+  const [value, setValue] = useState<FormValue>(() => toFormValue(resolve(data), data))
+  const [errors, setErrors] = useState<FormErrors>({})
+  const current = resolve(value)
+  const queryClient = useQueryClient()
+  const uploading = useUploading()
+  const save = useMutation({
+    mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
+    onSuccess: (_, payload) => {
+      queryClient.setQueryData(['admin-section', type], payload)
+      toast.success('Saved. The public site updates within a minute.')
+    },
+    onError: (err: unknown) => {
+      setErrors(serverErrors(err))
+      toast.error(apiErrorMessage(err, 'Could not save'))
+    },
+  })
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    const result = validateForm(current, value, schema)
+    setErrors(result.errors)
+    if (Object.keys(result.errors).length > 0) {
+      toast.error('Not saved: some fields need attention.')
+      return
+    }
+    save.mutate(result.payload)
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className='space-y-4' data-testid={`section-form-${type}`}>
+      {description && <p className='text-sm text-muted-foreground'>{description}</p>}
+      <FieldsForm fields={current} value={value} onChange={setValue} errors={errors} />
+      <ErrorSummary fields={current} errors={errors} />
+      <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
+        {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+        Save
+      </Button>
+    </form>
+  )
+}

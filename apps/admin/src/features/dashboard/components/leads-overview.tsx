@@ -26,6 +26,7 @@ function formatPeriodDates(preset: PeriodPreset): { from: string; to: string } {
 }
 
 const SOURCE_LABELS: Record<string, { ar: string; en: string }> = {
+  quote: { ar: 'طلب عرض سعر', en: 'Quote Request' },
   contact: { ar: 'نموذج التواصل', en: 'Contact Form' },
   estimator: { ar: 'الحاسبة التقديرية', en: 'Cost Estimator' },
   service_page: { ar: 'صفحة الخدمة', en: 'Service Page' },

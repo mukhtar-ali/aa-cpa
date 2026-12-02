@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { FileText, Loader2, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -7,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { JobApplicationModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { getJobApplicationResumeLink } from '@/lib/careers-api'
 import { useDeleteJobApplication, useUpdateJobApplicationStatus } from '../hooks/use-job-applications'
 
 interface ApplicationsListProps {
@@ -54,6 +56,24 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
   }
 
   const pendingDelete = items.find((i) => i.id === pendingDeleteId) ?? null
+  // Opened through the API so each view is logged. The tab is opened first (inside the click) so pop-up blockers
+  // allow it, then pointed at the short-lived link.
+  const openResume = async (id: string) => {
+    const tab = window.open('about:blank', '_blank')
+    try {
+      const { url } = await getJobApplicationResumeLink(id)
+      if (tab) {
+        tab.opener = null
+        tab.location.href = url
+      } else {
+        window.location.assign(url)
+      }
+    } catch {
+      tab?.close()
+      toast.error('Could not open the CV. Please try again.')
+    }
+  }
+
   const getApplicantName = (app: JobApplicationModel) => {
     return app.fullName || 'Applicant'
   }
@@ -61,9 +81,7 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
   return (
     <div className='space-y-2'>
       {items.map((application) => {
-        const resumeUrl =
-          (application as { resumeUrl?: string }).resumeUrl ||
-          (application.resumeKey ? `/api/jobs/applications/${application.id}/resume` : null)
+        const hasResume = Boolean(application.resumeName)
 
         return (
           <Card key={application.id} className='flex flex-wrap items-center justify-between gap-3 p-4'>
@@ -78,11 +96,15 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
               <Badge variant={STATUS_BADGE_VARIANT[application.status] ?? 'outline'} className='capitalize'>
                 {application.status}
               </Badge>
-              {resumeUrl && (
-                <Button variant='ghost' size='icon' asChild>
-                  <a href={resumeUrl} target='_blank' rel='noopener noreferrer' title='View resume'>
-                    <FileText className='h-4 w-4' />
-                  </a>
+              {hasResume && (
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  title='View CV'
+                  aria-label={`View CV of ${getApplicantName(application)}`}
+                  onClick={() => openResume(application.id)}
+                >
+                  <FileText className='h-4 w-4' />
                 </Button>
               )}
             <Select

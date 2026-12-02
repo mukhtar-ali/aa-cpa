@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { loadOrDefaultIfMissing } from '@/lib/load-or-default'
 import { getDefaultWebsiteInfo, type WebsiteInfoSectionModel } from '@repo/shared'
 import { getWebsiteInfo, updateWebsiteInfo } from '@/lib/site-settings-api'
 
 export function useWebsiteInfo() {
   return useQuery<WebsiteInfoSectionModel>({
     queryKey: ['site-settings', 'website-info'],
-    queryFn: () => getWebsiteInfo().catch(() => getDefaultWebsiteInfo()),
+    queryFn: () => loadOrDefaultIfMissing(getWebsiteInfo, getDefaultWebsiteInfo),
   })
 }
 

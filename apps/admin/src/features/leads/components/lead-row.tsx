@@ -1,0 +1,145 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronDown, ChevronUp } from 'lucide-react'
+import { toast } from 'sonner'
+import { type LeadAdmin, type LeadStatus } from '@repo/shared'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { apiErrorMessage } from '@/lib/api-error'
+import { addAdminLeadNote, getAdminLeadById, updateAdminLead } from '@/lib/leads-api'
+
+export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'closed', 'spam']
+
+/** What each way of sending an inquiry from the website is called here. */
+export const SOURCE_LABELS: Record<string, string> = {
+  quote: 'Quote request',
+  contact: 'Contact form',
+  estimator: 'Fee estimator',
+  service_page: 'Service page',
+}
+
+export function LeadRow({ lead }: { lead: LeadAdmin }) {
+  const queryClient = useQueryClient()
+  const service = lead.service ? lead.service.title.en || lead.service.title.ar : ''
+  const [open, setOpen] = useState(false)
+  const [note, setNote] = useState('')
+  // Notes and the consent record come with the single lead.
+  const detail = useQuery({ queryKey: ['admin-lead', lead.id], queryFn: () => getAdminLeadById(lead.id), enabled: open })
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['admin-leads'] })
+    void queryClient.invalidateQueries({ queryKey: ['admin-lead', lead.id] })
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+  }
+
+  const status = useMutation({
+    mutationFn: (next: LeadStatus) => updateAdminLead(lead.id, { status: next }),
+    onSuccess: () => {
+      refresh()
+      toast.success('Status updated')
+    },
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not update the status')),
+  })
+  const addNote = useMutation({
+    mutationFn: (body: string) => addAdminLeadNote(lead.id, body),
+    onSuccess: () => {
+      refresh()
+      setNote('')
+      toast.success('Note added')
+    },
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not add the note')),
+  })
+
+  return (
+    <li className='space-y-3 p-4' data-testid={`lead-row-${lead.id}`}>
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='min-w-0'>
+          <p className='font-semibold' dir='auto'>
+            {lead.fullName}
+            {lead.company ? ` · ${lead.company}` : ''}
+          </p>
+          <p className='text-xs text-muted-foreground'>
+            <bdi>{lead.email}</bdi> · <bdi dir='ltr'>{lead.mobile}</bdi> · {SOURCE_LABELS[lead.source] ?? lead.source} · {lead.language} ·{' '}
+            {new Date(lead.createdAt).toLocaleString()}
+          </p>
+        </div>
+        <div className='flex items-center gap-2'>
+          <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{lead.status}</Badge>
+          <select
+            aria-label={`Status of ${lead.fullName}`}
+            data-testid={`lead-status-select-${lead.id}`}
+            className='rounded-md border bg-background px-2 py-1 text-sm'
+            value={lead.status}
+            disabled={status.isPending}
+            onChange={(e) => status.mutate(e.target.value as LeadStatus)}
+          >
+            {LEAD_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+          <Button variant='outline' size='sm' aria-expanded={open} aria-label={`Details of ${lead.fullName}`} onClick={() => setOpen(!open)}>
+            {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
+          </Button>
+        </div>
+      </div>
+      {service && (
+        <p className='text-sm'>
+          Service: <bdi className='font-medium'>{service}</bdi>
+        </p>
+      )}
+      {lead.message && (
+        <p className='whitespace-pre-wrap text-sm' dir='auto'>
+          {lead.message}
+        </p>
+      )}
+      {open && (
+        <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
+          {lead.estimatedRange && (
+            <p>
+              Estimate: {lead.estimatedRange.min.toLocaleString()} to {lead.estimatedRange.max.toLocaleString()}{' '}
+              {lead.estimatedRange.currency}
+            </p>
+          )}
+          {lead.estimatorAnswers && (
+            <p>
+              Answers:{' '}
+              {Object.entries(lead.estimatorAnswers)
+                .map(([key, value]) => `${key}: ${String(value)}`)
+                .join(', ')}
+            </p>
+          )}
+          {lead.landingPath && <p>Sent from: {lead.landingPath}</p>}
+          {detail.isLoading && <p>Loading…</p>}
+          {detail.data?.consentRecord && (
+            <p>
+              Consent: policy {detail.data.consentRecord.policyVersion},{' '}
+              {new Date(detail.data.consentRecord.consentedAt).toLocaleString()}
+            </p>
+          )}
+          <ul className='space-y-1'>
+            {(detail.data?.notes ?? []).map((entry) => (
+              <li key={String(entry.at)} dir='auto'>
+                {new Date(entry.at).toLocaleString()}: {entry.body}
+              </li>
+            ))}
+          </ul>
+          <form
+            className='flex gap-2'
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!note.trim()) return toast.error('Write the note first')
+              addNote.mutate(note.trim())
+            }}
+          >
+            <Input aria-label='Internal note' placeholder='Add an internal note…' data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
+            <Button type='submit' size='sm' disabled={addNote.isPending} data-testid={`lead-note-submit-${lead.id}`}>
+              Add note
+            </Button>
+          </form>
+        </div>
+      )}
+    </li>
+  )
+}

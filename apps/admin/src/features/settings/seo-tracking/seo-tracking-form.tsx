@@ -4,6 +4,7 @@ import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
 import { getDefaultGlobalSeoSettings, GlobalSeoSettingsSchema, type GlobalSeoSettingsModel } from '@repo/shared'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/load-error'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,7 +26,7 @@ const CONSENT_TEXT_FIELDS = [
 export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 'tracking' | 'all' }) {
   const showDefaults = section !== 'tracking'
   const showTracking = section !== 'defaults'
-  const { data, isLoading } = useGlobalSeo()
+  const { data, isLoading, isError, error, refetch } = useGlobalSeo()
   const updateGlobalSeo = useUpdateGlobalSeo()
   const [lang, setLang] = useState<LanguageCode>('en')
 
@@ -41,6 +42,10 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
 
   const onSubmit = async (values: GlobalSeoSettingsModel) => {
     await updateGlobalSeo.mutateAsync(values)
+  }
+
+  if (isError) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (isLoading) {

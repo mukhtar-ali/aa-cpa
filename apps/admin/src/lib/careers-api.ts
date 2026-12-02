@@ -1,6 +1,5 @@
 import {
   endpoint,
-  type CareersPageSettingsModel,
   type JobApplicationModel,
   type JobApplicationQueryModel,
   type JobApplicationStatusModel,
@@ -17,27 +16,27 @@ export type JobsResponse = PaginatorModel<JobModel>
 export type JobApplicationsResponse = PaginatorModel<JobApplicationModel>
 
 export async function getJobs(query: JobQueryModel) {
-  const res = await api.get<JobsResponse>(endpoint.job.list, { params: toQueryParams(query) })
+  const res = await api.get<JobsResponse>(endpoint.adminJobs.list, { params: toQueryParams(query) })
   return res.data
 }
 
 export async function getJobById(id: string) {
-  const res = await api.get<{ job: JobModel }>(`${endpoint.job.getById}/${id}`)
+  const res = await api.get<{ job: JobModel }>(endpoint.adminJobs.getById(id))
   return res.data
 }
 
 export async function createJob(data: JobFormModel) {
-  const res = await api.post<{ job: JobModel }>(endpoint.job.create, data)
+  const res = await api.post<{ job: JobModel }>(endpoint.adminJobs.create, data)
   return res.data
 }
 
 export async function updateJob(id: string, data: JobFormModel) {
-  const res = await api.put<{ job: JobModel }>(`${endpoint.job.update}/${id}`, data)
+  const res = await api.put<{ job: JobModel }>(endpoint.adminJobs.update(id), data)
   return res.data
 }
 
 export async function deleteJob(id: string) {
-  const res = await api.delete(`${endpoint.job.delete}/${id}`)
+  const res = await api.delete(endpoint.adminJobs.delete(id))
   return res.data
 }
 
@@ -56,12 +55,13 @@ export async function deleteJobApplication(id: string) {
   return res.data
 }
 
-export async function getCareersPageSettings() {
-  const res = await api.get<CareersPageSettingsModel>(endpoint.careersPage.settings)
-  return res.data
-}
-
-export async function updateCareersPageSettings(data: CareersPageSettingsModel) {
-  const res = await api.put(endpoint.careersPage.settings, data)
+/**
+ * A short-lived link to an applicant's CV. The API logs every call (cv.download audit event) before issuing it, so
+ * this is the only way the admin opens a CV.
+ */
+export async function getJobApplicationResumeLink(id: string) {
+  const res = await api.get<{ url: string; expiresAt: string }>(`/api/admin/applications/${encodeURIComponent(id)}/resume`, {
+    params: { format: 'json' },
+  })
   return res.data
 }

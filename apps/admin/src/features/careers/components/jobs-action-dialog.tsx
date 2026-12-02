@@ -30,6 +30,7 @@ import { LANGUAGES, LanguageTabs } from '@/components/language-tabs'
 import { SearchSnippetPreview } from '@/components/cms/search-snippet-preview'
 import { ogImageUrl } from '@/lib/og-image'
 import { BilingualField } from '@/components/cms'
+import { PublishDateInput } from '@/components/publish-date-input'
 import { getAdminJobDepartments, getAdminOffices } from '@/lib/reference-api'
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs'
 
@@ -57,6 +58,7 @@ function toFormValues(job?: JobModel | null): JobFormModel {
     summary: anyJob.summary ?? anyJob.description ?? { ar: '', en: '' },
     body: job.body,
     location: job.location,
+    duration: anyJob.duration ?? { ar: '', en: '' },
     metaTitle: anyJob.metaTitle ?? { ar: '', en: '' },
     metaDescription: anyJob.metaDescription ?? { ar: '', en: '' },
     keywords: anyJob.keywords ?? { ar: '', en: '' },
@@ -179,6 +181,19 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         <FormLabel>Location ({l.label})</FormLabel>
                         <FormControl>
                           <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='e.g. الرياض / Riyadh' {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`duration.${l.code}`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Duration ({l.label}, optional)</FormLabel>
+                        <FormControl>
+                          <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='e.g. ٦ أشهر / 6 months' maxLength={100} {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -411,6 +426,21 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           onChange={(e) => field.onChange(e.target.value || null)}
                         />
                       </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='publishedAt'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Publish Date (optional)</FormLabel>
+                      <FormControl>
+                        <PublishDateInput value={field.value} onChange={field.onChange} />
+                      </FormControl>
+                      <p className='text-xs text-muted-foreground'>Empty means the day it is published. A future date keeps it hidden until then.</p>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

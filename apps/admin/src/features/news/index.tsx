@@ -10,9 +10,10 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PageHeroForm } from '@/components/page-hero-form'
+import { SectionEditor } from '@/components/cms/form'
+import { articlesPageFields } from '@/features/content/fields'
 import { PageSeoForm } from '@/components/page-seo-form'
-import { ListingHeroPage, SeoPage } from '@repo/shared'
+import { ArticlesPageSectionSchema, SeoPage } from '@repo/shared'
 import { NewsDialogs } from './components/news-dialogs'
 import { NewsPrimaryButtons } from './components/news-primary-buttons'
 import { NewsProvider } from './components/news-provider'
@@ -55,7 +56,7 @@ export function News() {
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
           <TabsList>
             <TabsTrigger value='list'>Articles</TabsTrigger>
-            <TabsTrigger value='page'>Page Hero</TabsTrigger>
+            <TabsTrigger value='page'>Listing page</TabsTrigger>
             <TabsTrigger value='seo'>SEO</TabsTrigger>
           </TabsList>
 
@@ -78,7 +79,7 @@ export function News() {
           </TabsContent>
 
           <TabsContent value='page' className='mt-4 max-w-2xl'>
-            <PageHeroForm page={ListingHeroPage.News} />
+            <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
           </TabsContent>
 
           <TabsContent value='seo' className='mt-4 max-w-2xl'>

@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { loadOrDefaultIfMissing } from '@/lib/load-or-default'
 import { getDefaultEmailSettings, type EmailSettingsModel } from '@repo/shared'
 import { getEmailSettings, sendTestEmail, updateEmailSettings } from '@/lib/site-settings-api'
 
 export function useEmailSettings() {
   return useQuery<EmailSettingsModel>({
     queryKey: ['site-settings', 'email-settings'],
-    queryFn: () => getEmailSettings().catch(() => getDefaultEmailSettings()),
+    queryFn: () => loadOrDefaultIfMissing(getEmailSettings, getDefaultEmailSettings),
   })
 }
 

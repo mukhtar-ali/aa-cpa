@@ -19,7 +19,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
       label: 'New contact messages to review',
       count: stats?.contact.new ?? 0,
       icon: Mail,
-      href: '/contact-submissions',
+      href: '/leads',
     },
     {
       key: 'applications',

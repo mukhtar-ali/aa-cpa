@@ -104,7 +104,10 @@ export function RedirectDialog({
                                 id="fromPath"
                                 placeholder="/services/old-audit"
                                 value={fromPath}
-                                onChange={(e) => setFromPath(e.target.value)}
+                                onChange={(e) => {
+                                    setFromPath(e.target.value)
+                                    setErrors({})
+                                }}
                                 disabled={isSaving}
                             />
                             {errors.fromPath && (
@@ -118,7 +121,10 @@ export function RedirectDialog({
                                 id="toPath"
                                 placeholder="/services/external-audit"
                                 value={toPath}
-                                onChange={(e) => setToPath(e.target.value)}
+                                onChange={(e) => {
+                                    setToPath(e.target.value)
+                                    setErrors({})
+                                }}
                                 disabled={isSaving}
                             />
                             {errors.toPath && (

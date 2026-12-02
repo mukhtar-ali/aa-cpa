@@ -4,6 +4,7 @@ import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
 import { getDefaultWebsiteInfo, WebsiteInfoSectionSchema, type WebsiteInfoSectionModel } from '@repo/shared'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/load-error'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -12,7 +13,7 @@ import { LANGUAGES, LanguageTabs, type LanguageCode } from '@/components/languag
 import { useUpdateWebsiteInfo, useWebsiteInfo } from '../hooks/use-website-info'
 
 export function GeneralForm() {
-  const { data, isLoading } = useWebsiteInfo()
+  const { data, isLoading, isError, error, refetch } = useWebsiteInfo()
   const updateWebsiteInfo = useUpdateWebsiteInfo()
   const [lang, setLang] = useState<LanguageCode>('en')
 
@@ -30,6 +31,10 @@ export function GeneralForm() {
     // The section is stored as one JSON blob — merge with the latest known
     // state so this tab doesn't wipe out fields owned by the Social tab.
     await updateWebsiteInfo.mutateAsync({ ...data, ...values })
+  }
+
+  if (isError) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (isLoading) {

@@ -4,18 +4,25 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { validateImageFile } from '@/lib/file-validation'
 import { uploadImage } from '@/lib/upload-api'
+import { useUpload } from './upload-tracker'
+
+export type ImageSize = { width: number; height: number }
 
 interface ImageUploadFieldProps {
   value?: string
-  onChange: (url: string) => void
+  /** `size` comes with a new upload when `measure` is given. */
+  onChange: (url: string, size?: ImageSize) => void
+  /** Reads an uploaded picture's size, as part of the upload. */
+  measure?: (url: string) => Promise<ImageSize>
   disabled?: boolean
 }
 
-export function ImageUploadField({ value, onChange, disabled }: ImageUploadFieldProps) {
+export function ImageUploadField({ value, onChange, measure, disabled }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [isDragOver, setIsDragOver] = useState(false)
+  const run = useUpload<{ url: string; size?: ImageSize }>(({ url, size }) => onChange(url, size))
 
   const handleFile = async (file: File | undefined | null) => {
     if (!file) return
@@ -29,8 +36,10 @@ export function ImageUploadField({ value, onChange, disabled }: ImageUploadField
     setIsUploading(true)
     setProgress(0)
     try {
-      const url = await uploadImage(result.file, setProgress)
-      onChange(url)
+      await run(async () => {
+        const url = await uploadImage(result.file, setProgress)
+        return { url, size: await measure?.(url) }
+      })
       toast.success('Image uploaded')
     } catch {
       toast.error('Failed to upload image')
