@@ -46,3 +46,6 @@ type FormResult =
 
 Rule: when a web DTO has `isFallback: true` (or a value carries `textLang: 'ar'`), the mapper sets `textLang: 'ar'` on
 the view model; 001 components render that text with `lang="ar" dir="rtl"` on English pages (spec US1 scenario 4).
+
+Amendment (2026-11-29): the article, home, sector, service and job mappers set `textLang: 'ar'` from `isFallback`;
+service and job detail pages also wrap the fallback content and show the "available in Arabic only" notice.

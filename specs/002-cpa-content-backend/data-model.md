@@ -140,7 +140,7 @@ Every page section also has its per-page SEO in the existing `Seo` table (page k
 | email | String(100) | |
 | serviceId | String? FK → Service | "required service" select; null = general |
 | message | Text? | required for `source=contact` |
-| source | enum(contact, estimator, service_page) | |
+| source | enum(contact, estimator, service_page, quote) | `quote` = the "get a quote" popup (message optional) |
 | estimatorAnswers | JSON? | |
 | estimatedRange | JSON? | `{ min, max, currency }` |
 | language | Language | submission language (reply language) |
@@ -186,3 +186,13 @@ Added later by 004: `seo.{view,update}` (redirect manager, SEO fields) — see `
 - `consent: z.literal(true)`; honeypot `website: z.literal('')`; `startedAt` ISO ≥ 3 s before submit.
 - CV: PDF/DOCX by magic bytes, ≤ 5 MB.
 - Publish guard: Arabic `title` (and `summary` for Service/Sector, `body` for Article/Job) non-empty.
+
+## Amendments (2026-11-29)
+
+Migrations `20261129000000_contact_source_quote`, `20261129000100_job_duration`, `20261129000200_news_page_image`.
+
+- `Job` translation: `duration String?` (how long a traineeship or contract lasts).
+- `News.pageImage Json?`: picture at the top of the article page; the cover is used when empty.
+- `page-home` services block: `ctaTarget` (`service` | `quote`), `highlight { label, value, note? }`.
+- Notification and careers inboxes default to `info@aacpa.sa` / `careers@aacpa.sa`.
+- `estimator-config`: a typed revenue amount is priced by `revenueBands`, named answers by `revenueBandFactors`.

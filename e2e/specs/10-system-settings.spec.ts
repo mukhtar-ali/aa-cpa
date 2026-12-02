@@ -157,6 +157,8 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     const gaId = 'G-APEX776655';
     const gtmId = 'GTM-APEX889';
 
+    await page.getByRole('tab', { name: /site defaults/i }).click();
+
     // English Tab
     await page.getByRole('tab', { name: 'EN', exact: true }).click();
     await page.locator('input[name="metaTitleTemplate.en"]').fill(enTemplate);
@@ -169,9 +171,15 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     await page.locator('input[name="metaDescription.ar"]').fill(arDesc);
     await page.locator('input[name="keywords.ar"]').fill(arKeywords);
 
+    // The button stays enabled until the request starts, so wait for the answer itself before moving on.
+    const save = async (button: ReturnType<typeof page.getByRole>) => {
+      const saved = page.waitForResponse((res) => res.url().includes('/seo-global') && res.request().method() === 'PUT');
+      await button.click();
+      expect((await saved).status()).toBe(200);
+    };
+
     let saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
+    await save(saveButton);
 
     // Tracking IDs live on their own page; saving it must keep the defaults saved above.
     await page.goto('http://localhost:3002/settings/seo-tracking');
@@ -179,11 +187,11 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     await page.locator('input[name="googleAnalyticsId"]').fill(gaId);
     await page.locator('input[name="googleTagManagerId"]').fill(gtmId);
     saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
+    await save(saveButton);
 
     // Verify in API
-    const apiRes = await request.get('http://localhost:3001/api/common/seo-global/web');
+    // The API answers in the language asked for (Arabic when none is).
+    const apiRes = await request.get('http://localhost:3001/api/common/seo-global/web', { headers: { 'Accept-Language': 'en' } });
     const apiData = await apiRes.json();
     expect(apiData.googleAnalyticsId).toBe(gaId);
     expect(apiData.googleTagManagerId).toBe(gtmId);

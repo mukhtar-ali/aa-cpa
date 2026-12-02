@@ -6,15 +6,15 @@ test.describe('Module 6: Admin Leads & Contact Submissions', () => {
     await loginAsAdmin(page);
   });
 
-  test('TC-CONT-01: Navigating to /leads renders Leads, PDPL Privacy & Outbox screen', async ({ page }) => {
+  test('TC-CONT-01: Navigating to /leads renders the Inquiries screen', async ({ page }) => {
     await page.goto('http://localhost:3002/leads');
-    await expect(page.getByRole('heading', { name: /leads/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /inquiries/i }).first()).toBeVisible();
     await expect(page.locator('main')).toBeVisible();
   });
 
-  test('TC-CONT-02: Navigating to /contact-submissions renders Contact Submissions screen', async ({ page }) => {
+  test('TC-CONT-02: The old /contact-submissions address leads to the inquiries', async ({ page }) => {
     await page.goto('http://localhost:3002/contact-submissions');
-    await expect(page.getByRole('heading', { name: /contact submissions/i }).first()).toBeVisible();
-    await expect(page.locator('main')).toBeVisible();
+    await expect(page).toHaveURL(/\/leads/);
+    await expect(page.getByRole('heading', { name: /inquiries/i }).first()).toBeVisible();
   });
 });

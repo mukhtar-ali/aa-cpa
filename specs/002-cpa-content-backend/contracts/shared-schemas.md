@@ -14,7 +14,7 @@
 | `validations/news.schema.ts` (changed) | `NewsFormSchema` (category, author, tags, sectors, services, publishedAt), `ArticleSummaryWebSchema`, `ArticleDetailWebSchema`, `ArticleCategory*`, `Author*`, `NewsQuerySchema` (+ category, sector, service) |
 | `validations/job.schema.ts` (changed) | `JobFormSchema` (+ department, office, experience, closesAt, lists), `JobSummaryWebSchema`, `JobDetailWebSchema`, `JobDepartment*`, `JobApplicationSchema`, `JobApplicationStatusSchema` |
 | `validations/reference.schema.ts` (new) | `Office*`, `Testimonial*`, `ClientLogo*`, `Credential*`, `FaqItem*` (Form/Admin/Web) |
-| `validations/contact.schema.ts` (changed) | `ContactRequestSchema`, `LeadAdminSchema`, `LeadStatusSchema`, `LeadSourceSchema`, `LeadUpdateSchema`, `LeadNoteSchema` |
+| `validations/contact.schema.ts` (changed) | `ContactRequestSchema`, `ServiceQuoteRequestSchema`, `LeadAdminSchema`, `LeadStatusSchema`, `LeadSourceSchema`, `LeadUpdateSchema`, `LeadNoteSchema` |
 | `validations/estimator.schema.ts` (new) | `EstimatorConfigSchema`, `EstimatorPublicSchema`, `EstimateRequestSchema`, `EstimateResponseSchema`, `QuoteRequestSchema` |
 | `validations/settings.schema.ts` (new) | `NotificationSettingsSchema`, `SpamSettingsSchema` |
 | removed | `project`, `units`, `inquiry`, `community`, `investor-relation`, `media`, `mediaHero`, `location` (if unused), legacy `home`/`about` section schemas |

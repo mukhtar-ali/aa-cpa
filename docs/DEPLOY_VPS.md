@@ -20,7 +20,7 @@ Both paths use the same images, the same env vars and the same database layout; 
 
 Unchanged: point Coolify at the repository, use the **Docker Compose** build pack with `docker-compose.yml`, set the
 required env vars in its UI (`JWT_SECRET`, `ADMIN_PORTAL_URL`, `FRONTEND_URL`, `VITE_API_URL`, `NEXT_PUBLIC_*`, `BASE_URL`,
-`API_PUBLIC_URL`, MySQL passwords), assign domains to `web`, `admin` and `api`, and set `TRUST_PROXY=1`. Do not publish host
+`API_PUBLIC_URL`, `WEB_SERVER_API_KEY`, `WEB_REVALIDATE_SECRET`, `PREVIEW_SECRET`, MySQL passwords), assign domains to `web`, `admin` and `api`, and set `TRUST_PROXY=1`. Do not publish host
 ports (the repo's compose file already avoids it). Leave `VPS_DEPLOY_ENABLED` unset in GitHub.
 
 ---

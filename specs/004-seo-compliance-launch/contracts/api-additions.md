@@ -40,3 +40,9 @@ in `endpoint.ts`, admin routes permission-gated).
 - `apps/web/proxy.ts` consults the redirect map before locale negotiation.
 - `buildMetadata` uses `/api/og` when no `ogImage` is set.
 - Consent banner reads `consentVersion`; GTM loader reads `gtmId`.
+
+## Added 2026-11-29
+
+- `ci.yml` manual e2e job: seeds the content, sets the revalidation, preview and web-server secrets, serves the
+  reference pages on 3100, runs the public tests and Lighthouse first and the content-editing admin tests last. Not yet
+  run on GitHub.

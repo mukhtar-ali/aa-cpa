@@ -35,7 +35,7 @@ test.describe('Module 5: Admin News & Careers Management', () => {
     await dialog.locator('input[placeholder*="auto-generated"]').fill(uniqueSlug);
 
     // Toggle Published Switch
-    const publishSwitch = dialog.getByRole('switch').first();
+    const publishSwitch = dialog.getByRole('switch', { name: 'Published' });
     if (await publishSwitch.getAttribute('aria-checked') === 'false') {
       await publishSwitch.click();
     }
@@ -81,8 +81,12 @@ test.describe('Module 5: Admin News & Careers Management', () => {
     // Fill Slug
     await dialog.locator('input[name="slug"]').fill(uniqueSlug);
 
+    // A job belongs to a department
+    await dialog.getByRole('combobox', { name: /department/i }).click();
+    await page.getByRole('option').first().click();
+
     // Toggle Published Switch
-    const publishSwitch = dialog.getByRole('switch').first();
+    const publishSwitch = dialog.getByRole('switch', { name: 'Published' });
     if (await publishSwitch.getAttribute('aria-checked') === 'false') {
       await publishSwitch.click();
     }

@@ -6,23 +6,19 @@ test.describe('Module 13: Admin Leads, PDPL Data Rights, Outbox & Estimator', ()
     await loginAsAdmin(page);
   });
 
-  test('TC-LEAD-01: Navigating to /leads displays Leads list, CSV export button, PDPL tab, and Outbox tab', async ({ page }) => {
+  test('TC-LEAD-01: Navigating to /leads displays the inquiries list, CSV export and the PDPL tools', async ({ page }) => {
     await page.goto('http://localhost:3002/leads');
-    await expect(page.getByRole('heading', { name: /leads, pdpl privacy & outbox/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inquiries' })).toBeVisible();
     await expect(page.getByRole('button', { name: /export csv/i })).toBeVisible();
-
-    // Switch to PDPL tab
-    await page.getByRole('tab', { name: /pdpl data subject rights/i }).click();
-    await expect(page.getByRole('button', { name: /export subject data/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /erase subject data/i })).toBeVisible();
-
-    // Switch to Outbox tab
-    await page.getByRole('tab', { name: /email & revalidation outbox/i }).click();
+    await expect(page.getByLabel('Filter by source')).toContainText('Quote request');
+    await expect(page.getByTestId('pdpl-export-btn')).toBeVisible();
+    await expect(page.getByTestId('pdpl-erase-btn')).toBeVisible();
   });
 
-  test('TC-EST-01: Navigating to /estimator displays Fee Estimator Configuration and approval dialog', async ({ page }) => {
+  test('TC-EST-01: Navigating to /estimator displays the fee estimator and its approval status', async ({ page }) => {
     await page.goto('http://localhost:3002/estimator');
-    await expect(page.getByRole('heading', { name: /fee estimator configuration/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /save config/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fee Estimator', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('section-save-estimator-config')).toBeVisible();
+    await expect(page.getByRole('combobox', { name: /approval status/i })).toBeVisible();
   });
 });

@@ -56,6 +56,17 @@ for (const lang of LANGS) {
       expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
     });
 
+    for (const width of [1024, 1512, 1920]) {
+      test(`the hero keeps its columns at ${width}px`, async ({ page }) => {
+        await openHome(page, lang, width);
+        const hero = page.locator('section', { has: page.locator('h1') }).first();
+        // A broken grid squeezes the paragraph and the portrait into slivers and stretches the section.
+        expect((await hero.locator('p').first().boundingBox())!.width).toBeGreaterThan(240);
+        expect((await hero.locator('img').first().boundingBox())!.width).toBeGreaterThan(400);
+        expect((await hero.boundingBox())!.height).toBeLessThan(900);
+      });
+    }
+
     for (const width of WIDTHS) {
       test(`no horizontal overflow and stable screenshot at ${width}px`, async ({ page }) => {
         await openHome(page, lang, width);
@@ -64,6 +75,26 @@ for (const lang of LANGS) {
         await expect(page).toHaveScreenshot(`home-${lang}-${width}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.02, stylePath: new URL('./screenshot.css', import.meta.url).pathname });
       });
     }
+
+    test('headings and paragraphs are drawn in Almarai, not a system font', async ({ page }) => {
+      await openHome(page, lang);
+      // The computed font-family looks right even when a fallback draws the text, so ask Chrome which fonts it really used.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'h1, h1 span, h2, h2 span, p' });
+      const used = new Set<string>();
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        for (const font of fonts) used.add(font.isCustomFont ? 'web font' : font.familyName);
+      }
+      expect([...used]).toEqual(['web font']);
+      // The check above can only fail on a machine that has the fallback font, so the order is asserted too: nothing may
+      // stand between the Latin and the Arabic family.
+      const families = await page.locator('h1').first().evaluate((el) => getComputedStyle(el).fontFamily.split(',').map((f) => f.trim().replace(/["']/g, '')));
+      expect(families.slice(0, 2)).toEqual(['almaraiLatin', 'almaraiArabic']);
+    });
 
     test('keyboard: tab reaches the header links before the page content and focus is visible', async ({ page }) => {
       await openHome(page, lang);

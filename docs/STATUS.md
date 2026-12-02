@@ -1,4 +1,4 @@
-# Project Status (`aa-cpa` — Ahmad Abdullah CPA)
+# Project Status (`aa-cpa` — Abdulrahman Al-Shabibshiri Professional Consulting)
 
 > Consolidated status reflecting the completion of feature `002-cpa-content-backend` (CPA Content & Lead Backend). The legacy real-estate domain (`projects`, `units`, `inquiries`) has been removed and replaced by the CPA firm domain (`services`, `sectors`, `articles`, `careers`, `estimator`, `leads`, `privacy`, `outbox`, `pages`, `preview`).
 

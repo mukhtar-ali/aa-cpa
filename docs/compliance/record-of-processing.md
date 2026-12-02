@@ -4,7 +4,7 @@
 works (database models and jobs in `apps/api`); legal bases, retention periods and processor details marked ⚠ need the
 client's decision. Not legal advice.
 
-- **Controller**: Abdulrahman Al-Shubaishiri Professional Consulting (SOCPA licence 522), Riyadh. Data protection contact: ⚠ name and e-mail.
+- **Controller**: Abdulrahman Al-Shabibshiri Professional Consulting (SOCPA licence 522), Riyadh. Data protection contact: ⚠ name and e-mail.
 - **Version**: 0.1 draft · **Last reviewed**: ________ · **Policy version shown to visitors**: `1.0` (T003)
 
 ## 1. Processing activities

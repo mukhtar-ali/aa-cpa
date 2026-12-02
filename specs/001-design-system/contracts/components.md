@@ -146,6 +146,32 @@ Figma has no designs for these; they follow the 001 visual language and need cli
 | ConsentBanner | `texts; onAcceptAll; onRejectAll; onCustomize` (non-modal, bottom) | C | 004 T020 |
 | ConsentPreferences | `texts; categories: { id; label; description; locked? }[]; value; onSave; open; onOpenChange` (Radix Dialog) | C | 004 T020 |
 
+## Added 2026-11-29
+
+| Component | Props (summary) | S/C | Notes |
+| --- | --- | --- | --- |
+| QuoteDialog (`@repo/design-system/quote-dialog`) | `open; onOpenChange; title; description?; closeLabel; services; defaultService?; labels; onSubmit; challenge?; returnFocusRef?` | C (Radix Dialog, form loaded on first open) | Not in the Figma frames: designed on the contact form's controls, pending client review |
+| TeamSection | `eyebrow?; title; accent?; body; image?; quote?; stats?; photos?; locale?` | S | Careers `519:38941` |
+
+Changed: forms accept `challenge` (human-check slot); content view models accept `textLang: 'ar'` (rendered
+`lang="ar" dir="rtl"`); `ServiceSummary.detailsHref` (photo link when `href` opens the quote popup); `PageHero` and
+`ArticleHeader` accept `textLang`; `JobSummary.duration`.
+
+## Added and changed 2026-11-30 (review against Figma "Page 1")
+
+| Component | Props (summary) | S/C | Figma |
+| --- | --- | --- | --- |
+| ServiceStack | `services; counterLabel` (service cards with the "01 / 05" counter) | C | `448:41771`, `448:41848` |
+| SignatorySection | `eyebrow; title; accent?; paragraphs; action?; image?; caption?` | S | `448:40896` |
+
+Changed: `Pattern` takes `variant` (five flow-line sets) and `offset`, adds the line art `ribbon`, `ribbon-inner`,
+`ribbon-dark`, `logo-stair`, `quote-lines`, `estimator-lines`, and mirrors directional art for English (Figma draws Arabic);
+`PhotoQuoteBand.variant` (`home` | `page`); `EstimatorSection.variant`; `ShareBox.variant` adds `inline` and `side`, and
+`hideTitle`; `PerkTile.variant` (`tile` | `card`); `ApplicationFormLayout` adds `eyebrow`, `intro` and an optional LinkedIn
+field; the contact form adds `showCompany` and `paired`; `SectionHeading` adds `eyebrowTone` and `descriptionClassName`;
+`TableOfContents.dividers`; `NewsGrid.badgeTone`; `SlideCounter.startWidth`; `JobSummaryCard` adds `title` and `action`;
+`FeaturedNews` replaces `readMoreLabel` with `featuredMeta`. Icons added: bubble, graduation, people, trend.
+
 ## Icons
 
 `Icon` (`name: IconName; size?: 16 | 20 | 24 | 48; mirror?: boolean; title?`) — decorative by default

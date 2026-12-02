@@ -22,13 +22,11 @@ test.describe('Module 2: Admin Dashboard & Layout Controls', () => {
     await page.goto('http://localhost:3002/');
 
     // Verify sidebar links
-    const sidebar = page.locator('aside, [data-sidebar="sidebar"], nav');
-    await expect(sidebar.getByRole('link', { name: /users/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /news/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /careers/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Contact Submissions' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Contact Page' })).toBeVisible();
-    await expect(sidebar.getByRole('button', { name: /settings/i })).toBeVisible();
+    const sidebar = page.locator('[data-sidebar="sidebar"]');
+    for (const name of ['Inquiries', 'Users', 'Services', 'Sectors', 'Articles & Insights', 'Careers & Jobs', 'Site Content & References', 'Fee Estimator', 'Home', 'About Page', 'Contact Page', 'Redirects']) {
+      await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(sidebar.getByRole('button', { name: /system settings/i })).toBeVisible();
   });
 
   test('TC-DASH-03: Theme switch toggles Dark and Light modes', async ({ page }) => {

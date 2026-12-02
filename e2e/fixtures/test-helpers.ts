@@ -36,3 +36,21 @@ export async function loginAsAdmin(page: Page, email = TEST_CREDENTIALS.email, p
     await expect(page).not.toHaveURL(/\/sign-in/, { timeout: 10000 });
   }
 }
+
+export const ADMIN_URL = 'http://localhost:3002';
+export const WEB_URL = 'http://localhost:3000';
+export const API_URL = process.env.API_BASE_URL ?? 'http://localhost:3001';
+
+/** Types both languages into one bilingual field of a content form (`name` is the field path with dashes). */
+export async function fillBilingual(page: Page, name: string, ar: string, en: string) {
+  await page.getByTestId(`${name}-input-ar`).fill(ar);
+  await page.getByTestId(`${name}-tab-en`).click();
+  await page.getByTestId(`${name}-input-en`).fill(en);
+}
+
+/** Saves a block of page content and waits for the API to accept it. */
+export async function saveSection(page: Page, type: string) {
+  const saved = page.waitForResponse((res) => res.url().endsWith(`/api/admin/sections/${type}`) && res.request().method() === 'PUT');
+  await page.getByTestId(`section-save-${type}`).click();
+  expect((await saved).status()).toBe(200);
+}

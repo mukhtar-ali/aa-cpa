@@ -88,7 +88,9 @@ Current code makes English mandatory and the fallback (`RequiredTitleSchema` in
   estimate 30/10 min/IP, quote 5/10 min/IP); honeypot field `website` (must be empty) and minimum fill time
   (`startedAt` ≥ 3 s before submit) in every public form schema; optional Cloudflare Turnstile verification
   controlled by `spam-settings` section (`enabled`, `siteKey`, secret in env `TURNSTILE_SECRET`). Rejected spam
-  returns the same 201-shaped success to the client but is not stored or notified.
+  returns the same 201-shaped success to the client but is not stored or notified. (Changed 2026-11-29: this holds for
+  the honeypot and the fill time only. A missing or rejected Turnstile token answers 403, and a check that cannot be
+  performed 503, so a real visitor is never told "sent" while nothing is saved.)
 - **Rationale**: Low-friction protection; CAPTCHA only if spam appears.
 
 ## R8. Consent records (PDPL, constitution VIII)
