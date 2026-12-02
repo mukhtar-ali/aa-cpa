@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { JobApplicationModel } from '@repo/shared'
+import { canMoveApplicationStatus, type JobApplicationModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { getJobApplicationResumeLink } from '@/lib/careers-api'
 import { useDeleteJobApplication, useUpdateJobApplicationStatus } from '../hooks/use-job-applications'
@@ -117,7 +117,8 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {STATUS_OPTIONS.map((s) => (
+                {/* Only the current status and the moves the API accepts (ADM-09: Pending could jump to Hired). */}
+                {STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
                   <SelectItem key={s.value} value={s.value}>
                     {s.label}
                   </SelectItem>

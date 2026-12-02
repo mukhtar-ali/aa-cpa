@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '@/lib/api-error'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -35,7 +36,7 @@ function ChangeUsernameCard() {
       form.reset({ newUsername: values.newUsername, password: '' })
       toast.success('Username updated successfully')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update username')
+      toast.error(apiErrorMessage(error, 'Failed to update username'))
     } finally {
       setIsSubmitting(false)
     }
@@ -103,7 +104,7 @@ function ChangeEmailCard() {
       form.reset({ newEmail: values.newEmail, password: '' })
       toast.success('Email updated successfully')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update email')
+      toast.error(apiErrorMessage(error, 'Failed to update email'))
     } finally {
       setIsSubmitting(false)
     }
@@ -172,7 +173,7 @@ function ChangePasswordCard() {
       auth.reset()
       navigate({ to: '/sign-in', replace: true })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to change password')
+      toast.error(apiErrorMessage(error, 'Failed to change password'))
       setIsSubmitting(false)
     }
   }

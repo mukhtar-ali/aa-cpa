@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -14,7 +15,7 @@ import { useSeo, useUpdateSeo } from '@/features/settings/hooks/use-seo'
 /** Per-page SEO block, stored under `pageKey`. Empty fields fall back to Settings → SEO Settings (site defaults). */
 export function PageSeoForm({ pageKey }: { pageKey: string }) {
   const [lang, setLang] = useState<LanguageCode>('en')
-  const { data, isLoading } = useSeo(pageKey)
+  const { data, isLoading, isError, error, refetch } = useSeo(pageKey)
   const updateSeo = useUpdateSeo(pageKey)
 
   const form = useForm<SeoContentModel>({
@@ -37,7 +38,9 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
         Leave a field empty to use the site-wide default from Settings → SEO Settings.
       </p>
 
-      {isLoading ? (
+      {isError ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : isLoading ? (
         <div className='space-y-4'>
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className='h-10 w-full' />

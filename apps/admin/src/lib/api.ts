@@ -152,12 +152,10 @@ async function requestWithRetry<T>(
 export const api = {
     get: <T>(url: string, config?: AxiosRequestConfig) =>
         requestWithRetry(() => axiosInstance.get<T>(url, config)),
-    post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.post<T>(url, data, config)),
-    put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.put<T>(url, data, config)),
-    patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.patch<T>(url, data, config)),
-    delete: <T>(url: string, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.delete<T>(url, config)),
+    // Writes are sent once. ADM-18: retrying them on a 500 sent a failing create four times, and a write that failed
+    // after the server acted could run twice. Only reads are retried.
+    post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.post<T>(url, data, config),
+    put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.put<T>(url, data, config),
+    patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.patch<T>(url, data, config),
+    delete: <T>(url: string, config?: AxiosRequestConfig) => axiosInstance.delete<T>(url, config),
 }

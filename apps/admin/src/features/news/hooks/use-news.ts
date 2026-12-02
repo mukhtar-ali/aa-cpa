@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 import type { NewsFormModel, NewsModel, NewsQueryModel, PaginatorModel } from '@repo/shared'
 import { createNews, deleteNews, getNews, updateNews } from '@/lib/news-api'
 
@@ -22,8 +23,8 @@ export function useCreateNews() {
       queryClient.invalidateQueries({ queryKey: ['news'] })
       toast.success('News article created successfully')
     },
-    onError: () => {
-      toast.error('Failed to create news article')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to create news article'))
     },
   })
 }
@@ -37,8 +38,8 @@ export function useUpdateNews() {
       queryClient.invalidateQueries({ queryKey: ['news'] })
       toast.success('News article updated successfully')
     },
-    onError: () => {
-      toast.error('Failed to update news article')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to update news article'))
     },
   })
 }
@@ -52,8 +53,8 @@ export function useDeleteNews() {
       queryClient.invalidateQueries({ queryKey: ['news'] })
       toast.success('News article deleted successfully')
     },
-    onError: () => {
-      toast.error('Failed to delete news article')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to delete news article'))
     },
   })
 }

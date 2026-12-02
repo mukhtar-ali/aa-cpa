@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 import type {
   JobApplicationModel,
   JobApplicationQueryModel,
@@ -33,8 +34,8 @@ export function useUpdateJobApplicationStatus() {
       queryClient.invalidateQueries({ queryKey: ['job-applications'] })
       toast.success('Application status updated')
     },
-    onError: () => {
-      toast.error('Failed to update application status')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to update application status'))
     },
   })
 }
@@ -48,8 +49,8 @@ export function useDeleteJobApplication() {
       queryClient.invalidateQueries({ queryKey: ['job-applications'] })
       toast.success('Application deleted')
     },
-    onError: () => {
-      toast.error('Failed to delete application')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to delete application'))
     },
   })
 }

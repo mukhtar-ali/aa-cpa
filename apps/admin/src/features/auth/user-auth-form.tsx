@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2, LogIn, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { LoginSchema, type LoginModel } from '@repo/shared'
@@ -79,7 +79,13 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
                     name="password"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Password</FormLabel>
+                            {/* ADM-13: the reset flow existed but nothing on sign-in led to it. */}
+                            <div className="flex items-center justify-between">
+                                <FormLabel>Password</FormLabel>
+                                <Link to="/forgot-password" className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <FormControl>
                                 <PasswordInput placeholder="••••••••" {...field} />
                             </FormControl>

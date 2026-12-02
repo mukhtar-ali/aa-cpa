@@ -9,6 +9,7 @@ import {
   updatePermissions,
 } from '@/lib/users-api'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 
 export function useUsers(page: number = 1, pageSize: number = 10, search?: string) {
   return useQuery({
@@ -29,8 +30,8 @@ export function useCreateUser() {
       queryClient.invalidateQueries({ queryKey: ['users'] })
       toast.success('User created successfully')
     },
-    onError: () => {
-      toast.error('Failed to create user')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to create user'))
     },
   })
 }
@@ -44,8 +45,8 @@ export function useDeleteUser() {
       queryClient.invalidateQueries({ queryKey: ['users'] })
       toast.success('User deleted successfully')
     },
-    onError: () => {
-      toast.error('Failed to delete user')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to delete user'))
     },
   })
 }

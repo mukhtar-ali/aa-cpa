@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,7 +23,9 @@ export function Leads() {
   const [source, setSource] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const filters = { status: status || undefined, source: source || undefined, q: search.trim() || undefined }
+  // ADM-11: one request per keystroke hit the rate limit; the list follows the search box after a short pause.
+  const debouncedSearch = useDebouncedValue(search.trim())
+  const filters = { status: status || undefined, source: source || undefined, q: debouncedSearch || undefined }
   const params = { ...filters, pageNumber: page, pageSize: PAGE_SIZE }
   const leads = useQuery({
     queryKey: ['admin-leads', params],

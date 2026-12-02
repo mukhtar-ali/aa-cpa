@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 import { getDefaultSeoContent, type SeoContentModel } from '@repo/shared'
 import { getSeo, updateSeo } from '@/lib/seo-api'
 import { loadOrDefaultIfMissing } from '@/lib/load-or-default'
@@ -25,8 +26,8 @@ export function useUpdateSeo(pageKey: string) {
       queryClient.invalidateQueries({ queryKey: ['site-settings', 'seo', pageKey] })
       toast.success('SEO settings updated successfully')
     },
-    onError: () => {
-      toast.error('Failed to update SEO settings')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to update SEO settings'))
     },
   })
 }

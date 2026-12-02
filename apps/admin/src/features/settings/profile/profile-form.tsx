@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '@/lib/api-error'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -36,7 +37,7 @@ export function ProfileForm() {
       await refreshUser()
       toast.success('Name updated successfully')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update name')
+      toast.error(apiErrorMessage(error, 'Failed to update name'))
     } finally {
       setIsSubmitting(false)
     }

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 import type { JobFormModel, JobModel, JobQueryModel, PaginatorModel } from '@repo/shared'
 import { createJob, deleteJob, getJobs, updateJob } from '@/lib/careers-api'
 
@@ -22,8 +23,8 @@ export function useCreateJob() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
       toast.success('Job posting created successfully')
     },
-    onError: () => {
-      toast.error('Failed to create job posting')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to create job posting'))
     },
   })
 }
@@ -37,8 +38,8 @@ export function useUpdateJob() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
       toast.success('Job posting updated successfully')
     },
-    onError: () => {
-      toast.error('Failed to update job posting')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to update job posting'))
     },
   })
 }
@@ -52,8 +53,8 @@ export function useDeleteJob() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
       toast.success('Job posting deleted successfully')
     },
-    onError: () => {
-      toast.error('Failed to delete job posting')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to delete job posting'))
     },
   })
 }

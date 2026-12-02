@@ -3,7 +3,8 @@ import { type Table } from '@tanstack/react-table'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { JobModel } from '@repo/shared'
+import { PermissionEnum, type JobModel } from '@repo/shared'
+import { useHasPermission } from '@/hooks/use-has-permission'
 import { DataTableBulkActions as BulkActionsToolbar } from '@/components/data-table'
 import { JobsMultiDeleteDialog } from './jobs-multi-delete-dialog'
 
@@ -13,6 +14,9 @@ type JobsBulkActionsProps = {
 
 export function JobsBulkActions({ table }: JobsBulkActionsProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  // ADM-06: the only bulk action is delete; hide the toolbar for users who may not delete.
+  const canDelete = useHasPermission(PermissionEnum.AdminPortalCareersDelete)
+  if (!canDelete) return null
 
   return (
     <>
