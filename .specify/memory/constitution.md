@@ -1,5 +1,7 @@
 <!--
 Sync Impact Report
+- 1.0.0 → 1.0.1 (2026-11-29, PATCH): firm name spelling corrected on the owner's instruction to الشبيبشيري (Al-Shabibshiri).
+  Figma page text and the logo artwork still show the other spelling.
 - Version change: (template, unversioned) → 1.0.0
 - Principles defined (all new):
   I. Figma Is the Source of Truth
@@ -22,8 +24,8 @@ Sync Impact Report
 
 # AA-CPA Website Constitution
 
-Production website and CMS for **Abdulrahman Al-Shubaishiri Professional Consulting**
-(شركة عبدالرحمن الشبيشيري للاستشارات المهنية), a SOCPA-licensed (No. 522) audit and advisory firm
+Production website and CMS for **Abdulrahman Al-Shabibshiri Professional Consulting**
+(شركة عبدالرحمن الشبيبشيري للاستشارات المهنية), a SOCPA-licensed (No. 522) audit and advisory firm
 in Saudi Arabia and member of the 3E Accounting network. Built on the existing Turborepo monorepo:
 `apps/web` (Next.js 16, Tailwind CSS v4), `apps/api` (NestJS 11, Prisma, MySQL), `apps/admin`
 (Vite, React 19, shadcn/ui), and `packages/shared` (Zod schemas, models, endpoints).
@@ -175,4 +177,4 @@ three apps drifting apart.
 - Reviewers MUST verify constitution compliance on every pull request; complexity or exceptions
   MUST be justified in the plan's Complexity Tracking table.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-18
+**Version**: 1.0.1 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-29

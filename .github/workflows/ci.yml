@@ -164,6 +164,12 @@ jobs:
       # e2e logs in many times; the API defaults to 10 auth attempts per 15 min.
       AUTH_THROTTLE_LIMIT: 500
       JWT_SECRET: ci-only-not-a-secret-${{ github.run_id }}
+      # Page refresh after an edit, preview links and the website server's own key: the api and web processes share them.
+      WEB_REVALIDATE_URL: http://localhost:3000/api/revalidate
+      WEB_REVALIDATE_SECRET: ci-only-revalidate-${{ github.run_id }}
+      PREVIEW_SECRET: ci-only-preview-${{ github.run_id }}
+      WEB_SERVER_API_KEY: ci-only-web-server-${{ github.run_id }}
+      SWAGGER_ENABLED: "true"
       ADMIN_PORTAL_URL: http://localhost:3002
       FRONTEND_URL: http://localhost:3000
       SUPER_ADMIN_EMAIL: admin@example.com
@@ -186,18 +192,24 @@ jobs:
         run: |
           pnpm --filter @repo/api db:deploy
           pnpm --filter @repo/api seed
+          pnpm --filter @repo/api seed --content
       - name: Start apps
         run: |
           pnpm --filter @repo/api start:prod > api.log 2>&1 &
           pnpm --filter @repo/admin preview --port 3002 --host > admin.log 2>&1 &
           pnpm --filter @repo/web start > web.log 2>&1 &
-          npx --yes wait-on http://localhost:3001/api/health http://localhost:3002 http://localhost:3000 --timeout 120000
+          ENABLE_REFERENCE_PAGES=true pnpm --filter @repo/web exec next start -p 3100 > reference.log 2>&1 &
+          npx --yes wait-on http://localhost:3001/api/health http://localhost:3002 http://localhost:3000 http://localhost:3100/ar/reference/home --timeout 120000
       - name: Install Chrome for Playwright
         run: npx playwright install --with-deps chrome
-      - name: Run e2e
-        run: pnpm test:e2e
+      - name: Public site and reference page tests
+        run: pnpm test:e2e --project=web --project=design-system
       - name: Lighthouse (mobile, every template, budgets from SC-002)
         run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+      # Last: these edit content, which the tests above expect as seeded.
+      - name: Admin portal tests
+        if: success() || failure()
+        run: pnpm test:e2e --project=chromium --output=test-results-admin
       - name: Upload reports and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -205,9 +217,11 @@ jobs:
           name: e2e-artifacts
           path: |
             playwright-report
-            e2e/test-results
+            test-results
+            test-results-admin
             lhci-report
             api.log
             admin.log
             web.log
+            reference.log
           if-no-files-found: ignore

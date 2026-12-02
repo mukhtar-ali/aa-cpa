@@ -47,6 +47,9 @@ yarn-error.log*
 *.tsbuildinfo
 e2e/report
 e2e/test-results
+test-results
+test-results-admin
+lhci-report
 playwright-report
 package-lock.json
 **/package-lock.json

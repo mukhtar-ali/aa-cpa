@@ -5,7 +5,10 @@
 	encode gzip zstd
 	# Staging sets WEB_ROBOTS_TAG="noindex, nofollow"; production leaves the default.
 	header X-Robots-Tag "{$WEB_ROBOTS_TAG:index, follow}"
-	reverse_proxy web:3000
+	reverse_proxy web:3000 {
+		# The website forwards this address to the API for its per-visitor limits: set it here so a visitor cannot send their own.
+		header_up X-Real-IP {remote_host}
+	}
 }
 
 {$ADMIN_DOMAIN} {

@@ -20,6 +20,7 @@
                 "ENABLE_REFERENCE_PAGES",
                 "PREVIEW_SECRET",
                 "WEB_REVALIDATE_SECRET",
+                "WEB_SERVER_API_KEY",
                 "SUPER_ADMIN_EMAIL",
                 "SUPER_ADMIN_USERNAME",
                 "SUPER_ADMIN_FULL_NAME",

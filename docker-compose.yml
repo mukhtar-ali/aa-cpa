@@ -44,6 +44,15 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the public site origin, e.g. https://www.example.com}
       # Number of reverse-proxy hops (1 behind Coolify/Traefik). Empty = not behind a proxy.
       TRUST_PROXY: ${TRUST_PROXY:-}
+      # Shared with the web service: without it the website's server shares one rate limit for all visitors (openssl rand -hex 32).
+      WEB_SERVER_API_KEY: ${WEB_SERVER_API_KEY:-}
+      # After an edit the API tells the website to refresh its pages (over the compose network by default). Preview links are
+      # signed by the API and checked by the website. Both features are off until the two secrets are set (openssl rand -hex 32).
+      WEB_REVALIDATE_URL: ${WEB_REVALIDATE_URL:-http://web:3000/api/revalidate}
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:-}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+      # Only needed when Cloudflare Turnstile is switched on in Settings > Spam & Bot Protection.
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
       # The Swagger UI (/api/swagger) is OFF in production. Set to true to turn it on (it lists every endpoint to the public).
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-}
       # Public URL of this API. File links stored when uploads go to local disk (no S3 settings) are built from it,
@@ -98,6 +107,15 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
       NEXT_PUBLIC_FB_PIXEL_ID: ${NEXT_PUBLIC_FB_PIXEL_ID:-}
+      WEB_SERVER_API_KEY: ${WEB_SERVER_API_KEY:-}
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:-}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+      # Set APP_ENV=production on the live site only. Any other value, or none, tells search engines not to index it.
+      APP_ENV: ${APP_ENV:-}
+      # Content-Security-Policy: report-only (violations are only reported) or enforce.
+      CSP_MODE: ${CSP_MODE:-report-only}
+      # true shows a maintenance page (503) instead of the website.
+      MAINTENANCE_MODE: ${MAINTENANCE_MODE:-}
     expose:
       - "3000"
 
