@@ -84,7 +84,7 @@ describe('JSON-LD Builders', () => {
                 inLanguage: 'ar',
                 provider: {
                     '@type': 'AccountingService',
-                    name: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية',
+                    name: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية',
                     '@id': 'http://localhost:3000/#organization',
                 },
                 audience: {
@@ -135,7 +135,7 @@ describe('JSON-LD Builders', () => {
                 },
                 publisher: {
                     '@type': 'Organization',
-                    name: 'Abdulrahman Al-Shubaishiri Professional Consulting',
+                    name: 'Abdulrahman Al-Shabibshiri Professional Consulting',
                     '@id': 'http://localhost:3000/#organization',
                 },
                 keywords: 'Zakat, Tax',
@@ -180,7 +180,7 @@ describe('JSON-LD Builders', () => {
                 inLanguage: 'ar',
                 hiringOrganization: {
                     '@type': 'Organization',
-                    name: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية',
+                    name: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية',
                     sameAs: 'http://localhost:3000',
                     '@id': 'http://localhost:3000/#organization',
                 },
@@ -238,7 +238,7 @@ describe('JSON-LD Builders', () => {
             expect(data['@context']).toBe('https://schema.org');
             expect(data['@type']).toEqual(['AccountingService', 'Organization']);
             expect(data['@id']).toBe('http://localhost:3000/#organization');
-            expect(data.name).toBe('شركة عبدالرحمن الشبيشيري للاستشارات المهنية');
+            expect(data.name).toBe('شركة عبدالرحمن الشبيبشيري للاستشارات المهنية');
             expect(data.inLanguage).toBe('ar');
             expect(data.telephone).toBe('+966112345678');
             expect(data.openingHoursSpecification).toBe('الأحد - الخميس 8:00 - 17:00');
@@ -273,12 +273,50 @@ describe('JSON-LD Builders', () => {
             const data = buildOrganizationJsonLd({
                 lang: 'en',
             });
-            expect(data.name).toBe('Abdulrahman Al-Shubaishiri Professional Consulting');
+            expect(data.name).toBe('Abdulrahman Al-Shabibshiri Professional Consulting');
             expect(data.inLanguage).toBe('en');
             expect(data.telephone).toBeUndefined();
             expect(data.openingHoursSpecification).toBeUndefined();
             expect(data.sameAs).toBeUndefined();
             expect(data.department).toBeUndefined();
+        });
+
+        it('omits geo when latitude/longitude are missing and never uses map pin coordinates', () => {
+            const data = buildOrganizationJsonLd({
+                lang: 'en',
+                offices: [
+                    // Pass map pin coordinates via a wider shape to verify they are completely ignored.
+                    { city: 'Riyadh', address: 'Al Sahafah', coordinates: { x: 77, y: 62 } } as any,
+                    { city: 'Al Khobar', address: 'Eastern Province', latitude: 26.2172 },
+                    { city: 'Al Qassim', address: 'Al Qassim', latitude: null, longitude: null },
+                ],
+            });
+            const offices = data.department as Record<string, unknown>[];
+            expect(offices).toHaveLength(3);
+            for (const office of offices) {
+                expect(office.geo).toBeUndefined();
+            }
+        });
+
+        it('emits GeoCoordinates from real latitude/longitude only and ignores map pin coordinates', () => {
+            const data = buildOrganizationJsonLd({
+                lang: 'en',
+                offices: [
+                    {
+                        city: 'Riyadh',
+                        address: 'Al Sahafah',
+                        latitude: 24.7911,
+                        longitude: 46.6311,
+                        coordinates: { x: 77, y: 62 },
+                    } as any,
+                ],
+            });
+            const offices = data.department as Record<string, unknown>[];
+            expect(offices[0].geo).toEqual({
+                '@type': 'GeoCoordinates',
+                latitude: 24.7911,
+                longitude: 46.6311,
+            });
         });
     });
 });

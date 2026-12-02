@@ -102,7 +102,8 @@ describe('Section component', () => {
     expect(patternEl).toBeInTheDocument();
     expect(patternEl).toHaveClass('text-border-inverse');
     expect(darkSec.firstElementChild).toHaveClass('relative');
-    expect(darkSec.firstElementChild).toHaveClass('overflow-hidden');
+    // `clip` rather than `hidden`, so decorative patterns are clipped without creating a scroll container that would break any sticky descendants.
+    expect(darkSec.firstElementChild).toHaveClass('overflow-clip');
 
     // Light tone section derives light pattern tone (logo-lines -> text-border-decor)
     const { container: lightSec } = render(

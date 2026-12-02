@@ -14,11 +14,11 @@ export interface OgHashPayload {
  */
 export function computeOgContentHash(payload: OgHashPayload): string {
     const canonical = [
-        payload.type.trim(),
-        payload.key.trim(),
-        payload.lang.trim().toLowerCase(),
-        payload.title.trim(),
-        (payload.eyebrow ?? '').trim(),
+        String(payload.type ?? '').trim(),
+        String(payload.key ?? '').trim(),
+        String(payload.lang ?? '').trim().toLowerCase(),
+        String(payload.title ?? '').trim(),
+        String(payload.eyebrow ?? '').trim(),
     ].join('::');
     return createHash('sha256').update(canonical, 'utf8').digest('hex');
 }

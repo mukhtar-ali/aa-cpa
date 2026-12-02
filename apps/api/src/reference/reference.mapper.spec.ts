@@ -28,6 +28,15 @@ describe('ReferenceMapper', () => {
             const web = ReferenceMapper.officeToWeb(mockOffice, 'en');
             expect(web.city).toBe('Riyadh');
             expect(web.address).toBe('King Fahd Road, Al Aqeeq Tower');
+            expect(web.latitude).toBeUndefined();
+            expect(web.longitude).toBeUndefined();
+        });
+
+        it('includes latitude and longitude when present on office', () => {
+            const web = ReferenceMapper.officeToWeb({ ...mockOffice, latitude: 24.7136, longitude: 46.6753 }, 'en');
+            expect(web.latitude).toBe(24.7136);
+            expect(web.longitude).toBe(46.6753);
+            expect(web.coordinates).toEqual({ x: 52, y: 48 });
         });
     });
 

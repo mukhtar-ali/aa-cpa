@@ -2,12 +2,13 @@ export const seedPages = [
   {
     type: 'site-chrome',
     data: {
-      utilityBar: {
-        licenseText: { ar: 'ترخيص مهني رقم 123/SOCPA معتمد', en: 'SOCPA Professional License #123' },
-        networkText: { ar: 'عضو شبكة التدقيق والمحاسبة العالمية', en: 'Member of International CPA Network' },
-        cityText: { ar: 'الرياض • جدة • الخبر', en: 'Riyadh • Jeddah • Khobar' },
+      utility: {
+        license: { ar: 'ترخيص مهني رقم 522', en: 'SOCPA licence No. 522' },
+        network: { ar: 'عضو شبكة التدقيق والمحاسبة العالمية', en: 'Member of International CPA Network' },
+        city: { ar: 'الرياض • الخبر • القصيم', en: 'Riyadh • Al-Khobar • Al-Qassim' },
+        phone: { label: { ar: 'الهاتف', en: 'Phone' }, value: '+966114567890' },
       },
-      navItems: [
+      nav: [
         { label: { ar: 'الرئيسية', en: 'Home' }, href: '/' },
         { label: { ar: 'عن الشركة', en: 'About' }, href: '/about' },
         { label: { ar: 'خدماتنا', en: 'Services' }, href: '/services' },
@@ -17,29 +18,30 @@ export const seedPages = [
         { label: { ar: 'اتصل بنا', en: 'Contact' }, href: '/contact' },
       ],
       headerCta: {
-        label: { ar: 'طلب استشارة', en: 'Request Consultation' },
-        href: '/contact',
+        label: { ar: 'اطلب عرض سعر', en: 'Request a Quote' },
+        href: '#quote',
       },
-      footerDescription: {
-        ar: 'شركة مهنية سعودية معتمدة تقدم خدمات التدقيق المالي، الاستشارات الزكوية والضريبية، وتطوير الحوكمة والأنظمة المالية وفق أرقى المعايير الدولية.',
-        en: 'Licensed Saudi CPA firm providing independent audit, zakat and tax compliance, financial advisory, and internal control solutions.',
-      },
-      crNumber: '1010123456',
-      vatNumber: '300123456700003',
-      copyright: {
-        ar: '© 2026 شركة محاسبون قانونيون. جميع الحقوق محفوظة.',
-        en: '© 2026 Certified Public Accountants Firm. All rights reserved.',
-      },
-      wordmarkText: { ar: 'محاسبون قانونيون', en: 'Certified Public Accountants' },
-      socials: [
-        { network: 'linkedin', url: 'https://linkedin.com' },
-        { network: 'twitter', url: 'https://x.com' },
-      ],
-      contactChannels: {
-        phone: '+966114567890',
-        email: 'info@cpa-firm.sa',
-        whatsapp: '+966501234567',
-        workingHours: { ar: 'الأحد - الخميس: 8:00 ص - 5:00 م', en: 'Sun - Thu: 8:00 AM - 5:00 PM' },
+      footer: {
+        description: {
+          ar: 'شركة مهنية سعودية معتمدة تقدم خدمات التدقيق المالي، الاستشارات الزكوية والضريبية، وتطوير الحوكمة والأنظمة المالية وفق أرقى المعايير الدولية.',
+          en: 'Licensed Saudi CPA firm providing independent audit, zakat and tax compliance, financial advisory, and internal control solutions.',
+        },
+        wordmark: { ar: 'الشبيبشيري', en: 'Al-Shabibshiri' },
+        copyright: {
+          ar: '© 2026 عبدالرحمن الشبيبشيري للاستشارات المهنية. جميع الحقوق محفوظة.',
+          en: '© 2026 Abdulrahman Al-Shabibshiri Professional Consulting. All rights reserved.',
+        },
+        registry: ['CR 1010123456', 'VAT 300123456700003'],
+        socials: [
+          { network: 'linkedin', href: 'https://linkedin.com', label: { ar: 'لينكدإن', en: 'LinkedIn' } },
+          { network: 'x', href: 'https://x.com', label: { ar: 'إكس', en: 'X' } },
+        ],
+        contacts: [
+          { type: 'phone', label: { ar: 'الهاتف', en: 'Phone' }, value: '+966114567890' },
+          { type: 'email', label: { ar: 'البريد الإلكتروني', en: 'Email' }, value: 'info@aacpa.sa' },
+          { type: 'whatsapp', label: { ar: 'واتساب', en: 'WhatsApp' }, value: '+966501234567' },
+          { type: 'hours', label: { ar: 'ساعات العمل', en: 'Working hours' }, value: { ar: 'الأحد - الخميس 8:00 - 17:00', en: 'Sunday to Thursday 8:00 - 17:00' } },
+        ],
       },
     },
   },
@@ -50,20 +52,22 @@ export const seedPages = [
         title: { ar: 'شريكك المهني الموثوق في التدقيق والزكاة والاستشارات المالية', en: 'Your Trusted Partner in Audit, Zakat, and Financial Advisory' },
         accent: { ar: 'وفق معايير عالمية', en: 'With Global Standards' },
         body: { ar: 'نمنح القوائم المالية لشركتك أعلى درجات الموثوقية والشفافية لحماية أصولك وتأمين نمو أعمالك في السوق السعودي.', en: 'Delivering uncompromised financial integrity, precision auditing, and strategic tax clarity across the Kingdom.' },
-        primaryCta: { label: { ar: 'استكشف خدماتنا', en: 'Explore Services' }, href: '/services' },
-        secondaryCta: { label: { ar: 'احسب التكلفة التقديرية', en: 'Estimate Fee' }, href: '#estimator' },
+        actions: [
+          { label: { ar: 'استكشف خدماتنا', en: 'Explore Services' }, href: '/services', variant: 'primary' },
+          { label: { ar: 'احسب التكلفة التقديرية', en: 'Estimate Fee' }, href: '#estimator', variant: 'secondary' },
+        ],
       },
       gap: {
         eyebrow: { ar: 'لماذا تختارنا', en: 'Why Choose Us' },
         statement: { ar: 'دقة لا تتهاون وخبرة محلية تصنع الفارق', en: 'Uncompromising Rigor, Deep Saudi Expertise' },
         body: { ar: 'في بيئة أعمال سريعة التغير، تحتاج إلى مراجع حسابات يفهم تعقيدات الأنظمة ويدعم استقرارك المالي.', en: 'In a dynamic economy, your business needs seasoned advisors who master local regulations and safeguard compliance.' },
       },
-      servicesBlock: {
+      services: {
         eyebrow: { ar: 'مجالات اختصاصنا', en: 'Our Practices' },
         title: { ar: 'خدمات متكاملة تصنع الثقة والامتثال', en: 'Comprehensive Assurance & Tax Advisory' },
         accent: { ar: 'لجميع القطاعات', en: 'For Every Industry' },
         intro: { ar: 'حلول مهنية متخصصة مصممة لتلبية متطلبات الشركات العائلية والمساهمة والمؤسسات المالية.', en: 'Tailored solutions designed for joint stock entities, family conglomerates, and investment funds.' },
-        ctaLabel: { ar: 'عرض جميع الخدمات', en: 'View All Services' },
+        ctaLabel: { ar: 'تعرف على الخدمة', en: 'About the service' },
       },
       reasons: {
         title: { ar: 'ركائز تميزنا المهني', en: 'Pillars of Excellence' },
@@ -145,6 +149,7 @@ export const seedPages = [
           { icon: 'Sparkles', title: { ar: 'الشراكة الاستراتيجية', en: 'Strategic Partnership' }, body: { ar: 'نقدم رؤى تتجاوز مجرد التدقيق لتضيف قيمة حقيقية لأعمالك.', en: 'Delivering insights that transcend routine auditing to add tangible commercial value.' } },
         ],
       },
+      licenceBody: { ar: 'مرخصون من الهيئة السعودية للمراجعين والمحاسبين برقم 522.', en: 'Licensed by the Saudi Organization for Chartered and Professional Accountants, licence No. 522.' },
       officesTitle: { ar: 'شبكة مكاتبنا في المملكة', en: 'Our Office Network Across the Kingdom' },
     },
   },
@@ -164,10 +169,17 @@ export const seedPages = [
   {
     type: 'service-shared',
     data: {
-      expertCta: {
-        title: { ar: 'هل تحتاج إلى استشارة مخصصة لمنشأتك؟', en: 'Need a tailored consultation for your business?' },
-        body: { ar: 'تواصل مع أحد شركائنا المتخصصين لمناقشة التحديات والحلول المالية المناسبة.', en: 'Speak with an engagement partner to discuss tailored accounting and tax solutions.' },
-        action: { label: { ar: 'تواصل مع خبير', en: 'Speak to an Expert' }, href: '/contact' },
+      ctaCards: {
+        expert: {
+          title: { ar: 'هل تحتاج إلى استشارة مخصصة لمنشأتك؟', en: 'Need a tailored consultation for your business?' },
+          body: { ar: 'تواصل مع أحد شركائنا المتخصصين لمناقشة التحديات والحلول المالية المناسبة.', en: 'Speak with an engagement partner to discuss tailored accounting and tax solutions.' },
+          action: { label: { ar: 'تواصل مع خبير', en: 'Speak to an Expert' }, href: '/contact' },
+        },
+        faq: {
+          title: { ar: 'إجابات عن الأسئلة المتكررة', en: 'Answers to common questions' },
+          body: { ar: 'اطلع على الأسئلة الأكثر تكراراً حول خدماتنا.', en: 'See the questions we are asked most about our services.' },
+          action: { label: { ar: 'اسألنا', en: 'Ask us' }, href: '/contact' },
+        },
       },
       faqTitle: { ar: 'الأسئلة الشائعة حول خدماتنا', en: 'Frequently Asked Questions' },
       notSureTitle: { ar: 'لست متأكداً من الخدمة التي تحتاجها؟', en: 'Not sure which service fits your entity best?' },
@@ -186,6 +198,10 @@ export const seedPages = [
       },
       indexTitle: { ar: 'القطاعات التي نخدمها', en: 'Industries We Serve' },
       indexDescription: { ar: 'نغطي أكثر من 8 قطاعات حيوية تشمل الخدمات المالية والعقارات والرعاية الصحية.', en: 'Covering 8 major sectors from financial services to energy and technology.' },
+      caseStories: {
+        eyebrow: { ar: 'قصص نجاح', en: 'Case stories' },
+        title: { ar: 'تجارب واقعية مع عملائنا', en: 'Real engagements with our clients' },
+      },
     },
   },
   {
@@ -196,6 +212,7 @@ export const seedPages = [
         subtitle: { ar: 'أحدث التطورات في لوائح الضرائب والزكاة ومعايير التدقيق وإدارة المخاطر.', en: 'Timely analysis on Saudi tax regulations, IFRS standards, and corporate governance.' },
       },
       featuredTitle: { ar: 'مقال مميز', en: 'Featured Insight' },
+      listEyebrow: { ar: 'الإصدارات المهنية', en: 'Publications' },
       listTitle: { ar: 'جميع الرؤى والمقالات', en: 'All Articles & Updates' },
     },
   },
@@ -203,7 +220,7 @@ export const seedPages = [
     type: 'page-careers',
     data: {
       hero: {
-        title: { ar: 'انضم إلى فريق يصنع الفارق في مهنة المحاسبة', en: 'Build an Impactful Career with Saudi Arabia’s Premier CPA Firm' },
+        title: { ar: 'انضم إلى فريق يصنع الفارق في مهنة المحاسبة', en: 'Build an Impactful Career with Abdulrahman Al-Shabibshiri Professional Consulting' },
         subtitle: { ar: 'بيئة مهنية محفزة تدعم شغفك بالتعلم وتمنحك فرصاً واعدة للنمو والقيادة.', en: 'A dynamic, supportive environment fostering professional growth, mentorship, and excellence.' },
       },
       perks: {
@@ -216,6 +233,7 @@ export const seedPages = [
           { icon: 'TrendingUp', title: { ar: 'ترقيات سريعة وعادلة', en: 'Merit-Based Growth' }, body: { ar: 'مسار تطور مهني واضح يعتمد على كفاءتك وجهدك وإنجازاتك.', en: 'Transparent, merit-driven progression from Associate to Partner.' } },
         ],
       },
+      jobsEyebrow: { ar: 'الفرص المتاحة', en: 'Open roles' },
       jobsTitle: { ar: 'الوظائف الشاغرة حالياً', en: 'Current Openings' },
       hiringSteps: {
         eyebrow: { ar: 'رحلة التوظيف', en: 'Hiring Process' },
@@ -239,7 +257,7 @@ export const seedPages = [
       intro: {
         eyebrow: { ar: 'نحن هنا لمساعدتك', en: 'Always Here to Help' },
         title: { ar: 'استجابة سريعة واستشارات مهنية دقيقة', en: 'Prompt Responses & Dependable Advisory' },
-        body: { ar: 'فريقنا متاح عبر مكاتبنا في الرياض وجدة والخبر لتلبية احتياجاتكم المالية والرقابية.', en: 'Our partners and client advisors are available across Riyadh, Jeddah, and Khobar.' },
+        body: { ar: 'فريقنا متاح عبر مكاتبنا في الرياض والخبر والقصيم لتلبية احتياجاتكم المالية والرقابية.', en: 'Our partners and client advisors are available across Riyadh, Al-Khobar, and Al-Qassim.' },
       },
       form: {
         title: { ar: 'أرسل لنا تفاصيل طلبك', en: 'Send Us Your Inquiry' },
@@ -250,6 +268,10 @@ export const seedPages = [
       offices: {
         eyebrow: { ar: 'فروعنا بالمملكة', en: 'Kingdom Locations' },
         title: { ar: 'مكاتبنا الرئيسية في خدمتكم', en: 'Our Regional Offices' },
+      },
+      faq: {
+        eyebrow: { ar: 'الأسئلة الشائعة', en: 'Frequently asked questions' },
+        title: { ar: 'إجابات سريعة', en: 'Quick answers' },
       },
     },
   },
@@ -337,12 +359,12 @@ export const seedPages = [
   {
     type: 'notification-settings',
     data: {
-      defaultInbox: 'leads@cpa-firm.sa',
+      defaultInbox: 'leads@aacpa.sa',
       serviceRecipients: {
-        'external-audit': ['audit-leads@cpa-firm.sa'],
-        'tax-zakat-advisory': ['tax-leads@cpa-firm.sa'],
+        'external-audit': ['audit-leads@aacpa.sa'],
+        'tax-zakat-advisory': ['tax-leads@aacpa.sa'],
       },
-      careersInbox: 'careers@cpa-firm.sa',
+      careersInbox: 'careers@aacpa.sa',
       retentionMonths: 24,
     },
   },

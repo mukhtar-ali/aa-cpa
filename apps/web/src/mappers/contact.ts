@@ -7,7 +7,7 @@ export interface ContactPageApi {
     hero: HeroApi;
     intro: { eyebrow: string; title: string; body: string };
     form: { title: string; subtitle: string; successTitle: string; successBody: string };
-    offices: { eyebrow: string; title: string; mapImage?: ImageLike; items?: { city: string; address: string; mapHref?: string; coordinates?: { x: number; y: number }; isHeadquarters?: boolean }[] } | unknown[];
+    offices: { eyebrow: string; title: string; mapImage?: ImageLike; items?: { city: string; address: string; mapHref?: string; coordinates?: { x: number; y: number }; latitude?: number; longitude?: number; isHeadquarters?: boolean }[] } | unknown[];
     faq?: { eyebrow: string; title: string; items?: FaqItem[] };
     serviceOptions?: { id: string; slug: string; title: string }[];
     seo?: unknown;
@@ -16,7 +16,7 @@ export interface ContactPageApi {
 /** Contact page content parts (channels, offices map, FAQ). The form itself is wired in US2 (T031). */
 export function toContactProps(api: ContactPageApi, lang: Lang, mapLabel: string, channels: ContactChannel[]) {
     const officesBlock = Array.isArray(api.offices) ? { eyebrow: '', title: '', items: api.offices as NonNullable<Extract<ContactPageApi['offices'], { items?: unknown }>['items']> } : api.offices;
-    const offices: Office[] = (officesBlock.items ?? []).map((o) => ({ city: o.city, address: o.address, mapHref: o.mapHref, mapLabel: o.mapHref ? mapLabel : undefined, coordinates: o.coordinates, isHeadquarters: o.isHeadquarters }));
+    const offices: Office[] = (officesBlock.items ?? []).map((o) => ({ city: o.city, address: o.address, mapHref: o.mapHref, mapLabel: o.mapHref ? mapLabel : undefined, coordinates: o.coordinates, ...(typeof o.latitude === 'number' ? { latitude: o.latitude } : {}), ...(typeof o.longitude === 'number' ? { longitude: o.longitude } : {}), isHeadquarters: o.isHeadquarters }));
     const mapImage: ImageRef | undefined = 'mapImage' in officesBlock ? toImageRef(officesBlock.mapImage, { decorative: true }) : undefined;
     return {
         hero: toPageHero(api.hero, lang),

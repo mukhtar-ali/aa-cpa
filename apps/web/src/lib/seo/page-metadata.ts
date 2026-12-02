@@ -53,6 +53,7 @@ const resolveOgImageParams = (path: string, ogType?: string, ogKey?: string): { 
         return { type: 'page', key: clean };
     }
     if (clean.startsWith('services/')) return { type: 'service', key: clean.replace('services/', '') };
+    if (clean.startsWith('sectors/')) return { type: 'sector', key: clean.replace('sectors/', '') };
     if (clean.startsWith('articles/')) return { type: 'article', key: clean.replace('articles/', '') };
     if (clean.startsWith('careers/')) return { type: 'job', key: clean.replace('careers/', '') };
     return { type: ogType ?? 'page', key: ogKey ?? clean };

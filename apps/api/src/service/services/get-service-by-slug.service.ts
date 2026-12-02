@@ -8,7 +8,7 @@ export class GetServiceBySlugService {
     constructor(private readonly prisma: PrismaService) {}
 
     async getBySlugWeb(slug: string, lang: string, previewToken?: string) {
-        let service = await this.prisma.service.findFirst({
+        const service = await this.prisma.service.findFirst({
             where: {
                 slug,
                 ...(previewToken ? { isDeleted: false } : publishedNow()),
@@ -16,6 +16,8 @@ export class GetServiceBySlugService {
             include: {
                 translations: true,
                 sectors: {
+                    // A hidden sector must not stay listed on the services it was linked to.
+                    where: { sector: publishedNow() },
                     include: {
                         sector: {
                             include: { translations: true },
@@ -24,6 +26,7 @@ export class GetServiceBySlugService {
                 },
                 faqs: {
                     where: { isPublished: true, isDeleted: false },
+                    orderBy: { order: 'asc' },
                 },
             },
         });

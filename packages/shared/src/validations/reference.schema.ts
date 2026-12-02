@@ -20,6 +20,8 @@ export const OfficeFormSchema = z.object({
     mapUrl: z.string().optional().nullable().or(z.literal('')),
     mapX: z.number().int().min(0).max(100).optional().nullable(),
     mapY: z.number().int().min(0).max(100).optional().nullable(),
+    latitude: z.number().min(-90).max(90).optional().nullable(),
+    longitude: z.number().min(-180).max(180).optional().nullable(),
     image: ImageFieldSchema.optional().nullable(),
     isHeadquarters: z.boolean().default(false),
     order: z.number().int().default(0),
@@ -38,6 +40,8 @@ export const OfficeWebSchema = z.object({
     address: z.string(),
     mapHref: z.string().optional(),
     coordinates: OfficeCoordinatesSchema.optional(),
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
     image: ImageRefSchema.optional(),
     isHeadquarters: z.boolean().default(false),
 });

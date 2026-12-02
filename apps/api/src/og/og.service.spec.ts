@@ -1,7 +1,6 @@
-import { NotFoundException } from '@nestjs/common';
 import { computeOgContentHash } from './og.hash';
 import { escapeXml, wrapTitle } from './og.template';
-import { OgService } from './og.service';
+import { KNOWN_PAGE_TITLES, OgService } from './og.service';
 
 describe('OgService & Helpers', () => {
     describe('Hash Stability', () => {
@@ -10,7 +9,7 @@ describe('OgService & Helpers', () => {
                 type: 'page',
                 key: 'home',
                 lang: 'ar',
-                title: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية',
+                title: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية',
                 eyebrow: 'بوابة الشركة',
             };
 
@@ -89,7 +88,7 @@ describe('OgService & Helpers', () => {
         });
     });
 
-    describe('Unknown Key Handling', () => {
+    describe('Content Resolution & Fallbacks', () => {
         let ogService: OgService;
         let mockPrisma: any;
 
@@ -99,32 +98,39 @@ describe('OgService & Helpers', () => {
                 service: { findFirst: jest.fn().mockResolvedValue(null) },
                 news: { findFirst: jest.fn().mockResolvedValue(null) },
                 job: { findFirst: jest.fn().mockResolvedValue(null) },
+                sector: { findFirst: jest.fn().mockResolvedValue(null) },
             };
             ogService = new OgService(mockPrisma);
         });
 
-        it('throws NotFoundException for unknown page key', async () => {
-            await expect(ogService.resolveContent('page', 'non-existent-page-key', 'ar')).rejects.toThrow(
-                NotFoundException,
-            );
+        it('falls back to the home page title for an unknown page key', async () => {
+            const res = await ogService.resolveContent('page', 'non-existent-page-key', 'ar');
+            expect(res.title).toBe(KNOWN_PAGE_TITLES.home.ar);
+            expect(res.eyebrow).toBe('بوابة الشركة');
         });
 
-        it('throws NotFoundException for unknown service slug', async () => {
-            await expect(ogService.resolveContent('service', 'unknown-service-slug', 'ar')).rejects.toThrow(
-                NotFoundException,
-            );
+        it('falls back to the services page title for an unknown service slug', async () => {
+            const res = await ogService.resolveContent('service', 'unknown-service-slug', 'ar');
+            expect(res.title).toBe(KNOWN_PAGE_TITLES.services.ar);
+            expect(res.eyebrow).toBe('بوابة الشركة');
         });
 
-        it('throws NotFoundException for unknown article slug', async () => {
-            await expect(ogService.resolveContent('article', 'unknown-article-slug', 'ar')).rejects.toThrow(
-                NotFoundException,
-            );
+        it('falls back to the articles page title for an unknown article slug', async () => {
+            const res = await ogService.resolveContent('article', 'unknown-article-slug', 'en');
+            expect(res.title).toBe(KNOWN_PAGE_TITLES.articles.en);
+            expect(res.eyebrow).toBe('Firm Portal');
         });
 
-        it('throws NotFoundException for unknown job slug', async () => {
-            await expect(ogService.resolveContent('job', 'unknown-job-slug', 'ar')).rejects.toThrow(
-                NotFoundException,
-            );
+        it('falls back to the careers page title for an unknown job slug', async () => {
+            const res = await ogService.resolveContent('job', 'unknown-job-slug', 'ar');
+            expect(res.title).toBe(KNOWN_PAGE_TITLES.careers.ar);
+            expect(res.eyebrow).toBe('بوابة الشركة');
+        });
+
+        it('falls back to the sectors page title for an unknown sector slug', async () => {
+            const res = await ogService.resolveContent('sector', 'unknown-sector-slug', 'en');
+            expect(res.title).toBe(KNOWN_PAGE_TITLES.sectors.en);
+            expect(res.eyebrow).toBe('Firm Portal');
         });
 
         it('resolves known built-in pages without DB record', async () => {
@@ -144,36 +150,135 @@ describe('OgService & Helpers', () => {
             expect(res.title).toBe('خدمات المراجعة المالية');
             expect(res.eyebrow).toBe('خدماتنا');
         });
+
+        it('resolves article with localized JSON category name', async () => {
+            mockPrisma.news.findFirst.mockResolvedValue({
+                id: 'a-1',
+                slug: 'weekly-compliance-reporting',
+                category: { name: { ar: 'أخبار الشركة', en: 'Company news' } },
+                translations: [
+                    { language: 'ar', title: 'أحدث ما نشرناه هذا الأسبوع' },
+                    { language: 'en', title: 'This week on compliance' },
+                ],
+            });
+
+            const ar = await ogService.resolveContent('article', 'weekly-compliance-reporting', 'ar');
+            expect(ar).toEqual({ title: 'أحدث ما نشرناه هذا الأسبوع', eyebrow: 'أخبار الشركة' });
+
+            const en = await ogService.resolveContent('article', 'weekly-compliance-reporting', 'en');
+            expect(en).toEqual({ title: 'This week on compliance', eyebrow: 'Company news' });
+        });
+
+        it('resolves job with localized JSON department name', async () => {
+            mockPrisma.job.findFirst.mockResolvedValue({
+                id: 'j-1',
+                slug: 'senior-auditor',
+                department: { name: { ar: 'المراجعة', en: 'Audit' } },
+                translations: [
+                    { language: 'ar', title: 'مراجع حسابات أول' },
+                    { language: 'en', title: 'Senior Auditor' },
+                ],
+            });
+
+            const ar = await ogService.resolveContent('job', 'senior-auditor', 'ar');
+            expect(ar).toEqual({ title: 'مراجع حسابات أول', eyebrow: 'المراجعة' });
+
+            const en = await ogService.resolveContent('job', 'senior-auditor', 'en');
+            expect(en).toEqual({ title: 'Senior Auditor', eyebrow: 'Audit' });
+        });
+
+        it('resolves sector when found in DB', async () => {
+            mockPrisma.sector.findFirst.mockResolvedValue({
+                id: 'sec-1',
+                slug: 'contracting-construction',
+                translations: [
+                    { language: 'ar', title: 'المقاولات والإنشاءات' },
+                    { language: 'en', title: 'Contracting and construction' },
+                ],
+            });
+
+            const res = await ogService.resolveContent('sector', 'contracting-construction', 'ar');
+            expect(res).toEqual({ title: 'المقاولات والإنشاءات', eyebrow: 'القطاعات' });
+        });
     });
 
     describe('Render and Disk Caching', () => {
-        it('renders a valid PNG buffer and deterministic hash', async () => {
+        const makeMockPrisma = () => ({
+            seo: { findUnique: jest.fn().mockResolvedValue(null) },
+            service: {
+                findFirst: jest.fn().mockResolvedValue({
+                    id: 's-1',
+                    slug: 'external-audit',
+                    translations: [{ language: 'ar', title: 'المراجعة الخارجية' }],
+                }),
+            },
+            news: {
+                findFirst: jest.fn().mockResolvedValue({
+                    id: 'a-1',
+                    slug: 'weekly-compliance-reporting',
+                    category: { name: { ar: 'أخبار الشركة', en: 'Company news' } },
+                    translations: [{ language: 'ar', title: 'أحدث ما نشرناه هذا الأسبوع' }],
+                }),
+            },
+            job: {
+                findFirst: jest.fn().mockResolvedValue({
+                    id: 'j-1',
+                    slug: 'senior-auditor',
+                    department: { name: { ar: 'المراجعة', en: 'Audit' } },
+                    translations: [{ language: 'ar', title: 'مراجع حسابات أول' }],
+                }),
+            },
+            sector: {
+                findFirst: jest.fn().mockResolvedValue({
+                    id: 'sec-1',
+                    slug: 'contracting-construction',
+                    translations: [{ language: 'ar', title: 'المقاولات والإنشاءات' }],
+                }),
+            },
+        });
+
+        it('renders a valid PNG buffer and deterministic hash for every type', async () => {
+            const ogService = new OgService(makeMockPrisma() as any);
+
+            for (const query of [
+                { type: 'page' as const, key: 'home', lang: 'ar' as const },
+                { type: 'service' as const, key: 'external-audit', lang: 'ar' as const },
+                { type: 'article' as const, key: 'weekly-compliance-reporting', lang: 'ar' as const },
+                { type: 'job' as const, key: 'senior-auditor', lang: 'ar' as const },
+                { type: 'sector' as const, key: 'contracting-construction', lang: 'ar' as const },
+            ]) {
+                const result = await ogService.render(query);
+                expect(result.buffer).toBeInstanceOf(Buffer);
+                // PNG magic bytes: 89 50 4E 47
+                expect(result.buffer.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+                expect(result.buffer.length).toBeGreaterThan(1000);
+                expect(result.hash).toMatch(/^[a-f0-9]{64}$/);
+            }
+
+            // Second render should read from disk cache
+            const first = await ogService.render({ type: 'page', key: 'home', lang: 'ar' });
+            const second = await ogService.render({ type: 'page', key: 'home', lang: 'ar' });
+            expect(second.hash).toBe(first.hash);
+            expect(second.buffer.length).toBe(first.buffer.length);
+        });
+
+        it('renders a fallback PNG instead of throwing when an item is missing', async () => {
             const mockPrisma = {
                 seo: { findUnique: jest.fn().mockResolvedValue(null) },
                 service: { findFirst: jest.fn().mockResolvedValue(null) },
                 news: { findFirst: jest.fn().mockResolvedValue(null) },
                 job: { findFirst: jest.fn().mockResolvedValue(null) },
+                sector: { findFirst: jest.fn().mockResolvedValue(null) },
             };
             const ogService = new OgService(mockPrisma as any);
 
             const result = await ogService.render({
-                type: 'page',
-                key: 'home',
+                type: 'article',
+                key: 'does-not-exist',
                 lang: 'ar',
             });
-
-            expect(result.buffer).toBeInstanceOf(Buffer);
-            expect(result.buffer.length).toBeGreaterThan(1000);
+            expect(result.buffer.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
             expect(result.hash).toMatch(/^[a-f0-9]{64}$/);
-
-            // Second render should read from disk cache
-            const second = await ogService.render({
-                type: 'page',
-                key: 'home',
-                lang: 'ar',
-            });
-            expect(second.hash).toBe(result.hash);
-            expect(second.buffer.length).toBe(result.buffer.length);
         });
     });
 });

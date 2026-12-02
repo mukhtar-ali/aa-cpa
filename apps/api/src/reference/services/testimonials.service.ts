@@ -42,7 +42,7 @@ export class TestimonialsService {
         const item = await this.prisma.testimonial.create({
             data: {
                 quote: data.quote as any,
-                rating: data.rating ?? 5,
+                rating: data.rating ?? null,
                 name: data.name as any,
                 role: data.role as any,
                 company: (data.company as any) || null,

@@ -68,8 +68,8 @@ export function renderOgSvg({ title, eyebrow, lang }: RenderOgSvgOptions): strin
     const escapedEyebrow = eyebrow ? escapeXml(eyebrow) : undefined;
 
     const firmName = isAr
-        ? 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shubaishiri Professional Consulting';
+        ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
+        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
     const firmSubtitle = isAr
         ? 'محاسبون ومراجعون قانونيون · ترخيص رقم 522'
         : 'Certified Public Accountants & Consultants · SOCPA License 522';

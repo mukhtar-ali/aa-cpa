@@ -82,6 +82,7 @@ enum ContactSource {
   contact
   estimator
   service_page
+  quote
 }
 
 enum ContactStatus {
@@ -332,6 +333,8 @@ model News {
   id             String           @id @default(uuid())
   slug           String?          @unique @db.VarChar(300)
   coverImage     Json?            @map("thumbnail")
+  /// Picture at the top of the article page; the cover (used on cards) when empty.
+  pageImage      Json?
   categoryId     String
   category       ArticleCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   authorId       String?
@@ -422,6 +425,8 @@ model Office {
   mapUrl         String?   @db.VarChar(500)
   mapX           Int?
   mapY           Int?
+  latitude       Float?
+  longitude      Float?
   image          Json?
   isHeadquarters Boolean   @default(false)
   order          Int       @default(0)
@@ -480,6 +485,7 @@ model JobTranslation {
   summary         String?  @map("description") @db.Text
   body            String?  @db.LongText
   location        String?  @db.VarChar(255)
+  duration        String?  @db.VarChar(100)
   metaTitle       String?  @db.VarChar(255)
   metaDescription String?  @db.Text
   keywords        String?  @db.Text

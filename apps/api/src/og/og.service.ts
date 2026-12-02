@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
@@ -8,11 +8,12 @@ import { publishedNow } from '@/common/visibility';
 import { customEnv } from '@/config/custom-env';
 import { computeOgContentHash } from './og.hash';
 import { renderOgSvg } from './og.template';
+import { findPageSeo } from '@/seo/page-seo';
 
 export const KNOWN_PAGE_TITLES: Record<string, { ar: string; en: string }> = {
     home: {
-        ar: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية',
-        en: 'Abdulrahman Al-Shubaishiri Professional Consulting',
+        ar: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية',
+        en: 'Abdulrahman Al-Shabibshiri Professional Consulting',
     },
     about: { ar: 'من نحن', en: 'About Us' },
     services: { ar: 'خدماتنا', en: 'Our Services' },
@@ -24,6 +25,22 @@ export const KNOWN_PAGE_TITLES: Record<string, { ar: string; en: string }> = {
     terms: { ar: 'الشروط والأحكام', en: 'Terms & Conditions' },
     accessibility: { ar: 'إمكانية الوصول', en: 'Accessibility Statement' },
 };
+
+function resolveLocalizedText(value: unknown, lang: 'ar' | 'en'): string | undefined {
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed || undefined;
+    }
+    if (value && typeof value === 'object') {
+        const record = value as Record<string, unknown>;
+        for (const candidate of [record[lang], record.ar, record.en]) {
+            if (typeof candidate === 'string' && candidate.trim() !== '') {
+                return candidate.trim();
+            }
+        }
+    }
+    return undefined;
+}
 
 @Injectable()
 export class OgService {
@@ -39,6 +56,28 @@ export class OgService {
         return join(resolve(base), 'og-cache');
     }
 
+    private async resolvePageContent(
+        pageKey: string,
+        lang: 'ar' | 'en',
+    ): Promise<{ title: string; eyebrow?: string }> {
+        const seo = await findPageSeo(this.prisma, pageKey).catch(() => null);
+        const content = seo?.content as Record<string, unknown> | undefined;
+        const customTitle =
+            resolveLocalizedText(content?.ogTitle, lang) ||
+            resolveLocalizedText(content?.title, lang);
+
+        const eyebrow = lang === 'ar' ? 'بوابة الشركة' : 'Firm Portal';
+        if (customTitle) {
+            return { title: customTitle, eyebrow };
+        }
+
+        const known = KNOWN_PAGE_TITLES[pageKey] ?? KNOWN_PAGE_TITLES.home;
+        return {
+            title: known[lang] || known.ar,
+            eyebrow,
+        };
+    }
+
     async resolveContent(
         type: OgQueryModel['type'],
         key: string,
@@ -47,33 +86,7 @@ export class OgService {
         const cleanKey = key.trim();
 
         if (type === 'page') {
-            const seo = await this.prisma.seo.findUnique({
-                where: { pageKey: cleanKey },
-            });
-
-            const content = seo?.content as any;
-            const customTitle =
-                content?.ogTitle?.[lang] ||
-                content?.title?.[lang] ||
-                content?.ogTitle?.ar ||
-                content?.title?.ar;
-
-            if (customTitle && typeof customTitle === 'string' && customTitle.trim() !== '') {
-                return {
-                    title: customTitle.trim(),
-                    eyebrow: lang === 'ar' ? 'بوابة الشركة' : 'Firm Portal',
-                };
-            }
-
-            const known = KNOWN_PAGE_TITLES[cleanKey];
-            if (known) {
-                return {
-                    title: known[lang] || known.ar,
-                    eyebrow: lang === 'ar' ? 'بوابة الشركة' : 'Firm Portal',
-                };
-            }
-
-            throw new NotFoundException(`Page not found: ${cleanKey}`);
+            return this.resolvePageContent(cleanKey, lang);
         }
 
         if (type === 'service') {
@@ -89,7 +102,7 @@ export class OgService {
             });
 
             if (!service) {
-                throw new NotFoundException(`Service not found: ${cleanKey}`);
+                return this.resolvePageContent('services', lang);
             }
 
             const tr =
@@ -97,7 +110,7 @@ export class OgService {
                 service.translations.find((t) => t.language === 'ar') ||
                 service.translations[0];
 
-            const title = tr?.title || tr?.heroSubtitle || cleanKey;
+            const title = tr?.title?.trim() || tr?.heroSubtitle?.trim() || cleanKey;
             return {
                 title,
                 eyebrow: lang === 'ar' ? 'خدماتنا' : 'Services',
@@ -118,7 +131,7 @@ export class OgService {
             });
 
             if (!article) {
-                throw new NotFoundException(`Article not found: ${cleanKey}`);
+                return this.resolvePageContent('articles', lang);
             }
 
             const tr =
@@ -126,8 +139,8 @@ export class OgService {
                 article.translations.find((t) => t.language === 'ar') ||
                 article.translations[0];
 
-            const title = tr?.title || cleanKey;
-            const categoryName = (article.category as any)?.name;
+            const title = tr?.title?.trim() || cleanKey;
+            const categoryName = resolveLocalizedText(article.category?.name, lang);
             return {
                 title,
                 eyebrow: categoryName || (lang === 'ar' ? 'المقالات والبحوث' : 'Articles & Insights'),
@@ -148,7 +161,7 @@ export class OgService {
             });
 
             if (!job) {
-                throw new NotFoundException(`Job not found: ${cleanKey}`);
+                return this.resolvePageContent('careers', lang);
             }
 
             const tr =
@@ -156,20 +169,58 @@ export class OgService {
                 job.translations.find((t) => t.language === 'ar') ||
                 job.translations[0];
 
-            const title = tr?.title || cleanKey;
-            const deptName = (job.department as any)?.name;
+            const title = tr?.title?.trim() || cleanKey;
+            const deptName = resolveLocalizedText(job.department?.name, lang);
             return {
                 title,
                 eyebrow: deptName || (lang === 'ar' ? 'فرص العمل' : 'Careers'),
             };
         }
 
-        throw new NotFoundException(`Unknown OG type: ${type}`);
+        if (type === 'sector') {
+            const sector = await this.prisma.sector.findFirst({
+                where: {
+                    slug: cleanKey,
+                    isDeleted: false,
+                    ...publishedNow(),
+                },
+                include: {
+                    translations: true,
+                },
+            });
+
+            if (!sector) {
+                return this.resolvePageContent('sectors', lang);
+            }
+
+            const tr =
+                sector.translations.find((t) => t.language === lang) ||
+                sector.translations.find((t) => t.language === 'ar') ||
+                sector.translations[0];
+
+            const title = tr?.title?.trim() || cleanKey;
+            return {
+                title,
+                eyebrow: lang === 'ar' ? 'القطاعات' : 'Sectors',
+            };
+        }
+
+        return this.resolvePageContent('home', lang);
     }
 
     async render(query: OgQueryModel): Promise<{ buffer: Buffer; hash: string }> {
         const lang = query.lang === 'en' ? 'en' : 'ar';
-        const { title, eyebrow } = await this.resolveContent(query.type, query.key, lang);
+        let content: { title: string; eyebrow?: string };
+        try {
+            content = await this.resolveContent(query.type, query.key, lang);
+        } catch (err) {
+            this.logger.warn(`Failed to resolve OG content for ${query.type}/${query.key}: ${err}`);
+            content = {
+                title: KNOWN_PAGE_TITLES.home[lang],
+                eyebrow: lang === 'ar' ? 'بوابة الشركة' : 'Firm Portal',
+            };
+        }
+        const { title, eyebrow } = content;
 
         const hash = computeOgContentHash({
             type: query.type,

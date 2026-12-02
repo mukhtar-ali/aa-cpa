@@ -18,7 +18,8 @@ export interface AboutApi {
     officesTitle?: string;
     partnerQuote?: { title: string; body: string; action?: Act; image?: ImageLike };
     clients?: { name: string; image?: ImageLike; href?: string; row?: number }[];
-    offices?: { city: string; address: string; mapHref?: string; image?: ImageLike; isHeadquarters?: boolean; coordinates?: { x: number; y: number } }[];
+    credentials?: { name: string; image?: ImageLike; placeholder?: boolean }[];
+    offices?: { city: string; address: string; mapHref?: string; image?: ImageLike; isHeadquarters?: boolean; coordinates?: { x: number; y: number }; latitude?: number; longitude?: number }[];
 }
 
 /** Two marquee rows from the flat client list: the CMS `row` wins, otherwise alternate. */
@@ -40,12 +41,19 @@ export function toAboutProps(api: AboutApi, lang: Lang, mapLabel: string) {
         image: toImageRef(o.image, { decorative: true }),
         isHeadquarters: o.isHeadquarters,
         coordinates: o.coordinates,
+        ...(typeof o.latitude === 'number' ? { latitude: o.latitude } : {}),
+        ...(typeof o.longitude === 'number' ? { longitude: o.longitude } : {}),
     }));
     const sig = api.signatoryBlock;
     return {
         hero: toPageHero(api.hero, lang),
         intro: { statement: api.statement, body: api.licenceBody, action: api.action ? toActionRef(api.action, lang) : undefined },
         marqueeRows: clientRows(api.clients ?? []),
+        // Figma shows the licensing body and the network beside the text: the first two credentials that have a logo.
+        accreditations: (api.credentials ?? []).flatMap((c) => {
+            const image = c.placeholder ? undefined : toImageRef(c.image);
+            return image ? [{ name: c.name, image }] : [];
+        }).slice(0, 2),
         signatory: sig && { ...sig, action: sig.action ? toActionRef(sig.action, lang) : undefined, image: toImageRef(sig.image, { decorative: !sig.caption }) as ImageRef | undefined },
         commitments: api.commitments,
         offices: { title: api.officesTitle, items: offices },

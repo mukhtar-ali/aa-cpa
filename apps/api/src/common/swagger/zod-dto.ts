@@ -1,6 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 type AnySchema = any;
 type ZodDtoCtor = new (...args: unknown[]) => object;
 type ZodDtoClass = ZodDtoCtor;

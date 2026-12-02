@@ -1,3 +1,4 @@
+import { plainText } from '@/common/plain-text';
 import {
     ClientLogoAdmin,
     ClientLogoWeb,
@@ -41,6 +42,8 @@ export class ReferenceMapper {
             address: resolveField(office.address, lang),
             mapHref: office.mapUrl || undefined,
             coordinates: coords,
+            ...(typeof office.latitude === 'number' ? { latitude: office.latitude } : {}),
+            ...(typeof office.longitude === 'number' ? { longitude: office.longitude } : {}),
             image: imgRef,
             isHeadquarters: office.isHeadquarters ?? false,
         };
@@ -52,8 +55,10 @@ export class ReferenceMapper {
             city: office.city || { ar: '', en: '' },
             address: office.address || { ar: '', en: '' },
             mapUrl: office.mapUrl || null,
-            mapX: office.mapX || null,
-            mapY: office.mapY || null,
+            mapX: office.mapX ?? null,
+            mapY: office.mapY ?? null,
+            latitude: office.latitude ?? null,
+            longitude: office.longitude ?? null,
             image: office.image || null,
             isHeadquarters: office.isHeadquarters ?? false,
             order: office.order ?? 0,
@@ -77,7 +82,7 @@ export class ReferenceMapper {
         return {
             id: item.id,
             quote: resolveField(item.quote, lang),
-            rating: item.rating || 5,
+            ...(item.rating ? { rating: item.rating } : {}),
             name: resolveField(item.name || item.authorName, lang),
             role: resolveField(item.role || item.authorRole, lang),
             company: resolveField(item.company, lang) || undefined,
@@ -90,7 +95,7 @@ export class ReferenceMapper {
         return {
             id: item.id,
             quote: item.quote || { ar: '', en: '' },
-            rating: item.rating || 5,
+            rating: item.rating ?? null,
             name: item.name || item.authorName || { ar: '', en: '' },
             role: item.role || item.authorRole || { ar: '', en: '' },
             company: item.company || null,
@@ -172,7 +177,7 @@ export class ReferenceMapper {
         return {
             id: faq.id,
             question: resolveField(faq.question, lang),
-            answer: resolveField(faq.answer, lang),
+            answer: plainText(resolveField(faq.answer, lang)),
             scope: faq.scope || 'global',
             serviceId: faq.serviceId || undefined,
         };
@@ -182,7 +187,8 @@ export class ReferenceMapper {
         return {
             id: faq.id,
             question: faq.question || { ar: '', en: '' },
-            answer: faq.answer || { ar: '', en: '' },
+            // The editor's box is plain text: show old HTML answers as words, so saving cleans them.
+            answer: { ar: plainText(faq.answer?.ar || ''), en: plainText(faq.answer?.en || '') },
             scope: faq.scope || 'global',
             serviceId: faq.serviceId || null,
             order: faq.order ?? 0,

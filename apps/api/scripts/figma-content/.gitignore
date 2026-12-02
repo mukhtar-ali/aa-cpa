@@ -1,0 +1,3 @@
+# Written by load.mjs on each machine
+backups/
+.uploads-cache.json

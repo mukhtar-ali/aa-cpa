@@ -71,6 +71,45 @@ describe('toChromeProps', () => {
         expect(props.whatsapp).toEqual({ href: 'https://wa.me/966', label: 'WhatsApp' });
         expect(props.localeSwitch?.href).toBe('/en/services');
     });
+
+    it('builds a wa.me international link from a Saudi local number when href is omitted', () => {
+        const withoutHref: SiteChromeWeb = {
+            ...chrome,
+            footer: {
+                ...chrome.footer,
+                contacts: [{ type: 'whatsapp', label: 'WhatsApp', value: '0551234567' }],
+            },
+        };
+        const props = toChromeProps(withoutHref, 'ar');
+        expect(props.whatsapp).toEqual({ href: 'https://wa.me/966551234567', label: 'WhatsApp' });
+        expect(props.footer.contacts[0].href).toBe('https://wa.me/966551234567');
+    });
+
+    it('builds a wa.me international link from a formatted +966 number when href is omitted', () => {
+        const withoutHref: SiteChromeWeb = {
+            ...chrome,
+            footer: {
+                ...chrome.footer,
+                contacts: [{ type: 'whatsapp', label: 'WhatsApp', value: '+966 55 123 4567' }],
+            },
+        };
+        const props = toChromeProps(withoutHref, 'en');
+        expect(props.whatsapp).toEqual({ href: 'https://wa.me/966551234567', label: 'WhatsApp' });
+        expect(props.footer.contacts[0].href).toBe('https://wa.me/966551234567');
+    });
+
+    it('keeps an explicit WhatsApp link as is', () => {
+        const explicit: SiteChromeWeb = {
+            ...chrome,
+            footer: {
+                ...chrome.footer,
+                contacts: [{ type: 'whatsapp', label: 'WhatsApp', value: '0551234567', href: 'https://wa.me/966500000000?text=hi' }],
+            },
+        };
+        const props = toChromeProps(explicit, 'en');
+        expect(props.whatsapp).toEqual({ href: 'https://wa.me/966500000000?text=hi', label: 'WhatsApp' });
+        expect(props.footer.contacts[0].href).toBe('https://wa.me/966500000000?text=hi');
+    });
 });
 
 describe('safeLink', () => {

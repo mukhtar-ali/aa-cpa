@@ -7,7 +7,8 @@ export interface OfficeJsonLdInput {
     telephone?: string | null;
     openingHoursSpecification?: string | null;
     isHeadquarters?: boolean;
-    coordinates?: { x: number; y: number } | null;
+    latitude?: number | null;
+    longitude?: number | null;
 }
 
 export interface OrganizationJsonLdInput {
@@ -36,8 +37,8 @@ export function buildOrganizationJsonLd({
 }: OrganizationJsonLdInput) {
     const base = siteUrl();
     const defaultName = lang === 'ar'
-        ? 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shubaishiri Professional Consulting';
+        ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
+        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
     const orgName = name || defaultName;
 
     const jsonLd: Record<string, unknown> = {
@@ -85,11 +86,16 @@ export function buildOrganizationJsonLd({
             if (phone) dept.telephone = phone;
             const hours = office.openingHoursSpecification || openingHoursSpecification;
             if (hours) dept.openingHoursSpecification = hours;
-            if (office.coordinates) {
+            if (
+                typeof office.latitude === 'number' &&
+                typeof office.longitude === 'number' &&
+                Number.isFinite(office.latitude) &&
+                Number.isFinite(office.longitude)
+            ) {
                 dept.geo = {
                     '@type': 'GeoCoordinates',
-                    latitude: office.coordinates.x,
-                    longitude: office.coordinates.y,
+                    latitude: office.latitude,
+                    longitude: office.longitude,
                 };
             }
             return dept;

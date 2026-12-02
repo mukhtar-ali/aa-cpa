@@ -1,6 +1,25 @@
-import { HttpStatus, NotFoundException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { OgController } from './og.controller';
 import { OgService } from './og.service';
+
+const makeRes = () => {
+    const headers: Record<string, string> = {};
+    const state: { status?: number; body?: any } = {};
+    const res: any = {
+        setHeader: jest.fn((k: string, v: string) => {
+            headers[k.toLowerCase()] = v;
+        }),
+        status: jest.fn((s: number) => {
+            state.status = s;
+            return res;
+        }),
+        send: jest.fn((b: any) => {
+            state.body = b;
+            return res;
+        }),
+    };
+    return { res, headers, state };
+};
 
 describe('OgController', () => {
     let controller: OgController;
@@ -13,7 +32,13 @@ describe('OgController', () => {
         controller = new OgController(ogService);
     });
 
-    it('returns 200 with PNG buffer, Content-Type, ETag, and Cache-Control headers', async () => {
+    it.each([
+        { type: 'page' as const, key: 'home', lang: 'ar' as const },
+        { type: 'service' as const, key: 'external-audit', lang: 'ar' as const },
+        { type: 'article' as const, key: 'weekly-compliance-reporting', lang: 'ar' as const },
+        { type: 'job' as const, key: 'senior-auditor', lang: 'en' as const },
+        { type: 'sector' as const, key: 'contracting-construction', lang: 'ar' as const },
+    ])('returns 200 PNG with headers for type=$type key=$key', async (query) => {
         const fakeBuffer = Buffer.from('fake-png-data');
         const fakeHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
@@ -22,33 +47,15 @@ describe('OgController', () => {
             hash: fakeHash,
         });
 
-        const headers: Record<string, string> = {};
-        let statusSent: number | undefined;
-        let bodySent: any;
+        const { res, headers, state } = makeRes();
+        await controller.render(query, { headers: {} }, res);
 
-        const res: any = {
-            setHeader: jest.fn((k: string, v: string) => {
-                headers[k.toLowerCase()] = v;
-            }),
-            status: jest.fn((s: number) => {
-                statusSent = s;
-                return res;
-            }),
-            send: jest.fn((b: any) => {
-                bodySent = b;
-                return res;
-            }),
-        };
-
-        const req: any = { headers: {} };
-
-        await controller.render({ type: 'page', key: 'home', lang: 'ar' }, req, res);
-
-        expect(statusSent).toBe(HttpStatus.OK);
+        expect(ogService.render).toHaveBeenCalledWith(query);
+        expect(state.status).toBe(HttpStatus.OK);
         expect(headers['content-type']).toBe('image/png');
         expect(headers['etag']).toBe(`"${fakeHash}"`);
         expect(headers['cache-control']).toBe('public, max-age=31536000, immutable');
-        expect(bodySent).toBe(fakeBuffer);
+        expect(state.body).toBe(fakeBuffer);
     });
 
     it('returns 304 Not Modified when If-None-Match matches the ETag hash', async () => {
@@ -60,16 +67,7 @@ describe('OgController', () => {
             hash: fakeHash,
         });
 
-        let statusSent: number | undefined;
-        const res: any = {
-            setHeader: jest.fn(),
-            status: jest.fn((s: number) => {
-                statusSent = s;
-                return res;
-            }),
-            send: jest.fn(() => res),
-        };
-
+        const { res, state } = makeRes();
         const req: any = {
             headers: {
                 'if-none-match': `"${fakeHash}"`,
@@ -78,18 +76,26 @@ describe('OgController', () => {
 
         await controller.render({ type: 'page', key: 'about', lang: 'ar' }, req, res);
 
-        expect(statusSent).toBe(HttpStatus.NOT_MODIFIED);
+        expect(state.status).toBe(HttpStatus.NOT_MODIFIED);
         expect(res.setHeader).not.toHaveBeenCalled();
     });
 
-    it('propagates NotFoundException for unknown keys', async () => {
-        ogService.render.mockRejectedValue(new NotFoundException('Unknown key'));
+    it('returns 200 fallback PNG for a missing key when backed by OgService', async () => {
+        const mockPrisma: any = {
+            seo: { findUnique: jest.fn().mockResolvedValue(null) },
+            service: { findFirst: jest.fn().mockResolvedValue(null) },
+            news: { findFirst: jest.fn().mockResolvedValue(null) },
+            job: { findFirst: jest.fn().mockResolvedValue(null) },
+            sector: { findFirst: jest.fn().mockResolvedValue(null) },
+        };
+        const realController = new OgController(new OgService(mockPrisma));
+        const { res, headers, state } = makeRes();
 
-        const req: any = { headers: {} };
-        const res: any = { setHeader: jest.fn(), status: jest.fn(), send: jest.fn() };
+        await realController.render({ type: 'article', key: 'does-not-exist', lang: 'ar' }, { headers: {} }, res);
 
-        await expect(
-            controller.render({ type: 'page', key: 'does-not-exist', lang: 'ar' }, req, res),
-        ).rejects.toThrow(NotFoundException);
+        expect(state.status).toBe(HttpStatus.OK);
+        expect(headers['content-type']).toBe('image/png');
+        expect(Buffer.isBuffer(state.body)).toBe(true);
+        expect(state.body.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     });
 });

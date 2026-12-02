@@ -223,6 +223,8 @@ async function seedContent() {
                     mapUrl: off.mapUrl,
                     mapX: off.mapX,
                     mapY: off.mapY,
+                    latitude: off.latitude ?? null,
+                    longitude: off.longitude ?? null,
                     isHeadquarters: off.isHeadquarters,
                     order: off.order,
                     isPublished: off.isPublished,
@@ -385,17 +387,19 @@ async function seedContent() {
     });
 
     // 10. SEO page keys
+    const firmAr = 'عبدالرحمن الشبيبشيري للاستشارات المهنية';
+    const firmEn = 'Abdulrahman Al-Shabibshiri Professional Consulting';
     const seoPages = [
-        { pageKey: 'home', title: { ar: 'الرئيسية | محاسبون قانونيون', en: 'Home | CPA Firm' }, description: { ar: 'خدمات التدقيق والزكاة والضرائب والاستشارات المالية', en: 'Audit, Zakat, Tax, and Financial Advisory Services' } },
-        { pageKey: 'about', title: { ar: 'عن الشركة | محاسبون قانونيون', en: 'About Us | CPA Firm' }, description: { ar: 'تعرف على فريقنا وتراخيصنا المهنية', en: 'Learn about our leadership and professional accreditations' } },
-        { pageKey: 'services', title: { ar: 'خدماتنا | محاسبون قانونيون', en: 'Services | CPA Firm' }, description: { ar: 'حلول متكاملة في المراجعة والتدقيق والزكاة والضرائب', en: 'Comprehensive assurance, zakat, and tax advisory services' } },
-        { pageKey: 'sectors', title: { ar: 'القطاعات | محاسبون قانونيون', en: 'Sectors | CPA Firm' }, description: { ar: 'خبرات متخصصة عبر القطاعات الاقتصادية في المملكة', en: 'Specialized industry expertise across Saudi Arabia' } },
-        { pageKey: 'articles', title: { ar: 'الرؤى والمقالات | محاسبون قانونيون', en: 'Articles & Insights | CPA Firm' }, description: { ar: 'مقالات وتحليلات في المحاسبة والزكاة والضرائب', en: 'Insights and updates on accounting, zakat, and tax' } },
-        { pageKey: 'careers', title: { ar: 'الوظائف | محاسبون قانونيون', en: 'Careers | CPA Firm' }, description: { ar: 'انضم إلى فريقنا المهني في المملكة', en: 'Join our professional team in Saudi Arabia' } },
-        { pageKey: 'contact', title: { ar: 'اتصل بنا | محاسبون قانونيون', en: 'Contact Us | CPA Firm' }, description: { ar: 'تواصل مع مكاتبنا في الرياض وجدة والخبر', en: 'Get in touch with our offices in Riyadh, Jeddah, and Khobar' } },
-        { pageKey: 'privacy', title: { ar: 'سياسة الخصوصية | محاسبون قانونيون', en: 'Privacy Policy | CPA Firm' }, description: { ar: 'سياسة الخصوصية وحماية البيانات الشخصية', en: 'Privacy policy and personal data protection' } },
-        { pageKey: 'terms', title: { ar: 'الشروط والأحكام | محاسبون قانونيون', en: 'Terms & Conditions | CPA Firm' }, description: { ar: 'شروط وأحكام استخدام الموقع', en: 'Website terms and conditions of use' } },
-        { pageKey: 'accessibility', title: { ar: 'إمكانية الوصول | محاسبون قانونيون', en: 'Accessibility | CPA Firm' }, description: { ar: 'بيان التزامنا بمعايير الوصول الرقمي', en: 'Our commitment to digital accessibility standards' } },
+        { pageKey: 'home', title: { ar: firmAr, en: firmEn }, description: { ar: 'مكتب مراجعة واستشارات زكوية وضريبية مرخّص من الهيئة السعودية للمراجعين والمحاسبين في الرياض والخبر والقصيم', en: 'SOCPA-licensed audit, zakat and tax advisory firm in Riyadh, Al-Khobar and Al-Qassim' } },
+        { pageKey: 'about', title: { ar: `من نحن | ${firmAr}`, en: `About Us | ${firmEn}` }, description: { ar: `تعرّف على ${firmAr}: شركاء مرخّصون وعضو في شبكة 3E للمحاسبة في الرياض والخبر والقصيم`, en: `Meet ${firmEn}: SOCPA-licensed partners and 3E Accounting member serving Riyadh, Al-Khobar and Al-Qassim` } },
+        { pageKey: 'services', title: { ar: `خدماتنا | ${firmAr}`, en: `Our Services | ${firmEn}` }, description: { ar: 'حلول متكاملة في المراجعة الخارجية والزكاة والضرائب والمحتوى المحلي والاستشارات المالية', en: 'Comprehensive external audit, zakat, tax, local content and financial advisory services' } },
+        { pageKey: 'sectors', title: { ar: `القطاعات | ${firmAr}`, en: `Sectors | ${firmEn}` }, description: { ar: 'خبرات متخصصة عبر القطاعات الاقتصادية في المملكة العربية السعودية', en: 'Specialized industry expertise across Saudi Arabia' } },
+        { pageKey: 'articles', title: { ar: `المقالات | ${firmAr}`, en: `Articles | ${firmEn}` }, description: { ar: 'مقالات وتحليلات في المحاسبة والمراجعة والزكاة والضرائب والمحتوى المحلي', en: 'Insights and updates on accounting, audit, zakat, tax and local content' } },
+        { pageKey: 'careers', title: { ar: `الوظائف | ${firmAr}`, en: `Careers | ${firmEn}` }, description: { ar: 'انضم إلى فريقنا المهني في مكاتبنا في الرياض والخبر والقصيم', en: 'Join our professional team across Riyadh, Al-Khobar and Al-Qassim' } },
+        { pageKey: 'contact', title: { ar: `تواصل معنا | ${firmAr}`, en: `Contact Us | ${firmEn}` }, description: { ar: 'تواصل مع مكاتبنا في الرياض والخبر والقصيم', en: 'Get in touch with our offices in Riyadh, Al-Khobar, and Al-Qassim' } },
+        { pageKey: 'privacy', title: { ar: `سياسة الخصوصية | ${firmAr}`, en: `Privacy Policy | ${firmEn}` }, description: { ar: 'سياسة الخصوصية وحماية البيانات الشخصية', en: 'Privacy policy and personal data protection' } },
+        { pageKey: 'terms', title: { ar: `الشروط والأحكام | ${firmAr}`, en: `Terms & Conditions | ${firmEn}` }, description: { ar: 'شروط وأحكام استخدام الموقع', en: 'Website terms and conditions of use' } },
+        { pageKey: 'accessibility', title: { ar: `إمكانية الوصول | ${firmAr}`, en: `Accessibility | ${firmEn}` }, description: { ar: 'بيان التزامنا بمعايير الوصول الرقمي', en: 'Our commitment to digital accessibility standards' } },
     ];
 
     for (const seo of seoPages) {
