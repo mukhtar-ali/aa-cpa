@@ -61,8 +61,8 @@ export const getDefaultGlobalSeoSettings = (): z.infer<typeof GlobalSeoSettingsS
     metaPixelId: '',
     consentVersion: '1.0',
     organization: {
-        name: { ar: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية', en: 'Abdulrahman Al-Shubaishiri Professional Consulting' },
-        legalName: { ar: 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية', en: 'Abdulrahman Al-Shubaishiri Professional Consulting' },
+        name: { ar: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية', en: 'Abdulrahman Al-Shabibshiri Professional Consulting' },
+        legalName: { ar: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية', en: 'Abdulrahman Al-Shabibshiri Professional Consulting' },
         licenseNumber: '522',
         foundingYear: 2015,
         logo: '',

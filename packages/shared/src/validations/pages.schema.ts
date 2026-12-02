@@ -7,6 +7,9 @@ import {
     MultiLanguageFieldSchema,
 } from './common.schema';
 
+/** A unit around a figure ("years", "+"): one string, or one per language. */
+export const UnitSchema = z.union([z.string(), MultiLanguageFieldSchema]);
+
 // --- Shared primitive web schemas ---
 
 export const StatWebSchema = z.object({
@@ -28,6 +31,13 @@ export const ProcessStepWebSchema = z.object({
     body: z.string(),
 });
 
+/** A short card with one button. */
+export const CardWebSchema = z.object({
+    title: z.string(),
+    body: z.string(),
+    action: ActionRefSchema,
+});
+
 // --- Page Hero Schemas ---
 
 export const PageHeroWebSchema = z.object({
@@ -36,6 +46,11 @@ export const PageHeroWebSchema = z.object({
     image: ImageRefSchema,
     breadcrumbs: z.array(LinkRefSchema).optional(),
     action: ActionRefSchema.optional(),
+});
+
+/** A button inside CMS section data: stored with both languages (the public API returns one). */
+export const SectionActionSchema = ActionRefSchema.extend({
+    label: MultiLanguageFieldSchema,
 });
 
 // --- Home Page ---
@@ -112,7 +127,7 @@ export const HomePageSectionSchema = z.object({
         title: MultiLanguageFieldSchema,
         accent: MultiLanguageFieldSchema.optional(),
         body: MultiLanguageFieldSchema,
-        actions: z.array(ActionRefSchema),
+        actions: z.array(SectionActionSchema),
         image: ImageFieldSchema.optional(),
     }),
     gap: z.object({
@@ -127,11 +142,21 @@ export const HomePageSectionSchema = z.object({
         accent: MultiLanguageFieldSchema.optional(),
         intro: MultiLanguageFieldSchema,
         ctaLabel: MultiLanguageFieldSchema,
+        /** What each card's button does: open the service page (default) or the quote popup with that service chosen. */
+        ctaTarget: z.enum(['service', 'quote']).optional(),
+        /** Small figure card on the service photo (Figma 425:2). */
+        highlight: z
+            .object({
+                label: MultiLanguageFieldSchema,
+                value: MultiLanguageFieldSchema,
+                note: MultiLanguageFieldSchema.optional(),
+            })
+            .optional(),
     }),
     reasons: z.object({
         title: MultiLanguageFieldSchema,
         description: MultiLanguageFieldSchema,
-        action: ActionRefSchema.optional(),
+        action: SectionActionSchema.optional(),
         pillars: z.array(
             z.object({
                 icon: z.string(),
@@ -143,8 +168,8 @@ export const HomePageSectionSchema = z.object({
         stats: z.array(
             z.object({
                 value: z.union([z.number(), z.string()]),
-                prefix: z.string().optional(),
-                suffix: z.string().optional(),
+                prefix: UnitSchema.optional(),
+                suffix: UnitSchema.optional(),
                 label: MultiLanguageFieldSchema,
             })
         ),
@@ -169,13 +194,13 @@ export const HomePageSectionSchema = z.object({
     partnerQuote: z.object({
         title: MultiLanguageFieldSchema,
         body: MultiLanguageFieldSchema,
-        action: ActionRefSchema.optional(),
+        action: SectionActionSchema.optional(),
         image: ImageFieldSchema.optional(),
     }),
     newsBlock: z.object({
         eyebrow: MultiLanguageFieldSchema,
         title: MultiLanguageFieldSchema,
-        action: ActionRefSchema.optional(),
+        action: SectionActionSchema.optional(),
     }),
     estimatorBlock: z.object({
         title: MultiLanguageFieldSchema,
@@ -190,6 +215,14 @@ export const ServicesPageWebSchema = z.object({
     hero: PageHeroWebSchema,
     statement: z.string(),
     items: z.array(z.any()).optional(),
+    /** What every service page shows; only the parts that were entered. */
+    shared: z
+        .object({
+            faqTitle: z.string().optional(),
+            notSureTitle: z.string().optional(),
+            ctaCards: z.object({ expert: CardWebSchema.optional(), faq: CardWebSchema.optional() }).optional(),
+        })
+        .optional(),
     partnerQuote: z
         .object({
             title: z.string(),
@@ -211,7 +244,7 @@ export const ServicesPageSectionSchema = z.object({
         .object({
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
-            action: ActionRefSchema.optional(),
+            action: SectionActionSchema.optional(),
             image: ImageFieldSchema.optional(),
         })
         .optional(),
@@ -222,12 +255,12 @@ export const ServiceSharedSectionSchema = z.object({
         expert: z.object({
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
-            action: ActionRefSchema,
+            action: SectionActionSchema,
         }),
         faq: z.object({
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
-            action: ActionRefSchema,
+            action: SectionActionSchema,
         }),
     }),
     notSureTitle: MultiLanguageFieldSchema,
@@ -263,7 +296,7 @@ export const SectorsPageSectionSchema = z.object({
     caseStories: z.object({
         eyebrow: MultiLanguageFieldSchema,
         title: MultiLanguageFieldSchema,
-        action: ActionRefSchema,
+        action: SectionActionSchema.optional(),
     }),
 });
 
@@ -325,6 +358,7 @@ export const CareersPageWebSchema = z.object({
         .optional(),
     jobsEyebrow: z.string(),
     jobsTitle: z.string(),
+    jobSidebarQuestionCard: CardWebSchema.optional(),
     items: z.array(z.any()).optional(),
     hiringSteps: z
         .object({
@@ -376,6 +410,8 @@ export const CareersPageSectionSchema = z.object({
                 .array(
                     z.object({
                         value: z.union([z.number(), z.string()]),
+                        prefix: UnitSchema.optional(),
+                        suffix: UnitSchema.optional(),
                         label: MultiLanguageFieldSchema,
                     })
                 )
@@ -410,7 +446,7 @@ export const CareersPageSectionSchema = z.object({
         .object({
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
-            action: ActionRefSchema,
+            action: SectionActionSchema,
         })
         .optional(),
 });
@@ -523,16 +559,16 @@ export const AboutPageSectionSchema = z.object({
     }),
     statement: MultiLanguageFieldSchema,
     licenceBody: MultiLanguageFieldSchema,
-    action: ActionRefSchema.optional(),
+    action: SectionActionSchema.optional(),
     signatoryBlock: z.object({
         eyebrow: MultiLanguageFieldSchema,
         title: MultiLanguageFieldSchema,
         accent: MultiLanguageFieldSchema.optional(),
         paragraphs: z.array(MultiLanguageFieldSchema),
-        action: ActionRefSchema.optional(),
+        action: SectionActionSchema.optional(),
         image: ImageFieldSchema.optional(),
         caption: MultiLanguageFieldSchema.optional(),
-    }),
+    }).optional(),
     commitments: z.object({
         title: MultiLanguageFieldSchema,
         subtitle: MultiLanguageFieldSchema.optional(),
@@ -547,9 +583,9 @@ export const AboutPageSectionSchema = z.object({
     partnerQuote: z.object({
         title: MultiLanguageFieldSchema,
         body: MultiLanguageFieldSchema,
-        action: ActionRefSchema.optional(),
+        action: SectionActionSchema.optional(),
         image: ImageFieldSchema.optional(),
-    }),
+    }).optional(),
 });
 
 // --- Legal Pages ---
@@ -560,6 +596,7 @@ export const LegalPageWebSchema = z.object({
     hero: z.object({
         title: z.string(),
         subtitle: z.string().optional(),
+        image: ImageRefSchema.optional(),
     }),
     summary: z.array(z.string()),
     sections: z.array(
@@ -579,12 +616,28 @@ export const LegalPageWebSchema = z.object({
         .optional(),
 });
 
+/** A calendar date as YYYY-MM-DD that really exists (QA round 2: free text here crashed the legal pages). Empty = none. */
+const OptionalIsoDateSchema = z
+    .string()
+    .trim()
+    .refine(
+        (value) => {
+            if (value === '') return true;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+            const date = new Date(`${value}T00:00:00Z`);
+            return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+        },
+        { message: 'Enter a real date as YYYY-MM-DD' },
+    )
+    .optional();
+
 export const LegalPageSectionSchema = z.object({
     version: z.string(),
-    updatedAt: z.string().optional(),
+    updatedAt: OptionalIsoDateSchema,
     hero: z.object({
         title: MultiLanguageFieldSchema,
         subtitle: MultiLanguageFieldSchema.optional(),
+        image: ImageFieldSchema.optional(),
     }),
     summary: z.array(MultiLanguageFieldSchema),
     sections: z.array(
@@ -599,7 +652,7 @@ export const LegalPageSectionSchema = z.object({
         .object({
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
-            action: ActionRefSchema,
+            action: SectionActionSchema,
         })
         .optional(),
 });

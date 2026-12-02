@@ -70,6 +70,7 @@ export const endpoint = {
     },
     contact: {
         submit: '/api/contact',
+        quoteRequest: '/api/quote-request',
         // Legacy keys kept for admin backwards compatibility until migration
         list: '/api/contact/list',
         unreadCount: '/api/contact/unread-count',

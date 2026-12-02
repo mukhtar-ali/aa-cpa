@@ -38,6 +38,23 @@ export function normalizeToPath(input: string): string {
     return val;
 }
 
+/**
+ * Source paths a redirect may never take over (QA round 2, blocker 5: a redirect from / made the homepage unreachable).
+ * The site strips the language prefix before matching, so `/` would also capture /ar and /en. Framework and API paths
+ * are listed too: redirecting them would break the site itself, not just a page.
+ */
+const PROTECTED_REDIRECT_EXACT = new Set(['/', '/ar', '/en']);
+const PROTECTED_REDIRECT_PREFIXES = ['/_next', '/api'];
+
+/** True when `fromPath` (already normalised) must not be redirected. */
+export function isProtectedRedirectSource(fromPath: string): boolean {
+    const path = fromPath.toLowerCase();
+    if (PROTECTED_REDIRECT_EXACT.has(path)) return true;
+    return PROTECTED_REDIRECT_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+export const PROTECTED_REDIRECT_MESSAGE = 'The homepage (/, /ar, /en) and system paths (/_next, /api) cannot be redirected';
+
 export const RedirectTypeSchema = z.enum(['permanent', 'temporary']);
 export type RedirectType = z.infer<typeof RedirectTypeSchema>;
 
@@ -48,20 +65,25 @@ export const RedirectFormSchema = z
     .object({
         fromPath: z
             .string()
-            .min(1, 'fromPath is required')
-            .max(500, 'fromPath must not exceed 500 characters')
+            .min(1, 'Source path is required')
+            .max(500, 'Source path must not exceed 500 characters')
             .transform(normalizeFromPath),
         toPath: z
             .string()
-            .min(1, 'toPath is required')
-            .max(500, 'toPath must not exceed 500 characters')
+            .min(1, 'Target is required')
+            .max(500, 'Target must not exceed 500 characters')
             .transform(normalizeToPath),
         type: RedirectTypeSchema.default('permanent'),
         source: RedirectSourceSchema.optional().default('manual'),
     })
-    .refine((data) => data.fromPath !== data.toPath, {
-        message: 'toPath must not equal fromPath',
+    // Two empty fields are "required" errors, not also "equal" ones.
+    .refine((data) => !data.fromPath || data.fromPath !== data.toPath, {
+        message: 'Target must be different from the source path',
         path: ['toPath'],
+    })
+    .refine((data) => !isProtectedRedirectSource(data.fromPath), {
+        message: PROTECTED_REDIRECT_MESSAGE,
+        path: ['fromPath'],
     });
 
 export const RedirectAdminSchema = z.object({
@@ -111,6 +133,10 @@ export const RedirectImportRowSchema = z
     .refine((data) => data.from !== data.to, {
         message: 'to must not equal from',
         path: ['to'],
+    })
+    .refine((data) => !isProtectedRedirectSource(data.from), {
+        message: PROTECTED_REDIRECT_MESSAGE,
+        path: ['from'],
     });
 
 export const RedirectMapWebSchema = z.record(

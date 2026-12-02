@@ -48,6 +48,10 @@ export const SiteChromeWebSchema = z.object({
             href: z.string(),
         })
         .optional(),
+    /** Choices of the "get a quote" popup: the published services, in their order. */
+    quoteServices: z.array(z.object({ id: z.string(), slug: z.string(), title: z.string() })).optional(),
+    /** Present when public forms must show the Cloudflare Turnstile widget. */
+    humanCheck: z.object({ siteKey: z.string() }).optional(),
     footer: z.object({
         description: z.string(),
         socials: z.array(SocialLinkSchema),
@@ -89,7 +93,7 @@ export const SiteChromeSectionSchema = z.object({
         description: MultiLanguageFieldSchema,
         wordmark: MultiLanguageFieldSchema.optional(),
         copyright: MultiLanguageFieldSchema,
-        registry: z.array(z.string()),
+        registry: z.array(z.union([z.string(), MultiLanguageFieldSchema])),
         socials: z.array(
             z.object({
                 network: z.enum(['linkedin', 'x', 'instagram', 'whatsapp']),
@@ -101,7 +105,8 @@ export const SiteChromeSectionSchema = z.object({
             z.object({
                 type: z.enum(['phone', 'email', 'whatsapp', 'hours']),
                 label: MultiLanguageFieldSchema,
-                value: z.string(),
+                // A number or address is one string; opening hours may differ by language.
+                value: z.union([z.string(), MultiLanguageFieldSchema]),
                 href: z.string().optional(),
             })
         ),

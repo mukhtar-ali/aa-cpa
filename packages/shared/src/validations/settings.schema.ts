@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { emailValidation } from './base.schema';
 
 export const NotificationSettingsSchema = z.object({
-    defaultInbox: emailValidation.optional().default('info@cpa.sa'),
+    defaultInbox: emailValidation.optional().default('info@aacpa.sa'),
     serviceRecipients: z.record(z.string(), z.array(emailValidation)).default({}),
-    careersInbox: emailValidation.optional().default('careers@cpa.sa'),
+    careersInbox: emailValidation.optional().default('careers@aacpa.sa'),
     contactRecipients: z.array(emailValidation).optional(),
     quoteRecipients: z.array(emailValidation).optional(),
     applicationRecipients: z.array(emailValidation).optional(),

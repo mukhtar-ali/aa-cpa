@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
     ContactRequestSchema,
+    ServiceQuoteRequestSchema,
     ConsentRecordSummarySchema,
     ContactUsFormSchema,
     ContactUsHeroSchema,
@@ -17,6 +18,7 @@ export type LeadSource = z.infer<typeof LeadSourceSchema>;
 export type LeadNote = z.infer<typeof LeadNoteSchema>;
 export type LeadUpdate = z.infer<typeof LeadUpdateSchema>;
 export type ContactRequest = z.infer<typeof ContactRequestSchema>;
+export type ServiceQuoteRequest = z.infer<typeof ServiceQuoteRequestSchema>;
 export type ContactForm = ContactRequest;
 export type ConsentRecordSummary = z.infer<typeof ConsentRecordSummarySchema>;
 export type LeadAdmin = z.infer<typeof LeadAdminSchema>;

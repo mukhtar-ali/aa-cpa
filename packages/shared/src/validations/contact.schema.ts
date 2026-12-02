@@ -19,6 +19,7 @@ export const LeadSourceSchema = z.enum([
     'contact',
     'estimator',
     'service_page',
+    'quote',
 ]);
 
 export const ContactRequestSchema = PublicFormGuardSchema.extend({
@@ -32,6 +33,12 @@ export const ContactRequestSchema = PublicFormGuardSchema.extend({
 });
 
 export const ContactFormSchema = ContactRequestSchema;
+
+/** The "get a quote" popup: the visitor picks the service they want; further details are optional. */
+export const ServiceQuoteRequestSchema = ContactRequestSchema.extend({
+    serviceId: z.string().min(1, 'Choose a service'),
+    message: z.string().max(3000).optional().or(z.literal('')),
+});
 
 export const LeadNoteSchema = z.object({
     authorId: z.string(),

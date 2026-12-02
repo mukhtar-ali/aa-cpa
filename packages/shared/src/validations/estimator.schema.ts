@@ -35,6 +35,8 @@ export const EstimatorPricingRulesSchema = z.object({
             }),
         )
         .default([]),
+    /** Factor per revenue answer, for revenue questions whose answers are not amounts. */
+    revenueBandFactors: z.record(z.string(), z.number()).optional(),
     entityFactors: z.record(z.string(), z.number()).default({}),
     booksFactors: z.record(z.string(), z.number()).default({}),
 });

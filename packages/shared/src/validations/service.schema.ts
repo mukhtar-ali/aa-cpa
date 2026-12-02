@@ -34,7 +34,7 @@ export const ServiceFormSchema = z.object({
     slug: SlugSchema,
     image: ImageFieldSchema.optional().nullable(),
     heroImage: ImageFieldSchema.optional().nullable(),
-    icon: z.string().optional().or(z.literal('')),
+    icon: z.string().optional().nullable().or(z.literal('')),
     highlight: ServiceHighlightSchema.optional().nullable(),
     methodology: z.array(ServiceMethodologyItemSchema).default([]),
     deliverables: z.array(ServiceDeliverableItemSchema).default([]),
@@ -76,6 +76,8 @@ export const ServiceSummaryWebSchema = z.object({
     image: ImageRefSchema.optional(),
     href: z.string().optional(),
     ctaLabel: z.string().optional(),
+    /** The service page, when `href` points elsewhere (the home card's button opens the quote popup). */
+    detailsHref: z.string().optional(),
     highlight: ServiceHighlightWebSchema.optional(),
 });
 

@@ -48,6 +48,8 @@ export const JobTranslationSchema = z.object({
     summary: MultiLanguageFieldSchema,
     body: MultiLanguageFieldSchema,
     location: MultiLanguageFieldSchema.optional(),
+    /** How long a traineeship or contract lasts. */
+    duration: MultiLanguageFieldSchema.optional(),
     metaTitle: MultiLanguageFieldSchema.optional(),
     metaDescription: MultiLanguageFieldSchema.optional(),
     keywords: MultiLanguageFieldSchema.optional(),
@@ -76,6 +78,7 @@ export const getDefaultJobForm = (): z.infer<typeof JobFormSchema> => ({
     summary: getDefaultMultiLanguageField(),
     body: getDefaultMultiLanguageField(),
     location: getDefaultMultiLanguageField(),
+    duration: getDefaultMultiLanguageField(),
     metaTitle: getDefaultMultiLanguageField(),
     metaDescription: getDefaultMultiLanguageField(),
     keywords: getDefaultMultiLanguageField(),
@@ -119,8 +122,11 @@ export const JobSummaryWebSchema = z.object({
     city: z.string(),
     contract: z.string(),
     experience: z.string(),
+    duration: z.string().optional(),
     summary: z.string().optional(),
     closesAt: z.string().optional(),
+    /** The day the job went live (Figma 514:3194 shows it on the job page). */
+    postedAt: z.string().optional(),
     href: z.string().optional(),
 });
 
@@ -197,12 +203,14 @@ export const JobApplicationAdminSchema = z.object({
     mobile: z.string(),
     linkedinUrl: z.string().optional().nullable(),
     motivation: z.string().optional().nullable(),
-    resumeKey: z.string(),
+    /** Never sent by the admin API (the CV is only opened through the logged /resume endpoint). */
+    resumeKey: z.string().optional(),
     resumeName: z.string(),
     resumeSize: z.number(),
     language: z.string(),
     status: JobApplicationStatusEnum,
     assignedToId: z.string().optional().nullable(),
+    /** Deprecated: no longer returned; open CVs through GET /api/admin/applications/:id/resume. */
     resumeUrl: z.string().optional(),
     assignedTo: z
         .object({

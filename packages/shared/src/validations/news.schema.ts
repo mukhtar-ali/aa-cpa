@@ -70,6 +70,8 @@ export const NewsTranslationSchema = z.object({
 
 export const NewsFormSchema = NewsTranslationSchema.extend({
     thumbnail: z.union([z.string(), ImageFieldSchema]).optional().nullable(),
+    /** Picture at the top of the article page; the cover (`thumbnail`) when empty. */
+    pageImage: z.union([z.string(), ImageFieldSchema]).optional().nullable(),
     categoryId: z.string().optional(),
     authorId: z.string().optional().nullable(),
     tag: NewsTagSchema.optional(),
@@ -106,6 +108,7 @@ export const getDefaultNewsForm = (): z.infer<typeof NewsFormSchema> => ({
     metaDescription: getDefaultMultiLanguageField(),
     keywords: getDefaultMultiLanguageField(),
     thumbnail: '',
+    pageImage: '',
     categoryId: undefined,
     authorId: undefined,
     tag: 'news',
@@ -140,6 +143,7 @@ export const ArticleSummaryWebSchema = z.object({
 });
 
 export const ArticleDetailWebSchema = ArticleSummaryWebSchema.extend({
+    pageImage: ImageRefSchema.optional(),
     body: z.string(),
     toc: z.array(TocItemSchema).optional(),
     tags: z.array(z.string()).optional(),
