@@ -41,6 +41,8 @@ export const ServiceQuoteRequestSchema = ContactRequestSchema.extend({
 });
 
 export const LeadNoteSchema = z.object({
+    /** Filled in by the admin detail endpoint. */
+    authorName: z.string().optional(),
     authorId: z.string(),
     body: z.string().min(1, 'Note body is required'),
     at: z.union([z.string(), z.date()]),

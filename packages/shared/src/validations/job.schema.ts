@@ -206,6 +206,8 @@ export const JobApplicationStatusSchema = z.object({
 
 export const JobApplicationNoteSchema = z.object({
     authorId: z.string(),
+    /** Filled in by the admin detail endpoint. */
+    authorName: z.string().optional(),
     body: z.string(),
     at: z.union([z.string(), z.date()]),
 });
@@ -233,6 +235,16 @@ export const JobApplicationAdminSchema = z.object({
     assignedToId: z.string().optional().nullable(),
     /** Deprecated: no longer returned; open CVs through GET /api/admin/applications/:id/resume. */
     resumeUrl: z.string().optional(),
+    /** Detail only: the applicant's consent (FR-041). */
+    consentRecord: z
+        .object({
+            ipHash: z.string(),
+            policyVersion: z.string(),
+            consentedAt: z.union([z.string(), z.date()]),
+            userAgent: z.string().optional(),
+        })
+        .optional()
+        .nullable(),
     assignedTo: z
         .object({
             id: z.string(),

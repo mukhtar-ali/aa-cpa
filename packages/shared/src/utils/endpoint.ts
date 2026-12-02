@@ -18,6 +18,8 @@ export const endpoint = {
         listUsers: '/api/users/admin/list',
         deleteUser: '/api/users/admin',
         setUserActive: '/api/users/admin/active',
+        /** Active staff who can see leads or applications: the people an item can be assigned to. */
+        staff: '/api/users/admin/staff',
     },
     users: {
         updatePermissions: '/api/users/permissions/update',
