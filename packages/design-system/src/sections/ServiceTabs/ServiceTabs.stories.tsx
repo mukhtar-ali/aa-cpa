@@ -17,7 +17,7 @@ export const Arabic: Story = {
   render: () => (
     <div dir="rtl" lang="ar">
       <ServiceTabs
-        eyebrow="لماذا شركة عبدالرحمن الشبيشيري"
+        eyebrow="لماذا شركة عبدالرحمن الشبيبشيري"
         title="مراجعة وامتثال يواكبان اقتصادًا سعوديًا أكثر ذكاءً"
         tabsLabel="الخدمات"
         services={[

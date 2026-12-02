@@ -5,7 +5,7 @@ import type { IconComponentProps } from '../types';
 export const XIcon = React.forwardRef<SVGSVGElement, IconComponentProps>(({ title, ...props }, ref) => (
   <svg ref={ref} viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
     {title ? <title>{title}</title> : null}
-    <path stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" d="M3.5 3h3.8l9.2 14h-3.8z" /><path stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" d="m16 3-5.6 6.4M4 17l5.6-6.4" />
+    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 5 5 15M5 5l10 10" />
   </svg>
 ));
 XIcon.displayName = 'XIcon';

@@ -90,6 +90,12 @@
       "description": "Raised surface on dark"
     },
     {
+      "name": "bg/feature",
+      "type": "COLOR",
+      "value": "#002115",
+      "description": "Panel of the featured-articles block (Figma 494:37066; a fill, not a Figma variable)"
+    },
+    {
       "name": "bg/hero",
       "type": "COLOR",
       "value": "#030d1a",

@@ -44,7 +44,7 @@ describe('RelatedCarousel', () => {
     setMetrics(container.querySelector('ul') as HTMLElement, { scrollLeft: 0, scrollWidth: 1746, clientWidth: 1140 });
     expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'Next' })).not.toHaveAttribute('aria-disabled');
-    expect(screen.getByText('1/6')).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByText('01 / 06')).toHaveAttribute('dir', 'ltr');
     const bar = screen.getByRole('progressbar', { name: 'Related articles' });
     expect(bar).toHaveAttribute('aria-valuenow', '1');
     expect(bar).toHaveAttribute('aria-valuemax', '6');
@@ -79,7 +79,7 @@ describe('RelatedCarousel', () => {
     const track = container.querySelector('ul') as HTMLElement;
     Object.defineProperty(track.firstElementChild, 'offsetWidth', { value: 267, configurable: true });
     setMetrics(track, { scrollLeft: 582, scrollWidth: 1746, clientWidth: 1140 });
-    expect(screen.getByText('3/6')).toBeInTheDocument();
+    expect(screen.getByText('03 / 06')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous' })).not.toHaveAttribute('aria-disabled');
     setMetrics(track, { scrollLeft: 606, scrollWidth: 1746, clientWidth: 1140 });
     expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');

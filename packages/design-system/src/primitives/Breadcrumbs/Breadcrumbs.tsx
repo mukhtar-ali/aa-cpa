@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
-import { Icon } from '../../icons';
 import type { LinkRef } from '../../types';
 
 export interface BreadcrumbsProps extends Omit<React.HTMLAttributes<HTMLElement>, 'aria-label'> {
@@ -36,7 +35,11 @@ export const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(({ it
                   {item.label}
                 </a>
               )}
-              {!current ? <Icon name="chevron" size={14} className={dark ? 'text-text-inverse-muted' : 'text-text-muted'} /> : null}
+              {!current ? (
+                <span aria-hidden="true" className={dark ? 'text-text-inverse-muted' : 'text-text-muted'}>
+                  /
+                </span>
+              ) : null}
             </li>
           );
         })}

@@ -16,7 +16,7 @@ const art = (id: string, w = 72, h = 75) => ({ id, title: 'تحديث جديد �
 export const Arabic: Story = {
   render: () => (
     <div dir="rtl" lang="ar" className="mx-auto max-w-285 p-8">
-      <FeaturedNews featured={art('f', 640, 360)} latest={[art('l1'), art('l2'), art('l3')]} latestTitle="أحدث المقالات" readMoreLabel="اقرأ المزيد" />
+      <FeaturedNews featured={art('f', 640, 360)} latest={[art('l1'), art('l2'), art('l3')]} latestTitle="أحدث المقالات" />
     </div>
   ),
 };

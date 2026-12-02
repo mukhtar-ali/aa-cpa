@@ -24,7 +24,7 @@ describe('Button', () => {
       );
       const el = screen.getByRole('button');
       expect(el).toHaveClass('rounded-button');
-      if (variant !== 'link') expect(el).toHaveClass({ sm: 'min-h-11', md: 'min-h-12', lg: 'min-h-13' }[size]);
+      if (variant !== 'link') expect(el).toHaveClass({ sm: 'min-h-10.75', md: 'min-h-12', lg: 'min-h-13' }[size]);
     });
   });
 
@@ -35,9 +35,9 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toHaveClass('min-h-13', 'px-8', 'py-3');
   });
 
-  it('sm is the header call-to-action: 13 px label, 43-44 px high', () => {
+  it('sm is the header call-to-action: 13 px label, 43 px high', () => {
     render(<Button size="sm">Quote</Button>);
-    expect(screen.getByRole('button')).toHaveClass('min-h-11', 'px-5', 'text-body-sm');
+    expect(screen.getByRole('button')).toHaveClass('min-h-10.75', 'px-5', 'text-body-sm');
     expect(screen.getByRole('button')).not.toHaveClass('text-body-md');
   });
 
@@ -45,7 +45,7 @@ describe('Button', () => {
     const { rerender } = render(<Button variant="secondary">Go</Button>);
     expect(screen.getByRole('button')).toHaveClass('bg-bg-page', 'text-text-link', 'font-bold', 'shadow-button-primary');
     rerender(<Button variant="paper">Go</Button>);
-    expect(screen.getByRole('button')).toHaveClass('bg-bg-page', 'text-text-strong', 'font-extrabold');
+    expect(screen.getByRole('button')).toHaveClass('bg-bg-page', 'text-text-strong', 'font-bold');
   });
 
   it('link renders a large-text gradient label (R4) without a box', () => {

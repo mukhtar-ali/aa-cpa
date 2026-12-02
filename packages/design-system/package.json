@@ -12,6 +12,7 @@
     "./forms": "./src/forms/index.ts",
     "./layout": "./src/layout/index.ts",
     "./sections": "./src/sections/index.ts",
+    "./quote-dialog": "./src/sections/QuoteDialog/index.ts",
     "./icons": "./src/icons/index.ts",
     "./lib": "./src/lib/index.ts",
     "./types": "./src/types/index.ts"

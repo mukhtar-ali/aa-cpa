@@ -25,7 +25,7 @@ export const Default: Story = {
 export const Arabic: Story = {
   render: () => (
     <div dir="rtl" lang="ar">
-      <Eyebrow>لماذا شركة عبدالرحمن الشبيشيري</Eyebrow>
+      <Eyebrow>لماذا شركة عبدالرحمن الشبيبشيري</Eyebrow>
     </div>
   ),
 };

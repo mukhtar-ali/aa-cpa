@@ -23,7 +23,7 @@ export const PillarCard = React.forwardRef<HTMLElement, PillarCardProps>(({ pill
     <article
       ref={ref}
       className={cn(
-        'flex gap-4 rounded-card border border-solid p-6 pt-5',
+        'flex gap-4 rounded-card border border-solid px-6 pt-5 pb-1.25',
         size === 'wide' ? 'flex-col sm:flex-row sm:items-start sm:gap-8' : 'flex-col',
         dark ? 'border-border-inverse text-text-inverse' : 'border-border-subtle bg-bg-surface text-text-heading',
         className,

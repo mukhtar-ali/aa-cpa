@@ -32,19 +32,19 @@ export interface CtaCardsProps extends Omit<React.HTMLAttributes<HTMLElement>, '
  */
 export const CtaCards = React.forwardRef<HTMLElement, CtaCardsProps>(({ title, cards, headingLevel = 3, className, ...props }, ref) => (
   <section ref={ref} className={cn('flex flex-col gap-8', className)} {...props}>
-    {title ? <h2 className="text-h4 font-bold text-text-heading">{title}</h2> : null}
+    {title ? <h2 className="text-h3 font-bold text-text-heading">{title}</h2> : null}
     <ul className="grid gap-6 md:grid-cols-2">
       {cards.map((card, index) => {
         const dark = card.tone === 'dark';
         return (
-          <li key={`${card.title}-${index}`} className={cn('relative isolate flex flex-col items-start gap-5 overflow-hidden rounded-cta p-10', dark ? 'bg-bg-inverse text-text-inverse' : 'bg-bg-surface text-text-heading')}>
-            {dark ? <Pattern name="flow-lines" tone="dark" className="-z-10 opacity-60" /> : null}
+          <li key={`${card.title}-${index}`} className={cn('relative isolate flex flex-col items-start overflow-hidden rounded-cta p-10 pb-8 md:min-h-81', dark ? 'bg-bg-inverse text-text-inverse' : 'bg-bg-surface text-text-heading')}>
+            {dark ? <Pattern name="ribbon-dark" className="-z-10" /> : null}
             <span className="inline-flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <Icon name={card.icon} size={32} />
             </span>
-            <HeadingTag level={headingLevel} className="text-h4 font-bold">{card.title}</HeadingTag>
-            <p className={cn('text-body-md', dark ? 'text-text-inverse' : 'text-text-body')}>{card.body}</p>
-            <Button href={card.action.href} variant={dark ? 'paper' : (card.action.variant ?? 'primary')} className="mt-auto">
+            <HeadingTag level={headingLevel} className="mt-5 text-h4 font-bold">{card.title}</HeadingTag>
+            <p className={cn('mt-2 mb-5 text-body-md', dark ? 'text-text-inverse-muted' : 'text-text-body')}>{card.body}</p>
+            <Button href={card.action.href} variant={dark ? 'secondary' : (card.action.variant ?? 'primary')} className="mt-auto">
               {card.action.label}
             </Button>
           </li>

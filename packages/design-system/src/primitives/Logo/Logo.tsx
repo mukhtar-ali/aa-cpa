@@ -13,17 +13,17 @@ export interface LogoProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement
 }
 
 /**
- * Brand logo (Figma 65:56 on dark, 78:197 on light), 237 x 60 at native size. The SVGs are referenced as assets so the brand
+ * Brand logo (Figma 330:11340 on dark, 264 x 60; 78:197 on light, 237 x 60). The SVGs are referenced as assets so the brand
  * colours stay out of component source. Wrap in a link to the home page in headers and footers.
  *
- * @figma 65:56, 78:197
+ * @figma 330:11340, 78:197
  */
 export const Logo = React.forwardRef<HTMLImageElement, LogoProps>(({ variant, label, className, ...props }, ref) => (
   <img
     ref={ref}
     src={toSrc(variant === 'on-dark' ? (onDark as Asset) : (onLight as Asset))}
     alt={label}
-    width={237}
+    width={variant === 'on-dark' ? 264 : 237}
     height={60}
     className={className}
     {...props}

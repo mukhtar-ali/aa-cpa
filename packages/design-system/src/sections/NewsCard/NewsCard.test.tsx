@@ -35,7 +35,9 @@ describe('NewsCard', () => {
     const { container } = render(<NewsCard article={article} readMoreLabel="Read more" />);
     const more = screen.getByText('Read more');
     expect(more).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('svg')).toHaveClass('-scale-x-100', 'rtl:scale-x-100');
+    // The label comes first and the chevron after it, pointing onwards (mirrored in Arabic).
+    expect(container.querySelector('svg')).toHaveClass('rtl:-scale-x-100');
+    expect(more.lastElementChild?.tagName).toBe('svg');
   });
 
   it('a decorative image gets empty alt', () => {
@@ -77,5 +79,15 @@ describe('NewsGrid heading level', () => {
     render(<NewsGrid articles={[a, { ...a, id: 'a2', title: 'Second' }]} readMoreLabel="Read more" headingLevel={2} />);
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+  });
+});
+
+describe('NewsCard with Arabic text on an English page', () => {
+  it('marks the title as Arabic, read right to left', () => {
+    const { rerender } = render(<NewsCard article={{ id: '1', title: 'عنوان', category: 'Audit', date: '2026-01-01', href: '/a', textLang: 'ar' }} readMoreLabel="Read" locale="en" />);
+    expect(screen.getByRole('link', { name: 'عنوان' })).toHaveAttribute('lang', 'ar');
+    expect(screen.getByRole('link', { name: 'عنوان' })).toHaveAttribute('dir', 'rtl');
+    rerender(<NewsCard article={{ id: '1', title: 'Title', category: 'Audit', date: '2026-01-01', href: '/a' }} readMoreLabel="Read" locale="en" />);
+    expect(screen.getByRole('link', { name: 'Title' })).not.toHaveAttribute('lang');
   });
 });

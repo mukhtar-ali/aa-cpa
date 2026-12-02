@@ -16,7 +16,7 @@ describe('ArticleCardCompact', () => {
 
   it('shows the inverse divider unless disabled', () => {
     const { rerender } = render(<ArticleCardCompact article={article} />);
-    expect(screen.getByRole('article')).toHaveClass('border-b', 'border-border-inverse', 'pb-5');
+    expect(screen.getByRole('article')).toHaveClass('border-b', 'border-border-inverse', 'pb-4.25');
     rerender(<ArticleCardCompact article={article} divider={false} />);
     expect(screen.getByRole('article')).not.toHaveClass('border-b');
   });

@@ -27,7 +27,8 @@ const COLOUR_MAP = new Map([
 ]);
 
 const ATTR_RENAME = new Map([['class', 'className']]);
-const DROP_ATTRS = new Set(['id', 'xmlns', 'style', 'overflow', 'preserveAspectRatio', 'width', 'height', 'viewBox', 'fill-opacity', 'stroke-opacity']);
+// The root element is not converted (only its contents are), so inner sizes such as a rect's width and height must stay.
+const DROP_ATTRS = new Set(['id', 'xmlns', 'style', 'overflow', 'preserveAspectRatio', 'viewBox', 'fill-opacity', 'stroke-opacity']);
 
 export function toPascalCase(name) {
   return name

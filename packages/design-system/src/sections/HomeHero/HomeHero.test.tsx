@@ -14,10 +14,17 @@ const props = {
 };
 
 describe('HomeHero', () => {
+  it('keeps the English headline to five columns without a second span rule (which would break the grid)', () => {
+    render(<HomeHero {...props} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1).toHaveClass('lg:col-start-1', 'ltr:lg:col-end-6');
+    expect(h1.className).not.toContain('ltr:lg:col-span');
+  });
+
   it('has the page h1, the intro paragraph and a photo', () => {
     render(<HomeHero {...props} />);
     expect(screen.getByRole('heading', { level: 1, name: props.title })).toHaveClass('bg-clip-text', 'text-transparent', 'from-gradient-start', 'to-gradient-end');
-    expect(screen.getByText(props.body)).toHaveClass('text-body-lg', 'text-text-inverse-muted');
+    expect(screen.getByText(props.body)).toHaveClass('text-body-lg', 'text-text-on-action');
     expect(screen.getByRole('img', { name: 'Riyadh skyline' })).toHaveClass('object-cover', 'aspect-[630/498]');
   });
 
@@ -46,6 +53,14 @@ describe('HomeHero', () => {
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1).toHaveClass('lg:col-start-1', 'lg:col-span-6');
     expect(h1.parentElement).toHaveClass('lg:grid-cols-12');
+  });
+
+  it('keeps the intro text in front of the photo, which scales with the grid', () => {
+    render(<HomeHero {...props} />);
+    // Room underneath too: the section after the hero overlaps its last 32 px.
+    expect(screen.getByText(props.body)).toHaveClass('lg:relative', 'lg:z-10', 'lg:pb-12');
+    const photo = screen.getByRole('img', { name: 'Riyadh skyline' });
+    expect(photo).toHaveClass('w-full', 'lg:ms-[22.3%]', 'lg:w-[55.3%]');
   });
 
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {

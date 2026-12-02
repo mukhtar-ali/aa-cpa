@@ -29,13 +29,18 @@ describe('ServiceTabs', () => {
         <ServiceTabs eyebrow="Why" title="T" headline="Big-firm precision" headlineAccent="at local speed" services={services} tabsLabel="Services" />
       </div>,
     );
-    expect(screen.getByText('Big-firm precision')).toHaveClass('text-h3', 'font-bold');
+    expect(screen.getByText('Big-firm precision')).toHaveClass('text-h2', 'font-bold');
     expect(screen.getByText('at local speed')).toHaveClass('text-transparent');
+  });
+
+  it('names the shown service under its photo', () => {
+    setup();
+    expect(screen.getByRole('heading', { level: 3, name: services[0]!.title })).toHaveClass('text-h3');
   });
 
   it('has the H2, a labelled vertical tablist with one tab per service, and the first selected', () => {
     setup();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveClass('text-h5');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveClass('text-h4');
     const list = screen.getByRole('tablist', { name: 'Services' });
     expect(list).toHaveAttribute('aria-orientation', 'vertical');
     const tabs = screen.getAllByRole('tab');
@@ -44,11 +49,11 @@ describe('ServiceTabs', () => {
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
   });
 
-  it('tab labels are large (H3 size) and the selected one uses the heading colour', () => {
+  it('tab labels are large (H2 size); those not selected are the heading colour at 60 % (Figma has 50 %, below the contrast minimum)', () => {
     setup();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs[0]).toHaveClass('text-h3', 'font-bold', 'data-[state=active]:text-text-heading');
-    expect(tabs[1]).toHaveClass('text-text-muted');
+    expect(tabs[0]).toHaveClass('text-h2', 'font-bold', 'data-[state=active]:text-text-heading');
+    expect(tabs[1]).toHaveClass('text-text-heading/60');
   });
 
   it('shows the selected panel with photo, floating card, summary and gradient link; other panels are hidden', () => {

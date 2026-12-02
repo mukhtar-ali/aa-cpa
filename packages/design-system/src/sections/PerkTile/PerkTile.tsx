@@ -9,6 +9,8 @@ export interface PerkTileProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   /** Heading level of the card title (default 3), so the card fits the page's heading outline. */
   headingLevel?: HeadingLevel;
   perk: Perk;
+  /** `tile` is the ice tile of a job page (519:38963); `card` the white benefit card of the careers page (519:38963 row). */
+  variant?: 'tile' | 'card';
 }
 
 /**
@@ -17,11 +19,26 @@ export interface PerkTileProps extends Omit<React.HTMLAttributes<HTMLElement>, '
  *
  * @figma 529:4296
  */
-export const PerkTile = React.forwardRef<HTMLElement, PerkTileProps>(({ perk, headingLevel = 3, className, ...props }, ref) => (
-  <article ref={ref} className={cn('flex min-h-22 flex-col gap-1 rounded-perk bg-bg-surface-ice p-5', className)} {...props}>
-    {perk.icon ? <Icon name={perk.icon as IconName} size={20} className="mb-2 text-emerald-600" /> : null}
-    <HeadingTag level={headingLevel} className="text-body-md font-bold text-text-heading">{perk.title}</HeadingTag>
-    <p className="text-body-sm text-text-body">{perk.body}</p>
-  </article>
-));
+export const PerkTile = React.forwardRef<HTMLElement, PerkTileProps>(({ perk, headingLevel = 3, variant = 'tile', className, ...props }, ref) => {
+  const card = variant === 'card';
+  return (
+    <article
+      ref={ref}
+      className={cn('flex flex-col', card ? 'rounded-cta border border-solid border-border-subtle bg-bg-surface p-6 lg:min-h-75' : 'min-h-22 gap-1 rounded-perk bg-bg-surface-ice p-5', className)}
+      {...props}
+    >
+      {perk.icon ? (
+        card ? (
+          <span className="mb-7 inline-flex size-14 items-center justify-center rounded-full bg-bg-surface-ice text-emerald-600">
+            <Icon name={perk.icon as IconName} size={26} />
+          </span>
+        ) : (
+          <Icon name={perk.icon as IconName} size={20} className="mb-2 text-emerald-600" />
+        )
+      ) : null}
+      <HeadingTag level={headingLevel} className={cn('font-bold text-text-heading', card ? 'text-h5' : 'text-body-md')}>{perk.title}</HeadingTag>
+      <p className={cn('text-body-sm text-text-body', card && 'mt-2.5')}>{perk.body}</p>
+    </article>
+  );
+});
 PerkTile.displayName = 'PerkTile';

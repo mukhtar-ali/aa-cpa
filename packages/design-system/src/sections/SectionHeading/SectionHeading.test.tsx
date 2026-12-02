@@ -27,7 +27,7 @@ describe('SectionHeading', () => {
   it('dark tone uses inverse colours and the paper button', () => {
     render(<SectionHeading tone="dark" title="Dark" description="Text" action={{ label: 'Go', href: '/' }} />);
     expect(screen.getByRole('heading')).toHaveClass('text-text-inverse');
-    expect(screen.getByText('Text')).toHaveClass('text-text-inverse-muted');
+    expect(screen.getByText('Text')).toHaveClass('text-text-inverse');
     expect(screen.getByRole('link', { name: 'Go' })).toHaveClass('bg-bg-page', 'text-text-strong');
   });
 

@@ -13,6 +13,8 @@ export interface TableOfContentsProps extends Omit<React.HTMLAttributes<HTMLElem
   /** Accessible name of the navigation landmark. */
   label: string;
   locale?: 'ar' | 'en';
+  /** Hairlines between the rows (the article contents). The legal contents has none. */
+  dividers?: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface TableOfContentsProps extends Omit<React.HTMLAttributes<HTMLElem
  *
  * @figma 506:4001, 525:3854
  */
-export function TableOfContents({ title, items, label, locale = 'ar', className, ...props }: TableOfContentsProps) {
+export function TableOfContents({ title, items, label, locale = 'ar', dividers = true, className, ...props }: TableOfContentsProps) {
   const [active, setActive] = React.useState(items[0]?.id ?? '');
   const reduced = useReducedMotion();
 
@@ -57,13 +59,13 @@ export function TableOfContents({ title, items, label, locale = 'ar', className,
   };
 
   return (
-    <nav aria-label={label} className={cn('rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', className)} {...props}>
-      <h2 className="text-h6 font-bold text-text-heading">{title}</h2>
+    <nav aria-label={label} className={cn('rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', !dividers && 'pb-3', className)} {...props}>
+      <h2 className="text-body-lg font-bold text-text-heading">{title}</h2>
       <ol className="mt-4 flex flex-col">
         {items.map((item, index) => {
           const current = item.id === active;
           return (
-            <li key={item.id} className={cn('relative flex items-center gap-3 py-2.5', index < items.length - 1 && 'border-b border-solid border-border-subtle')}>
+            <li key={item.id} className={cn('relative flex items-center gap-3', dividers ? 'py-2.75' : 'py-2', dividers && index < items.length - 1 && 'border-b border-solid border-border-subtle')}>
               {current ? <span aria-hidden="true" data-indicator className="absolute inset-y-2.5 -start-3 w-0.75 rounded-full bg-emerald-600" /> : null}
               <span aria-hidden="true" className="w-7.5 shrink-0 text-body-sm font-bold text-text-accent">
                 {formatNumber(item.index ?? index + 1, locale, { minimumIntegerDigits: 2 })}

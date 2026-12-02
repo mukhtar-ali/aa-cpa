@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Button } from '../../primitives/Button';
+import { textLangProps } from '../../lib/text-lang';
 import type { ServiceSummary } from '../../types';
 
 export interface ServiceCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
@@ -18,14 +19,14 @@ export interface ServiceCardProps extends Omit<React.HTMLAttributes<HTMLElement>
 export const ServiceCard = React.forwardRef<HTMLElement, ServiceCardProps>(({ service, level = 2, className, ...props }, ref) => {
   const Title = `h${level}` as const;
   return (
-    <article ref={ref} className={cn('grid gap-8 overflow-hidden rounded-card-lg bg-bg-surface p-8 text-ice-950 md:grid-cols-[1fr_26.8125rem]', className)} {...props}>
-      <div className="flex flex-col justify-between gap-8 py-6 md:py-6">
-        <div className="flex flex-col gap-4">
-          <Title className="text-h2 font-bold">{service.title}</Title>
-          <p className="text-body-lg opacity-80">{service.summary}</p>
+    <article ref={ref} className={cn('grid gap-8 overflow-hidden rounded-card-lg bg-bg-surface p-8 text-text-strong md:grid-cols-[1fr_26.8125rem]', className)} {...props}>
+      <div className="flex flex-col justify-between gap-8 pt-6 pb-4 md:ps-5.5">
+        <div className="flex max-w-139 flex-col gap-4">
+          <Title className="text-h2 font-bold" {...textLangProps(service.textLang)}>{service.title}</Title>
+          <p className="text-body-lg opacity-80" {...textLangProps(service.textLang)}>{service.summary}</p>
         </div>
         {service.href && service.ctaLabel ? (
-          <Button href={service.href} className="self-start">
+          <Button href={service.href} className="self-start px-5">
             {service.ctaLabel}
             <span className="sr-only">: {service.title}</span>
           </Button>

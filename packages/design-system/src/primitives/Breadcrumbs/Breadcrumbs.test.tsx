@@ -25,14 +25,11 @@ describe('Breadcrumbs', () => {
     expect(screen.getByText('How AI changes auditing')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('separators are decorative chevrons that mirror in RTL; none after the last item', () => {
+  it('separators are decorative slashes; none after the last item', () => {
     const { container } = render(<Breadcrumbs items={items} label="Breadcrumb" />);
-    const svgs = container.querySelectorAll('svg');
-    expect(svgs).toHaveLength(2);
-    svgs.forEach((svg) => {
-      expect(svg).toHaveAttribute('aria-hidden', 'true');
-      expect(svg).toHaveClass('rtl:-scale-x-100');
-    });
+    const separators = container.querySelectorAll('span[aria-hidden="true"]');
+    expect(separators).toHaveLength(2);
+    separators.forEach((separator) => expect(separator).toHaveTextContent('/'));
   });
 
   it('dark tone uses inverse text colours', () => {

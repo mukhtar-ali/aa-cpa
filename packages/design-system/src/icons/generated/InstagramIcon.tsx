@@ -5,7 +5,7 @@ import type { IconComponentProps } from '../types';
 export const InstagramIcon = React.forwardRef<SVGSVGElement, IconComponentProps>(({ title, ...props }, ref) => (
   <svg ref={ref} viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
     {title ? <title>{title}</title> : null}
-    <rect x="3.25" y="3.25" stroke="currentColor" strokeWidth="1.5" rx="4.25" /><circle cx="10" cy="10" r="3.25" stroke="currentColor" strokeWidth="1.5" /><circle cx="14.4" cy="5.6" r=".6" fill="currentColor" />
+    <rect width="13.5" height="13.5" x="3.25" y="3.25" stroke="currentColor" strokeWidth="1.5" rx="4.25" /><circle cx="10" cy="10" r="3.25" stroke="currentColor" strokeWidth="1.5" /><circle cx="14.4" cy="5.6" r=".6" fill="currentColor" />
   </svg>
 ));
 InstagramIcon.displayName = 'InstagramIcon';

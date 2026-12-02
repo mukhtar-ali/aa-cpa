@@ -20,7 +20,7 @@ describe('TableOfContents', () => {
   it('is a labelled navigation with an H2 and an ordered list of in-page links with gold two-digit numbers', () => {
     render(<TableOfContents title="In this article" label="Table of contents" items={items} locale="en" />);
     expect(screen.getByRole('navigation', { name: 'Table of contents' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'In this article' })).toHaveClass('text-h6');
+    expect(screen.getByRole('heading', { level: 2, name: 'In this article' })).toHaveClass('text-body-lg');
     expect(screen.getByRole('list').tagName).toBe('OL');
     expect(screen.getByRole('link', { name: items[1]!.label })).toHaveAttribute('href', '#s2');
     expect(screen.getByText('01')).toHaveClass('text-text-accent', 'font-bold');

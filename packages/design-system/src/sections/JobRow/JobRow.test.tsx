@@ -7,6 +7,11 @@ const job = { id: 'j1', title: 'Senior auditor', department: 'Audit', city: 'Riy
 const labels = { department: 'Department', city: 'City', contract: 'Contract', experience: 'Experience', postedAt: 'Posted', closesAt: 'Closes' };
 
 describe('JobRow', () => {
+  it('ends the facts line with the experience when there is one', () => {
+    render(<JobRow job={{ ...job, experience: '4+ years' }} detailsLabel="View details" />);
+    expect(screen.getByText(/Full time\s+·\s+4\+ years/)).toBeInTheDocument();
+  });
+
   it('the whole row is one link; it contains an H3 at the H5 size and the muted meta line', () => {
     render(<JobRow job={job} detailsLabel="View details" />);
     const link = screen.getByRole('link');

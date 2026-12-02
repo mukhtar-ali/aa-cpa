@@ -5,7 +5,8 @@ import { Avatar } from '../../primitives/Avatar';
 import { Breadcrumbs } from '../../primitives/Breadcrumbs';
 import { Chip } from '../../primitives/Chip';
 import { Heading } from '../../primitives/Heading';
-import type { Author, ImageRef, LinkRef } from '../../types';
+import { textLangProps } from '../../lib/text-lang';
+import type { Author, ImageRef, LinkRef, TextLang } from '../../types';
 
 export interface ArticleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   breadcrumbs?: LinkRef[];
@@ -20,6 +21,8 @@ export interface ArticleHeaderProps extends Omit<React.HTMLAttributes<HTMLElemen
   /** Share controls (for example a row of icon buttons), shown at the end of the author row. */
   share?: React.ReactNode;
   cover?: ImageRef;
+  /** Set when the title is Arabic on a page in another language. */
+  textLang?: TextLang;
 }
 
 /**
@@ -29,12 +32,12 @@ export interface ArticleHeaderProps extends Omit<React.HTMLAttributes<HTMLElemen
  * @figma 506:2785, 506:3929, 506:3931, 506:3932, 506:3933, 506:3934, 506:3952
  */
 export const ArticleHeader = React.forwardRef<HTMLElement, ArticleHeaderProps>(
-  ({ breadcrumbs, breadcrumbsLabel, category, title, author, meta, dateISO, share, cover, className, ...props }, ref) => (
-    <header ref={ref} className={cn('flex flex-col gap-6', className)} {...props}>
+  ({ breadcrumbs, breadcrumbsLabel, category, title, author, meta, dateISO, share, cover, textLang, className, ...props }, ref) => (
+    <header ref={ref} className={cn('flex flex-col gap-5', className)} {...props}>
       {warnMissingBreadcrumbLabel(breadcrumbs, breadcrumbsLabel, 'ArticleHeader')}
       {breadcrumbs && breadcrumbs.length > 0 && breadcrumbsLabel ? <Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel} /> : null}
-      <Chip className="self-start">{category}</Chip>
-      <Heading level={1} className="max-w-225">
+      <Chip className="self-start border-bg-inverse bg-bg-inverse text-text-inverse">{category}</Chip>
+      <Heading level={1} className="max-w-225" {...textLangProps(textLang)}>
         {title}
       </Heading>
       <div className="flex flex-wrap items-center justify-between gap-6">
@@ -53,7 +56,7 @@ export const ArticleHeader = React.forwardRef<HTMLElement, ArticleHeaderProps>(
         </div>
         {share}
       </div>
-      {cover ? <img src={cover.src} alt={cover.decorative ? '' : cover.alt} width={cover.width} height={cover.height} className="aspect-[1140/480] w-full rounded-card object-cover" /> : null}
+      {cover ? <img src={cover.src} alt={cover.decorative ? '' : cover.alt} width={cover.width} height={cover.height} className="aspect-[1140/480] w-full rounded-section object-cover" /> : null}
     </header>
   ),
 );

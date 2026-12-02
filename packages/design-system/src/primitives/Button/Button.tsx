@@ -22,10 +22,10 @@ const buttonVariants = cva(
         secondary:
           'border-action-secondary bg-bg-page font-bold text-text-link shadow-button-primary hover:bg-bg-surface',
         paper:
-          'border-action-secondary bg-bg-page font-extrabold text-text-strong shadow-button-primary hover:bg-bg-surface',
+          'border-action-secondary bg-bg-page font-bold text-text-strong shadow-button-primary hover:bg-bg-surface',
         link: 'border-transparent bg-transparent font-bold text-body-lg hover:opacity-80',
       },
-      size: { sm: 'min-h-11 px-5 py-2.5 text-body-sm', md: 'min-h-12 px-6 py-2.5', lg: 'min-h-13 px-8 py-3' },
+      size: { sm: 'min-h-10.75 px-5 py-2.5 text-body-sm', md: 'min-h-12 px-6 py-2.5', lg: 'min-h-13 px-8 py-3' },
     },
     compoundVariants: [{ variant: 'link', className: 'min-h-0 px-0 py-2' }],
     defaultVariants: { variant: 'primary', size: 'md' },

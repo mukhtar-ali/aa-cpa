@@ -4,6 +4,7 @@ import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { useReducedMotion } from '../../lib/use-reduced-motion';
 import { IconButton } from '../../primitives/IconButton';
+import { SlideCounter } from '../../primitives/SlideCounter';
 import type { ArticleSummary } from '../../types';
 import { NewsCard } from '../NewsCard';
 import { SectionHeading } from '../SectionHeading';
@@ -68,29 +69,21 @@ export function RelatedCarousel({ eyebrow, title, articles, readMoreLabel, prevL
   if (articles.length === 0) return null;
 
   return (
-    <section className={cn('flex flex-col gap-10', className)} {...props}>
+    <section className={cn('flex flex-col gap-7', className)} {...props}>
       <SectionHeading eyebrow={eyebrow} title={title} />
-      <ul ref={track} onScroll={measure} className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* The row runs on to the edge of the page at its end, as in Figma (506:4135). */}
+      <ul ref={track} onScroll={measure} className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] lg:-me-[max(0px,calc((100vw-71.25rem)/2))] [&::-webkit-scrollbar]:hidden">
         {articles.map((article) => (
           <li key={article.id} className="w-66.75 shrink-0 snap-start">
             <NewsCard article={article} readMoreLabel={readMoreLabel} locale={locale} badgeTone="gradient" />
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <SlideCounter current={current} total={total} label={progressLabel} startWidth={83} className="[&_p]:text-text-heading" />
         <div className="flex gap-3">
-          <IconButton label={nextLabel} icon="chevron" variant="solid" disabled={state.atEnd} onClick={() => move(1)} />
           <IconButton label={prevLabel} icon="chevron" reverseIcon disabled={state.atStart} onClick={() => move(-1)} />
-        </div>
-        <div className="flex items-center gap-4">
-          <div role="progressbar" aria-label={progressLabel} aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} className="h-0.5 w-62 rounded-full bg-border-subtle">
-            <div className="h-full rounded-full bg-text-heading" style={{ width: `${(current / Math.max(total, 1)) * 100}%` }} />
-          </div>
-          <p className="text-body-sm text-text-heading">
-            <bdi dir="ltr">
-              {current}/{total}
-            </bdi>
-          </p>
+          <IconButton label={nextLabel} icon="chevron" variant="solid" disabled={state.atEnd} onClick={() => move(1)} />
         </div>
       </div>
     </section>

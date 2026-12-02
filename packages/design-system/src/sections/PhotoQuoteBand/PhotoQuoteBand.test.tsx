@@ -20,7 +20,7 @@ describe('PhotoQuoteBand', () => {
 
   it('gives the photo the Figma 720 px column (last, so on the inline end side) from lg', () => {
     const { container } = render(<PhotoQuoteBand {...props} />);
-    expect(container.firstElementChild).toHaveClass('lg:grid-cols-[1fr_45rem]');
+    expect(container.firstElementChild).toHaveClass('lg:grid-cols-2', 'xl:grid-cols-[1fr_45rem]');
   });
 
   it('keeps line breaks of the headline', () => {
@@ -38,8 +38,21 @@ describe('PhotoQuoteBand', () => {
     const { container } = render(<PhotoQuoteBand {...props} />);
     const section = container.firstElementChild!;
     expect(section.firstElementChild).toContainElement(screen.getByRole('heading'));
-    expect(section.lastElementChild?.tagName).toBe('IMG');
+    expect(section.lastElementChild).toContainElement(screen.getByRole('img', { name: props.image.alt }));
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('draws the line art and the faint mark on inner pages only', () => {
+    const { container, rerender } = render(<PhotoQuoteBand {...props} />);
+    expect(container.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThanOrEqual(2);
+    rerender(<PhotoQuoteBand {...props} variant="home" />);
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
+  });
+
+  it('is one full-width column without a photo', () => {
+    const { container } = render(<PhotoQuoteBand title="T" body="B" variant="home" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass('lg:grid-cols-2', 'xl:grid-cols-[1fr_45rem]');
   });
 
   it('omits the action when none is given', () => {

@@ -32,6 +32,9 @@ const SOCIAL_ICONS: Record<SocialLink['network'], IconName> = {
   whatsapp: 'whatsapp',
 };
 
+/** Figma sets these two marks in type. */
+const SOCIAL_GLYPHS: Partial<Record<SocialLink['network'], string>> = { linkedin: 'in', x: 'X' };
+
 const CONTACT_ICONS: Record<ContactChannel['type'], IconName> = {
   phone: 'phone',
   email: 'mail',
@@ -40,6 +43,13 @@ const CONTACT_ICONS: Record<ContactChannel['type'], IconName> = {
 };
 
 const hrefFor = (c: ContactChannel): string | undefined => contactHref(c.type, c.value, c.href);
+
+/** Width per letter of the bold face as a share of the font size, measured per kind of letter, with a little room to spare. */
+const letterWidth = (letter: string) => (/[\u0600-\u06FF]/.test(letter) ? 0.56 : /[A-Z]/.test(letter) ? 0.64 : 0.5);
+function wordmarkSize(name: string): string {
+  const widthInEm = [...name].reduce((sum, letter) => sum + letterWidth(letter), 0) || 1;
+  return `min(14.0625rem, ${(100 / widthInEm).toFixed(2)}cqw)`;
+}
 
 /**
  * Site footer (Figma 411:3881 / 407:85): dark band with brand and socials, three link columns, contact row, legal row with
@@ -51,8 +61,8 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(
   ({ logo, description, socials, columns, contacts, legal, backToTopLabel, wordmark, socialsLabel, className, ...props }, ref) => (
     <footer ref={ref} className={cn('overflow-hidden bg-bg-inverse pt-24 text-text-inverse', className)} {...props}>
       <Container className="flex flex-col gap-16">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[22.75rem_repeat(3,10.625rem)] lg:justify-between">
-          <div className="col-span-2 flex flex-col gap-6 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-x-6 xl:grid-cols-[24.25rem_18.1875rem_18.1875rem_10.625rem] xl:gap-x-0">
+          <div className="col-span-2 flex flex-col gap-6 lg:col-span-1 lg:max-w-91">
             <div>{logo}</div>
             <p className="text-body-md text-text-inverse-muted">{description}</p>
             <ul aria-label={socialsLabel} className="flex gap-3">
@@ -61,6 +71,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(
                   <IconButton
                     label={social.label}
                     icon={SOCIAL_ICONS[social.network]}
+                    glyph={SOCIAL_GLYPHS[social.network]}
                     href={safeHref(social.href) ?? '#'}
                     variant="ghost-light"
                     size="sm"
@@ -93,13 +104,13 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(
         </div>
 
         {contacts.length > 0 ? (
-          <ul className="flex flex-wrap gap-x-16 gap-y-6">
+          <ul className="flex flex-wrap gap-x-10 gap-y-6">
             {contacts.map((contact) => {
               const href = hrefFor(contact);
               const value = <bdi dir="ltr">{contact.value}</bdi>;
               return (
                 <li key={contact.type + contact.value} className="flex items-center gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-solid border-border-inverse text-text-inverse">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-solid border-border-inverse-strong text-text-inverse">
                     <Icon name={CONTACT_ICONS[contact.type]} size={18} />
                   </span>
                   <span className="flex flex-col">
@@ -128,9 +139,9 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(
                   <span>{entry}</span>
                 </React.Fragment>
               ))}
-              {legal.links.map((link) => (
+              {legal.links.map((link, i) => (
                 <React.Fragment key={link.href + link.label}>
-                  <span aria-hidden="true">|</span>
+                  {i > 0 || legal.registry.length > 0 ? <span aria-hidden="true">|</span> : null}
                   <a href={safeHref(link.href) ?? '#'} className="underline underline-offset-4 hover:text-text-inverse">
                     {link.label}
                   </a>
@@ -141,13 +152,13 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(
           <BackToTop label={backToTopLabel} />
         </div>
 
-        <div aria-hidden="true" className="overflow-hidden" style={{ height: 'min(15.5vw, 14.375rem)' }}>
-          <p
-            className="-mt-[0.053em] w-full bg-linear-to-b from-text-inverse/90 to-text-inverse/6 to-85% bg-clip-text font-bold leading-[1.15] text-transparent"
-            style={{ fontSize: 'min(15vw, 14.0625rem)' }}
-          >
-            {wordmark}
-          </p>
+        {/* The name is drawn as large as fits on one line, whatever its length and script. */}
+        <div aria-hidden="true" className="@container">
+          <div className="overflow-hidden" style={{ fontSize: wordmarkSize(wordmark), height: '1.02em' }}>
+            <p className="-mt-[0.053em] w-full whitespace-nowrap bg-linear-to-b from-text-inverse/90 to-text-inverse/6 to-85% bg-clip-text font-bold leading-[1.15] text-transparent">
+              {wordmark}
+            </p>
+          </div>
         </div>
       </Container>
     </footer>

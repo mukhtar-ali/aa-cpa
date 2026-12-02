@@ -64,7 +64,7 @@ export function LogoMarquee({ label, rows, pauseLabel, duration = 60, className,
         aria-pressed={paused}
         disabled={reduced}
         onClick={() => setUserPaused((value) => !value)}
-        className="mx-auto mt-2 rounded-full border border-solid border-border-subtle bg-bg-surface px-4 py-1.5 text-body-sm font-bold text-text-heading disabled:opacity-60"
+        className="absolute inset-x-0 bottom-1 mx-auto w-fit rounded-full border border-solid border-border-subtle bg-bg-surface px-4 py-1.5 text-body-sm font-bold text-text-heading disabled:opacity-60"
       >
         {pauseLabel}
       </button>

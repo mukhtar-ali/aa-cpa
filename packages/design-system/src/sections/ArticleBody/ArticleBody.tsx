@@ -18,7 +18,7 @@ export interface ArticleBodyProps extends React.HTMLAttributes<HTMLElement> {
  */
 export const ArticleBody = React.forwardRef<HTMLElement, ArticleBodyProps>(({ tags, tagsLabel, className, children, ...props }, ref) => (
   <article ref={ref} className={cn('flex flex-col gap-10', className)} {...props}>
-    <div className="ds-prose">{children}</div>
+    <div className="ds-prose [&_ul>li]:font-bold">{children}</div>
     {tags && tags.length > 0 ? (
       <ul aria-label={tagsLabel} className="flex flex-wrap gap-3">
         {tags.map((tag, tagIndex) => (

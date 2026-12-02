@@ -22,10 +22,22 @@ describe('PageHero', () => {
     expect(container.querySelector('[data-overlay]')).toHaveClass('bg-bg-hero/81');
   });
 
-  it('matches the Figma spacing: 200 px above, 96 px below, 24 px between lines', () => {
+  it('is at least 420 px high with the text 96 px above its lower edge, 24 px between lines', () => {
     const { container } = render(<PageHero title="T" subtitle="S" image={image} />);
     const inner = container.querySelector('section > div:last-child')!;
-    expect(inner).toHaveClass('pt-50', 'pb-24', 'gap-6');
+    expect(inner).toHaveClass('min-h-105', 'justify-end', 'pb-24', 'gap-6');
+  });
+
+  it('keeps the title, breadcrumbs and action when there is no photo', () => {
+    const { container } = render(
+      <PageHero title="T" breadcrumbs={[{ label: 'Home', href: '/' }]} breadcrumbsLabel="Breadcrumb" action={{ label: 'Request a quote', href: '/quote' }} />,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'T' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Request a quote' })).toHaveAttribute('href', '/quote');
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-overlay]')).toBeNull();
+    expect(container.querySelector('section')).toHaveClass('bg-bg-hero');
   });
 
   it('omits optional parts when absent', () => {

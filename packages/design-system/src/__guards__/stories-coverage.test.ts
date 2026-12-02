@@ -24,6 +24,8 @@ const NO_FIGMA_NODE: ReadonlySet<string> = new Set([
   // Feature 004: consent UI is not in the approved Page 1 frames; designed in code on the existing tokens, pending client review (research R5).
   'ConsentBanner',
   'ConsentPreferences',
+  // The quote popup is not in the approved Page 1 frames either; designed in code on the contact form's controls, pending client review.
+  'QuoteDialog',
 ]);
 
 /**

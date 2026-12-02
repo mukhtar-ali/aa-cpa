@@ -12,7 +12,7 @@ export interface TextInputProps extends React.InputHTMLAttributes<HTMLInputEleme
  *
  * @figma 522:1185, 411:3863
  */
-export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(({ theme, className, type = 'text', ...props }, ref) => (
-  <input ref={ref} type={type} className={cn(controlVariants({ theme, kind: 'text' }), className)} {...props} />
+export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(({ theme, className, type = 'text', placeholder = ' ', ...props }, ref) => (
+  <input ref={ref} type={type} placeholder={placeholder} className={cn(controlVariants({ theme, kind: 'text' }), className)} {...props} />
 ));
 TextInput.displayName = 'TextInput';

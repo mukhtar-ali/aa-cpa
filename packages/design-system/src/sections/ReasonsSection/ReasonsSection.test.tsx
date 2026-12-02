@@ -30,18 +30,18 @@ describe('ReasonsSection', () => {
     expect(screen.getByText(props.description)).toBeInTheDocument();
   });
 
-  it('shows two small pillar cards and one wide card', () => {
+  it('shows two cards side by side and a third across both, each with the icon above its text', () => {
     render(<ReasonsSection {...props} />);
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(3);
-    expect(cards[2]).toHaveClass('sm:col-span-2', 'sm:flex-row');
+    expect(cards[2]).toHaveClass('sm:col-span-2', 'flex-col');
     expect(cards[0]).not.toHaveClass('sm:col-span-2');
   });
 
   it('puts the 461 px photo in the inline-end column below the heading row, with rounded corners', () => {
     const { container } = render(<ReasonsSection {...props} />);
     expect(container.querySelector('.lg\\:grid-cols-\\[1fr_28\\.8125rem\\]')).not.toBeNull();
-    expect(screen.getByRole('img', { name: 'Partner meeting' })).toHaveClass('rounded-card', 'aspect-[461/542]');
+    expect(screen.getByRole('img', { name: 'Partner meeting' })).toHaveClass('rounded-section', 'aspect-[461/542]');
   });
 
   it('shows the photo, the paper action and the statistics list', () => {

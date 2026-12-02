@@ -101,7 +101,10 @@ describe('Footer', () => {
   it('the wordmark is decorative: aria-hidden, gradient clipped text', () => {
     render(<Footer {...props} />);
     const word = screen.getByText('ALSHABIBSHIRI');
-    expect(word.parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(word.closest('[aria-hidden="true"]')).not.toBeNull();
+    // One line, sized to the width it has, whatever the length of the name.
+    expect(word).toHaveClass('whitespace-nowrap');
+    expect(word.parentElement!.style.fontSize).toContain('cqw');
     expect(word).toHaveClass('bg-clip-text', 'text-transparent', 'from-text-inverse/90');
   });
 

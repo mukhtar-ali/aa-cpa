@@ -13,7 +13,7 @@ export interface AuthorCardProps extends Omit<React.HTMLAttributes<HTMLElement>,
  * @figma 506:4076
  */
 export const AuthorCard = React.forwardRef<HTMLElement, AuthorCardProps>(({ author, className, ...props }, ref) => (
-  <aside ref={ref} className={cn('flex flex-col gap-5 rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', className)} {...props}>
+  <aside ref={ref} className={cn('flex min-h-50 flex-col gap-5 rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', className)} {...props}>
     <div className="flex items-center gap-4">
       <Avatar name={author.name} image={author.avatar} />
       <div className="flex flex-col">

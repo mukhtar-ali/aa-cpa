@@ -15,13 +15,13 @@ export interface MethodologyListProps extends Omit<React.HTMLAttributes<HTMLElem
  * @figma 448:42728, 448:42778
  */
 export const MethodologyList = React.forwardRef<HTMLElement, MethodologyListProps>(({ title, rows, className, ...props }, ref) => (
-  <section ref={ref} className={cn('flex flex-col gap-10 text-blue-950', className)} {...props}>
-    <h2 className="text-h2 font-bold">{title}</h2>
+  <section ref={ref} className={cn('flex flex-col gap-4 text-blue-950', className)} {...props}>
+    <h2 className="text-h2 font-bold text-text-heading">{title}</h2>
     <ul className="flex flex-col">
       {rows.map((row) => (
-        <li key={row.title} className="flex flex-col gap-3 border-b border-solid border-black/6 py-6 md:flex-row md:items-start md:justify-between md:gap-12">
-          <h3 className="text-h3 font-bold md:w-[30rem] md:shrink-0">{row.title}</h3>
-          <p className="text-body-lg md:max-w-130">{row.body}</p>
+        <li key={row.title} className="flex flex-col gap-3 border-b border-solid border-black/6 py-6 last:border-b-0 md:flex-row md:items-start md:justify-between md:gap-12">
+          <h3 className="text-h3 font-bold md:w-1/2 md:shrink-0 lg:w-140">{row.title}</h3>
+          <p className="text-body-lg whitespace-pre-line md:max-w-130">{row.body}</p>
         </li>
       ))}
     </ul>

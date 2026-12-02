@@ -25,8 +25,8 @@ export const TimelineStepper = React.forwardRef<HTMLOListElement, TimelineSteppe
     {steps.map((step, i) => {
       const active = current === step.index;
       return (
-        <li key={step.index} aria-current={active ? 'step' : undefined} className="relative flex flex-1 gap-4 md:flex-col md:items-center md:text-center">
-          {i < steps.length - 1 ? <span aria-hidden="true" className="absolute start-6 top-12 -bottom-8 w-px bg-border-subtle md:start-[calc(50%+1.875rem)] md:end-[calc(-50%+1.875rem)] md:top-6 md:bottom-auto md:h-px md:w-auto" /> : null}
+        <li key={step.index} aria-current={active ? 'step' : undefined} className="relative flex flex-1 gap-4 md:flex-col md:items-center md:gap-7 md:text-center">
+          {i < steps.length - 1 ? <span aria-hidden="true" className="absolute start-6 top-12 -bottom-8 w-px bg-border-subtle md:start-1/2 md:end-[calc(-50%-1.5rem)] md:top-5.75 md:bottom-auto md:h-0.5 md:w-auto" /> : null}
           <span
             className={cn(
               'relative z-10 inline-flex size-12 shrink-0 items-center justify-center rounded-full text-body-sm font-bold',
@@ -37,7 +37,7 @@ export const TimelineStepper = React.forwardRef<HTMLOListElement, TimelineSteppe
           </span>
           <div className="flex flex-col gap-2">
             <HeadingTag level={headingLevel} className="text-h5 font-bold text-text-heading">{step.title}</HeadingTag>
-            <p className="text-body-sm text-text-body">{step.body}</p>
+            <p className="text-body-sm text-text-body md:mx-auto md:max-w-59">{step.body}</p>
           </div>
         </li>
       );

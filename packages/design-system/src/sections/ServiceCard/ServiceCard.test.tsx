@@ -23,9 +23,9 @@ describe('ServiceCard', () => {
     expect(cta).toHaveClass('bg-action-primary');
   });
 
-  it('is the white 32 px card with the ice-950 text colour and a 20 px-radius photo', () => {
+  it('is the white 32 px card with the strong text colour and a 20 px-radius photo', () => {
     render(<ServiceCard service={service} />);
-    expect(screen.getByRole('article')).toHaveClass('rounded-card-lg', 'bg-bg-surface', 'text-ice-950');
+    expect(screen.getByRole('article')).toHaveClass('rounded-card-lg', 'bg-bg-surface', 'text-text-strong');
     expect(screen.getByRole('img', { name: service.image.alt })).toHaveClass('rounded-card', 'aspect-[429/336]', 'object-cover');
   });
 

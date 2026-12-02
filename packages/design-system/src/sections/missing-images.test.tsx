@@ -20,7 +20,7 @@ describe('sections without an image', () => {
     const { container } = render(
       <div>
         <ArticleCardCompact article={article} locale="en" />
-        <FeaturedNews featured={article} latest={[article]} latestTitle="Latest" readMoreLabel="Read more" locale="en" />
+        <FeaturedNews featured={article} latest={[article]} latestTitle="Latest" locale="en" />
       </div>,
     );
     expect(container.querySelector('img')).toBeNull();

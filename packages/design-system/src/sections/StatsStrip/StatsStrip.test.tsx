@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
-import { StatsStrip, StatTile, formatStat } from './StatsStrip';
+import { StatsStrip, StatTile, formatStat, statDirection } from './StatsStrip';
 
 const stats = [
   { value: 522, label: 'SOCPA licence number' },
@@ -20,6 +20,9 @@ describe('formatStat', () => {
 
   it('passes string values through unchanged', () => {
     expect(formatStat({ value: '24/7', label: 'x' }, 'en')).toBe('24/7');
+    expect(formatStat({ value: 92, suffix: '%', label: 'x' }, 'en')).toBe('92%');
+    expect(statDirection({ value: 4, suffix: 'أسابيع', label: 'x' })).toBe('rtl');
+    expect(statDirection({ value: 120, prefix: '+', label: 'x' })).toBe('ltr');
   });
 });
 
@@ -38,8 +41,8 @@ describe('StatsStrip', () => {
     const list = screen.getByRole('list');
     expect(list).toHaveClass('bg-pine-900', 'rounded-card');
     const items = within(list).getAllByRole('listitem');
-    expect(items[0]).not.toHaveClass('lg:border-s');
-    expect(items[1]).toHaveClass('lg:border-s', 'lg:border-pine-700');
+    expect(items[0]).not.toHaveClass('lg:before:w-px');
+    expect(items[1]).toHaveClass('lg:before:w-px', 'lg:before:bg-pine-700');
   });
 
   it('light tone is a bordered white card', () => {

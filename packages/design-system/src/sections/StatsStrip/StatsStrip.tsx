@@ -8,8 +8,13 @@ type Tone = 'dark' | 'light';
 
 export function formatStat(stat: Stat, locale: Locale): string {
   const value = typeof stat.value === 'number' ? formatNumber(stat.value, locale) : stat.value;
-  return `${stat.prefix ?? ''}${value}${stat.suffix ? ` ${stat.suffix}` : ''}`;
+  // A word ("weeks") stands apart from the figure; a sign ("%", "+") stays attached.
+  const gap = stat.suffix && /^\p{L}/u.test(stat.suffix) ? ' ' : '';
+  return `${stat.prefix ?? ''}${value}${gap}${stat.suffix ?? ''}`;
 }
+
+/** Figures read left to right ("+120", "10 years"); one with an Arabic unit reads right to left ("4 أسابيع"). */
+export const statDirection = (stat: Stat): 'ltr' | 'rtl' => (/[\u0600-\u06FF]/.test(`${stat.prefix ?? ''}${stat.suffix ?? ''}`) ? 'rtl' : 'ltr');
 
 export interface StatTileProps extends React.HTMLAttributes<HTMLDivElement> {
   stat: Stat;
@@ -24,8 +29,8 @@ export interface StatTileProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export const StatTile = React.forwardRef<HTMLDivElement, StatTileProps>(({ stat, tone = 'dark', locale = 'ar', className, ...props }, ref) => (
   <div ref={ref} className={cn('flex flex-col gap-2', className)} {...props}>
-    <p className="bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-h2 font-bold text-transparent"><bdi dir="ltr">{formatStat(stat, locale)}</bdi></p>
-    <p className={cn('text-body-lg', tone === 'dark' ? 'text-text-inverse' : 'text-text-body')}>{stat.label}</p>
+    <p className="bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-h2 font-bold text-transparent"><bdi dir={statDirection(stat)}>{formatStat(stat, locale)}</bdi></p>
+    <p className={cn('text-body-lg font-bold', tone === 'dark' ? 'text-text-inverse' : 'text-text-body')}>{stat.label}</p>
   </div>
 ));
 StatTile.displayName = 'StatTile';
@@ -46,14 +51,15 @@ export const StatsStrip = React.forwardRef<HTMLUListElement, StatsStripProps>(({
   <ul
     ref={ref}
     className={cn(
-      'grid grid-cols-2 gap-x-8 gap-y-8 rounded-card px-8 py-6 lg:grid-cols-4',
+      'grid grid-cols-2 gap-x-8 gap-y-8 rounded-card px-8 py-6 lg:grid-cols-4 lg:gap-x-12',
       tone === 'dark' ? 'bg-pine-900' : 'border border-solid border-border-subtle bg-bg-surface',
       className,
     )}
     {...props}
   >
     {stats.map((stat, index) => (
-      <li key={`${stat.label}-${index}`} className={cn(index > 0 && 'lg:border-s lg:border-solid lg:ps-8', index > 0 && (tone === 'dark' ? 'lg:border-pine-700' : 'lg:border-border-decor'))}>
+      // The divider stands in the middle of the 48 px between two figures.
+      <li key={`${stat.label}-${index}`} className={cn('relative', index > 0 && 'lg:before:absolute lg:before:inset-y-0 lg:before:-start-6 lg:before:w-px', index > 0 && (tone === 'dark' ? 'lg:before:bg-pine-700' : 'lg:before:bg-border-decor'))}>
         <StatTile stat={stat} tone={tone} locale={locale} />
       </li>
     ))}

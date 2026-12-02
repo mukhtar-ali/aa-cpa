@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { ShareBox, shareLinks } from './ShareBox';
@@ -19,10 +19,10 @@ describe('shareLinks', () => {
 });
 
 describe('ShareBox', () => {
-  it('bar variant: ice strip with H2 (H6 size), description and four 44 px buttons', () => {
+  it('bar variant: ice strip with H2 (Body/Large), description and four 44 px buttons', () => {
     const { container } = render(<ShareBox {...props} />);
     expect(container.firstElementChild).toHaveClass('bg-bg-surface-ice', 'rounded-cta');
-    expect(screen.getByRole('heading', { level: 2, name: props.title })).toHaveClass('text-h6');
+    expect(screen.getByRole('heading', { level: 2, name: props.title })).toHaveClass('text-body-lg');
     expect(screen.getByRole('button', { name: 'Copy link' })).toHaveClass('size-11');
     expect(screen.getByRole('link', { name: 'Share on WhatsApp' })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Share on LinkedIn' }).getAttribute('href')).toContain('linkedin.com');
@@ -46,7 +46,28 @@ describe('ShareBox', () => {
     render(<ShareBox {...props} variant="card" />);
     await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith(props.url);
-    expect(await screen.findByText('Link copied')).toHaveAttribute('role', 'status');
+    // The button says so too; the live region is what announces it.
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Link copied'));
+    expect(screen.getByRole('button', { name: 'Link copied' })).toBeInTheDocument();
+  });
+
+  it('orders the buttons as Figma does: link first on the dark card, last in the bar', () => {
+    const names = (el: HTMLElement) => Array.from(el.querySelectorAll('a, button[aria-label]')).map((n) => n.getAttribute('aria-label'));
+    const bar = render(<ShareBox {...props} />);
+    expect(names(bar.container).at(-1)).toBe('Copy link');
+    bar.unmount();
+    const card = render(<ShareBox {...props} variant="card" />);
+    expect(names(card.container)[0]).toBe('Copy link');
+  });
+
+  it('inline is the bare row; side shows a visible note once copied', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    const inline = render(<ShareBox {...props} variant="inline" />);
+    expect(inline.container.firstElementChild).not.toHaveClass('rounded-cta');
+    inline.unmount();
+    render(<ShareBox {...props} variant="side" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect(await screen.findByText('✓ Link copied')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('a clipboard failure does not announce success', async () => {

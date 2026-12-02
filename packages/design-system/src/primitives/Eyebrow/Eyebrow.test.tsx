@@ -21,7 +21,7 @@ describe('Eyebrow', () => {
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {
     const { container } = render(
       <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <Eyebrow>{lang === 'ar' ? 'لماذا شركة عبدالرحمن الشبيشيري' : 'Why us'}</Eyebrow>
+        <Eyebrow>{lang === 'ar' ? 'لماذا شركة عبدالرحمن الشبيبشيري' : 'Why us'}</Eyebrow>
       </div>,
     );
     expect(await axe(container)).toHaveNoViolations();

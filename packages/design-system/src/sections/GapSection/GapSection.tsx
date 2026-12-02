@@ -25,22 +25,23 @@ export interface GapSectionProps extends Omit<React.HTMLAttributes<HTMLElement>,
 export const GapSection = React.forwardRef<HTMLElement, GapSectionProps>(({ statement, eyebrow, body, images = [], className, ...props }, ref) => {
   const [small, tall] = images;
   return (
-    <section ref={ref} className={cn('relative isolate overflow-hidden bg-bg-page py-section-lg text-text-heading', className)} {...props}>
-      <Pattern name="flow-lines" tone="light" className="-z-10 opacity-40" />
+    <section ref={ref} className={cn('relative isolate overflow-hidden bg-bg-page pt-16 pb-10 text-text-heading lg:pt-20 lg:pb-11.5', className)} {...props}>
+      <Pattern name="flow-lines" variant="process" tone="light" className="top-30.75 -z-10" />
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-x-6">
-        <Heading level={2} size="h3" className="bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-transparent lg:col-span-5 lg:col-start-1 lg:row-start-1">
+        <Heading level={2} size="h2" className="bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-transparent lg:col-span-5 lg:col-start-1 lg:row-start-1">
           {statement}
         </Heading>
         {tall || small ? (
-          <div className="flex items-start gap-6 lg:col-span-7 lg:col-start-6 lg:row-start-1">
-            {tall ? <img src={tall.src} alt={tall.decorative ? '' : tall.alt} width={tall.width} height={tall.height} className="aspect-[315/415] w-full object-cover sm:w-1/2" /> : null}
-            {small ? <img src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-1/3 rounded-thumb object-cover sm:block" /> : null}
+          // Figma: the tall photo (315 x 415) beside the statement, the small one (220 x 181) at the far end.
+          <div className="flex items-start gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-1">
+            {tall ? <img src={tall.src} alt={tall.decorative ? '' : tall.alt} width={tall.width} height={tall.height} className="aspect-[315/415] w-full min-w-0 rounded-thumb object-cover sm:w-[56.5%]" /> : null}
+            {small ? <img src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-[39.5%] rounded-thumb object-cover sm:ms-auto sm:block" /> : null}
           </div>
         ) : null}
         <div className="flex flex-col gap-4 lg:col-span-4 lg:col-start-1 lg:row-start-2">
           <Eyebrow>{eyebrow}</Eyebrow>
         </div>
-        <Text size="lg" className="lg:col-span-6 lg:col-start-7 lg:row-start-2">
+        <Text weight="bold" className="text-h5 lg:col-span-6 lg:col-start-7 lg:row-start-2">
           {body}
         </Text>
       </Container>

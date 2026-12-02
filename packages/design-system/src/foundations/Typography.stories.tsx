@@ -37,8 +37,8 @@ const WEIGHTS = [
   { name: 'ExtraBold (800)', class: 'font-extrabold' },
 ];
 
-const AR_SAMPLE = 'شركة عبدالرحمن الشبيشيري للاستشارات المهنية - حلول التدقيق والضرائب';
-const EN_SAMPLE = 'Abdulrahman Al-Shubaishiri Professional Consulting - Audit & Tax Advisory';
+const AR_SAMPLE = 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية - حلول التدقيق والضرائب';
+const EN_SAMPLE = 'Abdulrahman Al-Shabibshiri Professional Consulting - Audit & Tax Advisory';
 
 export const Scale: StoryObj = {
   render: () => (

@@ -41,9 +41,11 @@ describe('server-safe primitives', () => {
     expect(hostElementsWithHandlers(renderTree(<Button onClick={() => {}}>Go</Button>))).toEqual(['button.onClick']);
   });
 
-  it('IconButton without onClick/disabled renders no event handler', () => {
+  // Disabled too: Pagination renders disabled arrows from a server page. Cases are in IconButton.test.tsx.
+  it('IconButton without onClick renders no event handler', () => {
     expect(hostElementsWithHandlers(renderTree(<IconButton label="x" icon="close" />))).toEqual([]);
     expect(hostElementsWithHandlers(renderTree(<IconButton label="x" icon="close" href="/x" />))).toEqual([]);
-    expect(hostElementsWithHandlers(renderTree(<IconButton label="x" icon="close" disabled />))).toEqual(['button.onClick']);
+    expect(hostElementsWithHandlers(renderTree(<IconButton label="x" icon="close" disabled />))).toEqual([]);
+    expect(hostElementsWithHandlers(renderTree(<IconButton label="x" icon="close" disabled type="submit" />))).toEqual(['button.onClick']);
   });
 });

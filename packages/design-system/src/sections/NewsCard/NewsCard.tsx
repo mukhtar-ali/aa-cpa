@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { formatDate } from '../../lib/format';
 import { Icon } from '../../icons';
 import { CategoryBadge } from '../../primitives/CategoryBadge';
+import { textLangProps } from '../../lib/text-lang';
 import type { ArticleSummary } from '../../types';
 
 type Locale = 'ar' | 'en';
@@ -41,7 +42,7 @@ export const NewsCard = React.forwardRef<HTMLElement, NewsCardProps>(({ article,
     <div className="flex flex-col items-start gap-3">
       <CategoryBadge tone={badgeTone}>{article.category}</CategoryBadge>
       <HeadingTag level={headingLevel} className="text-h6 font-bold text-text-heading">
-        <a href={article.href} className="after:absolute after:inset-0">
+        <a href={article.href} className="after:absolute after:inset-0" {...textLangProps(article.textLang)}>
           {article.title}
         </a>
       </HeadingTag>
@@ -49,8 +50,8 @@ export const NewsCard = React.forwardRef<HTMLElement, NewsCardProps>(({ article,
         {formatDate(article.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
       <span aria-hidden="true" className="flex items-center gap-1.5 text-body-sm font-bold text-text-link group-hover:underline">
-        <Icon name="chevron" size={14} reverse />
         {readMoreLabel}
+        <Icon name="chevron" size={14} />
       </span>
     </div>
   </article>
@@ -67,16 +68,18 @@ export interface NewsGridProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   pagination?: React.ReactNode;
   /** Heading level of the card titles (default 3). */
   headingLevel?: HeadingLevel;
+  /** Tag colour of the cards: `gold` on the articles page, `gradient` on the homepage. */
+  badgeTone?: NewsCardProps['badgeTone'];
 }
 
 /** Grid of news cards, four across on large screens, with optional filter and pagination slots. */
-export const NewsGrid = React.forwardRef<HTMLDivElement, NewsGridProps>(({ articles, readMoreLabel, locale = 'ar', filters, pagination, headingLevel = 3, className, ...props }, ref) => (
+export const NewsGrid = React.forwardRef<HTMLDivElement, NewsGridProps>(({ articles, readMoreLabel, locale = 'ar', filters, pagination, headingLevel = 3, badgeTone, className, ...props }, ref) => (
   <div ref={ref} className={cn('flex flex-col gap-10', className)} {...props}>
     {filters}
-    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {articles.map((article) => (
         <li key={article.id}>
-          <NewsCard article={article} readMoreLabel={readMoreLabel} locale={locale} headingLevel={headingLevel} />
+          <NewsCard article={article} readMoreLabel={readMoreLabel} locale={locale} headingLevel={headingLevel} badgeTone={badgeTone} />
         </li>
       ))}
     </ul>

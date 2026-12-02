@@ -3,6 +3,7 @@ import type { IconComponent } from '../types';
 import { ArrowIcon } from './ArrowIcon';
 import { AwardIcon } from './AwardIcon';
 import { BriefcaseIcon } from './BriefcaseIcon';
+import { BubbleIcon } from './BubbleIcon';
 import { CalendarIcon } from './CalendarIcon';
 import { CheckIcon } from './CheckIcon';
 import { ChevronIcon } from './ChevronIcon';
@@ -10,6 +11,7 @@ import { ClockIcon } from './ClockIcon';
 import { CloseIcon } from './CloseIcon';
 import { FileIcon } from './FileIcon';
 import { GlobeCheckIcon } from './GlobeCheckIcon';
+import { GraduationIcon } from './GraduationIcon';
 import { HelpIcon } from './HelpIcon';
 import { HexagonDotIcon } from './HexagonDotIcon';
 import { InstagramIcon } from './InstagramIcon';
@@ -19,22 +21,25 @@ import { LocationIcon } from './LocationIcon';
 import { MailIcon } from './MailIcon';
 import { MenuIcon } from './MenuIcon';
 import { MessageIcon } from './MessageIcon';
+import { PeopleIcon } from './PeopleIcon';
 import { PhoneIcon } from './PhoneIcon';
 import { ScanIcon } from './ScanIcon';
 import { SearchIcon } from './SearchIcon';
 import { SettingsIcon } from './SettingsIcon';
 import { StarIcon } from './StarIcon';
+import { TrendIcon } from './TrendIcon';
 import { UploadIcon } from './UploadIcon';
 import { WhatsappIcon } from './WhatsappIcon';
 import { XIcon } from './XIcon';
 
-export const iconNames = ['arrow', 'award', 'briefcase', 'calendar', 'check', 'chevron', 'clock', 'close', 'file', 'globe-check', 'help', 'hexagon-dot', 'instagram', 'link', 'linkedin', 'location', 'mail', 'menu', 'message', 'phone', 'scan', 'search', 'settings', 'star', 'upload', 'whatsapp', 'x'] as const;
+export const iconNames = ['arrow', 'award', 'briefcase', 'bubble', 'calendar', 'check', 'chevron', 'clock', 'close', 'file', 'globe-check', 'graduation', 'help', 'hexagon-dot', 'instagram', 'link', 'linkedin', 'location', 'mail', 'menu', 'message', 'people', 'phone', 'scan', 'search', 'settings', 'star', 'trend', 'upload', 'whatsapp', 'x'] as const;
 export type IconName = (typeof iconNames)[number];
 
 export const iconRegistry: Record<IconName, IconComponent> = {
   'arrow': ArrowIcon,
   'award': AwardIcon,
   'briefcase': BriefcaseIcon,
+  'bubble': BubbleIcon,
   'calendar': CalendarIcon,
   'check': CheckIcon,
   'chevron': ChevronIcon,
@@ -42,6 +47,7 @@ export const iconRegistry: Record<IconName, IconComponent> = {
   'close': CloseIcon,
   'file': FileIcon,
   'globe-check': GlobeCheckIcon,
+  'graduation': GraduationIcon,
   'help': HelpIcon,
   'hexagon-dot': HexagonDotIcon,
   'instagram': InstagramIcon,
@@ -51,11 +57,13 @@ export const iconRegistry: Record<IconName, IconComponent> = {
   'mail': MailIcon,
   'menu': MenuIcon,
   'message': MessageIcon,
+  'people': PeopleIcon,
   'phone': PhoneIcon,
   'scan': ScanIcon,
   'search': SearchIcon,
   'settings': SettingsIcon,
   'star': StarIcon,
+  'trend': TrendIcon,
   'upload': UploadIcon,
   'whatsapp': WhatsappIcon,
   'x': XIcon,
@@ -65,6 +73,7 @@ export const iconMeta: Record<IconName, { size: number; directional: boolean }> 
   'arrow': { size: 20, directional: true },
   'award': { size: 18, directional: false },
   'briefcase': { size: 18, directional: false },
+  'bubble': { size: 22, directional: false },
   'calendar': { size: 18, directional: false },
   'check': { size: 14, directional: false },
   'chevron': { size: 20, directional: true },
@@ -72,6 +81,7 @@ export const iconMeta: Record<IconName, { size: number; directional: boolean }> 
   'close': { size: 20, directional: false },
   'file': { size: 22, directional: false },
   'globe-check': { size: 48, directional: false },
+  'graduation': { size: 26, directional: false },
   'help': { size: 32, directional: false },
   'hexagon-dot': { size: 48, directional: false },
   'instagram': { size: 20, directional: false },
@@ -80,15 +90,17 @@ export const iconMeta: Record<IconName, { size: number; directional: boolean }> 
   'location': { size: 18, directional: false },
   'mail': { size: 22, directional: false },
   'menu': { size: 24, directional: false },
-  'message': { size: 22, directional: false },
+  'message': { size: 32, directional: false },
+  'people': { size: 26, directional: false },
   'phone': { size: 22, directional: false },
   'scan': { size: 48, directional: false },
   'search': { size: 14, directional: false },
   'settings': { size: 14, directional: false },
   'star': { size: 22, directional: false },
+  'trend': { size: 26, directional: false },
   'upload': { size: 24, directional: false },
   'whatsapp': { size: 20, directional: false },
   'x': { size: 20, directional: false },
 };
 
-export { ArrowIcon, AwardIcon, BriefcaseIcon, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, FileIcon, GlobeCheckIcon, HelpIcon, HexagonDotIcon, InstagramIcon, LinkIcon, LinkedinIcon, LocationIcon, MailIcon, MenuIcon, MessageIcon, PhoneIcon, ScanIcon, SearchIcon, SettingsIcon, StarIcon, UploadIcon, WhatsappIcon, XIcon };
+export { ArrowIcon, AwardIcon, BriefcaseIcon, BubbleIcon, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, FileIcon, GlobeCheckIcon, GraduationIcon, HelpIcon, HexagonDotIcon, InstagramIcon, LinkIcon, LinkedinIcon, LocationIcon, MailIcon, MenuIcon, MessageIcon, PeopleIcon, PhoneIcon, ScanIcon, SearchIcon, SettingsIcon, StarIcon, TrendIcon, UploadIcon, WhatsappIcon, XIcon };

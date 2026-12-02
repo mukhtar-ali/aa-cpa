@@ -11,7 +11,7 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
  *
  * @figma 522:1185
  */
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ theme, className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(controlVariants({ theme, kind: 'textarea' }), className)} {...props} />
+export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ theme, className, placeholder = ' ', ...props }, ref) => (
+  <textarea ref={ref} placeholder={placeholder} className={cn(controlVariants({ theme, kind: 'textarea' }), className)} {...props} />
 ));
 Textarea.displayName = 'Textarea';

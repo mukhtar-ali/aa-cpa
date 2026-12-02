@@ -3,6 +3,7 @@ import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Icon } from '../../icons';
 import { CategoryBadge } from '../../primitives/CategoryBadge';
+import { textLangProps } from '../../lib/text-lang';
 import type { CaseStory } from '../../types';
 import { SectionHeading } from '../SectionHeading';
 
@@ -28,14 +29,14 @@ export const CaseStoryCard = React.forwardRef<HTMLElement, CaseStoryCardProps>((
     <div className="flex flex-col items-start gap-3">
       <CategoryBadge tone="gradient">{story.sector}</CategoryBadge>
       <HeadingTag level={headingLevel} className="text-h6 font-bold text-text-heading">
-        <a href={story.href} className="after:absolute after:inset-0">
+        <a href={story.href} className="after:absolute after:inset-0" {...textLangProps(story.textLang)}>
           {story.title}
         </a>
       </HeadingTag>
-      {story.service ? <p className="text-body-xs text-text-muted">{story.service}</p> : null}
+      {story.service ? <p className="text-body-xs text-text-muted" {...textLangProps(story.textLang)}>{story.service}</p> : null}
       <span aria-hidden="true" className="flex items-center gap-1.5 text-body-sm font-bold text-text-link group-hover:underline">
-        <Icon name="chevron" size={14} reverse />
         {story.ctaLabel}
+        <Icon name="chevron" size={14} />
       </span>
     </div>
   </article>

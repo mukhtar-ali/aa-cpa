@@ -38,7 +38,14 @@ describe('UtilityBar', () => {
     expect(screen.getByText(props.license).parentElement).toHaveClass('hidden', 'lg:flex');
   });
 
-  it('renders the language switch slot with a divider after it; dividers and the phone icon are decorative', () => {
+  it('follows the Figma order: licence, network; cities, phone, language', () => {
+    const { container } = render(<UtilityBar {...props} localeSwitch={<LanguageToggle href="/en" label="EN" targetLang="en" />} />);
+    const text = container.textContent ?? '';
+    const order = [props.license, props.network, props.city, props.phone.value, 'EN'].map((part) => text.indexOf(part));
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('renders the language switch slot after a divider; dividers and the phone icon are decorative', () => {
     const { container } = render(<UtilityBar {...props} localeSwitch={<LanguageToggle href="/en" label="EN" targetLang="en" />} />);
     expect(screen.getByRole('link', { name: 'EN' })).toBeInTheDocument();
     expect(container.querySelectorAll('span[aria-hidden="true"]').length).toBeGreaterThanOrEqual(3);

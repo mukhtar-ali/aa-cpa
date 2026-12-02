@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
-import { IconButton } from './IconButton';
+import { IconButton, type IconButtonProps } from './IconButton';
 
 describe('IconButton', () => {
   it('is a button named by its label with a decorative icon', () => {
@@ -15,7 +15,7 @@ describe('IconButton', () => {
   it.each([
     ['outline', 'bg-bg-surface', 'border-border-subtle'],
     ['solid', 'bg-bg-inverse', 'text-text-inverse'],
-    ['ghost-light', 'bg-transparent', 'border-border-inverse'],
+    ['ghost-light', 'bg-transparent', 'border-border-inverse-strong'],
   ] as const)('variant %s', (variant, ...classes) => {
     render(<IconButton label="x" icon="close" variant={variant} />);
     expect(screen.getByRole('button')).toHaveClass('rounded-full', ...classes);
@@ -81,5 +81,34 @@ describe('IconButton link mode review fixes', () => {
     expect(el).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(el);
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+// A server component cannot hand a function to the browser: one handler made up here took the whole page down
+// (the Articles page, as soon as it had a second page and therefore a disabled arrow).
+describe('IconButton rendered by a server page', () => {
+  const rendered = (props: Partial<IconButtonProps>) => {
+    const { render: renderElement } = IconButton as unknown as { render: (p: object, ref: null) => React.ReactElement<{ onClick?: unknown }> };
+    return renderElement({ label: 'Previous page', icon: 'chevron', ...props }, null);
+  };
+
+  it.each([
+    ['a disabled button', { disabled: true }],
+    ['a disabled link', { disabled: true, href: '/p/0' }],
+    ['a link', { href: '/p/2' }],
+    ['a button', {}],
+  ] as const)('%s without onClick gets no event handler', (_name, props) => {
+    expect(rendered(props).props.onClick).toBeUndefined();
+  });
+
+  it('a disabled submit button still cannot submit its form', async () => {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <IconButton label="Send" icon="chevron" type="submit" disabled />
+      </form>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -73,13 +73,14 @@ export const Section = React.forwardRef<HTMLElement, SectionProps>(
         ref={ref as React.ForwardedRef<HTMLElement>}
         className={cn(
           sectionVariants({ tone, rounded, spacing }),
-          hasPattern && 'relative overflow-hidden',
+          // `clip`, not `hidden`: a sticky child keeps working. The content is only `relative`, so pictures can blend with the section.
+          hasPattern && 'relative overflow-clip',
           className,
         )}
         {...props}
       >
         {pattern && <Pattern name={pattern} tone={patternTone} />}
-        {hasPattern ? <div className="relative z-10">{children}</div> : children}
+        {hasPattern ? <div className="relative">{children}</div> : children}
       </Component>
     );
   },

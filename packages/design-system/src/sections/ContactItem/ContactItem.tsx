@@ -9,7 +9,7 @@ export interface ContactItemProps extends Omit<React.HTMLAttributes<HTMLElement>
   channel: ContactChannel;
 }
 
-const ICONS: Record<ContactChannel['type'], IconName> = { phone: 'phone', email: 'mail', whatsapp: 'whatsapp', hours: 'clock' };
+const ICONS: Record<ContactChannel['type'], IconName> = { phone: 'phone', email: 'mail', whatsapp: 'bubble', hours: 'clock' };
 
 
 /**
@@ -24,11 +24,11 @@ export const ContactItem = React.forwardRef<HTMLElement, ContactItemProps>(({ ch
   const value = channel.type === 'hours' ? channel.value : <bdi dir="ltr">{channel.value}</bdi>;
   return (
     <div ref={ref as React.Ref<HTMLDivElement>} className={cn('flex items-center gap-4', className)} {...(props as React.HTMLAttributes<HTMLDivElement>)}>
-      <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+      <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
         <Icon name={ICONS[channel.type]} size={22} />
       </span>
       <div className="flex flex-col">
-        <span className="text-body-sm text-text-muted">{channel.label}</span>
+        <span className="text-body-xs text-text-muted">{channel.label}</span>
         {href ? (
           <a href={href} {...(channel.type === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="text-body-md font-bold text-text-heading hover:underline">
             {value}

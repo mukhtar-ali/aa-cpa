@@ -21,18 +21,23 @@ describe('OfficeMap', () => {
     expect(screen.getByRole('link', { name: 'Riyadh' })).toHaveAttribute('href', '/m/riyadh');
   });
 
-  it('positions pins from the inline start and the top by coordinates; offices without coordinates are not pinned', () => {
+  it('positions pins from the left and the top in both text directions; offices without coordinates are not pinned', () => {
     render(<OfficeMap offices={offices} map={map} label="Our offices" />);
     const pin = screen.getByRole('link', { name: 'Khobar' }).closest('li') as HTMLElement;
-    expect(pin.style.insetInlineStart).toBe('70%');
+    expect(pin.style.left).toBe('70%');
+    expect(pin.style.insetInlineStart).toBe('');
     expect(pin.style.top).toBe('40%');
     expect(screen.queryByRole('link', { name: 'Qassim' })).toBeNull();
   });
 
-  it('marks the headquarters pin with the emerald icon', () => {
+  it('draws a solid emerald pin above a dark name label for every office', () => {
     render(<OfficeMap offices={offices} map={map} label="Our offices" />);
-    expect(screen.getByRole('link', { name: 'Riyadh' }).querySelector('svg')).toHaveClass('text-emerald-600');
-    expect(screen.getByRole('link', { name: 'Khobar' }).querySelector('svg')).toHaveClass('text-text-link');
+    for (const city of ['Riyadh', 'Khobar']) {
+      const link = screen.getByRole('link', { name: city });
+      expect(link.querySelector('svg')).toHaveClass('text-emerald-600');
+      expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+      expect(within(link).getByText(city)).toHaveClass('bg-bg-inverse', 'text-text-inverse');
+    }
   });
 
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {

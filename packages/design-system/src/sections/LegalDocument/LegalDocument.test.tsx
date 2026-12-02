@@ -29,15 +29,33 @@ describe('LegalDocument', () => {
   it('shows the updated pill with a machine-readable date and the ice summary box with dot bullets', () => {
     render(<LegalDocument document={doc} labels={labels} locale="en" />);
     expect(screen.getByText('September 1, 2026')).toHaveAttribute('datetime', '2026-09-01');
-    expect(screen.getByText('Last updated:', { exact: false }).closest('p')).toHaveClass('bg-emerald-50', 'rounded-full', 'h-10');
+    expect(screen.getByText('Last updated:', { exact: false }).closest('p')).toHaveClass('bg-emerald-50', 'rounded-card', 'min-h-10');
     const box = screen.getByRole('heading', { level: 2, name: 'Summary' }).parentElement!;
     expect(box).toHaveClass('bg-bg-surface-ice', 'rounded-card');
     expect(within(box).getAllByRole('listitem')).toHaveLength(2);
   });
 
+  it.each(['last spring', '2026-13-45', ''])('leaves the updated line out instead of crashing when the date is %j', (updatedAt) => {
+    render(<LegalDocument document={{ ...doc, updatedAt }} labels={labels} locale="ar" />);
+    expect(screen.queryByText('Last updated:', { exact: false })).toBeNull();
+    expect(screen.getByRole('article')).toBeInTheDocument();
+  });
+
   it('the document card is white with the 30 px radius', () => {
     render(<LegalDocument document={doc} labels={labels} locale="en" />);
     expect(screen.getByRole('article')).toHaveClass('rounded-section', 'bg-bg-surface', 'border-border-subtle');
+  });
+
+  it('the help card heading carries the saved link, and drops a script link', () => {
+    const { rerender } = render(<LegalDocument document={doc} labels={{ ...labels, helpAction: { label: 'Contact us', href: '/contact' } }} locale="en" />);
+    expect(within(screen.getByRole('complementary')).getByRole('link', { name: labels.helpTitle })).toHaveAttribute('href', '/contact');
+    rerender(<LegalDocument document={doc} labels={{ ...labels, helpAction: { label: 'Contact us', href: 'javascript:alert(1)' } }} locale="en" />);
+    expect(screen.queryByRole('link', { name: labels.helpTitle })).toBeNull();
+  });
+
+  it('follows the date with the in-force note when given', () => {
+    render(<LegalDocument document={doc} labels={{ ...labels, effective: 'In force from publication' }} locale="en" />);
+    expect(screen.getByText('· In force from publication')).toBeInTheDocument();
   });
 
   it('the dark help card has a download link only when a file exists', () => {

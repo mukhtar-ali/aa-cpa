@@ -22,21 +22,21 @@ describe('Pattern component', () => {
     expect(root).toHaveClass('pointer-events-none');
   });
 
-  it('applies RTL mirroring class only to directional flow-lines pattern', () => {
+  it('mirrors only the directional patterns, for left-to-right (Figma draws them for Arabic)', () => {
     const { container: flowContainer } = render(
       <Pattern name="flow-lines" tone="dark" />,
     );
-    expect(flowContainer.firstElementChild).toHaveClass('rtl:-scale-x-100');
+    expect(flowContainer.firstElementChild).toHaveClass('ltr:-scale-x-100');
 
     const { container: dotsContainer } = render(
       <Pattern name="dots-grid" tone="light" />,
     );
-    expect(dotsContainer.firstElementChild).not.toHaveClass('rtl:-scale-x-100');
+    expect(dotsContainer.firstElementChild).not.toHaveClass('ltr:-scale-x-100');
 
     const { container: logoContainer } = render(
       <Pattern name="logo-lines" tone="light" />,
     );
-    expect(logoContainer.firstElementChild).not.toHaveClass('rtl:-scale-x-100');
+    expect(logoContainer.firstElementChild).not.toHaveClass('ltr:-scale-x-100');
   });
 
   it('applies correct colour classes per pattern and tone', () => {
@@ -51,11 +51,11 @@ describe('Pattern component', () => {
     );
     expect(logoDark.firstElementChild).toHaveClass('text-border-inverse');
 
-    // flow-lines: dark tone -> text-border-inverse, light tone -> a pale grey line
+    // flow-lines: dark tone -> text-border-inverse, light tone -> text-border-decor
     const { container: flowLight } = render(
       <Pattern name="flow-lines" tone="light" />,
     );
-    expect(flowLight.firstElementChild).toHaveClass('text-border-subtle');
+    expect(flowLight.firstElementChild).toHaveClass('text-border-decor');
 
     const { container: flowDark } = render(
       <Pattern name="flow-lines" tone="dark" />,
@@ -107,24 +107,38 @@ describe('Pattern component', () => {
     expect(logoSvg).toHaveAttribute('height', '800');
   });
 
+  it('draws each flow-line set at its own Figma height', () => {
+    const { container } = render(<Pattern name="flow-lines" variant="why" />);
+    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 1512 1063');
+    expect(container.querySelectorAll('path')).toHaveLength(16);
+  });
+
+  it('places line art where Figma does, or at the offset given', () => {
+    const { container, rerender } = render(<Pattern name="ribbon-dark" />);
+    expect(container.querySelector('img')).toHaveStyle({ left: '0px', top: '0px' });
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    rerender(<Pattern name="ribbon-dark" offset={[-514, -823]} />);
+    expect(container.querySelector('img')).toHaveStyle({ left: '-514px', top: '-823px' });
+  });
+
   it('renders correctly under RTL and LTR contexts', () => {
     const { container: rtl } = render(
       <div dir="rtl">
         <Pattern name="flow-lines" tone="dark" />
       </div>,
     );
-    expect(rtl.querySelector('[aria-hidden="true"]')).toHaveClass('rtl:-scale-x-100');
+    expect(rtl.querySelector('[aria-hidden="true"]')).toHaveClass('ltr:-scale-x-100');
 
     const { container: ltr } = render(
       <div dir="ltr">
         <Pattern name="flow-lines" tone="dark" />
       </div>,
     );
-    expect(ltr.querySelector('[aria-hidden="true"]')).toHaveClass('rtl:-scale-x-100');
+    expect(ltr.querySelector('[aria-hidden="true"]')).toHaveClass('ltr:-scale-x-100');
   });
 
   it('passes automated axe accessibility check with zero violations', async () => {
-    const names: PatternName[] = ['flow-lines', 'dots-grid', 'logo-lines'];
+    const names: PatternName[] = ['flow-lines', 'dots-grid', 'logo-lines', 'ribbon', 'logo-stair'];
     const tones: PatternTone[] = ['light', 'dark'];
 
     for (const name of names) {

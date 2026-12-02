@@ -34,12 +34,12 @@ export const Arabic: Story = {
           { type: 'email', label: 'البريد الإلكتروني', value: 'info@aacpa.sa' },
         ]}
         legal={{
-          copyright: '© 2026 مكتب عبدالرحمن الشبيشيري للاستشارات المهنية. ترخيص رقم 522. عضو شبكة 3E Accounting.',
+          copyright: '© 2026 مكتب عبدالرحمن الشبيبشيري للاستشارات المهنية. ترخيص رقم 522. عضو شبكة 3E Accounting.',
           registry: ['السجل التجاري: 1010469357', 'الرقم الضريبي: 310456789200003'],
           links: [{ label: 'سياسة الخصوصية', href: '#' }],
         }}
         backToTopLabel="إلى الأعلى"
-        wordmark="الشبيشيري"
+        wordmark="الشبيبشيري"
       />
     </div>
   ),

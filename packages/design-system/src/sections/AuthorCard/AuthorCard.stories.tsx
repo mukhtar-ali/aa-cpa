@@ -13,7 +13,7 @@ type Story = StoryObj<typeof AuthorCard>;
 export const Arabic: Story = {
   render: () => (
     <div dir="rtl" lang="ar" className="max-w-sm">
-      <AuthorCard author={{ name: 'فريق الشبيشيري', role: 'شركاء مرخّصون', bio: 'نكتب بلغة واضحة عن المراجعة والضريبة والزكاة، ليستفيد أصحاب المنشآت وفريقهم المالي.' }} />
+      <AuthorCard author={{ name: 'فريق الشبيبشيري', role: 'شركاء مرخّصون', bio: 'نكتب بلغة واضحة عن المراجعة والضريبة والزكاة، ليستفيد أصحاب المنشآت وفريقهم المالي.' }} />
     </div>
   ),
 };

@@ -13,7 +13,7 @@ const meta: Meta<typeof Pattern> = {
     docs: {
       description: {
         component:
-          'Pattern component renders decorative background SVGs (flow-lines, dots-grid, logo-lines) with tone-aware token colours and RTL mirroring for directional paths.',
+          'Pattern component renders decorative background SVGs (flow lines, dots grid, logo lines and the ribbon line art) behind a block, mirrored for English where directional.',
       },
     },
   },
@@ -30,7 +30,7 @@ export const FlowLinesDark: Story = {
       <div className="relative z-10">
         <h3 className="text-h3 font-bold">Flow Lines (Dark)</h3>
         <p className="mt-2 text-body-md text-text-inverse-muted">
-          Directional SVG pattern used across dark brand bands. Mirrors automatically in RTL.
+          Directional SVG pattern used across dark brand bands. Drawn for Arabic; mirrors in English.
         </p>
       </div>
     </div>
@@ -115,9 +115,9 @@ export const Arabic: Story = {
     <div dir="rtl" className="relative h-80 w-full overflow-hidden rounded-card bg-bg-inverse p-6 text-text-inverse text-start">
       <Pattern name="flow-lines" tone="dark" />
       <div className="relative z-10">
-        <h3 className="text-h3 font-bold">نمط الخطوط المنسابة (العربية - معكوس)</h3>
+        <h3 className="text-h3 font-bold">نمط الخطوط المنسابة (العربية)</h3>
         <p className="mt-2 text-body-md text-text-inverse-muted">
-          يتم عكس اتجاه الخطوط تلقائياً في واجهة اليمين إلى اليسار لتطابق اتجاه القراءة والتصميم في فيجما.
+          تُرسم الخطوط كما في تصميم فيجما العربي، وتُعكس في الواجهة الإنجليزية.
         </p>
       </div>
     </div>
@@ -134,9 +134,25 @@ export const English: Story = {
       <div className="relative z-10">
         <h3 className="text-h3 font-bold">Flow Lines Pattern (English - LTR)</h3>
         <p className="mt-2 text-body-md text-text-inverse-muted">
-          Demonstrates flow lines aligned in standard LTR reading orientation.
+          Flow lines mirrored for the left-to-right page.
         </p>
       </div>
+    </div>
+  ),
+};
+
+export const Ribbon: Story = {
+  render: () => (
+    <div className="relative h-60 w-full overflow-hidden rounded-card bg-bg-page">
+      <Pattern name="ribbon" />
+    </div>
+  ),
+};
+
+export const LogoStair: Story = {
+  render: () => (
+    <div className="relative h-80 w-full overflow-hidden rounded-card bg-bg-inverse">
+      <Pattern name="logo-stair" />
     </div>
   ),
 };

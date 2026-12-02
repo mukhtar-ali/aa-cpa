@@ -31,11 +31,18 @@ describe('EstimatorSection', () => {
     expect(screen.getByText('Question 1 of 1')).toBeInTheDocument();
   });
 
-  it('is the page tone with decorative flow lines and a light testimonial', () => {
+  it('draws flow lines on the homepage and the ribbon art elsewhere', () => {
+    const { container, rerender } = render(<EstimatorSection {...props} variant="home" />);
+    expect(container.querySelector('[aria-hidden="true"] > svg')).not.toBeNull();
+    rerender(<EstimatorSection {...props} />);
+    expect(container.querySelector('[aria-hidden="true"] > img')).not.toBeNull();
+  });
+
+  it('is the page tone with decorative line art and a light testimonial', () => {
     const { container } = render(<EstimatorSection {...props} />);
     expect(container.firstElementChild).toHaveClass('bg-bg-page');
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    expect(screen.getByText(props.testimonial.quote)).toHaveClass('text-text-heading');
+    expect(screen.getByText(props.testimonial.quote)).toHaveClass('text-text-strong');
   });
 
   it('puts the text first and the estimator card after it so the card sits at the inline end', () => {

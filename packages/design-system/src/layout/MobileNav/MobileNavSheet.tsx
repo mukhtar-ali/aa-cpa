@@ -58,7 +58,7 @@ export default function MobileNavSheet({ nav, cta, localeSwitch, closeLabel, nav
           </Dialog.Close>
           {localeSwitch ? (
             // Clicking the language link closes the sheet (it matters when the link stays on the same page).
-            <div className="mt-auto flex justify-start" onClickCapture={() => onOpenChange(false)}>
+            <div className="mt-auto flex justify-start [&_a]:border-border-strong/40 [&_a]:text-text-heading [&_a:hover]:bg-bg-surface" onClickCapture={() => onOpenChange(false)}>
               {localeSwitch}
             </div>
           ) : null}

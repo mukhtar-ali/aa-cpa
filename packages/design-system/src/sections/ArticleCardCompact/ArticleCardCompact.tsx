@@ -2,6 +2,7 @@ import { HeadingTag, type HeadingLevel } from '../../lib/heading-tag';
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { formatDate } from '../../lib/format';
+import { textLangProps } from '../../lib/text-lang';
 import type { ArticleSummary } from '../../types';
 
 export interface ArticleCardCompactProps extends Omit<React.HTMLAttributes<HTMLElement>, 'children'> {
@@ -14,13 +15,13 @@ export interface ArticleCardCompactProps extends Omit<React.HTMLAttributes<HTMLE
 }
 
 /**
- * Compact article row for dark panels (Figma 501:1145): 16 px Body/Medium Bold title, 11 px date, 72 x 75 thumbnail with 14 px radius, 20 px
+ * Compact article row for dark panels (Figma 501:1145): 16 px Body/Medium Bold title, 11 px date, 72 x 75 thumbnail with 14 px radius, 17 px
  * bottom padding and an optional inverse divider.
  *
  * @figma 501:1155, 501:1145
  */
 export const ArticleCardCompact = React.forwardRef<HTMLElement, ArticleCardCompactProps>(({ article, divider = true, locale = 'ar', headingLevel = 3, className, ...props }, ref) => (
-  <article ref={ref} className={cn('relative flex items-start gap-4 pb-5 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-ring-focus', divider && 'border-b border-solid border-border-inverse', className)} {...props}>
+  <article ref={ref} className={cn('relative flex items-start gap-4 pb-4.25 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-ring-focus', divider && 'border-b border-solid border-border-inverse', className)} {...props}>
     {article.image ? (
       <img src={article.image.src} alt={article.image.decorative ? '' : article.image.alt} width={article.image.width} height={article.image.height} className="h-18.75 w-18 shrink-0 rounded-thumb-lg object-cover" />
     ) : (
@@ -28,7 +29,7 @@ export const ArticleCardCompact = React.forwardRef<HTMLElement, ArticleCardCompa
     )}
     <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
       <HeadingTag level={headingLevel} className="text-body-md font-bold text-text-inverse">
-        <a href={article.href} className="after:absolute after:inset-0">
+        <a href={article.href} className="after:absolute after:inset-0" {...textLangProps(article.textLang)}>
           {article.title}
         </a>
       </HeadingTag>

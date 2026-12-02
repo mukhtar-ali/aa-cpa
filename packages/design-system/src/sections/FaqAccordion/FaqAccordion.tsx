@@ -29,15 +29,15 @@ export function FaqAccordion({ title, items, defaultOpenId, className, ...props 
             <Accordion.Header asChild>
               <h3>
                 <Accordion.Trigger className="group flex w-full cursor-pointer items-center gap-6 py-7 text-start outline-none focus-visible:ring-3 focus-visible:ring-ring-focus">
+                  <span className="flex-1 text-h4 font-bold text-text-heading">{item.question}</span>
                   <span aria-hidden="true" className="relative size-10 shrink-0 rounded-full border-(length:--border-width-focus) border-solid border-border-subtle">
                     <span className="absolute start-2.5 top-[1.0625rem] h-0.5 w-4 rounded-full bg-text-heading" />
                     <span className="absolute start-4.25 top-2.5 h-4 w-0.5 rounded-full bg-text-heading transition-opacity duration-(--motion-duration-fast) group-data-[state=open]:opacity-0" />
                   </span>
-                  <span className="flex-1 text-h4 font-bold text-text-heading">{item.question}</span>
                 </Accordion.Trigger>
               </h3>
             </Accordion.Header>
-            <Accordion.Content className="pb-7 ps-16">
+            <Accordion.Content className="-mt-3 pb-7">
               <p className="max-w-190 text-body-lg text-text-body">{item.answer}</p>
             </Accordion.Content>
           </Accordion.Item>

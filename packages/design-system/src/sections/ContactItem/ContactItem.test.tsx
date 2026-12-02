@@ -9,7 +9,7 @@ describe('ContactItem', () => {
     const link = screen.getByRole('link', { name: '+966 55 534 6560' });
     expect(link).toHaveAttribute('href', 'tel:+966555346560');
     expect(link.querySelector('bdi')).toHaveAttribute('dir', 'ltr');
-    expect(screen.getByText('Phone')).toHaveClass('text-text-muted', 'text-body-sm');
+    expect(screen.getByText('Phone')).toHaveClass('text-text-muted', 'text-body-xs');
   });
 
   it('email is a mailto link; WhatsApp opens wa.me in a new tab', () => {
@@ -27,11 +27,11 @@ describe('ContactItem', () => {
     expect(screen.getByText('Sun to Thu, 9 am to 5 pm')).toHaveClass('font-bold');
   });
 
-  it('an explicit href wins and the icon sits in a 48 px emerald-100 circle', () => {
+  it('an explicit href wins and the icon sits in a 48 px emerald-50 circle', () => {
     const { container } = render(<ContactItem channel={{ type: 'phone', label: 'Phone', value: '011 000 0000', href: 'tel:+966110000000' }} />);
     expect(screen.getByRole('link')).toHaveAttribute('href', 'tel:+966110000000');
     const circle = container.querySelector('span')!;
-    expect(circle).toHaveClass('size-12', 'rounded-full', 'bg-emerald-100');
+    expect(circle).toHaveClass('size-12', 'rounded-full', 'bg-emerald-50');
     expect(circle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 

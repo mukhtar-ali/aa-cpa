@@ -27,12 +27,13 @@ describe('CtaCards', () => {
     expect(circle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('dark card is the inverse tone with flow lines and a paper button', () => {
+  it('dark card is the inverse tone with the ribbon line art and a beige button', () => {
     const { container } = render(<CtaCards cards={cards} />);
     const dark = screen.getAllByRole('listitem')[1]!;
     expect(dark).toHaveClass('bg-bg-inverse', 'text-text-inverse');
     expect(dark.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    expect(screen.getByRole('link', { name: 'Contact' })).toHaveClass('bg-bg-page', 'text-text-strong');
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveClass('bg-bg-page', 'text-text-link');
+    expect(dark.querySelector('div[aria-hidden] img')).not.toBeNull();
     expect(container.querySelectorAll('li')[0]!.querySelector('div[aria-hidden]')).toBeNull();
   });
 

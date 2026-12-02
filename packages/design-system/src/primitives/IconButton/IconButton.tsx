@@ -15,7 +15,7 @@ const iconButtonVariants = cva(
       variant: {
         outline: 'border-border-subtle bg-bg-surface text-text-strong hover:bg-bg-page',
         solid: 'border-bg-inverse bg-bg-inverse text-text-inverse hover:bg-bg-inverse-raised',
-        'ghost-light': 'border-border-inverse bg-transparent text-text-inverse hover:bg-bg-inverse-raised',
+        'ghost-light': 'border-border-inverse-strong bg-transparent text-text-inverse hover:bg-bg-inverse-raised',
       },
       size: { sm: 'size-10', md: 'size-12' },
     },
@@ -34,6 +34,8 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
   external?: boolean;
   /** Point the icon the opposite way (previous). See Icon `reverse`. */
   reverseIcon?: boolean;
+  /** Letters drawn instead of the icon, where Figma sets a mark in type (the footer's "in" and "X"). */
+  glyph?: string;
 }
 
 /**
@@ -42,9 +44,14 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
  * @figma 529:4427
  */
 export const IconButton = React.forwardRef<HTMLElement, IconButtonProps>(
-  ({ label, icon, variant, size, href, external, reverseIcon, disabled, className, type = 'button', onClick, ...props }, ref) => {
+  ({ label, icon, glyph, variant, size, href, external, reverseIcon, disabled, className, type = 'button', onClick, ...props }, ref) => {
     const classes = cn(iconButtonVariants({ variant, size }), className);
-    const content = <Icon name={icon} size={20} reverse={reverseIcon} />;
+    const content = glyph ? (
+      // Drawn by CSS: a mark, not text that the button's name would have to contain.
+      <span aria-hidden="true" dir="ltr" data-glyph={glyph} className="text-body-md font-bold leading-none before:content-[attr(data-glyph)]" />
+    ) : (
+      <Icon name={icon} size={20} reverse={reverseIcon} />
+    );
     if (href !== undefined) {
       return (
         <a
@@ -57,14 +64,16 @@ export const IconButton = React.forwardRef<HTMLElement, IconButtonProps>(
           target={external ? '_blank' : undefined}
           rel={external ? 'noopener noreferrer' : undefined}
           className={classes}
+          // Only with a caller's handler: server pages render this and cannot pass a function to the browser.
+          // A disabled link needs none, it has no href.
           onClick={
-            disabled || onClick
+            onClick
               ? (e) => {
                   if (disabled) {
                     e.preventDefault();
                     return;
                   }
-                  (onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined)?.(e);
+                  (onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>)(e);
                 }
               : undefined
           }
@@ -81,8 +90,9 @@ export const IconButton = React.forwardRef<HTMLElement, IconButtonProps>(
         aria-label={label}
         aria-disabled={disabled || undefined}
         className={classes}
+        // Without a caller's handler, only a disabled submit or reset button has something to block.
         onClick={
-          disabled || onClick
+          onClick || (disabled && type !== 'button')
             ? (e) => {
                 if (disabled) {
                   e.preventDefault();

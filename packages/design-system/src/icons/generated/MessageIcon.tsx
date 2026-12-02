@@ -3,9 +3,9 @@ import * as React from 'react';
 import type { IconComponentProps } from '../types';
 
 export const MessageIcon = React.forwardRef<SVGSVGElement, IconComponentProps>(({ title, ...props }, ref) => (
-  <svg ref={ref} viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+  <svg ref={ref} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
     {title ? <title>{title}</title> : null}
-    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.65" d="M7.242 18.333a8.25 8.25 0 1 0-3.575-3.575l-1.834 5.409z" />
+    <path stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M10.533 26.667a13.333 13.333 0 1 0-5.2-5.2l-2.666 7.866 7.866-2.666Z" /><path stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M10.667 16h.013" /><path stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M16 16h.013" /><path stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M21.333 16h.013" />
   </svg>
 ));
 MessageIcon.displayName = 'MessageIcon';

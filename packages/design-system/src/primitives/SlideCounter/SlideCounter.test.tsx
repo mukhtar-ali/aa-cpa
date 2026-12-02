@@ -26,6 +26,16 @@ describe('SlideCounter', () => {
     expect(fill.style.width).toBe('50%');
   });
 
+  it('starts at the given length and ends full', () => {
+    const fill = () => screen.getByRole('progressbar').firstElementChild as HTMLElement;
+    const { rerender } = render(<SlideCounter current={1} total={5} label="Slide" startWidth={68} />);
+    expect(fill().style.width).toContain('68px');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('dir', 'ltr');
+    rerender(<SlideCounter current={5} total={5} label="Slide" startWidth={68} />);
+    // The test browser works the sum out: the whole track.
+    expect(fill().style.width).toBe('calc(100% + 0px)');
+  });
+
   it('clamps out-of-range values', () => {
     const { rerender } = render(<SlideCounter current={9} total={5} label="Slide" />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '5');

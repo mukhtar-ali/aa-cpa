@@ -35,11 +35,11 @@ describe('Testimonial', () => {
     expect(screen.getByText('Chief Financial Officer')).toBeInTheDocument();
   });
 
-  it('dark tone uses inverse colours, light tone the heading colours', () => {
+  it('dark tone uses inverse colours, light tone the strong text colour', () => {
     const { rerender } = render(<Testimonial testimonial={data} />);
     expect(screen.getByText(data.quote)).toHaveClass('text-text-inverse');
     rerender(<Testimonial testimonial={data} tone="light" />);
-    expect(screen.getByText(data.quote)).toHaveClass('text-text-heading');
+    expect(screen.getByText(data.quote)).toHaveClass('text-text-strong');
   });
 
   it.each(['ar', 'en'] as const)('has no axe violations in %s (dark and light)', async (lang) => {

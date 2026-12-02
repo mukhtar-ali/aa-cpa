@@ -32,7 +32,7 @@ export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
         <label htmlFor={id} className={cn('text-body-sm font-bold', theme === 'dark' ? 'text-text-inverse' : 'text-text-heading')}>
           {label}
           {required ? (
-            <span aria-hidden="true" className="ms-1 text-status-error">
+            <span aria-hidden="true" className={cn('ms-1', theme === 'dark' ? 'text-status-error-inverse' : 'text-action-primary')}>
               *
             </span>
           ) : null}

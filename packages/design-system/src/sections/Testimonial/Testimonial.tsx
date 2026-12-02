@@ -24,12 +24,12 @@ export const Testimonial = React.forwardRef<HTMLElement, TestimonialProps>(({ te
   return (
     <figure ref={ref} className={cn('flex flex-col gap-6', className)} {...props}>
       {testimonial.rating && ratingLabel ? <Rating value={testimonial.rating} label={ratingLabel} /> : null}
-      <blockquote className={cn('text-h5 font-bold', dark ? 'text-text-inverse' : 'text-text-heading')}>{testimonial.quote}</blockquote>
+      <blockquote className={cn('text-h5 font-bold', dark ? 'text-text-inverse' : 'text-text-strong')}>{testimonial.quote}</blockquote>
       <figcaption className="flex items-center gap-4">
         <Avatar name={testimonial.name} image={testimonial.avatar} />
         <span className="flex flex-col">
           <span className={cn('text-body-md font-bold', dark ? 'text-text-inverse' : 'text-text-heading')}>{testimonial.name}</span>
-          <span className={cn('text-body-sm', dark ? 'text-text-inverse-muted' : 'text-text-muted')}>{role}</span>
+          <span className={cn('text-body-sm', dark ? 'text-text-inverse-muted' : 'text-text-body')}>{role}</span>
         </span>
       </figcaption>
     </figure>

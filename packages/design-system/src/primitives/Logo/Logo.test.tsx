@@ -11,6 +11,11 @@ describe('Logo', () => {
     expect(img).toHaveAttribute('height', '60');
   });
 
+  it('on dark it is the 264 x 60 lock-up of the header', () => {
+    render(<Logo variant="on-dark" label="AA-CPA" />);
+    expect(screen.getByRole('img')).toHaveAttribute('width', '264');
+  });
+
   it('uses a different asset for each variant', () => {
     const { rerender } = render(<Logo variant="on-dark" label="AA-CPA" />);
     const dark = screen.getByRole('img').getAttribute('src');

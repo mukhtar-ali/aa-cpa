@@ -16,6 +16,20 @@ describe('OfficeCard', () => {
     expect(link).toHaveClass('text-text-accent', 'font-bold');
   });
 
+  it('the photo variant shows the picture above the name, without the card frame', () => {
+    const { container, rerender } = render(<OfficeCard office={{ ...office, image: { src: '/riyadh.jpg', alt: '', width: 367, height: 432 } }} variant="photo" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/riyadh.jpg');
+    expect(screen.getByRole('article')).not.toHaveClass('border-border-subtle');
+    expect(screen.getByRole('link', { name: /^Get directions/ })).toHaveClass('text-text-link');
+    rerender(<OfficeCard office={office} variant="photo" />);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('the default card never shows the office photo', () => {
+    const { container } = render(<OfficeCard office={{ ...office, image: { src: '/riyadh.jpg', alt: '', width: 367, height: 432 } }} />);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('omits the link without map data', () => {
     render(<OfficeCard office={{ city: 'Qassim', address: 'Buraidah' }} />);
     expect(screen.queryByRole('link')).toBeNull();

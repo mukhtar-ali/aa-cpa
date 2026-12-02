@@ -33,7 +33,7 @@ export const CredentialsGrid = React.forwardRef<HTMLElement, CredentialsGridProp
               <li
                 key={`${logo.name}-${logoIndex}`}
                 className={cn(
-                  'flex h-30 items-center justify-center overflow-hidden rounded-sm border border-solid p-4',
+                  'flex h-30 items-center justify-center overflow-hidden rounded-sm border border-solid px-7 py-5',
                   logo.placeholder ? 'border-dashed border-border-subtle text-body-sm text-text-inverse-muted' : 'border-border-decor bg-bg-surface',
                 )}
               >
