@@ -12,6 +12,11 @@ export class ListSectorsService {
             where: publishedNow(),
             include: {
                 translations: true,
+                _count: {
+                    select: {
+                        articles: { where: { article: { ...publishedNow() } } },
+                    },
+                },
             },
             orderBy: { order: 'asc' },
         });

@@ -52,11 +52,23 @@ describe('common.schema', () => {
             expect(SaudiMobileSchema.parse('+14155552671')).toBe('+14155552671');
         });
 
+        it('normalises spaced, dashed, bracketed, dotted, Arabic-Indic and Persian digits', () => {
+            expect(SaudiMobileSchema.parse('055 123 4567')).toBe('0551234567');
+            expect(SaudiMobileSchema.parse('055-123-4567')).toBe('0551234567');
+            expect(SaudiMobileSchema.parse('(055) 123.4567')).toBe('0551234567');
+            expect(SaudiMobileSchema.parse('٠٥٥١٢٣٤٥٦٧')).toBe('0551234567');
+            expect(SaudiMobileSchema.parse('۰۵۵۱۲۳۴۵۶۷')).toBe('0551234567');
+            expect(SaudiMobileSchema.parse('+966 55 123 4567')).toBe('+966551234567');
+            expect(SaudiMobileSchema.parse('00966551234567')).toBe('00966551234567');
+        });
+
         it('rejects invalid mobile numbers', () => {
             expect(() => SaudiMobileSchema.parse('0612345678')).toThrow();
             expect(() => SaudiMobileSchema.parse('051234567')).toThrow(); // too short
             expect(() => SaudiMobileSchema.parse('abc')).toThrow();
             expect(() => SaudiMobileSchema.parse('')).toThrow();
+            expect(() => SaudiMobileSchema.parse('12345')).toThrow();
+            expect(() => SaudiMobileSchema.parse('055 123')).toThrow();
         });
     });
 

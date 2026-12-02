@@ -25,13 +25,31 @@ export const MAX_ENCODED_FILENAME_LENGTH = 120;
 export const SIGNED_URL_TTL_SECONDS = 15 * 60;
 
 /**
+ * Multer/busboy decodes multipart `filename` headers as latin1 by default, turning UTF-8 Arabic names
+ * like `السيرة.pdf` into mojibake (`Ø§Ù„Ø³ÙŠØ±Ø©.pdf`). When the string consists only of 0x00–0xFF bytes
+ * with at least one non-ASCII byte and decodes as strict UTF-8 cleanly, recover the original UTF-8 name.
+ * Already-decoded Unicode strings are returned untouched.
+ */
+export function decodeUploadFilename(name: string): string {
+    if (!name) return name;
+    if (/[^\u0000-\u00ff]/.test(name)) return name;
+    if (!/[\u0080-\u00ff]/.test(name)) return name;
+    try {
+        const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(name, 'latin1'));
+        return Buffer.from(decoded, 'utf8').toString('latin1') === name ? decoded : name;
+    } catch {
+        return name;
+    }
+}
+
+/**
  * A storage-safe version of an uploaded file's name. The name is chosen by the uploader (anonymous job applicants
  * included) and becomes part of the object key and URL, so '#', '?', '%', '/', spaces and the like would corrupt
  * the URL and later make the key unrecoverable for signing. Letters and digits of any script (Arabic names are
  * normal here), '.', '_' and '-' are kept; everything else becomes '_'.
  */
 export function safeStorageFilename(name: string): string {
-    const lastSegment = name.split(/[\\/]/).pop() ?? '';
+    const lastSegment = decodeUploadFilename(name).split(/[\\/]/).pop() ?? '';
     const cleaned = lastSegment
         .normalize('NFC')
         .replace(/[^\p{L}\p{N}._-]+/gu, '_')
@@ -77,7 +95,7 @@ export class ResourceService {
         }
 
         const dateFolder = new Date().toISOString().split('T')[0];
-        const fileKey = `${isPrivate ? PRIVATE_KEY_PREFIX : UPLOAD_KEY_PREFIX}${dateFolder}/${createUniqueFilename(safeStorageFilename(file.originalname))}`;
+        const fileKey = `${isPrivate ? PRIVATE_KEY_PREFIX : UPLOAD_KEY_PREFIX}${dateFolder}/${createUniqueFilename(safeStorageFilename(decodeUploadFilename(file.originalname)))}`;
 
         const driver = this.driver;
         // Built BEFORE the write so an encoding failure can never leave a stored object without a link.
@@ -99,7 +117,7 @@ export class ResourceService {
                     ...file,
                     buffer: processed.buffer,
                     mimetype: processed.mimetype,
-                    originalname: file.originalname.replace(/\.[^/.]+$/, '.webp'),
+                    originalname: decodeUploadFilename(file.originalname).replace(/\.[^/.]+$/, '.webp'),
                 };
                 width = processed.width;
                 height = processed.height;
@@ -161,7 +179,7 @@ export class ResourceService {
             ...file,
             buffer: processed.buffer,
             mimetype: processed.mimetype,
-            originalname: file.originalname.replace(/\.[^/.]+$/, '.webp'),
+            originalname: decodeUploadFilename(file.originalname).replace(/\.[^/.]+$/, '.webp'),
         };
     }
 }

@@ -37,6 +37,28 @@ export function formatCurrency(
   }
 }
 
+/**
+ * Formats a currency range so it reads low-to-high in natural reading order in both Arabic (RTL) and English (LTR).
+ * Arabic uses "من <min> إلى <max> ر.س" so an RTL reader always reads the lower bound first.
+ */
+export function formatCurrencyRange(
+  min: number,
+  max: number,
+  locale: SupportedLocale = 'ar',
+  currency = 'SAR',
+): string {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return '–';
+  if (locale === 'ar') {
+    const low = formatNumber(min, 'ar', { maximumFractionDigits: 0 });
+    const high = formatNumber(max, 'ar', { maximumFractionDigits: 0 });
+    const unit = currency === 'SAR' ? 'ر.س' : currency;
+    return `من ${low} إلى ${high} ${unit}`;
+  }
+  const low = formatCurrency(min, 'en', currency, { maximumFractionDigits: 0 });
+  const high = formatCurrency(max, 'en', currency, { maximumFractionDigits: 0 });
+  return `${low} – ${high}`;
+}
+
 export function formatDate(
   date: Date | string | number,
   locale: SupportedLocale = 'ar',

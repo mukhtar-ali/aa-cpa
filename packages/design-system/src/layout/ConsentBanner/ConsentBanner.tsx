@@ -1,6 +1,9 @@
+'use client';
+
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Button } from '../../primitives/Button';
+import { Container } from '../Container';
 
 export interface ConsentBannerTexts {
   /** Optional header title, e.g. "Privacy & Cookies" / "ملفات تعريف الارتباط والخصوصية" */
@@ -29,38 +32,79 @@ export interface ConsentBannerProps extends React.HTMLAttributes<HTMLDivElement>
   className?: string;
 }
 
+const BANNER_HEIGHT_VAR = '--consent-banner-height';
+
 /**
- * Non-modal cookie consent banner displayed at the bottom of the viewport.
+ * Non-modal cookie consent banner displayed as a compact bottom bar while open.
  *
  * Decision note: There is no approved Figma frame for the consent banner. This component extends
  * the established visual language using the standard surface (`bg-bg-surface`), border (`border-border-decor`),
  * elevation shadow (`shadow-float`), and standard button primitives (`Button`).
- * On mobile viewports, the banner is rendered as a floating bottom panel with z-index 30, keeping it
- * below higher-priority interactive targets such as the floating WhatsApp contact action (`z-40`), ensuring
- * it does not cover or block the primary CTA on mobile devices.
+ * While open, it measures its height into `--consent-banner-height` on `document.documentElement` so the
+ * page reserves matching bottom padding (`body`) and `scroll-padding-bottom` (`html`), preventing the banner
+ * from obscuring hero CTAs, form submit buttons, or footer controls at any viewport width.
  */
 export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps>(
   ({ open, texts, onAcceptAll, onRejectAll, onCustomize, className, ...props }, ref) => {
+    const innerRef = React.useRef<HTMLDivElement | null>(null);
+
+    const setRefs = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        innerRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+      },
+      [ref],
+    );
+
+    React.useEffect(() => {
+      if (typeof document === 'undefined') return;
+      const root = document.documentElement;
+      if (!open) {
+        root.style.removeProperty(BANNER_HEIGHT_VAR);
+        return;
+      }
+
+      const el = innerRef.current;
+      const syncHeight = () => {
+        const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+        if (h > 0) root.style.setProperty(BANNER_HEIGHT_VAR, `${h}px`);
+      };
+
+      syncHeight();
+      if (!el || typeof ResizeObserver === 'undefined') {
+        return () => root.style.removeProperty(BANNER_HEIGHT_VAR);
+      }
+
+      const observer = new ResizeObserver(syncHeight);
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        root.style.removeProperty(BANNER_HEIGHT_VAR);
+      };
+    }, [open]);
+
     if (!open) return null;
 
     return (
       <aside
-        ref={ref}
+        ref={setRefs}
         role="region"
         aria-label={texts.title || 'Cookie consent'}
         className={cn(
-          'fixed inset-x-4 bottom-4 z-30 mb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:start-6 sm:bottom-6 sm:max-w-xl',
-          'rounded-card border border-border-decor bg-bg-surface p-6 shadow-float',
+          'fixed inset-x-0 bottom-0 z-30 border-t border-border-decor bg-bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-sm',
           className,
         )}
         {...props}
       >
-        <div className="flex flex-col gap-4">
-          {texts.title ? (
-            <h2 className="text-h6 font-bold text-text-heading">{texts.title}</h2>
-          ) : null}
-          <p className="text-body-sm text-text-body">{texts.description}</p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+        <Container className="flex flex-col gap-2 py-2.5 sm:gap-2.5 sm:py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-3.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {texts.title ? (
+              <h2 className="text-body-sm font-bold text-text-heading">{texts.title}</h2>
+            ) : null}
+            <p className="text-body-xs text-text-body sm:text-body-sm">{texts.description}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
             <Button variant="primary" size="sm" onClick={onAcceptAll}>
               {texts.acceptAll}
             </Button>
@@ -71,7 +115,7 @@ export const ConsentBanner = React.forwardRef<HTMLDivElement, ConsentBannerProps
               {texts.customize}
             </Button>
           </div>
-        </div>
+        </Container>
       </aside>
     );
   },

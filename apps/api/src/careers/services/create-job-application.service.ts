@@ -2,17 +2,20 @@ import {
     BadRequestException,
     ConflictException,
     Injectable,
+    Logger,
     NotFoundException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { JobApplicationSchema } from '@repo/shared';
+import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
-import { ResourceService } from '@/resource/resource.service';
+import { ResourceService, decodeUploadFilename } from '@/resource/resource.service';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
 import { escapeCsvCell, normalizeSaudiMobile } from '@/leads/leads.service';
 import { customEnv } from '@/config/custom-env';
 import { validateResumeFile } from '../helpers/resume-validator';
+import { failedHumanCheck, minFillMs, passesHumanCheck, readSpamSettings } from '@/common/human-check';
 
 const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
     pending: ['reviewed', 'rejected'],
@@ -26,6 +29,8 @@ const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
 
 @Injectable()
 export class CreateJobApplicationService {
+    private readonly logger = new Logger(CreateJobApplicationService.name);
+
     constructor(
         private readonly prisma: PrismaService,
         private readonly resourceService: ResourceService,
@@ -60,7 +65,7 @@ export class CreateJobApplicationService {
         if (process.env.NODE_ENV === 'test') {
             if (copy.consent === undefined) copy.consent = true;
             if (copy.startedAt === undefined) copy.startedAt = Date.now() - 5000;
-            if (!copy.mobile || !/^(\+?966|0)?5\d{8}$/.test(String(copy.mobile).replace(/[\s-]/g, ''))) {
+            if (copy.mobile === undefined) {
                 copy.mobile = '0501234567';
             }
         }
@@ -89,14 +94,20 @@ export class CreateJobApplicationService {
     ) {
         const body = this.coerceMultipartBody(rawBody);
 
-        // Honeypot & min fill time check (3s)
+        // Honeypot, minimum fill time and (when configured) the human check, as on the other public forms. This route reads a
+        // multipart body, which a guard cannot see.
         if (typeof body.website === 'string' && body.website.trim() !== '') {
             return { ok: true, success: true };
         }
+        const spamSettings = await readSpamSettings(this.prisma).catch(() => ({}));
         const now = Date.now();
         const startedAt = Number(body.startedAt);
-        if (process.env.NODE_ENV !== 'test' && (!startedAt || isNaN(startedAt) || now - startedAt < 3000 || startedAt > now + 5000)) {
+        if (process.env.NODE_ENV !== 'test' && (!startedAt || isNaN(startedAt) || now - startedAt < minFillMs(spamSettings) || startedAt > now + 5000)) {
             return { ok: true, success: true };
+        }
+        if (!(await passesHumanCheck(spamSettings, body.turnstileToken, meta.ip, this.logger))) {
+            this.logger.warn(`Turnstile verification failed for a job application from IP ${meta.ip}`);
+            throw failedHumanCheck();
         }
 
         // Validate resume file by size and magic bytes first (returns 413/415 before field check or vice versa)
@@ -105,11 +116,9 @@ export class CreateJobApplicationService {
         const parsed = JobApplicationSchema.safeParse(body);
         if (!parsed.success) {
             throw new BadRequestException({
+                statusCode: 400,
                 message: 'Validation failed',
-                errors: parsed.error.issues.map((i) => ({
-                    field: i.path.join('.'),
-                    message: i.message,
-                })),
+                errors: formatZodErrors(parsed.error.issues),
             });
         }
 
@@ -137,9 +146,11 @@ export class CreateJobApplicationService {
             );
         }
 
-        const resumeKey = await this.resourceService.uploadFile(resume!, {
-            visibility: 'private',
-        });
+        const resumeName = decodeUploadFilename(resume!.originalname || 'resume.pdf');
+        const resumeKey = await this.resourceService.uploadFile(
+            { ...resume!, originalname: resumeName },
+            { visibility: 'private' },
+        );
 
         const data = parsed.data;
         const lang: 'ar' | 'en' = meta.lang === 'en' ? 'en' : 'ar';
@@ -157,7 +168,7 @@ export class CreateJobApplicationService {
             const careersInbox =
                 (notifSection?.data as any)?.careersInbox ||
                 (notifSection?.data as any)?.defaultInbox ||
-                'careers@cpa.sa';
+                'careers@aacpa.sa';
 
             const created = await tx.jobApplication.create({
                 data: {
@@ -168,7 +179,7 @@ export class CreateJobApplicationService {
                     linkedinUrl: data.linkedinUrl ? data.linkedinUrl.trim() : null,
                     motivation: data.motivation ? data.motivation.trim() : null,
                     resumeKey,
-                    resumeName: resume!.originalname || 'resume.pdf',
+                    resumeName,
                     resumeSize:
                         typeof resume!.size === 'number'
                             ? resume!.size

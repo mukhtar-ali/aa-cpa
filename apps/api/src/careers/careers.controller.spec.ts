@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { BadRequestException, NotFoundException, ParseFilePipe } from '@nestjs/common';
 import { INTERCEPTORS_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { JwtService } from '@nestjs/jwt';
@@ -81,6 +83,7 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
     let createApplicationService: CreateJobApplicationService;
     let prisma: any;
     let resourceService: { uploadFile: jest.Mock };
+    let outboxService: { enqueue: jest.Mock; enqueueEmail: jest.Mock };
     let emailService: { sendNewApplicationNotification: jest.Mock };
     let sectionService: { getSection: jest.Mock };
 
@@ -100,6 +103,10 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
         resourceService = {
             uploadFile: jest.fn().mockResolvedValue('https://bucket.s3.amazonaws.com/cv.pdf'),
         };
+        outboxService = {
+            enqueue: jest.fn().mockResolvedValue('outbox-id'),
+            enqueueEmail: jest.fn().mockResolvedValue('outbox-id'),
+        };
         emailService = {
             sendNewApplicationNotification: jest.fn().mockResolvedValue(undefined),
         };
@@ -114,7 +121,7 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
                 { provide: PrismaService, useValue: prisma },
                 { provide: ResourceService, useValue: resourceService },
                 { provide: ConsentService, useValue: { recordConsent: jest.fn().mockResolvedValue({ id: 'c-1' }), hashEmail: jest.fn().mockReturnValue('hash') } },
-                { provide: OutboxService, useValue: { enqueue: jest.fn().mockResolvedValue('outbox-id'), enqueueEmail: jest.fn().mockResolvedValue('outbox-id') } },
+                { provide: OutboxService, useValue: outboxService },
                 { provide: EmailService, useValue: emailService },
                 { provide: SectionService, useValue: sectionService },
                 { provide: PageContentService, useValue: {} },
@@ -311,6 +318,93 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
                 fileSize: 5 * 1024 * 1024,
                 files: 1,
             });
+        });
+    });
+
+    describe('Public applyToJobBySlug language, mobile normalisation, and validation errors', () => {
+        it('saves English application with language "en", normalizes spaced mobile, and queues application-ack.en.hbs', async () => {
+            prisma.job.findFirst.mockResolvedValue({
+                id: 'job-1',
+                slug: 'senior-auditor',
+                isPublished: true,
+                isDeleted: false,
+                translations: [
+                    { language: 'ar', title: 'مراجع أول' },
+                    { language: 'en', title: 'Senior Auditor' },
+                ],
+            });
+
+            const pdfFile = makeMockFile();
+            const res = await controller.applyToJobBySlug(
+                'senior-auditor',
+                {
+                    fullName: 'Jane Doe',
+                    email: 'jane@example.com',
+                    mobile: '055 123 4567',
+                    consent: 'true',
+                    website: '',
+                    startedAt: String(Date.now() - 10_000),
+                },
+                pdfFile,
+                { lang: 'en', ip: '1.2.3.4', headers: { 'user-agent': 'Jest' } },
+            );
+
+            expect(res).toMatchObject({ ok: true });
+            expect(prisma.jobApplication.create).toHaveBeenCalledWith({
+                data: expect.objectContaining({
+                    language: 'en',
+                    mobile: '+966551234567',
+                }),
+            });
+            const ackCall = outboxService.enqueueEmail.mock.calls.find(
+                ([input]: any) => input.template === 'application-ack',
+            );
+            expect(ackCall).toBeDefined();
+            expect(ackCall[0]).toMatchObject({
+                template: 'application-ack',
+                language: 'en',
+                to: 'jane@example.com',
+            });
+            expect(
+                existsSync(
+                    join(__dirname, '../../public/templates', `${ackCall[0].template}.${ackCall[0].language}.hbs`),
+                ),
+            ).toBe(true);
+        });
+
+        it('returns structured field errors with zod issue codes when multipart fields are invalid', async () => {
+            const pdfFile = makeMockFile();
+            let thrown: BadRequestException | undefined;
+            try {
+                await controller.applyToJobBySlug(
+                    'senior-auditor',
+                    {
+                        fullName: 'a'.repeat(101),
+                        email: 'bad-email',
+                        mobile: '12345',
+                        linkedinUrl: 'not-a-url',
+                        consent: 'true',
+                        website: '',
+                        startedAt: String(Date.now() - 10_000),
+                    },
+                    pdfFile,
+                    { lang: 'en', headers: {} },
+                );
+            } catch (err) {
+                thrown = err as BadRequestException;
+            }
+            expect(thrown).toBeInstanceOf(BadRequestException);
+            const body = thrown!.getResponse() as {
+                errors: Array<{ field: string; message: string; code: string }>;
+            };
+            expect(body.errors).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({ field: 'fullName', code: 'too_big' }),
+                    expect.objectContaining({ field: 'email', code: 'invalid_format' }),
+                    expect.objectContaining({ field: 'mobile', code: 'invalid_format' }),
+                    expect.objectContaining({ field: 'linkedinUrl', code: 'invalid_format' }),
+                ]),
+            );
         });
     });
 });

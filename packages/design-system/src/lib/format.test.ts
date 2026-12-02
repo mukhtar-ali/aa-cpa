@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatNumber, formatCurrency, formatDate } from './format';
+import { formatNumber, formatCurrency, formatCurrencyRange, formatDate } from './format';
 
 describe('format utilities', () => {
   describe('formatNumber', () => {
@@ -80,6 +80,16 @@ describe('format utilities', () => {
     it('uses the Gregorian calendar (no Hijri years)', () => {
       expect(formatDate('2026-10-12T00:00:00Z', 'ar', { year: 'numeric' })).toBe('2026');
       expect(formatDate('2026-10-12T00:00:00Z', 'en', { year: 'numeric' })).toBe('2026');
+    });
+  });
+
+  describe('formatCurrencyRange', () => {
+    it('formats Arabic ranges low-to-high with من … إلى … ر.س', () => {
+      expect(formatCurrencyRange(10000, 20000, 'ar', 'SAR')).toBe('من 10,000 إلى 20,000 ر.س');
+    });
+
+    it('formats English ranges low-to-high with SAR currency', () => {
+      expect(formatCurrencyRange(10000, 20000, 'en', 'SAR')).toMatch(/SAR\s?10,000 – SAR\s?20,000/);
     });
   });
 });

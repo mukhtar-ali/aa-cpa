@@ -131,6 +131,52 @@ describe('Job Application Submission (E2E)', () => {
         expect(createdOutbox).toHaveLength(2);
     });
 
+    it('POST /api/jobs/:slug/apply?lang=en accepts spaced mobile, saves language "en", and queues English receipt', async () => {
+        const pdfBuf = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n');
+
+        const res = await request(app.getHttpServer())
+            .post('/api/jobs/senior-auditor/apply?lang=en')
+            .set('Accept-Language', 'en')
+            .field('fullName', 'Sara Al-Harbi')
+            .field('email', 'sara@example.com')
+            .field('mobile', '055 123 4567')
+            .field('consent', 'true')
+            .field('website', '')
+            .field('startedAt', String(Date.now() - 10_000))
+            .attach('resume', pdfBuf, 'cv.pdf')
+            .expect(201);
+
+        expect(res.body.ok).toBe(true);
+        expect(createdApplications).toHaveLength(1);
+        expect(createdApplications[0].mobile).toBe('+966551234567');
+        expect(createdApplications[0].language).toBe('en');
+        const ack = createdOutbox.find((row) => row.template === 'application-ack');
+        expect(ack).toMatchObject({ template: 'application-ack', language: 'en', to: 'sara@example.com' });
+    });
+
+    it('POST /api/jobs/:slug/apply returns 400 with structured field errors on invalid input', async () => {
+        const pdfBuf = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n');
+
+        const res = await request(app.getHttpServer())
+            .post('/api/jobs/senior-auditor/apply?lang=en')
+            .field('fullName', 'a'.repeat(101))
+            .field('email', 'not-an-email')
+            .field('mobile', '0551234567')
+            .field('consent', 'true')
+            .field('website', '')
+            .field('startedAt', String(Date.now() - 10_000))
+            .attach('resume', pdfBuf, 'cv.pdf')
+            .expect(400);
+
+        expect(res.body.errors).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ field: 'fullName', code: 'too_big' }),
+                expect.objectContaining({ field: 'email', code: 'invalid_format' }),
+            ]),
+        );
+        expect(createdApplications).toHaveLength(0);
+    });
+
     it('rejects wrong file magic bytes with 415 Unsupported Media Type', async () => {
         const badBuf = Buffer.from('MZ-fake-executable-content');
 

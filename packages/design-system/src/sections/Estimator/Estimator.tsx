@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { formatCurrency, formatNumber } from '../../lib/format';
-import { isEmail, isSaudiMobile } from '../../lib/validators';
+import { FORM_LIMITS, isEmail, isSaudiMobile } from '../../lib/validators';
+import { useChallenge } from '../../lib/use-challenge';
 import { withTimeout } from '../../lib/with-timeout';
 import { Checkbox } from '../../forms/Checkbox';
 import { Field } from '../../forms/Field';
@@ -19,6 +20,8 @@ export interface EstimatorProps extends Omit<React.HTMLAttributes<HTMLDivElement
   intro: string;
   config: EstimatorConfig;
   locale?: 'ar' | 'en';
+  /** Size of the button that moves on: the inner pages draw the small one (Figma 445:40368). */
+  buttonSize?: 'sm' | 'md';
 }
 
 /** Converts Arabic-Indic and Persian digits to Western digits and keeps digits only. */
@@ -44,18 +47,34 @@ function validate(question: EstimatorQuestion, answers: Answers): boolean {
  *
  * @figma 411:3854, 411:3855
  */
-export function Estimator({ title, intro, config, locale = 'ar', className, ...props }: EstimatorProps) {
+export function Estimator({ title, intro, config, locale = 'ar', buttonSize = 'md', className, ...props }: EstimatorProps) {
   const { questions, labels, quote } = config;
   const total = questions.length;
-  const [step, setStep] = React.useState<Step>({ kind: 'question', index: 0 });
-  const [answers, setAnswers] = React.useState<Answers>({});
-  const [error, setError] = React.useState('');
-  const [range, setRange] = React.useState<{ min: number; max: number } | null>(null);
-  const [form, setForm] = React.useState({ name: '', mobile: '', email: '', consent: false });
+  const serverState = quote?.serverState;
+  const [initialStartedAt] = React.useState(() => serverState?.startedAt || Date.now());
+  const initialStep: Step =
+    serverState?.status === 'sent'
+      ? { kind: 'sent' }
+      : serverState?.status === 'failed' || (serverState?.errors && Object.keys(serverState.errors).length > 0)
+        ? { kind: 'quote' }
+        : { kind: 'question', index: 0 };
+  const [step, setStep] = React.useState<Step>(initialStep);
+  const [answers, setAnswers] = React.useState<Answers>(serverState?.answers ?? {});
+  const [rawInputs, setRawInputs] = React.useState<Record<string, string>>({});
+  const [error, setError] = React.useState(serverState?.failureMessage ?? '');
+  const [range, setRange] = React.useState<{ min: number; max: number } | null>(serverState?.range ?? null);
+  const [form, setForm] = React.useState({
+    name: serverState?.values?.name ?? '',
+    mobile: serverState?.values?.mobile ?? '',
+    email: serverState?.values?.email ?? '',
+    consent: serverState?.values?.consent ?? false,
+    website: '',
+  });
   const [submitting, setSubmitting] = React.useState(false);
+  const check = useChallenge(quote?.challenge);
   const regionRef = React.useRef<HTMLDivElement>(null);
   const uid = React.useId();
-  const [quoteErrors, setQuoteErrors] = React.useState<{ name?: boolean; mobile?: boolean; email?: boolean; consent?: boolean }>({});
+  const [quoteErrors, setQuoteErrors] = React.useState<Partial<Record<'name' | 'mobile' | 'email' | 'consent', string>>>(serverState?.errors ?? {});
   // Move focus to the region when the step changes, but not on mount (React StrictMode re-runs effects in development).
   const stepKey = step.kind === 'question' || step.kind === 'estimating' ? `${step.kind}-${step.index}` : step.kind;
   const lastStepKey = React.useRef(stepKey);
@@ -72,7 +91,7 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
 
   const next = async () => {
     if (!question || step.kind !== 'question') return;
-    if (!validate(question, answers)) {
+    if (rawInputs[question.id] !== undefined || !validate(question, answers)) {
       setError(labels.invalid);
       return;
     }
@@ -93,9 +112,10 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
 
   const restart = () => {
     setAnswers({});
+    setRawInputs({});
     setRange(null);
     setError('');
-    setForm({ name: '', mobile: '', email: '', consent: false });
+    setForm({ name: '', mobile: '', email: '', consent: false, website: '' });
     setQuoteErrors({});
     setStep({ kind: 'question', index: 0 });
   };
@@ -103,23 +123,49 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
   const submitQuote = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!quote || !range || submitting) return;
-    const found = {
-      name: !form.name.trim() || undefined,
-      mobile: !isSaudiMobile(form.mobile) || undefined,
-      email: !isEmail(form.email) || undefined,
-      consent: !form.consent || undefined,
+    const trimmedName = form.name.trim();
+    const found: Partial<Record<'name' | 'mobile' | 'email' | 'consent', string>> = {
+      name: !trimmedName ? labels.invalid : trimmedName.length > FORM_LIMITS.nameMax ? (quote.tooLongMessage ?? labels.invalid) : undefined,
+      mobile: !isSaudiMobile(form.mobile) ? labels.invalid : undefined,
+      email: !isEmail(form.email) ? labels.invalid : undefined,
+      consent: !form.consent ? labels.invalid : undefined,
     };
     setQuoteErrors(found);
     if (found.name || found.mobile || found.email || found.consent) {
       setError(labels.invalid);
       return;
     }
+    if (check.missing) {
+      setError(quote.verifyMessage ?? labels.error);
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
-      await withTimeout(quote.onSubmit({ ...form, name: form.name.trim(), email: form.email.trim() }, answers, range), config.timeoutMs ?? 30_000);
+      const { website, ...contactFields } = form;
+      const payload = { ...contactFields, ...check.values, name: trimmedName, email: form.email.trim(), ...(website ? { website } : {}) };
+      const outcome = await withTimeout(quote.onSubmit(payload, answers, range), config.timeoutMs ?? 30_000);
+      if (outcome && typeof outcome === 'object') {
+        if (outcome.fieldErrors) {
+          const nextErrors: Partial<Record<'name' | 'mobile' | 'email' | 'consent', string>> = {};
+          for (const key of ['name', 'mobile', 'email', 'consent'] as const) {
+            if (outcome.fieldErrors[key]) nextErrors[key] = outcome.fieldErrors[key];
+          }
+          if (Object.keys(nextErrors).length > 0) {
+            check.reset();
+            setQuoteErrors(nextErrors);
+            return;
+          }
+        }
+        if (outcome.message || outcome.fieldErrors) {
+          check.reset();
+          setError(outcome.message ?? labels.error);
+          return;
+        }
+      }
       setStep({ kind: 'sent' });
     } catch {
+      check.reset();
       setError(labels.error);
     } finally {
       setSubmitting(false);
@@ -127,10 +173,28 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
   };
 
   const setAnswer = (q: EstimatorQuestion, raw: string) => {
+    if (q.kind === 'choice') {
+      setError('');
+      return setAnswers((a) => ({ ...a, [q.id]: raw }));
+    }
+    // Whole numbers only: keep the typed/pasted invalid text visible and flag it instead of silently dropping `.` or `-` ("12.5" -> 125).
+    if (/[.\u066B\-−]/.test(raw)) {
+      setRawInputs((r) => ({ ...r, [q.id]: raw }));
+      setAnswers((a) => {
+        const copy = { ...a };
+        delete copy[q.id];
+        return copy;
+      });
+      setError(labels.invalid);
+      return;
+    }
     setError('');
-    if (q.kind === 'choice') return setAnswers((a) => ({ ...a, [q.id]: raw }));
-    // Whole numbers only: a decimal point or a minus sign would otherwise be silently dropped ("12.5" -> 125, "-5" -> 5).
-    if (/[.\u066B-]/.test(raw)) return setError(labels.invalid);
+    setRawInputs((r) => {
+      if (!(q.id in r)) return r;
+      const copy = { ...r };
+      delete copy[q.id];
+      return copy;
+    });
     const digits = toDigits(raw);
     setAnswers((a) => {
       const copy = { ...a };
@@ -140,14 +204,31 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
     });
   };
 
+  const renderRange = (r: { min: number; max: number }, classNameRange: string) => {
+    if (locale === 'ar') {
+      const unit = config.currency === 'SAR' ? 'ر.س' : config.currency;
+      return (
+        <p className={classNameRange} dir="rtl">
+          من <bdi dir="ltr">{formatNumber(r.min, 'ar', { maximumFractionDigits: 0 })}</bdi> إلى <bdi dir="ltr">{formatNumber(r.max, 'ar', { maximumFractionDigits: 0 })}</bdi> {unit}
+        </p>
+      );
+    }
+    return (
+      <p className={classNameRange} dir="ltr">
+        <bdi dir="ltr">{formatCurrency(r.min, 'en', config.currency, { maximumFractionDigits: 0 })}</bdi> – <bdi dir="ltr">{formatCurrency(r.max, 'en', config.currency, { maximumFractionDigits: 0 })}</bdi>
+      </p>
+    );
+  };
+
   const inputId = question ? `${uid}-${question.id}` : uid;
   const answered = question ? answers[question.id] : undefined;
+  const rawValue = question ? rawInputs[question.id] : undefined;
 
   if (total === 0) return null;
 
   return (
     <div className={cn('flex flex-col gap-6 rounded-thumb bg-bg-inverse p-12 text-text-inverse', className)} {...props}>
-      <h3 className="text-h4">{title}</h3>
+      <h3 className="text-h4 whitespace-pre-line">{title}</h3>
 
       <div className="flex flex-col gap-2">
         <p aria-live="polite" className="text-body-sm">
@@ -174,7 +255,7 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
                   ))}
                 </fieldset>
               ) : (
-                <Field id={inputId} label={question.prompt} theme="dark" help={question.hint} error={error && step.kind === 'question' ? error : undefined}>
+                <Field id={inputId} label={question.prompt} theme="dark" className="[&>label]:font-normal" help={question.hint} error={error && step.kind === 'question' ? error : undefined}>
                   <TextInput
                     theme="dark"
                     inputMode="numeric"
@@ -182,7 +263,7 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
                     dir="ltr"
                     placeholder={question.placeholder}
                     disabled={step.kind === 'estimating'}
-                    value={typeof answered === 'number' ? formatNumber(answered, locale) : ''}
+                    value={rawValue !== undefined ? rawValue : typeof answered === 'number' ? formatNumber(answered, locale) : ''}
                     onChange={(e) => setAnswer(question, e.target.value)}
                     onKeyDown={(e) => {
                       // Enter moves on, as in a form (the question is not inside a <form>).
@@ -200,7 +281,7 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
                 </p>
               ) : null}
               <div className="flex items-center gap-4">
-                <Button variant="paper" onClick={next} loading={step.kind === 'estimating'}>
+                <Button variant="paper" size={buttonSize} onClick={next} loading={step.kind === 'estimating'}>
                   {index === 0 ? labels.start : index === total - 1 ? labels.result : labels.next}
                 </Button>
                 {index > 0 ? (
@@ -219,9 +300,7 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
         {step.kind === 'result' && range ? (
           <>
             <p className="text-body-lg">{labels.result}</p>
-            <p className="bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-h3 font-bold text-transparent" dir="ltr">
-              <bdi dir="ltr">{formatCurrency(range.min, locale, config.currency, { maximumFractionDigits: 0 })}</bdi> – <bdi dir="ltr">{formatCurrency(range.max, locale, config.currency, { maximumFractionDigits: 0 })}</bdi>
-            </p>
+            {renderRange(range, 'bg-linear-to-b from-gradient-start to-gradient-end-text-large bg-clip-text text-h3 font-bold text-transparent')}
             <div className="flex items-center gap-4">
               {quote ? (
                 <Button variant="paper" onClick={() => setStep({ kind: 'quote' })}>
@@ -236,18 +315,28 @@ export function Estimator({ title, intro, config, locale = 'ar', className, ...p
         ) : null}
 
         {step.kind === 'quote' && quote ? (
-          <form onSubmit={submitQuote} noValidate className="flex flex-col gap-5">
+          <form action={quote.action} method="post" onSubmit={submitQuote} noValidate className="flex flex-col gap-5">
             <p className="text-body-lg">{quote.label}</p>
-            <Field id={`${uid}-name`} label={quote.fields.name} theme="dark" required error={quoteErrors.name ? labels.invalid : undefined}>
-              <TextInput theme="dark" autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+            {range ? renderRange(range, 'text-body-md font-bold text-text-inverse') : null}
+            <Field id={`${uid}-name`} label={quote.fields.name} theme="dark" required error={quoteErrors.name}>
+              <TextInput name="name" theme="dark" autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             </Field>
-            <Field id={`${uid}-mobile`} label={quote.fields.mobile} theme="dark" required error={quoteErrors.mobile ? labels.invalid : undefined}>
-              <TextInput theme="dark" type="tel" autoComplete="tel" dir="ltr" value={form.mobile} onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))} />
+            <Field id={`${uid}-mobile`} label={quote.fields.mobile} theme="dark" required error={quoteErrors.mobile}>
+              <TextInput name="mobile" theme="dark" type="tel" autoComplete="tel" dir="ltr" value={form.mobile} onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))} />
             </Field>
-            <Field id={`${uid}-email`} label={quote.fields.email} theme="dark" required error={quoteErrors.email ? labels.invalid : undefined}>
-              <TextInput theme="dark" type="email" autoComplete="email" dir="ltr" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+            <Field id={`${uid}-email`} label={quote.fields.email} theme="dark" required error={quoteErrors.email}>
+              <TextInput name="email" theme="dark" type="email" autoComplete="email" dir="ltr" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
             </Field>
-            <Checkbox id={`${uid}-consent`} error={quoteErrors.consent ? labels.invalid : undefined} label={<span className="text-text-inverse">{quote.fields.consent}</span>} checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" aria-hidden="true" value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} className="absolute h-0 w-0 overflow-hidden opacity-0" />
+            <input type="hidden" name="startedAt" value={String(initialStartedAt)} suppressHydrationWarning />
+            <input type="hidden" name="answers" value={JSON.stringify(answers)} />
+            <input type="hidden" name="rangeMin" value={String(range?.min ?? '')} />
+            <input type="hidden" name="rangeMax" value={String(range?.max ?? '')} />
+            <input type="hidden" name="rangeCurrency" value={config.currency} />
+            {quote.landingPath ? <input type="hidden" name="landingPath" value={quote.landingPath} /> : null}
+            {quote.hiddenFields ? Object.entries(quote.hiddenFields).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />) : null}
+            <Checkbox id={`${uid}-consent`} name="consent" value="true" error={quoteErrors.consent} label={<span className="text-text-inverse [&_a]:text-text-inverse">{quote.fields.consent}</span>} checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} />
+            {check.node}
             {error && error !== labels.invalid ? (
               <p role="alert" className="text-body-sm text-status-error-inverse">
                 {error}

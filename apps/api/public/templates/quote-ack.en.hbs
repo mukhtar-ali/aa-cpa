@@ -4,7 +4,7 @@
 <body style="font-family: Arial, sans-serif; color: #1a202c;">
   <h2>Dear {{fullName}},</h2>
   <p>We have received your quote request from our fee estimator.</p>
-  <p><strong>Indicative Fee Range:</strong> {{range.min}} – {{range.max}} {{range.currency}}</p>
+  <p><strong>Indicative Fee Range:</strong> <bdi dir="ltr">{{range.currency}} {{#if range.minFormatted}}{{range.minFormatted}}{{else}}{{range.min}}{{/if}}</bdi> – <bdi dir="ltr">{{range.currency}} {{#if range.maxFormatted}}{{range.maxFormatted}}{{else}}{{range.max}}{{/if}}</bdi></p>
   <p>Our specialist team will reach out within one business day with a formal proposal.</p>
 </body>
 </html>

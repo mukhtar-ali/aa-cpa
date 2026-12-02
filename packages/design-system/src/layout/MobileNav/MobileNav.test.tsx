@@ -42,6 +42,7 @@ describe('MobileNav', () => {
     expect(dialog).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('text-text-link');
     expect(screen.getByRole('link', { name: 'Services' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Request a quote' })).toHaveAttribute('href', '/quote');
     expect(screen.getByRole('link', { name: 'العربية' })).toBeInTheDocument();

@@ -1,10 +1,13 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Handlebars from 'handlebars';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import {
     LeadQuerySchema,
     LeadSourceSchema,
     LeadStatusSchema,
 } from '@repo/shared';
-import { LeadsService, escapeCsvCell } from './leads.service';
+import { LeadsService, escapeCsvCell, formatEmailRange } from './leads.service';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
 
@@ -41,6 +44,11 @@ describe('LeadsService', () => {
                     }
                     return Promise.resolve(null);
                 }),
+            },
+            service: {
+                findUnique: jest.fn().mockImplementation(({ where }: any) =>
+                    Promise.resolve(where.id === 'srv-zakat' ? { id: where.id } : null),
+                ),
             },
             contact: {
                 create: jest.fn().mockImplementation(({ data }: any) =>
@@ -108,6 +116,196 @@ describe('LeadsService', () => {
         });
         // 2 staff recipients for srv-zakat + 1 client ack = 3 outbox emails
         expect(prisma.emailOutbox.create).toHaveBeenCalledTimes(3);
+    });
+
+    it('also finds recipients saved under the service slug', async () => {
+        prisma.section.findUnique.mockResolvedValue({ data: { defaultInbox: 'info@cpa.sa', serviceRecipients: { audit: ['audit@cpa.sa'] } } });
+        prisma.service.findUnique.mockResolvedValue({ id: 'srv-audit', slug: 'audit' });
+        await service.submitContact(
+            { fullName: 'Test User', mobile: '0551234567', email: 'test@example.com', serviceId: 'srv-audit', message: 'A message long enough to pass', consent: true, website: '', startedAt: Date.now() - 10_000 },
+            { lang: 'en' },
+        );
+        expect(prisma.emailOutbox.create.mock.calls[0][0].data.to).toBe('audit@cpa.sa');
+    });
+
+    it('keeps the lead when the chosen service no longer exists', async () => {
+        await service.submitContact(
+            {
+                fullName: 'Test User',
+                mobile: '0551234567',
+                email: 'test@example.com',
+                serviceId: 'deleted-service',
+                message: 'A message long enough to pass',
+                consent: true,
+                website: '',
+                startedAt: Date.now() - 10_000,
+            },
+            { lang: 'en' },
+        );
+        expect(prisma.contact.create).toHaveBeenCalledWith({ data: expect.objectContaining({ serviceId: null }) });
+    });
+
+    it('accepts spaced and Arabic-Indic mobile numbers and stores the normalized value', async () => {
+        await service.submitContact(
+            {
+                fullName: 'Sara Ali',
+                mobile: '055 123 4567',
+                email: 'sara@example.com',
+                message: 'Please send details on audit services',
+                consent: true,
+                website: '',
+                startedAt: Date.now() - 10_000,
+            },
+            { lang: 'en' },
+        );
+        expect(prisma.contact.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ mobile: '+966551234567' }),
+        });
+
+        await service.submitContact(
+            {
+                fullName: 'سارة علي',
+                mobile: '٠٥٥١٢٣٤٥٦٧',
+                email: 'sara2@example.com',
+                message: 'نرغب في الاستفسار عن خدمات المراجعة',
+                consent: true,
+                website: '',
+                startedAt: Date.now() - 10_000,
+            },
+            { lang: 'ar' },
+        );
+        expect(prisma.contact.create).toHaveBeenLastCalledWith({
+            data: expect.objectContaining({ mobile: '+966551234567' }),
+        });
+    });
+
+    it('saves English contact submissions with language "en" and queues the English receipt template (lead-ack.en.hbs)', async () => {
+        await service.submitContact(
+            {
+                fullName: 'Jane Smith',
+                mobile: '055 123 4567',
+                email: 'jane@example.com',
+                message: 'Looking for an annual audit proposal for our Riyadh office',
+                consent: true,
+                website: '',
+                startedAt: Date.now() - 10_000,
+            },
+            { lang: 'en', ip: '1.2.3.4', userAgent: 'Jest' },
+        );
+
+        expect(prisma.contact.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ language: 'en' }),
+        });
+        const outboxRows = prisma.emailOutbox.create.mock.calls.map(([call]: any) => call.data);
+        const ack = outboxRows.find((row: any) => row.template === 'lead-ack');
+        expect(ack).toMatchObject({
+            template: 'lead-ack',
+            language: 'en',
+            to: 'jane@example.com',
+        });
+        expect(existsSync(join(__dirname, '../../public/templates', `${ack.template}.${ack.language}.hbs`))).toBe(true);
+    });
+
+    it('returns structured field errors with zod issue codes on validation failure', async () => {
+        let thrown: BadRequestException | undefined;
+        try {
+            await service.submitContact(
+                {
+                    fullName: 'a'.repeat(101),
+                    mobile: '0551234567',
+                    email: 'not-an-email',
+                    message: 'short',
+                    consent: true,
+                    website: '',
+                    startedAt: Date.now() - 10_000,
+                },
+                { lang: 'en' },
+            );
+        } catch (err) {
+            thrown = err as BadRequestException;
+        }
+        expect(thrown).toBeInstanceOf(BadRequestException);
+        const res = thrown!.getResponse() as { errors: Array<{ field: string; message: string; code: string }> };
+        expect(res.errors).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ field: 'fullName', code: 'too_big' }),
+                expect.objectContaining({ field: 'email', code: 'invalid_format' }),
+                expect.objectContaining({ field: 'message', code: 'too_small' }),
+            ]),
+        );
+    });
+
+    describe('quote requests from the website popup', () => {
+        const request = (extra: Record<string, unknown> = {}) => ({
+            fullName: 'عبدالله القحطاني',
+            mobile: '0551234567',
+            email: 'Abdullah@Example.com',
+            serviceId: 'srv-zakat',
+            consent: true,
+            website: '',
+            startedAt: Date.now() - 10_000,
+            landingPath: '/ar',
+            ...extra,
+        });
+        const emails = () => prisma.emailOutbox.create.mock.calls.map(([call]: any) => call.data);
+
+        beforeEach(() => {
+            prisma.service.findUnique.mockImplementation(({ where }: any) =>
+                Promise.resolve(
+                    where.id === 'srv-zakat'
+                        ? { id: where.id, slug: 'zakat', translations: [{ language: 'ar', title: 'الزكاة' }, { language: 'en', title: 'Zakat' }] }
+                        : null,
+                ),
+            );
+        });
+
+        it('saves a quote lead for the chosen service, with consent, without needing a message', async () => {
+            await expect(service.submitServiceQuote(request(), { lang: 'en' })).resolves.toEqual({ ok: true, success: true, id: 'lead-1' });
+            expect(prisma.contact.create).toHaveBeenCalledWith({
+                data: expect.objectContaining({ source: 'quote', serviceId: 'srv-zakat', message: null, email: 'abdullah@example.com', mobile: '+966551234567', status: 'new' }),
+            });
+            expect(prisma.consentRecord.create).toHaveBeenCalledWith({ data: expect.objectContaining({ subjectType: 'quote', purpose: 'quote_request' }) });
+        });
+
+        it('tells the inbox of that service which service was asked for, and answers the visitor in their language', async () => {
+            await service.submitServiceQuote(request({ message: ' Need it before March ' }), { lang: 'en' });
+            const sent = emails();
+            expect(sent.map((e: any) => [e.template, e.to, e.language])).toEqual([
+                ['quote-request-staff', 'zakat@cpa.sa', 'ar'],
+                ['quote-request-staff', 'partner@cpa.sa', 'ar'],
+                ['quote-request-ack', 'abdullah@example.com', 'en'],
+            ]);
+            expect(sent[0].payload).toMatchObject({ service: 'الزكاة', message: 'Need it before March' });
+            expect(sent[2].payload).toMatchObject({ service: 'Zakat' });
+        });
+
+        it('keeps the request when the service has been deleted since the page was loaded', async () => {
+            await service.submitServiceQuote(request({ serviceId: 'gone' }), { lang: 'ar' });
+            expect(prisma.contact.create).toHaveBeenCalledWith({ data: expect.objectContaining({ serviceId: null }) });
+            expect(emails()[0].to).toBe('info@cpa.sa');
+        });
+
+        it('refuses a request without a service or consent', async () => {
+            await expect(service.submitServiceQuote(request({ serviceId: '' }), { lang: 'ar' })).rejects.toThrow(BadRequestException);
+            await expect(service.submitServiceQuote(request({ consent: false }), { lang: 'ar' })).rejects.toThrow(BadRequestException);
+            expect(prisma.contact.create).not.toHaveBeenCalled();
+        });
+
+        it('has every email it queues as a template in both languages', async () => {
+            await service.submitServiceQuote(request(), { lang: 'ar' });
+            for (const { template } of emails()) {
+                for (const lang of ['ar', 'en']) expect(existsSync(join(__dirname, '../../public/templates', `${template}.${lang}.hbs`))).toBe(true);
+            }
+        });
+    });
+
+    it('returns the service of a lead as a title in both languages', async () => {
+        prisma.contact.findMany.mockResolvedValue([
+            { id: 'l1', service: { id: 's1', slug: 'zakat', translations: [{ language: 'ar', title: 'الزكاة' }] } },
+            { id: 'l2', service: null },
+        ]);
+        const { items } = await service.listAdmin({});
+        expect(items.map((i: any) => i.service)).toEqual([{ id: 's1', title: { ar: 'الزكاة', en: '' } }, null]);
     });
 
     it('rejects invalid payload with BadRequestException', async () => {
@@ -340,6 +538,24 @@ describe('LeadsService', () => {
                     }),
                 }),
             );
+        });
+    });
+
+    describe('estimator quote email range formatting (AR & EN)', () => {
+        it('renders Arabic quote templates low-to-high with bidi-isolated numbers and English templates with SAR', () => {
+            const range = formatEmailRange({ min: 10000, max: 20000, currency: 'SAR' });
+            expect(range).toMatchObject({ minFormatted: '10,000', maxFormatted: '20,000', currencyAr: 'ر.س' });
+
+            for (const name of ['quote-ack.ar.hbs', 'quote-staff.ar.hbs']) {
+                const tpl = Handlebars.compile(readFileSync(join(__dirname, '../../public/templates', name), 'utf8'));
+                const html = tpl({ fullName: 'عمر', email: 'o@x.sa', mobile: '+966551234567', range });
+                expect(html).toContain('من <bdi dir="ltr">10,000</bdi> إلى <bdi dir="ltr">20,000</bdi> ر.س');
+            }
+            for (const name of ['quote-ack.en.hbs', 'quote-staff.en.hbs']) {
+                const tpl = Handlebars.compile(readFileSync(join(__dirname, '../../public/templates', name), 'utf8'));
+                const html = tpl({ fullName: 'Omar', email: 'o@x.sa', mobile: '+966551234567', range });
+                expect(html).toContain('<bdi dir="ltr">SAR 10,000</bdi> – <bdi dir="ltr">SAR 20,000</bdi>');
+            }
         });
     });
 });

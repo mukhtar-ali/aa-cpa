@@ -7,6 +7,6 @@
   {{#if company}}<p><strong>Company:</strong> {{company}}</p>{{/if}}
   <p><strong>Mobile:</strong> {{mobile}}</p>
   <p><strong>Email:</strong> {{email}}</p>
-  <p><strong>Estimated Range:</strong> {{range.min}} – {{range.max}} {{range.currency}}</p>
+  <p><strong>Estimated Range:</strong> <bdi dir="ltr">{{range.currency}} {{#if range.minFormatted}}{{range.minFormatted}}{{else}}{{range.min}}{{/if}}</bdi> – <bdi dir="ltr">{{range.currency}} {{#if range.maxFormatted}}{{range.maxFormatted}}{{else}}{{range.max}}{{/if}}</bdi></p>
 </body>
 </html>

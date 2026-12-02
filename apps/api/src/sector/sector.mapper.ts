@@ -39,6 +39,7 @@ export class SectorMapper {
             bandTitle: tr.bandTitle || undefined,
             bandBody: tr.bandBody || undefined,
             bandCtaLabel: tr.bandCtaLabel || undefined,
+            ...(typeof sector._count?.articles === 'number' ? { articleCount: sector._count.articles } : {}),
             href: `/${lang}/sectors/${sector.slug}`,
             isFallback,
         };

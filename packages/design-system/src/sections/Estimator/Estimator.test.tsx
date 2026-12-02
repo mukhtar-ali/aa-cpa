@@ -225,17 +225,47 @@ describe('Estimator', () => {
     expect(config.quote!.onSubmit).not.toHaveBeenCalled();
   });
 
-  it('a decimal point or minus sign is rejected instead of being silently dropped', async () => {
+  it('a decimal point, Arabic decimal separator, or minus sign is rejected (typing and pasting) instead of turning 12.5 into 125', async () => {
     setup();
     const input = screen.getByLabelText('Approximate annual revenue (SAR)');
-    await userEvent.type(input, '12');
-    await userEvent.type(input, '.');
+    await userEvent.type(input, '12.5');
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid answer');
-    expect(input).toHaveValue('12');
+    expect(input).toHaveValue('12.5');
+    await userEvent.click(screen.getByRole('button', { name: 'Start estimate' }));
+    expect(screen.getByText('Question 1 of 4')).toBeInTheDocument();
+
     await userEvent.clear(input);
-    await userEvent.type(input, '-');
+    await userEvent.click(input);
+    await userEvent.paste('12.5');
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid answer');
-    expect(input).toHaveValue('');
+    expect(input).toHaveValue('12.5');
+
+    await userEvent.clear(input);
+    await userEvent.click(input);
+    await userEvent.paste('١٢٫٥');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid answer');
+    expect(input).toHaveValue('١٢٫٥');
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '-5');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid answer');
+    expect(input).toHaveValue('-5');
+  });
+
+  it('formats Arabic price ranges low-to-high in RTL reading order on both the result and quote steps', async () => {
+    const config = makeConfig();
+    const { container } = setup(config, 'ar');
+    await answerAll();
+    await screen.findByText('Your estimated range');
+    const rangeP = screen.getByText(/100,000/).closest('p')!;
+    expect(rangeP).toHaveAttribute('dir', 'rtl');
+    expect(rangeP).toHaveTextContent('من 100,000 إلى 150,000 ر.س');
+    expect(container.querySelectorAll('p bdi[dir="ltr"]').length).toBe(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Request a formal quote' }));
+    const quoteRange = screen.getByText(/100,000/).closest('p')!;
+    expect(quoteRange).toHaveAttribute('dir', 'rtl');
+    expect(quoteRange).toHaveTextContent('من 100,000 إلى 150,000 ر.س');
   });
 
   it('going back clears a stale error from the previous question', async () => {
@@ -316,5 +346,23 @@ describe('Estimator', () => {
     await answerAll();
     await screen.findByText('Your estimated range');
     expect(container.querySelectorAll('p bdi[dir="ltr"]').length).toBe(2);
+  });
+
+  it('shows server field errors on the quote step with aria-invalid and aria-describedby', async () => {
+    const config = makeConfig();
+    config.quote!.onSubmit = vi.fn().mockResolvedValue({ fieldErrors: { name: 'This text is longer than allowed' } });
+    setup(config);
+    await answerAll();
+    await userEvent.click(await screen.findByRole('button', { name: 'Request a formal quote' }));
+    await userEvent.type(screen.getByLabelText(/Full name/), 'Omar');
+    await userEvent.type(screen.getByLabelText(/Mobile/), '055 123 4567');
+    await userEvent.type(screen.getByLabelText(/Email/), 'omar@example.com');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+
+    const nameInput = screen.getByLabelText(/Full name/);
+    await waitFor(() => expect(nameInput).toHaveAttribute('aria-invalid', 'true'));
+    const errorEl = document.getElementById(nameInput.getAttribute('aria-describedby')!);
+    expect(errorEl).toHaveTextContent('This text is longer than allowed');
   });
 });

@@ -4,7 +4,7 @@
 <body style="font-family: Tahoma, Arial, sans-serif; direction: rtl; text-align: right; color: #1a202c;">
   <h2>مرحباً {{fullName}}،</h2>
   <p>تم استلام طلب عرض السعر الخاص بكم من الحاسبة التقديرية.</p>
-  <p><strong>النطاق التقديري الاسترشادي:</strong> {{range.min}} – {{range.max}} {{range.currency}}</p>
+  <p><strong>النطاق التقديري الاسترشادي:</strong> من <bdi dir="ltr">{{#if range.minFormatted}}{{range.minFormatted}}{{else}}{{range.min}}{{/if}}</bdi> إلى <bdi dir="ltr">{{#if range.maxFormatted}}{{range.maxFormatted}}{{else}}{{range.max}}{{/if}}</bdi> {{#if range.currencyAr}}{{range.currencyAr}}{{else}}{{range.currency}}{{/if}}</p>
   <p>سيتواصل معكم فريقنا المختص لتقديم العرض التفصيلي الرسمي خلال يوم عمل واحد.</p>
 </body>
 </html>

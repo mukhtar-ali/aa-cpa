@@ -21,6 +21,8 @@ export interface FileUploadMessages {
 
 export interface FileUploadProps {
   id: string;
+  /** Form field name for native multipart/form-data submissions without JS. */
+  name?: string;
   /** Accessible name of the control. */
   label: string;
   file: File | null;
@@ -53,7 +55,7 @@ export function isAccepted(file: File, accept: string[]): boolean {
  *
  * @figma 522:1214
  */
-export function FileUpload({ id, label, file, onFileChange, accept, maxSizeBytes = 5 * MB, messages, error: externalError, className }: FileUploadProps) {
+export function FileUpload({ id, name, label, file, onFileChange, accept, maxSizeBytes = 5 * MB, messages, error: externalError, className }: FileUploadProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const zoneRef = React.useRef<HTMLButtonElement>(null);
   const focusZoneNext = React.useRef(false);
@@ -99,6 +101,7 @@ export function FileUpload({ id, label, file, onFileChange, accept, maxSizeBytes
       <input
         ref={inputRef}
         id={`${id}-input`}
+        name={name}
         type="file"
         accept={accept.join(',')}
         tabIndex={-1}
@@ -174,6 +177,11 @@ export function FileUpload({ id, label, file, onFileChange, accept, maxSizeBytes
           </span>
         </button>
       )}
+      <noscript>
+        <label htmlFor={`${id}-input`} className="inline-block cursor-pointer text-body-sm font-bold text-text-link underline">
+          {messages.promptAction} ({messages.hint})
+        </label>
+      </noscript>
       {error ? (
         <p id={errorId} role="alert" className="text-body-xs text-status-error">
           {error}

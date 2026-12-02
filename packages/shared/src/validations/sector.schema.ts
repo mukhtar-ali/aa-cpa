@@ -20,7 +20,7 @@ export const SectorPainPointItemSchema = z.object({
 
 export const SectorFormSchema = z.object({
     slug: SlugSchema,
-    icon: z.string().optional().or(z.literal('')),
+    icon: z.string().optional().nullable().or(z.literal('')),
     order: z.number().int().default(0),
     isPublished: z.boolean().default(false),
     publishedAt: z.union([z.string(), z.date()]).optional().nullable(),
@@ -61,6 +61,7 @@ export const SectorSummaryWebSchema = z.object({
     bandTitle: z.string().optional(),
     bandBody: z.string().optional(),
     bandCtaLabel: z.string().optional(),
+    articleCount: z.number().int().nonnegative().optional(),
 });
 
 export const SectorDetailWebSchema = SectorSummaryWebSchema.extend({

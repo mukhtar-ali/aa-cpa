@@ -3,9 +3,18 @@
  * Derived from specs/001-design-system/data-model.md
  */
 
+import type * as React from 'react';
+
 export type Href = string;
 export type Locale = 'ar' | 'en';
 export type Direction = 'rtl' | 'ltr';
+/** The language of content that differs from the page's: Arabic shown on an English page because no translation exists. */
+export type TextLang = 'ar';
+
+/** Content that may be shown in Arabic on an English page. */
+export interface Translatable {
+  textLang?: TextLang;
+}
 export type IsoDate = string; // e.g. '2026-10-12'
 
 export interface ImageRef {
@@ -62,6 +71,8 @@ export interface Office {
   image?: ImageRef;
   isHeadquarters?: boolean;
   coordinates?: { x: number; y: number };
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface Stat {
@@ -71,13 +82,15 @@ export interface Stat {
   label: string;
 }
 
-export interface ServiceSummary {
+export interface ServiceSummary extends Translatable {
   id: string;
   title: string;
   summary: string;
   image?: ImageRef;
   href?: Href;
   ctaLabel?: string;
+  /** The service page, when `href` does something else (opens a quote form): the photo links to it. */
+  detailsHref?: Href;
   highlight?: { label: string; value: string; note?: string };
 }
 
@@ -98,14 +111,16 @@ export interface MethodologyRow {
   body: string;
 }
 
-export interface SectorSummary {
+export interface SectorSummary extends Translatable {
   id: string;
+  /** Optional anchor id (typically the sector slug) so `/sectors#<slug>` links scroll to this row. */
+  slug?: string;
   title: string;
   summary: string;
   href?: Href;
 }
 
-export interface CaseStory {
+export interface CaseStory extends Translatable {
   title: string;
   sector: string;
   service?: string;
@@ -121,7 +136,7 @@ export interface Author {
   bio?: string;
 }
 
-export interface ArticleSummary {
+export interface ArticleSummary extends Translatable {
   id: string;
   title: string;
   category: string;
@@ -139,13 +154,15 @@ export interface TocItem {
   index?: number;
 }
 
-export interface JobSummary {
+export interface JobSummary extends Translatable {
   id: string;
   title: string;
   department: string;
   city: string;
   contract: string;
   experience?: string;
+  /** How long a traineeship or contract lasts. */
+  duration?: string;
   postedAt?: IsoDate;
   closesAt?: IsoDate;
   href: Href;
@@ -224,21 +241,51 @@ export interface EstimatorLabels {
   error: string;
 }
 
+/** Optional failure returned by a form's `onSubmit` so server field errors or rate-limit notices can be shown inline. */
+export interface FormSubmitOutcome {
+  fieldErrors?: Record<string, string>;
+  message?: string;
+}
+
+export interface EstimatorQuoteServerState {
+  status?: 'idle' | 'sent' | 'failed';
+  values?: Partial<{ name: string; mobile: string; email: string; consent: boolean }>;
+  errors?: Partial<Record<'name' | 'mobile' | 'email' | 'consent', string>>;
+  failureMessage?: string | null;
+  answers?: Record<string, string | number>;
+  range?: { min: number; max: number };
+  startedAt?: number;
+}
+
 export interface EstimatorQuoteConfig {
   label: string;
   fields: {
     name: string;
     mobile: string;
     email: string;
-    consent: string;
+    consent: React.ReactNode;
   };
   submitLabel: string;
   successMessage: string;
+  /** Human-verification widget; its token arrives with the submitted data. */
+  challenge?: ChallengeSlot;
+  /** Asks the visitor to finish the widget. */
+  verifyMessage?: string;
+  /** Shown when a field exceeds its max length (default: `labels.invalid`). */
+  tooLongMessage?: string;
+  /** Native form action (e.g. from React `useActionState`) for progressive enhancement without JavaScript. */
+  action?: (formData: FormData) => void;
+  /** Landing path submitted as a hidden input for no-JS submissions. */
+  landingPath?: string;
+  /** Extra hidden inputs submitted with the native form action (e.g. locale). */
+  hiddenFields?: Record<string, string>;
+  /** Server-rendered state returned by `action`. */
+  serverState?: EstimatorQuoteServerState;
   onSubmit(
-    data: { name: string; mobile: string; email: string; consent: boolean },
+    data: { name: string; mobile: string; email: string; consent: boolean; website?: string; turnstileToken?: string },
     answers: Record<string, string | number>,
     range: { min: number; max: number },
-  ): Promise<void>;
+  ): Promise<void | FormSubmitOutcome>;
 }
 
 export interface EstimatorConfig {
@@ -250,6 +297,12 @@ export interface EstimatorConfig {
   /** Give up on `estimate` and the quote submit after this many milliseconds (default 30 000) and show the failure message. */
   timeoutMs?: number;
 }
+
+/**
+ * A human-verification widget a form shows above its submit button. It reports its token (empty when it expires); `attempt`
+ * changes after a failed send, because a token works only once.
+ */
+export type ChallengeSlot = (props: { onToken: (token: string) => void; attempt: number }) => React.ReactNode;
 
 export interface FormFieldModel {
   name: string;

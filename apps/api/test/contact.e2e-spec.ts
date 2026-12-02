@@ -112,6 +112,52 @@ describe('Public Contact Request (E2E)', () => {
         expect(createdOutbox).toHaveLength(2);
     });
 
+    it('POST /api/contact?lang=en accepts a spaced mobile number, saves language "en", and queues English receipt', async () => {
+        const res = await request(app.getHttpServer())
+            .post('/api/contact?lang=en')
+            .set('Accept-Language', 'en')
+            .send({
+                fullName: 'Sara Al-Qahtani',
+                company: 'Najd Holdings',
+                mobile: '055 123 4567',
+                email: 'sara@example.com',
+                message: 'We need an annual audit proposal for our Saudi entity',
+                consent: true,
+                website: '',
+                startedAt: new Date(Date.now() - 15_000).toISOString(),
+            })
+            .expect(201);
+
+        expect(res.body.ok || res.body.success).toBe(true);
+        expect(createdLeads).toHaveLength(1);
+        expect(createdLeads[0].mobile).toBe('+966551234567');
+        expect(createdLeads[0].language).toBe('en');
+        const ack = createdOutbox.find((row) => row.template === 'lead-ack');
+        expect(ack).toMatchObject({ template: 'lead-ack', language: 'en', to: 'sara@example.com' });
+    });
+
+    it('POST /api/contact returns 400 with field and zod code for over-long fullName', async () => {
+        const res = await request(app.getHttpServer())
+            .post('/api/contact?lang=en')
+            .send({
+                fullName: 'a'.repeat(101),
+                mobile: '0551234567',
+                email: 'sara@example.com',
+                message: 'Valid length message for contact inquiry',
+                consent: true,
+                website: '',
+                startedAt: new Date(Date.now() - 15_000).toISOString(),
+            })
+            .expect(400);
+
+        expect(res.body.errors).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ field: 'fullName', code: 'too_big' }),
+            ]),
+        );
+        expect(createdLeads).toHaveLength(0);
+    });
+
     it('POST /api/contact rejects missing consent or invalid fields with 400', async () => {
         await request(app.getHttpServer())
             .post('/api/contact')

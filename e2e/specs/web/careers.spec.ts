@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 
 // US4. Needs the API (seeded with an open job, ideally a closed one) and the web app running (project "web").
 // The API checks the file's real signature, so the fixture starts with a genuine PDF header and trailer (padded to the wanted size).
-const pdf = (size = 2048) => {
+const pdf = (size = 2048, name = 'cv.pdf') => {
     const head = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n');
     const tail = Buffer.from('\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n');
-    return { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([head, Buffer.alloc(Math.max(0, size - head.length - tail.length), 0x20), tail]) };
+    return { name, mimeType: 'application/pdf', buffer: Buffer.concat([head, Buffer.alloc(Math.max(0, size - head.length - tail.length), 0x20), tail]) };
 };
 
 async function openFirstJob(page: import('@playwright/test').Page) {
@@ -38,7 +38,23 @@ test.describe('careers', () => {
         await fill(page);
         await page.locator('input[type="file"]').setInputFiles(pdf());
         await page.getByRole('button', { name: /send/i }).click();
-        await expect(page.getByRole('status')).toBeVisible();
+        // The share buttons have their own (empty) live regions, so the success message is picked by its text.
+        await expect(page.getByRole('status').filter({ hasText: /received/i })).toBeVisible();
+    });
+
+    test('an Arabic CV filename is accepted without mojibake', async ({ page }) => {
+        const arabicFileName = 'السيرة-الذاتية.pdf';
+        await openFirstJob(page);
+        await page.waitForTimeout(3500); // the API's guard rejects forms submitted in under 3 seconds
+        await fill(page);
+        await page.locator('input[type="file"]').setInputFiles(pdf(2048, arabicFileName));
+        await expect(page.getByText(arabicFileName)).toBeVisible();
+        const [uploadRes] = await Promise.all([
+            page.waitForResponse((res) => res.url().includes('/api/apply-upload') && res.request().method() === 'POST'),
+            page.getByRole('button', { name: /send/i }).click(),
+        ]);
+        expect(uploadRes.status()).toBe(201);
+        await expect(page.getByRole('status').filter({ hasText: /received/i })).toBeVisible();
     });
 
     test('a wrong file type is refused with a message', async ({ page }) => {
@@ -65,5 +81,42 @@ test.describe('careers', () => {
         await openFirstJob(page);
         await page.getByRole('link', { name: /apply now/i }).first().click();
         await expect(page).toHaveURL(/#apply$/);
+    });
+});
+
+test.describe('job application without JavaScript', () => {
+    test.use({ javaScriptEnabled: false, navigationTimeout: 10_000 });
+
+    test('valid PDF submit shows success', async ({ page }) => {
+        await openFirstJob(page);
+        await page.waitForTimeout(3500); // the API's guard rejects forms submitted in under 3 seconds
+        await fill(page);
+        await page.locator('input[type="file"]').setInputFiles(pdf());
+        const [res] = await Promise.all([
+            page.waitForResponse((r) => r.url().includes('/en/careers/') && r.request().method() === 'POST', { timeout: 10_000 }),
+            page.getByRole('button', { name: /send/i }).click(),
+        ]);
+        expect(res.status()).toBe(200);
+        await expect(page.getByRole('status').filter({ hasText: /received/i })).toBeVisible();
+    });
+
+    test('invalid submit keeps typed values and marks the invalid field', async ({ page }) => {
+        await openFirstJob(page);
+        await page.getByLabel(/full name/i).fill('Omar No-JS');
+        await page.getByLabel(/mobile/i).fill('123');
+        await page.getByLabel(/^email/i).fill('omar-nojs@example.com');
+        await page.getByRole('checkbox').check();
+        const [res] = await Promise.all([
+            page.waitForResponse((r) => r.url().includes('/en/careers/') && r.request().method() === 'POST', { timeout: 10_000 }),
+            page.getByRole('button', { name: /send/i }).click(),
+        ]);
+        expect(res.status()).toBe(200);
+
+        await expect(page.getByLabel(/full name/i)).toHaveValue('Omar No-JS');
+        await expect(page.getByLabel(/mobile/i)).toHaveValue('123');
+        await expect(page.getByLabel(/^email/i)).toHaveValue('omar-nojs@example.com');
+        await expect(page.getByRole('checkbox')).toBeChecked();
+        await expect(page.getByLabel(/mobile/i)).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.getByRole('alert').first()).toBeVisible();
     });
 });

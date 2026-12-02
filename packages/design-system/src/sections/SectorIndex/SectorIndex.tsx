@@ -1,7 +1,7 @@
 import { HeadingTag, type HeadingLevel } from '../../lib/heading-tag';
 import * as React from 'react';
 import { cn } from '../../lib/cn';
-import { Icon } from '../../icons';
+import { textLangProps } from '../../lib/text-lang';
 import type { SectorSummary } from '../../types';
 
 export interface SectorIndexProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
@@ -23,13 +23,12 @@ export const SectorIndex = React.forwardRef<HTMLUListElement, SectorIndexProps &
     {sectors.map((sector) => {
       const body = (
         <>
-          <HeadingTag level={headingLevel} className="text-h4 font-bold text-text-heading md:flex-1">{sector.title}</HeadingTag>
-          <p className="text-body-lg text-text-body md:w-130 md:shrink-0">{sector.summary}</p>
-          {sector.href ? <Icon name="arrow" size={20} className="shrink-0 text-text-heading" /> : null}
+          <HeadingTag level={headingLevel} className="text-h4 text-text-strong md:flex-1 lg:text-[1.875rem] lg:leading-normal" {...textLangProps(sector.textLang)}>{sector.title}</HeadingTag>
+          <p className="text-body-lg text-text-strong md:flex-1 lg:w-130 lg:flex-none lg:text-[1.125rem] lg:leading-[1.75]" {...textLangProps(sector.textLang)}>{sector.summary}</p>
         </>
       );
       return (
-        <li key={sector.id} className="border-b border-solid border-border-subtle">
+        <li key={sector.id} id={sector.slug} className="scroll-mt-24 border-b border-solid border-border-subtle">
           {sector.href ? (
             <a href={sector.href} className="group flex flex-col gap-3 py-6 outline-none transition-colors duration-(--motion-duration-fast) hover:bg-bg-surface focus-visible:ring-3 focus-visible:ring-ring-focus md:flex-row md:items-center md:gap-12">
               {body}

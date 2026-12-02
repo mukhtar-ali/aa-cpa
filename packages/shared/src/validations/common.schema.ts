@@ -24,10 +24,19 @@ export const SlugSchema = z
     .regex(SlugRegex, 'Slug must be lowercase alphanumeric with single hyphens');
 
 export const SaudiMobileRegex = /^(?:(?:\+966|00966|0)?5\d{8}|\+[1-9]\d{6,14})$/;
-export const SaudiMobileSchema = z
-    .string()
-    .trim()
-    .regex(SaudiMobileRegex, 'Invalid mobile number (must be Saudi 05XXXXXXXX or E.164)');
+export function normalizeMobile(value: string): string {
+    return value
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+        .replace(/[\s\-.()[\]]/g, '');
+}
+export const SaudiMobileSchema = z.preprocess(
+    (val) => (typeof val === 'string' ? normalizeMobile(val) : val),
+    z
+        .string()
+        .trim()
+        .regex(SaudiMobileRegex, 'Invalid mobile number (must be Saudi 05XXXXXXXX or E.164)'),
+);
 
 export const ImageLicenseSchema = z.object({
     source: z.string(),

@@ -131,4 +131,43 @@ describe('ConsentBanner', () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('reserves bottom page space via --consent-banner-height while open and clears it on close', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      height: 76,
+      width: 1024,
+      top: 0,
+      left: 0,
+      bottom: 76,
+      right: 1024,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const { rerender } = render(
+      <ConsentBanner
+        open={true}
+        texts={defaultTexts}
+        onAcceptAll={vi.fn()}
+        onRejectAll={vi.fn()}
+        onCustomize={vi.fn()}
+      />,
+    );
+
+    expect(document.documentElement.style.getPropertyValue('--consent-banner-height')).toBe('76px');
+
+    rerender(
+      <ConsentBanner
+        open={false}
+        texts={defaultTexts}
+        onAcceptAll={vi.fn()}
+        onRejectAll={vi.fn()}
+        onCustomize={vi.fn()}
+      />,
+    );
+
+    expect(document.documentElement.style.getPropertyValue('--consent-banner-height')).toBe('');
+    spy.mockRestore();
+  });
 });

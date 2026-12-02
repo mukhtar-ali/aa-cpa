@@ -7,8 +7,11 @@ import {
     ContactRequestSchema,
     LeadQuerySchema,
     LeadUpdateSchema,
+    normalizeMobile,
     QuoteRequestSchema,
+    ServiceQuoteRequestSchema,
 } from '@repo/shared';
+import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
@@ -19,8 +22,18 @@ export interface RequestClientMeta {
     userAgent?: string;
 }
 
+export function formatEmailRange(range: { min: number; max: number; currency: string }) {
+    const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    return {
+        ...range,
+        minFormatted: fmt.format(range.min),
+        maxFormatted: fmt.format(range.max),
+        currencyAr: range.currency === 'SAR' ? 'ر.س' : range.currency,
+    };
+}
+
 export function normalizeSaudiMobile(mobile: string): string {
-    const cleaned = mobile.trim().replace(/[\s-]/g, '');
+    const cleaned = normalizeMobile(mobile.trim());
     if (/^05\d{8}$/.test(cleaned)) {
         return `+966${cleaned.slice(1)}`;
     }
@@ -49,20 +62,19 @@ export class LeadsService {
     ) {}
 
     private async getRecipientsForService(
-        serviceId?: string | null,
+        service?: { id: string; slug?: string } | null,
         tx: any = this.prisma,
     ): Promise<string[]> {
         const section = await tx.section
             ?.findUnique({ where: { type: 'notification-settings' } })
             .catch(() => null);
         const data = (section?.data as Record<string, any>) ?? {};
-        const defaultInbox = data.defaultInbox || 'info@cpa.sa';
+        const defaultInbox = data.defaultInbox || 'info@aacpa.sa';
         const serviceMap = (data.serviceRecipients as Record<string, string[]>) ?? {};
 
-        if (serviceId && Array.isArray(serviceMap[serviceId]) && serviceMap[serviceId].length > 0) {
-            return serviceMap[serviceId];
-        }
-        return [defaultInbox];
+        // The admin saves recipients under the service id; the first content wrote them under the slug.
+        const own = [service?.id, service?.slug].map((key) => (key ? serviceMap[key] : undefined)).find((list) => Array.isArray(list) && list.length > 0);
+        return own ?? [defaultInbox];
     }
 
     private normalizeGuardFields(rawBody: unknown): unknown {
@@ -83,21 +95,23 @@ export class LeadsService {
         const parsed = ContactRequestSchema.safeParse(this.normalizeGuardFields(rawBody));
         if (!parsed.success) {
             throw new BadRequestException({
+                statusCode: 400,
                 message: 'Validation failed',
-                errors: parsed.error.issues.map((i) => ({
-                    field: i.path.join('.'),
-                    message: i.message,
-                })),
+                errors: formatZodErrors(parsed.error.issues),
             });
         }
 
         const data = parsed.data;
         const lang: 'ar' | 'en' = meta.lang === 'en' ? 'en' : 'ar';
         const normalizedMobile = normalizeSaudiMobile(data.mobile);
-        const serviceId = data.serviceId ? data.serviceId : null;
+        // A cached page can still offer a service that has since been deleted: keep the lead, without the service.
+        const chosen = data.serviceId
+            ? await this.prisma.service.findUnique({ where: { id: data.serviceId }, select: { id: true, slug: true } })
+            : null;
+        const serviceId = chosen?.id ?? null;
 
         const lead = await this.prisma.$transaction(async (tx: any) => {
-            const recipients = await this.getRecipientsForService(serviceId, tx);
+            const recipients = await this.getRecipientsForService(chosen, tx);
 
             const created = await tx.contact.create({
                 data: {
@@ -175,11 +189,9 @@ export class LeadsService {
         const parsed = QuoteRequestSchema.safeParse(this.normalizeGuardFields(rawBody));
         if (!parsed.success) {
             throw new BadRequestException({
+                statusCode: 400,
                 message: 'Validation failed',
-                errors: parsed.error.issues.map((i) => ({
-                    field: i.path.join('.'),
-                    message: i.message,
-                })),
+                errors: formatZodErrors(parsed.error.issues),
             });
         }
 
@@ -219,6 +231,8 @@ export class LeadsService {
                 tx,
             );
 
+            const emailRange = formatEmailRange(data.range);
+
             for (const recipient of recipients) {
                 await this.outboxService.enqueueEmail(
                     {
@@ -233,7 +247,7 @@ export class LeadsService {
                             mobile: created.mobile,
                             email: created.email,
                             answers: data.answers,
-                            range: data.range,
+                            range: emailRange,
                         },
                     },
                     tx,
@@ -251,7 +265,107 @@ export class LeadsService {
                                 ? 'Your fee estimate & quote request — Abdulrahman Al-Shabibshiri Professional Consulting'
                                 : 'تقدير الأتعاب وطلب عرض السعر — عبدالرحمن الشبيبشيري للاستشارات المهنية',
                         fullName: created.fullName,
-                        range: data.range,
+                        range: emailRange,
+                    },
+                },
+                tx,
+            );
+
+            return created;
+        });
+
+        return { ok: true, success: true, id: lead.id };
+    }
+
+    /** The "get a quote" popup: a lead for the chosen service, a notice to that service's inbox and a receipt to the visitor. */
+    async submitServiceQuote(rawBody: unknown, meta: RequestClientMeta = {}) {
+        const parsed = ServiceQuoteRequestSchema.safeParse(this.normalizeGuardFields(rawBody));
+        if (!parsed.success) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'Validation failed',
+                errors: formatZodErrors(parsed.error.issues),
+            });
+        }
+
+        const data = parsed.data;
+        const lang: 'ar' | 'en' = meta.lang === 'en' ? 'en' : 'ar';
+        // A cached page can still offer a service that has since been deleted: keep the lead, without the service.
+        const service = await this.prisma.service.findUnique({
+            where: { id: data.serviceId },
+            select: { id: true, slug: true, translations: { select: { language: true, title: true } } },
+        });
+        const serviceTitle = (language: 'ar' | 'en') =>
+            service?.translations?.find((t: any) => t.language === language)?.title ||
+            service?.translations?.[0]?.title ||
+            service?.slug ||
+            '';
+
+        const lead = await this.prisma.$transaction(async (tx: any) => {
+            const recipients = await this.getRecipientsForService(service, tx);
+
+            const created = await tx.contact.create({
+                data: {
+                    fullName: data.fullName.trim(),
+                    company: data.company ? data.company.trim() : null,
+                    mobile: normalizeSaudiMobile(data.mobile),
+                    email: data.email.trim().toLowerCase(),
+                    serviceId: service?.id ?? null,
+                    message: data.message?.trim() || null,
+                    source: 'quote',
+                    language: lang as any,
+                    landingPath: data.landingPath || null,
+                    status: 'new',
+                    notes: [],
+                },
+            });
+
+            await this.consentService.recordConsent(
+                {
+                    subjectType: 'quote',
+                    subjectId: created.id,
+                    email: created.email,
+                    purpose: 'quote_request',
+                    language: lang,
+                    ip: meta.ip,
+                    userAgent: meta.userAgent,
+                },
+                tx,
+            );
+
+            for (const recipient of recipients) {
+                await this.outboxService.enqueueEmail(
+                    {
+                        template: 'quote-request-staff',
+                        to: recipient,
+                        language: 'ar',
+                        payload: {
+                            subject: `طلب عرض سعر جديد من ${created.fullName}`,
+                            leadId: created.id,
+                            fullName: created.fullName,
+                            company: created.company,
+                            mobile: created.mobile,
+                            email: created.email,
+                            service: serviceTitle('ar'),
+                            message: created.message,
+                        },
+                    },
+                    tx,
+                );
+            }
+
+            await this.outboxService.enqueueEmail(
+                {
+                    template: 'quote-request-ack',
+                    to: created.email,
+                    language: lang,
+                    payload: {
+                        subject:
+                            lang === 'en'
+                                ? 'We received your quote request — Abdulrahman Al-Shabibshiri Professional Consulting'
+                                : 'تم استلام طلب عرض السعر — عبدالرحمن الشبيبشيري للاستشارات المهنية',
+                        fullName: created.fullName,
+                        service: serviceTitle(lang),
                     },
                 },
                 tx,
@@ -307,6 +421,13 @@ export class LeadsService {
         return { where, query };
     }
 
+    /** The admin reads the service as `{ id, title: { ar, en } }` (`LeadAdminSchema`). */
+    private withServiceTitle(lead: any) {
+        if (!lead?.service) return lead;
+        const title = (language: string) => lead.service.translations?.find((t: any) => t.language === language)?.title ?? '';
+        return { ...lead, service: { id: lead.service.id, title: { ar: title('ar'), en: title('en') } } };
+    }
+
     async listAdmin(rawQuery: Record<string, any> = {}) {
         const { where, query } = this.buildAdminWhere(rawQuery);
         const pageNumber = Number(query.pageNumber) > 0 ? Number(query.pageNumber) : 1;
@@ -327,7 +448,7 @@ export class LeadsService {
         ]);
 
         return {
-            items,
+            items: items.map((item: any) => this.withServiceTitle(item)),
             total,
             pageNumber,
             pageSize,
@@ -357,7 +478,7 @@ export class LeadsService {
         });
 
         return {
-            ...lead,
+            ...this.withServiceTitle(lead),
             notes: Array.isArray(lead.notes) ? lead.notes : [],
             consentRecord: consentRecord
                 ? {

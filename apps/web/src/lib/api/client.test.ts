@@ -57,4 +57,24 @@ describe('apiPost', () => {
         expect(result.fieldErrors).toEqual({ email: 'Invalid email', mobile: 'Required' });
         expect((spy.mock.calls[0][1] as RequestInit).headers).toMatchObject({ 'X-Forwarded-For': '1.2.3.4' });
     });
+
+    it('collects field errors and zod issue codes from { field, message, code } entries on 400', async () => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+            ok(
+                {
+                    statusCode: 400,
+                    message: 'Validation failed',
+                    errors: [
+                        { field: 'fullName', message: 'Too big', code: 'too_big' },
+                        { field: 'message', message: 'Too small', code: 'too_small' },
+                    ],
+                },
+                400,
+            ),
+        );
+        const result = await apiPost('/api/contact', '{}', { lang: 'en', json: true });
+        expect(result.ok).toBe(false);
+        expect(result.fieldErrors).toEqual({ fullName: 'Too big', message: 'Too small' });
+        expect(result.fieldCodes).toEqual({ fullName: 'too_big', message: 'too_small' });
+    });
 });

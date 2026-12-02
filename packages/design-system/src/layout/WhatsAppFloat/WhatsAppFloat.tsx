@@ -20,6 +20,7 @@ export const WhatsAppFloat = React.forwardRef<HTMLAnchorElement, WhatsAppFloatPr
     href={href}
     target="_blank"
     rel="noopener noreferrer"
+    data-whatsapp-float=""
     className={cn(
       'fixed end-6 bottom-6 z-40 mb-[env(safe-area-inset-bottom)] inline-flex items-center gap-3 rounded-full bg-bg-page px-6 py-4',
       'text-body-lg font-bold text-text-strong shadow-float transition-transform duration-(--motion-duration-fast) ease-standard hover:-translate-y-0.5',

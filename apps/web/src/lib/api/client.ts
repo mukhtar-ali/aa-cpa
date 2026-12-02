@@ -1,4 +1,5 @@
 import type { ZodType } from 'zod';
+import { webServerHeaders } from './server-headers';
 
 export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'contract';
 
@@ -70,7 +71,7 @@ export async function apiGet<T>(path: string, options: ApiGetOptions<T>): Promis
         if (token) options = { ...options, preview: token };
     }
     const url = withQuery(path, options.lang, options.query);
-    const headers: Record<string, string> = { 'Accept-Language': options.lang };
+    const headers: Record<string, string> = { 'Accept-Language': options.lang, ...webServerHeaders() };
     if (options.preview) headers['X-Preview-Token'] = options.preview;
 
     const res = await request(
@@ -96,8 +97,10 @@ export interface ApiPostResult<T = unknown> {
     ok: boolean;
     status: number;
     data?: T;
-    /** Field errors from the API's `{ errors: [{ field: message }] }` shape. */
+    /** Field errors from the API's `{ errors: [{ field, message, code? }] }` or `{ errors: [{ [field]: message }] }` shape. */
     fieldErrors: Record<string, string>;
+    /** Zod issue codes per field when the API includes them (e.g. `too_big`, `too_small`, `invalid_format`). */
+    fieldCodes?: Record<string, string>;
     message?: string;
 }
 
@@ -107,22 +110,47 @@ export async function apiPost<T = unknown>(
     body: BodyInit,
     options: { lang: 'ar' | 'en'; clientIp?: string; timeoutMs?: number; json?: boolean },
 ): Promise<ApiPostResult<T>> {
-    const headers: Record<string, string> = { 'Accept-Language': options.lang };
+    const headers: Record<string, string> = { 'Accept-Language': options.lang, ...webServerHeaders(options.clientIp) };
     if (options.json) headers['Content-Type'] = 'application/json';
     if (options.clientIp) headers['X-Forwarded-For'] = options.clientIp;
     const res = await request(withQuery(path, options.lang, undefined), { method: 'POST', headers, body, cache: 'no-store' }, options.timeoutMs ?? 15000);
 
     const payload = (await res.json().catch(() => ({}))) as {
         message?: string;
-        errors?: Array<Record<string, string>>;
+        errors?: Array<Record<string, unknown>>;
     } & Record<string, unknown>;
     const fieldErrors: Record<string, string> = {};
-    for (const entry of payload.errors ?? []) Object.assign(fieldErrors, entry);
+    const fieldCodes: Record<string, string> = {};
+    for (const entry of (payload.errors ?? []) as Array<Record<string, unknown>>) {
+        if (!entry || typeof entry !== 'object') continue;
+        const code = typeof entry.code === 'string' ? entry.code : undefined;
+        if ('field' in entry && typeof entry.field === 'string' && 'message' in entry && typeof entry.message === 'string') {
+            if (!(entry.field in fieldErrors)) {
+                fieldErrors[entry.field] = entry.message;
+                if (code) fieldCodes[entry.field] = code;
+            }
+        } else if ('path' in entry && Array.isArray(entry.path) && typeof entry.message === 'string') {
+            const key = entry.path.map(String).join('.') || 'form';
+            if (!(key in fieldErrors)) {
+                fieldErrors[key] = entry.message;
+                if (code) fieldCodes[key] = code;
+            }
+        } else {
+            for (const [key, val] of Object.entries(entry)) {
+                if (key === 'code') continue;
+                if (typeof val === 'string' && !(key in fieldErrors)) {
+                    fieldErrors[key] = val;
+                    if (code) fieldCodes[key] = code;
+                }
+            }
+        }
+    }
     return {
         ok: res.ok,
         status: res.status,
         data: res.ok ? (payload as T) : undefined,
         fieldErrors,
+        fieldCodes,
         message: typeof payload.message === 'string' ? payload.message : undefined,
     };
 }

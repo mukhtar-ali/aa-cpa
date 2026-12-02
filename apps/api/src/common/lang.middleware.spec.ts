@@ -37,37 +37,41 @@ describe('resolveLang (Arabic-first)', () => {
 describe('LangMiddleware', () => {
     function run(query: unknown, acceptLanguage?: string) {
         let seen: string | undefined;
+        const req = {
+            query: { lang: query },
+            headers: { 'accept-language': acceptLanguage },
+        } as unknown as Request;
         const next: NextFunction = () => {
             seen = langStorage.getStore();
         };
-        new LangMiddleware().use(
-            { query: { lang: query }, headers: { 'accept-language': acceptLanguage } } as unknown as Request,
-            {} as Response,
-            next,
-        );
-        return seen;
+        new LangMiddleware().use(req, {} as Response, next);
+        return { seen, reqLang: req.lang };
     }
 
-    it('makes the resolved language available to the rest of the request via langStorage', () => {
-        expect(run('ar')).toBe('ar');
-        expect(run(undefined, 'ar')).toBe('ar');
-        expect(run(undefined, 'en')).toBe('en');
-        expect(run('en', 'ar')).toBe('en');
+    it('sets req.lang and makes the resolved language available via langStorage', () => {
+        expect(run('ar')).toEqual({ seen: 'ar', reqLang: 'ar' });
+        expect(run(undefined, 'ar')).toEqual({ seen: 'ar', reqLang: 'ar' });
+        expect(run(undefined, 'en')).toEqual({ seen: 'en', reqLang: 'en' });
+        expect(run('en', 'ar')).toEqual({ seen: 'en', reqLang: 'en' });
+        expect(run('en', undefined)).toEqual({ seen: 'en', reqLang: 'en' });
+        expect(run('ar', 'en')).toEqual({ seen: 'ar', reqLang: 'ar' });
     });
 
     it('defaults to Arabic when the request has neither', () => {
-        expect(run(undefined)).toBe('ar');
+        expect(run(undefined)).toEqual({ seen: 'ar', reqLang: 'ar' });
     });
 
     it('does not throw when the query object is missing', () => {
         let seen: string | undefined;
+        const req = { headers: { 'accept-language': 'ar' } } as unknown as Request;
         new LangMiddleware().use(
-            { headers: { 'accept-language': 'ar' } } as unknown as Request,
+            req,
             {} as Response,
             () => {
                 seen = langStorage.getStore();
             },
         );
         expect(seen).toBe('ar');
+        expect(req.lang).toBe('ar');
     });
 });

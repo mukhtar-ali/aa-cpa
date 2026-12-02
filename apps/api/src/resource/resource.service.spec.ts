@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { S3Client } from '@aws-sdk/client-s3';
 import { InternalServerErrorException } from '@nestjs/common';
 import { customEnv } from '@/config/custom-env';
-import { ResourceService } from './resource.service';
+import { decodeUploadFilename, ResourceService, safeStorageFilename } from './resource.service';
 
 const sent: Array<Record<string, unknown>> = [];
 jest.mock('@aws-sdk/client-s3', () => {
@@ -320,5 +320,16 @@ describe('ResourceService with local disk storage', () => {
         expect(service.driver.name).toBe('s3');
         customEnv.STORAGE_DRIVER = 'local';
         expect(service.driver.name).toBe('local');
+    });
+
+    it('decodes latin1-mojibake Arabic filenames to UTF-8 without double-decoding clean Unicode', () => {
+        const arabic = 'السيرة-الذاتية.pdf';
+        const mojibake = Buffer.from(arabic, 'utf8').toString('latin1');
+        expect(mojibake).not.toBe(arabic);
+        expect(decodeUploadFilename(mojibake)).toBe(arabic);
+        expect(decodeUploadFilename(arabic)).toBe(arabic);
+        expect(decodeUploadFilename('resume.pdf')).toBe('resume.pdf');
+        expect(decodeUploadFilename('caf\u00e9.pdf')).toBe('caf\u00e9.pdf');
+        expect(safeStorageFilename(mojibake)).toBe(arabic);
     });
 });

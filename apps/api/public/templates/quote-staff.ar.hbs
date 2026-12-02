@@ -7,6 +7,6 @@
   {{#if company}}<p><strong>المنشأة:</strong> {{company}}</p>{{/if}}
   <p><strong>الجوال:</strong> {{mobile}}</p>
   <p><strong>البريد الإلكتروني:</strong> {{email}}</p>
-  <p><strong>النطاق التقديري:</strong> {{range.min}} – {{range.max}} {{range.currency}}</p>
+  <p><strong>النطاق التقديري:</strong> من <bdi dir="ltr">{{#if range.minFormatted}}{{range.minFormatted}}{{else}}{{range.min}}{{/if}}</bdi> إلى <bdi dir="ltr">{{#if range.maxFormatted}}{{range.maxFormatted}}{{else}}{{range.max}}{{/if}}</bdi> {{#if range.currencyAr}}{{range.currencyAr}}{{else}}{{range.currency}}{{/if}}</p>
 </body>
 </html>

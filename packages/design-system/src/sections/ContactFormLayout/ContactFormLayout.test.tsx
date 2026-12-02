@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { ContactFormLayout } from './ContactFormLayout';
 
-const labels = { name: 'Name', mobile: 'Mobile', email: 'Email', service: 'Service', servicePlaceholder: 'Choose', message: 'Message', consent: 'I agree to the privacy policy', submit: 'Send', required: 'Required', invalidMobile: 'Invalid mobile', invalidEmail: 'Invalid email', summaryTitle: 'Please fix', success: 'Thank you', failure: 'Could not send' };
+const labels = { name: 'Name', company: 'Company', mobile: 'Mobile', email: 'Email', service: 'Service', servicePlaceholder: 'Choose', message: 'Message', consent: 'I agree to the privacy policy', submit: 'Send', required: 'Required', invalidMobile: 'Invalid mobile', invalidEmail: 'Invalid email', shortMessage: 'At least 10 chars', tooLong: 'Too long', summaryTitle: 'Please fix', success: 'Thank you', failure: 'Could not send' };
 const services = [{ value: 'audit', label: 'Audit' }];
 
 async function fillValid(user: ReturnType<typeof userEvent.setup>) {
@@ -82,5 +82,43 @@ describe('ContactFormLayout', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not send');
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  it('shows a server field error on that field with aria-invalid and aria-describedby and announces it', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue({ fieldErrors: { name: 'Too long' } });
+    render(<ContactFormLayout title="Contact" labels={labels} services={services} onSubmit={onSubmit} />);
+    await fillValid(user);
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    const nameInput = screen.getByLabelText(/Name/);
+    await waitFor(() => expect(nameInput).toHaveAttribute('aria-invalid', 'true'));
+    const describedBy = nameInput.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    const errorEl = document.getElementById(describedBy!);
+    expect(errorEl).toHaveTextContent('Too long');
+    expect(screen.getByRole('alert')).toHaveTextContent('Name: Too long');
+  });
+
+  it('enforces client-side max length limits matching the server (name 100, company 150, message 3000)', async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(<ContactFormLayout title="Contact" labels={labels} services={services} showCompany messageMinLength={10} onSubmit={onSubmit} />);
+    await user.click(screen.getByLabelText(/Name/));
+    await user.paste('a'.repeat(101));
+    await user.click(screen.getByLabelText(/Company/));
+    await user.paste('b'.repeat(151));
+    await user.type(screen.getByLabelText(/Mobile/), '055 123 4567');
+    await user.type(screen.getByLabelText(/Email/), 'sara@example.com');
+    await user.click(screen.getByLabelText(/Message/));
+    await user.paste('c'.repeat(3001));
+    await user.click(screen.getByLabelText(/privacy policy/));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Name/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/Company/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/Message/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getAllByText('Too long')).toHaveLength(3);
   });
 });

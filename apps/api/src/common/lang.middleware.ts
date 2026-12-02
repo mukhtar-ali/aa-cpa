@@ -4,6 +4,14 @@ import { langStorage } from './i18n.helper';
 
 export type Lang = 'en' | 'ar';
 
+declare global {
+    namespace Express {
+        interface Request {
+            lang?: Lang;
+        }
+    }
+}
+
 /**
  * Picks the response language. An explicit `?lang=ar|en` wins (it is what server-rendered pages
  * pass in the URL, and unlike the header it survives any layer that drops headers); anything else
@@ -22,6 +30,7 @@ export function resolveLang(queryLang: unknown, acceptLanguage: string | undefin
 export class LangMiddleware implements NestMiddleware {
     use(req: Request, res: Response, next: NextFunction) {
         const lang = resolveLang(req.query?.lang, req.headers['accept-language']);
+        req.lang = lang;
         langStorage.run(lang, () => next());
     }
 }
