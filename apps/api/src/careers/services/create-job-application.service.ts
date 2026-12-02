@@ -5,7 +5,9 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import { canMoveApplicationStatus, JobApplicationSchema } from '@repo/shared';
+import { canMoveApplicationStatus, JobApplicationSchema, PermissionEnum } from '@repo/shared';
+import { assertAssignable } from '@/common/assignee';
+import { applicationSearchWhere } from './get-all-job-applications.service';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ResourceService, decodeUploadFilename } from '@/resource/resource.service';
@@ -277,6 +279,8 @@ export class CreateJobApplicationService {
             throw new NotFoundException(`Application not found: ${id}`);
         }
 
+        await assertAssignable(this.prisma.user as never, input.assignedToId, PermissionEnum.AdminPortalApplicationsView);
+
         if (input.status && input.status !== app.status) {
             if (!canMoveApplicationStatus(app.status, input.status)) {
                 throw new BadRequestException(
@@ -318,10 +322,13 @@ export class CreateJobApplicationService {
         });
     }
 
-    async exportCsvAdmin(query: { jobId?: string; status?: string } = {}): Promise<string> {
+    async exportCsvAdmin(query: { jobId?: string; status?: string; q?: string } = {}): Promise<string> {
         const where: any = {};
         if (query.jobId) where.jobId = query.jobId;
         if (query.status) where.status = query.status;
+        // The export follows the same search as the list on screen.
+        const search = applicationSearchWhere(query.q);
+        if (search) Object.assign(where, search);
 
         const rows = await this.prisma.jobApplication.findMany({
             where,

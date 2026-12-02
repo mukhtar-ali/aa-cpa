@@ -155,6 +155,21 @@ export class UsersService {
         return { message: isActive ? 'User activated.' : 'User deactivated.' };
     }
 
+    /**
+     * Active users holding `viewPermission`: who an enquiry or application can be assigned to (ADM-09, ADM-10). Only
+     * id and name leave the API.
+     */
+    async listStaffWith(viewPermission: PermissionEnum): Promise<{ id: string; name: string }[]> {
+        const users = await this.prisma.user.findMany({
+            where: { isDeleted: false, isActive: true },
+            select: { id: true, fullName: true, username: true, permissions: true },
+            orderBy: { fullName: 'asc' },
+        });
+        return users
+            .filter((user) => ((user.permissions as string[] | null) ?? []).includes(viewPermission))
+            .map((user) => ({ id: user.id, name: user.fullName || user.username }));
+    }
+
     async getPermissions(userId: string): Promise<PermissionEnum[]> {
         const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { permissions: true } });
         if (!user) throw new NotFoundException('User not found');

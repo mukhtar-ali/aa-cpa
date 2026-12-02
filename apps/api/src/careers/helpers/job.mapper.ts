@@ -199,6 +199,9 @@ export const jobMapEntityToModel = (job: JobWithTranslations): JobModel => {
 export const jobApplicationMapEntityToModel = (application: JobApplicationWithJob): JobApplicationModel => {
     // resumeKey is the stored file address: never sent out. CVs open only through the logged /resume endpoint.
     const { job, createdAt, updatedAt, notes, resumeKey: _resumeKey, ...rest } = application;
+    // The assignee as { id, name } when the query included it (FR-041), else left out.
+    const assignee = (application as { assignedTo?: { id: string; fullName?: string; username?: string } | null }).assignedTo;
+    const assignedTo = assignee ? { id: assignee.id, name: assignee.fullName || assignee.username || '' } : assignee;
 
     const sharedTranslations = withSharedLang(job.translations);
     const title = buildMultiLangField(sharedTranslations, 'title');
@@ -206,6 +209,7 @@ export const jobApplicationMapEntityToModel = (application: JobApplicationWithJo
     return {
         ...rest,
         notes: (notes as any) ?? [],
+        ...(assignedTo !== undefined ? { assignedTo } : {}),
         job: { title, slug: job.slug },
         createdAt: createdAt.toISOString(),
         updatedAt: updatedAt.toISOString(),

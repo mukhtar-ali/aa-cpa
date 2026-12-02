@@ -1,6 +1,6 @@
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
-import { ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Protected, ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBody, ApiQuery } from '@nestjs/swagger';
 import {
     AddUserToAdminPortalModel, AddUserToAdminPortalSchema, AdminViewUserModel,
@@ -36,6 +36,28 @@ export class UsersController {
         if (currentUser.id === data.userId) throw new BadRequestException('You cannot update your own permissions.');
         await this.usersService.updatePermissions(currentUser.permissions, data.userId, data);
         return { message: 'Permissions updated successfully.' };
+    }
+
+    /**
+     * Staff an item can be assigned to. `for=leads` needs leads.update and lists users with leads.view;
+     * `for=applications` needs applications.update and lists users with applications.view.
+     */
+    @Protected()
+    @Get(endpoint.admin.staff)
+    async getAssignableStaff(@CurrentUser() currentUser: CurrentUserModel, @Query('for') area: string) {
+        const rules: Record<string, { update: PermissionEnum; view: PermissionEnum }> = {
+            leads: { update: PermissionEnum.AdminPortalLeadsUpdate, view: PermissionEnum.AdminPortalLeadsView },
+            applications: {
+                update: PermissionEnum.AdminPortalApplicationsUpdate,
+                view: PermissionEnum.AdminPortalApplicationsView,
+            },
+        };
+        const rule = rules[area];
+        if (!rule) throw new BadRequestException('for must be leads or applications');
+        if (!(currentUser.permissions ?? []).includes(rule.update)) {
+            throw new ForbiddenException('You cannot assign these items');
+        }
+        return this.usersService.listStaffWith(rule.view);
     }
 
     @ApiQuery({ type: getZodDto(PaginationParamsSchema) })

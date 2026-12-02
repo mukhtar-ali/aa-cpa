@@ -8,11 +8,13 @@ import {
     LeadQuerySchema,
     LeadUpdateSchema,
     normalizeMobile,
+    PermissionEnum,
     QuoteRequestSchema,
     ServiceQuoteRequestSchema,
 } from '@repo/shared';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
+import { assertAssignable, noteAuthorNames } from '@/common/assignee';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
 
@@ -411,15 +413,21 @@ export class LeadsService {
         if (query.from || query.to) {
             where.createdAt = {};
             if (query.from) where.createdAt.gte = new Date(query.from);
-            if (query.to) where.createdAt.lte = new Date(query.to);
+            // A plain date includes that whole day (the admin's "to" filter picks days, not instants).
+            if (query.to) {
+                where.createdAt.lte = /^\d{4}-\d{2}-\d{2}$/.test(query.to) ? new Date(`${query.to}T23:59:59.999Z`) : new Date(query.to);
+            }
         }
         if (query.q && String(query.q).trim()) {
             const q = String(query.q).trim();
+            // Mobiles are stored as +9665…; "0551234567" or "00966…" must still find them (ADM-35).
+            const local = q.replace(/\D/g, '').replace(/^(?:00966|966|0)/, '');
             where.OR = [
                 { fullName: { contains: q } },
                 { email: { contains: q } },
                 { mobile: { contains: q } },
                 { company: { contains: q } },
+                ...(local.length >= 4 ? [{ mobile: { contains: local } }] : []),
             ];
         }
 
@@ -482,9 +490,11 @@ export class LeadsService {
             orderBy: { consentedAt: 'desc' },
         });
 
+        const notes = (Array.isArray(lead.notes) ? lead.notes : []) as { authorId?: string }[];
+        const names = await noteAuthorNames(this.prisma.user as never, notes);
         return {
             ...this.withServiceTitle(lead),
-            notes: Array.isArray(lead.notes) ? lead.notes : [],
+            notes: notes.map((note) => ({ ...note, authorName: note.authorId ? names[note.authorId] : undefined })),
             consentRecord: consentRecord
                 ? {
                       ipHash: consentRecord.ipHash,
@@ -509,6 +519,7 @@ export class LeadsService {
         if (!existing || existing.isDeleted) {
             throw new NotFoundException(`Lead not found: ${id}`);
         }
+        await assertAssignable(this.prisma.user as never, parsed.data.assignedToId, PermissionEnum.AdminPortalLeadsView);
 
         return this.prisma.contact.update({
             where: { id },

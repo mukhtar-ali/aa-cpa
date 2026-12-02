@@ -299,7 +299,7 @@ export class CareersController {
     @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsExport)
     @Get('/api/admin/applications/export.csv')
     async exportApplicationsCsv(
-        @Query() query: { jobId?: string; status?: string },
+        @Query() query: { jobId?: string; status?: string; q?: string },
         @Res() res: any,
     ) {
         const csv = await this.createApplicationAction.exportCsvAdmin(query);
