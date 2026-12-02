@@ -18,3 +18,15 @@ describe('LegalPageSectionSchema.updatedAt', () => {
         expect(LegalPageSectionSchema.safeParse({ ...base, updatedAt }).success).toBe(false);
     });
 });
+
+describe('LegalPageSectionSchema section anchor id (ADM-02)', () => {
+    const section = (id: string) => ({ id, title: { ar: 'ع', en: 'T' }, body: { ar: 'ن', en: 'B' } });
+
+    it.each(['data-we-collect', 'cookies', 'section-2'])('accepts %j', (id) => {
+        expect(LegalPageSectionSchema.safeParse({ ...base, sections: [section(id)] }).success).toBe(true);
+    });
+
+    it.each(['Bad Anchor id!', 'main section', '-lead', 'trail-', 'قسم'])('rejects %j', (id) => {
+        expect(LegalPageSectionSchema.safeParse({ ...base, sections: [section(id)] }).success).toBe(false);
+    });
+});

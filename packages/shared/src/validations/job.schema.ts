@@ -167,6 +167,27 @@ export const JobApplicationStatusEnum = z.enum([
     'rejected',
 ]);
 
+type ApplicationStatus = z.infer<typeof JobApplicationStatusEnum>;
+
+/**
+ * The statuses an application may move to from each status: one step forward, or rejected. Shared by every API route
+ * and the admin's status menu (ADM-09: the menu offered, and the old route accepted, Pending → Hired).
+ */
+export const JOB_APPLICATION_STATUS_TRANSITIONS: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
+    pending: ['reviewed', 'rejected'],
+    reviewed: ['shortlisted', 'rejected'],
+    shortlisted: ['interview', 'rejected'],
+    interview: ['offer', 'rejected'],
+    offer: ['hired', 'rejected'],
+    hired: ['rejected'],
+    rejected: [],
+};
+
+export function canMoveApplicationStatus(from: string, to: string): boolean {
+    if (from === to) return true;
+    return (JOB_APPLICATION_STATUS_TRANSITIONS[from as ApplicationStatus] ?? []).includes(to as ApplicationStatus);
+}
+
 export const JobApplicationSchema = PublicFormGuardSchema.extend({
     fullName: z.string().min(1, 'Full name is required').max(100),
     email: emailValidation,

@@ -642,7 +642,11 @@ export const LegalPageSectionSchema = z.object({
     summary: z.array(MultiLanguageFieldSchema),
     sections: z.array(
         z.object({
-            id: z.string(),
+            // Becomes the section's link anchor (#id): lowercase words joined by hyphens (ADM-02 accepted "Bad Anchor id!").
+            id: z
+                .string()
+                .trim()
+                .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, digits and hyphens, e.g. data-we-collect'),
             title: MultiLanguageFieldSchema,
             body: MultiLanguageFieldSchema,
         })
