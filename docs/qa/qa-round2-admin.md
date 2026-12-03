@@ -22,7 +22,10 @@ creation steps and the rest are the tester's observation only.
 | ADM-09 (rest), 10, 14, 20, 16 (office coordinates) | Built and committed (`4d0971b`..`db36d2b`, 2026-12-03), clicked through on a local build: applications show mobile, LinkedIn, motivation, CV name, consent, notes with authors, assignee, job/status filters, search (with or without the leading 0) and CSV export; enquiries get an assignee picker and service/date filters; unsaved changes are kept across tabs and asked about before leaving a page, reloading, switching list items or closing the article/job dialog; Settings > Email delivery lists sent and failed emails (no contents) with Retry; offices have latitude/longitude. Also fixed on the way: ADM-34 (long words), ADM-35 (lead search with 0) |
 | ADM-17 | Done (`db36d2b`): General Info and Social Media screens removed (nothing on the website read them); /settings and /settings/social open SEO Defaults; e2e TC-SET-01/02 updated |
 | ADM-20 privacy | Done (`c352264`): the delivery list shows the email type, a masked address for public recipients and an error category with its code; no subject, contents or raw server error, and only emails (page refreshes excluded) |
-| ADM-15, 16 (rest) | New features: waiting on the owner's decision |
+| ADM-15 | Built (2026-12-03), checked in the browser: Preview button on article and job rows (manage_content only). The article and job endpoints ignored the preview token header, so drafts could not be previewed until fixed |
+| ADM-16 (rest) | Built, checked in the browser: article tags, related sectors and services; job benefits. News/Event tag not built (002 data-model removed it); its leftover admin column, filter and schema fields removed |
+| Draft sector preview (found on the way) | Fixed (2026-12-03), checked in the browser: the sectors page accepts a sector preview token and adds only that draft; /api/sectors/:slug honours the token header. Drafts stay off the public list and pages |
+| Admin heading | "News & Events" renamed to "Articles & Insights" (article list and dashboard card) |
 | ADM-22 to 41 | Open or not stated (minor and cosmetic) |
 | Round 1: mobile without 0 | Reported fixed in `623d907`, not retested |
 | Round 1: Arabic CV names | Retest on the current build |
