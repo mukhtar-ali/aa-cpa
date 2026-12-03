@@ -40,7 +40,6 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
       pagination: { defaultPage: 1, defaultPageSize: 20 },
       globalFilter: { enabled: true, key: 'search' },
       columnFilters: [
-        { columnId: 'tag', searchKey: 'tag', type: 'array' },
         { columnId: 'status', searchKey: 'status', type: 'array' },
       ],
     })
@@ -74,7 +73,7 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
     manualPagination: true,
-    // Facet filters (status, tag, ...) are applied by the API too, so they apply to every page, not just this one.
+    // Facet filters (status) are applied by the API too, so they apply to every page, not just this one.
     manualFiltering: true,
     pageCount,
     getCoreRowModel: getCoreRowModel(),
@@ -94,14 +93,6 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
         table={table}
         searchPlaceholder='Search by title...'
         filters={[
-          {
-            columnId: 'tag',
-            title: 'Tag',
-            options: [
-              { label: 'News', value: 'news' },
-              { label: 'Event', value: 'event' },
-            ],
-          },
           {
             columnId: 'status',
             title: 'Status',

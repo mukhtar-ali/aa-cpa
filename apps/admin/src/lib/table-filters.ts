@@ -1,9 +1,9 @@
 /**
  * Helpers for server-side table facet filters (MUK-470). The facet selections live in the page URL
- * (`?status=published&tag=news`); these turn them into API query parameters.
+ * (`?status=published&employmentType=full_time`); these turn them into API query parameters.
  */
 
-/** Keeps only the values the API accepts, so a hand-edited URL (`?tag=bogus`) cannot make the list request 400. */
+/** Keeps only the values the API accepts, so a hand-edited URL (`?employmentType=bogus`) cannot make the list request 400. */
 export function validFacet<T extends string>(values: string[] | undefined, allowed: readonly T[]): T[] | undefined {
   const kept = (values ?? []).filter((v): v is T => (allowed as readonly string[]).includes(v))
   return kept.length > 0 ? kept : undefined

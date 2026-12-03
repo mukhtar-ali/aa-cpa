@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { RelatedChecklist, TagRows } from '@/components/cms/RowEditors'
+import { getAdminSectors } from '@/lib/sectors-api'
+import { getAdminServices } from '@/lib/services-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useQuery } from '@tanstack/react-query'
@@ -66,7 +70,6 @@ function toFormValues(news?: NewsModel | null): NewsFormModel {
     tags: anyNews.tags ?? [],
     sectorIds: anyNews.sectorIds ?? [],
     serviceIds: anyNews.serviceIds ?? [],
-    tag: news.tag ?? 'news',
     isPublished: news.isPublished,
     isFeatured: news.isFeatured,
     ogImage: ogImageUrl(anyNews.ogImage),
@@ -92,6 +95,12 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
     queryFn: getAdminAuthors,
     enabled: open,
   })
+
+  // Related sectors and services (FR-011). The sector links on the website and the case-story cards use them.
+  const sectors = useQuery({ queryKey: ['admin-sectors', 'article-links'], queryFn: () => getAdminSectors({ page: 1, limit: 100 }), enabled: open })
+  const services = useQuery({ queryKey: ['admin-services', 'article-links'], queryFn: () => getAdminServices({ page: 1, limit: 100 }), enabled: open })
+  const linkOptions = (items: { id: string; title?: { ar?: string; en?: string }; slug?: string }[] | undefined) =>
+    (items ?? []).map((item) => ({ id: item.id, label: item.title?.en || item.title?.ar || item.slug || item.id }))
 
   const form = useForm<NewsFormModel>({
     resolver: formResolver(NewsFormSchema),
@@ -147,7 +156,14 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
           </DialogHeader>
           <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
             <Form {...form}>
-              <form id='news-form' onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+              <form
+                id='news-form'
+                onSubmit={form.handleSubmit(onSubmit, () => {
+                  setLang('ar')
+                  toast.error('Not saved: some fields need attention.')
+                })}
+                className='space-y-4'
+              >
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
               <SearchSnippetPreview
@@ -379,6 +395,31 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     )}
                   />
                 </div>
+
+                <TagRows
+                  rows={form.watch('tags') ?? []}
+                  language={lang}
+                  onChange={(next) => form.setValue('tags', next, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })}
+                  errorFor={(index) => form.formState.errors.tags?.[index]?.ar?.message}
+                />
+                <RelatedChecklist
+                  title='Related sectors'
+                  help='The article is listed under these sectors; a sector links to its articles once it has one.'
+                  options={linkOptions(sectors.data?.items as never)}
+                  isLoading={sectors.isLoading}
+                  loadError={sectors.isError}
+                  selected={form.watch('sectorIds') ?? []}
+                  onChange={(next) => form.setValue('sectorIds', next, { shouldDirty: true })}
+                />
+                <RelatedChecklist
+                  title='Related services'
+                  help='Named on a case-story card that has no excerpt.'
+                  options={linkOptions(services.data?.items as never)}
+                  isLoading={services.isLoading}
+                  loadError={services.isError}
+                  selected={form.watch('serviceIds') ?? []}
+                  onChange={(next) => form.setValue('serviceIds', next, { shouldDirty: true })}
+                />
 
                 <div className='flex flex-wrap items-center gap-8'>
                   <FormField

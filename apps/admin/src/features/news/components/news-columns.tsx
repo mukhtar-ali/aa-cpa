@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import type { NewsModel } from '@repo/shared'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+import { RowPreview } from '@/features/content/row-preview'
 import { DataTableRowActions } from './news-data-table-row-actions'
 
 export const newsColumns: ColumnDef<NewsModel>[] = [
@@ -54,17 +55,6 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
     enableHiding: false,
   },
   {
-    id: 'tag',
-    accessorFn: (row) => row.tag,
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Tag' />,
-    cell: ({ row }) => (
-      <Badge variant='outline' className='capitalize'>
-        {row.getValue('tag')}
-      </Badge>
-    ),
-    filterFn: (row, id, value: string[]) => value.includes(row.getValue(id)),
-  },
-  {
     id: 'status',
     accessorFn: (row) => (row.isPublished ? 'published' : 'draft'),
     header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
@@ -80,6 +70,11 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
   },
   {
     id: 'actions',
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row }) => (
+      <div className='flex items-center justify-end gap-1'>
+        <RowPreview kind='article' slug={row.original.slug} />
+        <DataTableRowActions row={row} />
+      </div>
+    ),
   },
 ]

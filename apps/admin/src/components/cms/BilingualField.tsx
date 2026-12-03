@@ -47,9 +47,14 @@ export function BilingualField({
 }: BilingualFieldProps) {
   const prefix = namePrefix || name || 'bilingual'
   const isArRequired = required || requiredAr
-  const [internalTab, setInternalTab] = useState<'ar' | 'en'>('ar')
-  const activeTab = activeLanguage ?? internalTab
-  const setActiveTab = setInternalTab
+  // Follows the surrounding form's language tab, and the field's own buttons still switch just this field. (They did
+  // nothing when `activeLanguage` was given, e.g. every list row in the job dialog.)
+  const [activeTab, setActiveTab] = useState<'ar' | 'en'>(activeLanguage ?? 'ar')
+  const [followed, setFollowed] = useState(activeLanguage)
+  if (activeLanguage !== followed) {
+    setFollowed(activeLanguage)
+    if (activeLanguage) setActiveTab(activeLanguage)
+  }
   const current: MultiLangValue = {
     ar: value?.ar ?? '',
     en: value?.en ?? '',

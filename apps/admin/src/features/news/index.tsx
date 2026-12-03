@@ -19,7 +19,7 @@ import { NewsPrimaryButtons } from './components/news-primary-buttons'
 import { NewsProvider } from './components/news-provider'
 import { NewsTable } from './components/news-table'
 import { useNews } from './hooks/use-news'
-import { publishedFromStatus, validFacet } from '@/lib/table-filters'
+import { publishedFromStatus } from '@/lib/table-filters'
 
 const route = getRouteApi('/_authenticated/news/')
 
@@ -35,7 +35,6 @@ export function News() {
     pageNumber: page,
     pageSize,
     search: searchText,
-    tag: validFacet(search.tag, ['news', 'event'] as const),
     isPublished: publishedFromStatus(search.status),
   })
   const items = data?.items ?? []
@@ -50,7 +49,7 @@ export function News() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='News & Events' description={data ? `${data.totalCount} total` : 'Manage news articles and events.'}>
+        <PageHeader title='Articles & Insights' description={data ? `${data.totalCount} total` : 'Manage articles and insights.'}>
           {tab === 'list' && <NewsPrimaryButtons />}
         </PageHeader>
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>

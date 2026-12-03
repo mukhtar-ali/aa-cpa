@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { BenefitRows } from '@/components/cms/RowEditors'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useQuery } from '@tanstack/react-query'
@@ -131,6 +133,10 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
   const isLoading = createJob.isPending || updateJob.isPending
   const responsibilities = form.watch('responsibilities') ?? []
   const requirements = form.watch('requirements') ?? []
+  const benefits = form.watch('benefits') ?? []
+  // setValue alone does not mark the form changed, so the unsaved-changes warnings (ADM-14) missed these lists.
+  const setList = (name: 'responsibilities' | 'requirements' | 'benefits', value: never) =>
+    form.setValue(name, value, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
 
   return (
     <>
@@ -155,7 +161,10 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
           </DialogHeader>
           <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
             <Form {...form}>
-              <form id='job-form' onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+              <form id='job-form' onSubmit={form.handleSubmit(onSubmit, () => {
+                  setLang('ar')
+                  toast.error('Not saved: some fields need attention.')
+                })} className='space-y-4'>
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
                 <SearchSnippetPreview
@@ -466,7 +475,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                       variant='outline'
                       size='sm'
                       onClick={() =>
-                        form.setValue('responsibilities', [...responsibilities, { ar: '', en: '' }])
+                        setList('responsibilities', [...responsibilities, { ar: '', en: '' }] as never)
                       }
                     >
                       <Plus className='me-1 h-3.5 w-3.5' />
@@ -484,7 +493,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           onChange={(nextVal) => {
                             const next = [...responsibilities]
                             next[idx] = nextVal
-                            form.setValue('responsibilities', next)
+                            setList('responsibilities', next as never)
                           }}
                         />
                       </div>
@@ -494,9 +503,9 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         size='icon'
                         className='text-destructive'
                         onClick={() =>
-                          form.setValue(
+                          setList(
                             'responsibilities',
-                            responsibilities.filter((_, i) => i !== idx)
+                            responsibilities.filter((_, i) => i !== idx) as never
                           )
                         }
                       >
@@ -515,7 +524,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                       variant='outline'
                       size='sm'
                       onClick={() =>
-                        form.setValue('requirements', [...requirements, { ar: '', en: '' }])
+                        setList('requirements', [...requirements, { ar: '', en: '' }] as never)
                       }
                     >
                       <Plus className='me-1 h-3.5 w-3.5' />
@@ -533,7 +542,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           onChange={(nextVal) => {
                             const next = [...requirements]
                             next[idx] = nextVal
-                            form.setValue('requirements', next)
+                            setList('requirements', next as never)
                           }}
                         />
                       </div>
@@ -543,9 +552,9 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         size='icon'
                         className='text-destructive'
                         onClick={() =>
-                          form.setValue(
+                          setList(
                             'requirements',
-                            requirements.filter((_, i) => i !== idx)
+                            requirements.filter((_, i) => i !== idx) as never
                           )
                         }
                       >
@@ -554,6 +563,13 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     </div>
                   ))}
                 </div>
+
+                <BenefitRows
+                  rows={benefits}
+                  language={lang}
+                  onChange={(next) => setList('benefits', next as never)}
+                  errorFor={(index) => form.formState.errors.benefits?.[index]?.title?.ar?.message}
+                />
 
                 <FormField
                   control={form.control}

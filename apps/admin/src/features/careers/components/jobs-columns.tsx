@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import type { JobModel } from '@repo/shared'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+import { RowPreview } from '@/features/content/row-preview'
 import { DataTableRowActions } from './jobs-data-table-row-actions'
 
 const EMPLOYMENT_TYPE_LABELS: Record<string, string> = {
@@ -86,6 +87,11 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
   },
   {
     id: 'actions',
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row }) => (
+      <div className='flex items-center justify-end gap-1'>
+        <RowPreview kind='job' slug={row.original.slug} />
+        <DataTableRowActions row={row} />
+      </div>
+    ),
   },
 ]
