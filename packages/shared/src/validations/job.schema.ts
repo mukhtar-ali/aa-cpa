@@ -3,6 +3,7 @@ import {
     getDefaultMultiLanguageField,
     ImageFieldSchema,
     MultiLanguageFieldSchema,
+    optionalRows,
     PublicFormGuardSchema,
     RequiredTitleSchema,
     SaudiMobileSchema,
@@ -38,10 +39,16 @@ export const JobDepartmentWebSchema = z.object({
     name: z.string(),
 });
 
-export const JobBenefitItemSchema = z.object({
-    title: MultiLanguageFieldSchema,
-    body: MultiLanguageFieldSchema,
-});
+export const JobBenefitItemSchema = z
+    .object({
+        title: MultiLanguageFieldSchema,
+        body: MultiLanguageFieldSchema,
+    })
+    // A fully empty row is dropped; anything filled in needs the Arabic title.
+    .refine((b) => b.title.ar.trim() || !(b.title.en.trim() || b.body.ar.trim() || b.body.en.trim()), {
+        message: 'The Arabic benefit title is required',
+        path: ['title', 'ar'],
+    });
 
 export const JobTranslationSchema = z.object({
     title: RequiredTitleSchema,
@@ -65,7 +72,7 @@ export const JobFormSchema = JobTranslationSchema.extend({
     closesAt: z.union([z.string(), z.date()]).optional().nullable(),
     responsibilities: z.array(MultiLanguageFieldSchema).default([]),
     requirements: z.array(MultiLanguageFieldSchema).default([]),
-    benefits: z.array(JobBenefitItemSchema).default([]),
+    benefits: optionalRows(JobBenefitItemSchema, (b) => b.title.ar || b.title.en),
     order: z.number().int().default(0),
     isPublished: z.boolean().default(false),
     publishedAt: z.union([z.string(), z.date()]).optional().nullable(),

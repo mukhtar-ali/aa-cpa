@@ -11,12 +11,10 @@ import {
     NewsAdminSchema,
     NewsFormSchema,
     NewsQuerySchema,
-    NewsTagSchema,
     TocItemSchema,
 } from '../validations/news.schema';
 import { Localized } from '../utils/localized.type';
 
-export type NewsTag = z.infer<typeof NewsTagSchema>;
 export type ArticleCategoryFormModel = z.infer<typeof ArticleCategoryFormSchema>;
 export type ArticleCategoryAdminModel = z.infer<typeof ArticleCategoryAdminSchema>;
 export type ArticleCategoryWeb = z.infer<typeof ArticleCategoryWebSchema>;

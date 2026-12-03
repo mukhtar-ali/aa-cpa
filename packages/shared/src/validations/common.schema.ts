@@ -7,6 +7,21 @@ export const MultiLanguageFieldSchema = z.object({
     ar: z.string(),
 });
 
+const hasText = (value: string | undefined) => Boolean(value?.trim());
+
+/** A bilingual value that may be left completely empty, but not filled in English only (Arabic is required, FR-012). */
+export const ArabicRequiredSchema = MultiLanguageFieldSchema.refine((value) => hasText(value.ar) || !hasText(value.en), {
+    message: 'The Arabic text is required',
+    path: ['ar'],
+});
+
+/** A list of editable rows: rows with nothing in them are dropped instead of being saved as blank bullets. */
+export const optionalRows = <T extends z.ZodTypeAny>(row: T, text: (value: z.output<T>) => string | undefined) =>
+    z
+        .array(row)
+        .default([])
+        .transform((rows) => rows.filter((value) => hasText(text(value))));
+
 /**
  * A multi-language field whose Arabic text is mandatory (Arabic is the primary language), e.g. the title of a
  * service, sector, article, job or section. English is optional and defaults to empty string.

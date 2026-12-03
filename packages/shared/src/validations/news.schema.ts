@@ -4,13 +4,13 @@ import {
     ImageFieldSchema,
     ImageRefSchema,
     MultiLanguageFieldSchema,
+    optionalRows,
+    ArabicRequiredSchema,
     RequiredTitleSchema,
     SlugSchema,
 } from './common.schema';
 import { csvList, PaginationParamsSchema, queryBoolean } from './pagination.schema';
 import { urlValidation } from './base.schema';
-
-export const NewsTagSchema = z.enum(['news', 'event']);
 
 export const ArticleCategoryFormSchema = z.object({
     slug: SlugSchema,
@@ -74,12 +74,12 @@ export const NewsFormSchema = NewsTranslationSchema.extend({
     pageImage: z.union([z.string(), ImageFieldSchema]).optional().nullable(),
     categoryId: z.string().optional(),
     authorId: z.string().optional().nullable(),
-    tag: NewsTagSchema.optional(),
     isPublished: z.boolean().optional(),
     isFeatured: z.boolean().optional(),
     slug: z.string().optional(),
     readingMinutes: z.number().int().optional().nullable(),
-    tags: z.array(MultiLanguageFieldSchema).default([]),
+    /** Shown at the foot of the article. Empty rows are dropped; a tag needs its Arabic text. */
+    tags: optionalRows(ArabicRequiredSchema, (tag) => tag.ar || tag.en),
     publishedAt: z.union([z.string(), z.date()]).optional().nullable(),
     tocEnabled: z.boolean().default(true),
     ogImage: z.union([urlValidation, ImageFieldSchema, z.literal('')]).optional().nullable(),
@@ -111,7 +111,6 @@ export const getDefaultNewsForm = (): z.infer<typeof NewsFormSchema> => ({
     pageImage: '',
     categoryId: undefined,
     authorId: undefined,
-    tag: 'news',
     isPublished: false,
     isFeatured: false,
     slug: undefined,
@@ -155,7 +154,6 @@ export const ArticleDetailWebSchema = ArticleSummaryWebSchema.extend({
 export const NewsQuerySchema = PaginationParamsSchema.extend({
     isPublished: queryBoolean,
     isFeatured: queryBoolean,
-    tag: csvList(NewsTagSchema),
     categoryId: z.string().optional(),
     sectorId: z.string().optional(),
     serviceId: z.string().optional(),
