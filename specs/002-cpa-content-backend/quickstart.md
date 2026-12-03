@@ -16,7 +16,7 @@ pnpm --filter @repo/api db:migrate            # applies 002 migrations (drops re
 pnpm --filter @repo/api seed -- --content      # super admin + Figma-derived bilingual demo content
 pnpm --filter @repo/api dev                    # http://localhost:3001, Swagger /api/swagger
 pnpm --filter @repo/admin dev                  # http://localhost:3002
-pnpm --filter @repo/api test && pnpm --filter @repo/api test:e2e
+pnpm --filter @repo/api test && pnpm --filter @repo/api test:e2e   # e2e needs DATABASE_URL_TEST: a separate database, which the run ERASES
 pnpm --filter @repo/shared test                # contract + fixture tests
 pnpm check-types && pnpm lint
 ```

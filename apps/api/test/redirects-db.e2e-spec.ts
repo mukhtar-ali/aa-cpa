@@ -1,5 +1,6 @@
 import { PrismaService } from '@/prisma/prisma.service';
 import { RedirectsService } from '@/redirects/redirects.service';
+import { databaseTarget } from '@/config/test-database';
 
 /**
  * RedirectsService against the REAL database (the other redirects e2e mocks Prisma): unique keys, the chain/loop rules and the
@@ -16,6 +17,11 @@ describe('RedirectsService on a real database', () => {
         await prisma.$disconnect();
     });
     beforeEach(async () => {
+        // These tests delete rows. Ask the server which database this connection is on before touching it, in case the
+        // jest setup that points it at the test database is ever removed. (Checked here: a failed beforeAll does not stop tests.)
+        const [{ name }] = await prisma.$queryRaw<{ name: string }[]>`SELECT DATABASE() AS name`;
+        const expected = databaseTarget(process.env.DATABASE_URL_TEST ?? '', 'DATABASE_URL_TEST').database;
+        if (name.toLowerCase() !== expected) throw new Error(`Not the test database: connected to ${name}`);
         await prisma.redirect.deleteMany();
     });
 

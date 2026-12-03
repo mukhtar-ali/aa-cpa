@@ -20,5 +20,6 @@
         "node_modules/(?!(?:\\.pnpm/)?(uuid|htmlparser2|domelementtype|domhandler|domutils|dom-serializer|entities|is-plain-object|escape-string-regexp|parse-srcset))"
     ],
     "globalSetup": "<rootDir>/setup-db.ts",
+    "setupFiles": ["<rootDir>/use-test-database.ts"],
     "testEnvironment": "node"
 }
