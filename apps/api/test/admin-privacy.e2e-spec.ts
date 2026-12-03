@@ -27,6 +27,9 @@ describe('Admin PDPL Privacy Export & Erase (E2E)', () => {
             findMany: jest.fn().mockResolvedValue([{ id: 'c-1', email: 'subject@example.com' }]),
             deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
         },
+        emailOutbox: {
+            deleteMany: jest.fn().mockResolvedValue({ count: 2 }),
+        },
         erasureLog: {
             create: jest.fn().mockImplementation(({ data }: any) =>
                 Promise.resolve({ id: 'erasure-1', ...data }),
@@ -35,7 +38,7 @@ describe('Admin PDPL Privacy Export & Erase (E2E)', () => {
     };
 
     const mockResourceService = {
-        deleteFile: jest.fn().mockResolvedValue(undefined),
+        deleteStoredFile: jest.fn().mockResolvedValue(undefined),
     };
 
     beforeAll(async () => {
@@ -94,5 +97,9 @@ describe('Admin PDPL Privacy Export & Erase (E2E)', () => {
 
         expect(res.body.ok).toBe(true);
         expect(res.body.erasureLog.emailHash).toHaveLength(64);
+        // ADM-03: the CV file and the emails about the person go with the records.
+        expect(mockResourceService.deleteStoredFile).toHaveBeenCalledWith('private/cv.pdf');
+        expect(mockPrisma.emailOutbox.deleteMany).toHaveBeenCalled();
+        expect(res.body.erasureLog.itemsErased.emailsCount).toBe(2);
     });
 });

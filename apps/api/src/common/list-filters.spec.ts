@@ -4,7 +4,7 @@ import {
 import { GetAllJobsService } from '@/careers/services/get-all-jobs.service';
 import { GetAllNewsService } from '@/news/services/get-all-news.service';
 
-// Server-side facet filters (MUK-470): the admin tables send ?isPublished=, ?tag=, ?employmentType=, ?status=.
+// Server-side facet filters (MUK-470): the admin tables send ?isPublished=, ?employmentType=, ?status=.
 
 describe('list query schemas: boolean and multi-value parameters', () => {
     it('parses "false" as false (z.coerce.boolean would have made it true and shown PUBLISHED rows for the Draft filter)', () => {
@@ -20,16 +20,13 @@ describe('list query schemas: boolean and multi-value parameters', () => {
         expect(JobQuerySchema.safeParse({ isPublished: 'maybe' }).success).toBe(false);
     });
 
-    it('parses comma-separated lists and single values for tag, employmentType and contact status', () => {
-        expect(NewsQuerySchema.parse({ tag: 'news,event' }).tag).toEqual(['news', 'event']);
-        expect(NewsQuerySchema.parse({ tag: 'event' }).tag).toEqual(['event']);
+    it('parses comma-separated lists and single values for employmentType and contact status', () => {
         expect(JobQuerySchema.parse({ employmentType: 'full_time, contract' }).employmentType).toEqual(['full_time', 'contract']);
         expect(ContactQuerySchema.parse({ status: 'new,closed' }).status).toEqual(['new', 'closed']);
     });
 
     it('treats an empty list as absent and rejects values outside the enum', () => {
-        expect(NewsQuerySchema.parse({ tag: '' }).tag).toBeUndefined();
-        expect(NewsQuerySchema.safeParse({ tag: 'news,bogus' }).success).toBe(false);
+        expect(ContactQuerySchema.parse({ status: '' }).status).toBeUndefined();
         expect(ContactQuerySchema.safeParse({ status: 'deleted' }).success).toBe(false);
     });
 });

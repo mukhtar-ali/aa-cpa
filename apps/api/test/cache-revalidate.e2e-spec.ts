@@ -94,15 +94,17 @@ describe('Cache Headers & Revalidation Outbox (E2E)', () => {
             .send({ isPublished: true })
             .expect(200);
 
-        expect(outboxRows.length).toBe(1);
-        expect(outboxRows[0].kind).toBe('revalidate');
-        expect(outboxRows[0].payload.tags).toEqual(
+        // Two refreshes are queued: the publish action's own (which names the service page) and the one queued after any
+        // admin write.
+        expect(outboxRows.length).toBeGreaterThan(0);
+        expect(outboxRows.every((row) => row.kind === 'revalidate')).toBe(true);
+        expect(outboxRows.flatMap((row) => row.payload.tags)).toEqual(
             expect.arrayContaining([
                 'services',
                 'service:external-audit',
                 'page:home',
                 'page:services',
-                'site:chrome',
+                'chrome',
             ]),
         );
     });

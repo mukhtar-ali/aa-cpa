@@ -7,9 +7,10 @@ import { JobMapper } from '../helpers/job.mapper';
 export class GetJobBySlugService {
     constructor(private prisma: PrismaService) {}
 
-    async execute(slug: string, webOnly: boolean, lang: string = 'ar', previewToken?: string) {
+    /** `isPreview`: a verified preview token for this job (FR-042), so drafts and scheduled jobs are shown. */
+    async execute(slug: string, webOnly: boolean, lang: string = 'ar', isPreview = false) {
         const where: any = { slug, isDeleted: false };
-        if (webOnly) Object.assign(where, publishedNow());
+        if (webOnly && !isPreview) Object.assign(where, publishedNow());
 
         const job = await this.prisma.job.findFirst({
             where,

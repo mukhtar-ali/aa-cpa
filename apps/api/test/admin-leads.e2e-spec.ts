@@ -40,6 +40,17 @@ describe('Admin Leads Management (E2E)', () => {
                 return Promise.resolve(leadRow);
             }),
         },
+        // Assignees are checked (ADM-10): only user-2 is an active user who can see enquiries.
+        user: {
+            findUnique: jest.fn().mockImplementation(({ where }: any) =>
+                Promise.resolve(
+                    where.id === 'user-2'
+                        ? { id: 'user-2', isActive: true, isDeleted: false, permissions: [PermissionEnum.AdminPortalLeadsView] }
+                        : null,
+                ),
+            ),
+            findMany: jest.fn().mockResolvedValue([]),
+        },
         consentRecord: {
             findFirst: jest.fn().mockResolvedValue({
                 ipHash: 'a'.repeat(64),
@@ -108,6 +119,11 @@ describe('Admin Leads Management (E2E)', () => {
 
         expect(res.body.status).toBe('contacted');
         expect(res.body.assignedToId).toBe('user-2');
+
+        await request(app.getHttpServer())
+            .patch('/api/admin/leads/lead-100')
+            .send({ assignedToId: 'nobody' })
+            .expect(400);
     });
 
     it('POST /api/admin/leads/:id/notes appends timestamped note', async () => {

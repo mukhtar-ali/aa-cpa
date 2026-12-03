@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseInterceptors, Req } from '@nestjs/common';
 import {
     endpoint, ListingHeroPage, NewsFormModel, NewsFormSchema, NewsQueryModel, NewsQuerySchema, PermissionEnum, SeoPage,
 } from '@repo/shared';
@@ -46,10 +46,10 @@ export class NewsController {
     async getArticleBySlug(
         @Param('slug') slug: string,
         @Query('lang') queryLang?: string,
-        @Query('preview') previewToken?: string,
+        @Req() req?: { isPreview?: boolean },
     ) {
         const lang = queryLang === 'en' || langStorage.getStore() === 'en' ? 'en' : 'ar';
-        return this.getNewsBySlugAction.execute(slug, true, lang, previewToken);
+        return this.getNewsBySlugAction.execute(slug, true, lang, req?.isPreview === true);
     }
 
     // ---- Public News endpoints (aliases) ----
@@ -79,9 +79,9 @@ export class NewsController {
     @Public()
     @UseInterceptors(LocaleInterceptor)
     @Get(endpoint.news.getBySlugWeb + '/:slug')
-    async getNewsBySlug(@Param('slug') slug: string) {
+    async getNewsBySlug(@Param('slug') slug: string, @Req() req?: { isPreview?: boolean }) {
         const lang = langStorage.getStore() === 'en' ? 'en' : 'ar';
-        return this.getNewsBySlugAction.execute(slug, true, lang);
+        return this.getNewsBySlugAction.execute(slug, true, lang, req?.isPreview === true);
     }
 
     // ---- Admin endpoints ----

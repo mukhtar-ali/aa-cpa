@@ -49,7 +49,8 @@ export class PagesController {
     @Public()
     @Get('/api/pages/sectors')
     async getSectorsPage(@Req() req: any, @Query('lang') lang?: string) {
-        return this.pagesService.getSectorsPage(this.resolveLang(req, lang));
+        const previewSlug = req?.preview?.kind === 'sector' ? req.preview.key : undefined;
+        return this.pagesService.getSectorsPage(this.resolveLang(req, lang), previewSlug);
     }
 
     @Public()

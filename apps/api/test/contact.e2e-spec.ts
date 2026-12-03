@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '@/app.module';
@@ -85,6 +86,8 @@ describe('Public Contact Request (E2E)', () => {
     });
 
     beforeEach(() => {
+        // The route allows 5 posts per 10 minutes; each test starts with a fresh allowance.
+        app.get<any>(ThrottlerStorage).storage.clear();
         createdLeads.length = 0;
         createdConsents.length = 0;
         createdOutbox.length = 0;

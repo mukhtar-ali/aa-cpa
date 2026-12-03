@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { Public } from '@/auth/decorators/public.decorator';
 import { langStorage } from '@/common/i18n.helper';
 import { ListSectorsService } from './services/list-services.service';
@@ -23,9 +23,9 @@ export class SectorController {
     async getBySlug(
         @Param('slug') slug: string,
         @Query('lang') queryLang?: string,
-        @Query('preview') previewToken?: string,
+        @Req() req?: { isPreview?: boolean },
     ) {
         const lang = queryLang === 'en' || langStorage.getStore() === 'en' ? 'en' : 'ar';
-        return this.getSectorBySlugAction.getBySlugWeb(slug, lang, previewToken);
+        return this.getSectorBySlugAction.getBySlugWeb(slug, lang, req?.isPreview === true);
     }
 }

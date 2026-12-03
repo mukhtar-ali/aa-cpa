@@ -132,10 +132,10 @@ export class CareersController {
     async getPublicJobBySlug(
         @Param('slug') slug: string,
         @Query('lang') queryLang?: string,
-        @Query('preview') previewToken?: string,
+        @Req() req?: { isPreview?: boolean },
     ) {
         const lang = queryLang === 'en' || langStorage.getStore() === 'en' ? 'en' : 'ar';
-        return this.getJobBySlugAction.execute(slug, true, lang, previewToken);
+        return this.getJobBySlugAction.execute(slug, true, lang, req?.isPreview === true);
     }
 
     // Legacy web endpoints
@@ -150,9 +150,9 @@ export class CareersController {
     @Public()
     @UseInterceptors(LocaleInterceptor)
     @Get(endpoint.job.getBySlugWeb + '/:slug')
-    async getJobBySlug(@Param('slug') slug: string) {
+    async getJobBySlug(@Param('slug') slug: string, @Req() req?: { isPreview?: boolean }) {
         const lang = langStorage.getStore() === 'en' ? 'en' : 'ar';
-        return this.getJobBySlugAction.execute(slug, true, lang);
+        return this.getJobBySlugAction.execute(slug, true, lang, req?.isPreview === true);
     }
 
     // ---- Jobs (Admin) ----

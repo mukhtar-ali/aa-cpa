@@ -105,7 +105,12 @@ export class PublicCacheInterceptor implements NestInterceptor {
         const rawToken = req.headers?.['x-preview-token'];
         const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
         const scope = this.inferScope(url);
-        const verified = token ? this.previewService.verifyToken(token, scope) : null;
+        let verified = token ? this.previewService.verifyToken(token, scope) : null;
+        // A sector has no page of its own: it is previewed in the list on the sectors page, so that page also accepts a
+        // sector token. The page adds only the sector the token names (see PagesService.getSectorsPage).
+        if (!verified && token && url.split('?')[0] === '/api/pages/sectors') {
+            verified = this.previewService.verifyToken(token, { kind: 'sector' });
+        }
 
         if (verified) {
             req.preview = verified;

@@ -22,6 +22,7 @@ describe('Admin Outbox Health & Retry (E2E)', () => {
     const mockPrisma = {
         emailOutbox: {
             findMany: jest.fn().mockResolvedValue([failedRow]),
+            groupBy: jest.fn().mockResolvedValue([{ status: 'failed', _count: { _all: 1 } }]),
             findUnique: jest.fn().mockImplementation(({ where }: any) => {
                 if (where.id === 'out-failed-1') return Promise.resolve(failedRow);
                 return Promise.resolve(null);
@@ -65,8 +66,11 @@ describe('Admin Outbox Health & Retry (E2E)', () => {
             .get('/api/admin/outbox?status=failed')
             .expect(200);
 
-        expect(res.body).toHaveLength(1);
-        expect(res.body[0].id).toBe('out-failed-1');
+        expect(res.body.items).toHaveLength(1);
+        expect(res.body.items[0].id).toBe('out-failed-1');
+        expect(res.body.counts.failed).toBe(1);
+        // The list never carries the email's contents, subject or raw server error.
+        for (const key of ['payload', 'subject', 'lastError']) expect(res.body.items[0]).not.toHaveProperty(key);
     });
 
     it('POST /api/admin/outbox/:id/retry resets status to pending and attempts to 0', async () => {
@@ -74,8 +78,7 @@ describe('Admin Outbox Health & Retry (E2E)', () => {
             .post('/api/admin/outbox/out-failed-1/retry')
             .expect(201);
 
-        expect(res.body.status).toBe('pending');
-        expect(res.body.attempts).toBe(0);
-        expect(res.body.lastError).toBeNull();
+        expect(res.body).toEqual({ ok: true });
+        expect(failedRow).toMatchObject({ status: 'pending', attempts: 0, lastError: null });
     });
 });

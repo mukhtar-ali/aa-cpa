@@ -632,12 +632,15 @@ export class PagesService {
         };
     }
 
-    async getSectorsPage(lang: string) {
+    /** `previewSlug`: the one sector a verified preview token names; it is listed even if it is a draft (FR-042). */
+    async getSectorsPage(lang: string, previewSlug?: string) {
         const [seo, raw, sectors, clientLogos, caseStoryArticles, testimonials, estimator] = await Promise.all([
             this.getSeo('sectors', lang),
             this.getSectionData('page-sectors'),
             this.prisma.sector.findMany({
-                where: { ...publishedNow() },
+                where: previewSlug
+                    ? { OR: [publishedNow(), { slug: previewSlug, isDeleted: false }] }
+                    : { ...publishedNow() },
                 orderBy: { order: 'asc' },
                 include: {
                     translations: true,

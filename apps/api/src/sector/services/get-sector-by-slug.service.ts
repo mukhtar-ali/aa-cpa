@@ -7,11 +7,12 @@ import { SectorMapper } from '../sector.mapper';
 export class GetSectorBySlugService {
     constructor(private readonly prisma: PrismaService) {}
 
-    async getBySlugWeb(slug: string, lang: string, previewToken?: string) {
+    /** `isPreview`: a verified preview token for this sector (FR-042), so a draft is shown. */
+    async getBySlugWeb(slug: string, lang: string, isPreview = false) {
         const sector = await this.prisma.sector.findFirst({
             where: {
                 slug,
-                ...publishedNow(),
+                ...(isPreview ? { isDeleted: false } : publishedNow()),
             },
             include: {
                 translations: true,
