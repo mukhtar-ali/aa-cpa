@@ -13,6 +13,8 @@ import {
     ServiceSharedSectionSchema,
     SiteChromeSectionSchema,
     SpamSettingsSchema,
+    UNSAFE_LINK_MESSAGE,
+    findUnsafeLinks,
 } from '@repo/shared';
 import type { ZodTypeAny } from 'zod';
 
@@ -61,6 +63,15 @@ export function validateSectionData<T = any>(type: string, data: unknown): T {
         throw new BadRequestException({
             message: `Validation failed for section '${type}'`,
             errors: issues,
+        });
+    }
+
+    // Links typed in the admin end up in href on the public site: refuse javascript: and other script-capable schemes.
+    const unsafe = findUnsafeLinks(result.data);
+    if (unsafe.length > 0) {
+        throw new BadRequestException({
+            message: `Validation failed for section '${type}'`,
+            errors: unsafe.map((field) => ({ field, message: UNSAFE_LINK_MESSAGE })),
         });
     }
 

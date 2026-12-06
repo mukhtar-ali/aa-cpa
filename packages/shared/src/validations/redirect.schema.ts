@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isHttpUrl } from '../utils/url';
 import { PaginationParamsSchema } from './pagination.schema';
 
 export function normalizeFromPath(input: string): string {
@@ -72,6 +73,11 @@ export const RedirectFormSchema = z
             .string()
             .min(1, 'Target is required')
             .max(500, 'Target must not exceed 500 characters')
+            // "javascript:x" would otherwise be saved as the path "/javascript:x".
+            .refine(
+                (value) => !/^[a-z][a-z0-9+.-]*:/i.test(value.replace(/[\u0000-\u001F\u007F\s]+/g, '')) || isHttpUrl(value),
+                'Use a site path such as /about or a full http(s) link',
+            )
             .transform(normalizeToPath),
         type: RedirectTypeSchema.default('permanent'),
         source: RedirectSourceSchema.optional().default('manual'),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isHttpUrl } from '../utils/url';
 import {
     ImageFieldSchema,
     ImageRefSchema,
@@ -17,7 +18,11 @@ export const OfficeCoordinatesSchema = z.object({
 export const OfficeFormSchema = z.object({
     city: RequiredTitleSchema,
     address: MultiLanguageFieldSchema,
-    mapUrl: z.string().optional().nullable().or(z.literal('')),
+    mapUrl: z
+        .string()
+        .refine((value) => value.trim() === '' || isHttpUrl(value), 'Use a full http(s) link')
+        .optional()
+        .nullable(),
     mapX: z.number().int().min(0).max(100).optional().nullable(),
     mapY: z.number().int().min(0).max(100).optional().nullable(),
     latitude: z.number().min(-90).max(90).optional().nullable(),
