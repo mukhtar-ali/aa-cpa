@@ -95,6 +95,19 @@ describe('Admin CMS Kit', () => {
     expect(html).toContain('Move item 2 down')
   })
 
+  it('SortableList rows have a real drag handle, not just a picture (ADM-28)', () => {
+    const html = renderToStaticMarkup(
+      <SortableList
+        items={[{ id: 's1' }, { id: 's2' }]}
+        renderItem={(item) => <span>{item.id}</span>}
+        onReorder={() => {}}
+      />
+    )
+    expect(html).toContain('Drag item 1 to reorder')
+    expect(html).toContain('aria-roledescription="sortable"')
+    expect(html).toContain('data-testid="drag-handle-s2"')
+  })
+
   it('ImageField renders bilingual alt text inputs and license note input', () => {
     const html = renderToStaticMarkup(
       <ImageField

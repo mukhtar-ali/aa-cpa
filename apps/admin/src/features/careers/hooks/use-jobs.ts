@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
 import type { JobFormModel, JobModel, JobQueryModel, PaginatorModel } from '@repo/shared'
-import { createJob, deleteJob, getJobs, updateJob } from '@/lib/careers-api'
+import { createJob, deleteJob, getJobs, reorderJobs, updateJob } from '@/lib/careers-api'
 
 export function useJobs(query: JobQueryModel) {
   return useQuery<PaginatorModel<JobModel>>({
@@ -40,6 +40,21 @@ export function useUpdateJob() {
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, 'Failed to update job posting'))
+    },
+  })
+}
+
+export function useReorderJobs() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (items: Array<{ id: string; order: number }>) => reorderJobs(items),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      toast.success('Job order saved')
+    },
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, 'Failed to save the job order'))
     },
   })
 }

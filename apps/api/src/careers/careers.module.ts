@@ -11,6 +11,7 @@ import { GetJobByIdService } from './services/get-job-by-id.service';
 import { GetJobBySlugService } from './services/get-job-by-slug.service';
 import { DeleteJobService } from './services/delete-job.service';
 import { PublishJobService } from './services/publish-job.service';
+import { ReorderJobsService } from './services/reorder-jobs.service';
 import { CreateJobApplicationService } from './services/create-job-application.service';
 import { GetAllJobApplicationsService } from './services/get-all-job-applications.service';
 import { GetJobApplicationByIdService } from './services/get-job-application-by-id.service';
@@ -30,6 +31,7 @@ import { JobDepartmentsService } from './departments/job-departments.service';
         GetJobBySlugService,
         DeleteJobService,
         PublishJobService,
+        ReorderJobsService,
         CreateJobApplicationService,
         GetAllJobApplicationsService,
         GetJobApplicationByIdService,

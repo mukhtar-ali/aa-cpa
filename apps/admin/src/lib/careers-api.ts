@@ -35,6 +35,11 @@ export async function updateJob(id: string, data: JobFormModel) {
   return res.data
 }
 
+export async function reorderJobs(items: Array<{ id: string; order: number }>) {
+  const res = await api.put<{ success: boolean }>(endpoint.adminJobs.reorder, { items })
+  return res.data
+}
+
 export async function deleteJob(id: string) {
   const res = await api.delete(endpoint.adminJobs.delete(id))
   return res.data

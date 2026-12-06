@@ -33,6 +33,8 @@ import {
     JobFormSchema,
     JobQueryModel,
     JobQuerySchema,
+    JobReorderModel,
+    JobReorderSchema,
     SeoPage,
     PermissionEnum,
 } from '@repo/shared';
@@ -51,6 +53,7 @@ import { GetJobByIdService } from './services/get-job-by-id.service';
 import { GetJobBySlugService } from './services/get-job-by-slug.service';
 import { DeleteJobService } from './services/delete-job.service';
 import { PublishJobService } from './services/publish-job.service';
+import { ReorderJobsService } from './services/reorder-jobs.service';
 import { CreateJobApplicationService } from './services/create-job-application.service';
 import { GetAllJobApplicationsService } from './services/get-all-job-applications.service';
 import { GetJobApplicationByIdService } from './services/get-job-application-by-id.service';
@@ -71,6 +74,7 @@ export class CareersController {
         private readonly getJobBySlugAction: GetJobBySlugService,
         private readonly deleteJobAction: DeleteJobService,
         private readonly publishJobAction: PublishJobService,
+        private readonly reorderJobsAction: ReorderJobsService,
         private readonly createApplicationAction: CreateJobApplicationService,
         private readonly getAllApplicationsAction: GetAllJobApplicationsService,
         private readonly getApplicationByIdAction: GetJobApplicationByIdService,
@@ -193,6 +197,13 @@ export class CareersController {
     async createJob(@Body(new CustomZodValidationPipe(JobFormSchema)) data: JobFormModel) {
         const job = await this.createJobAction.execute(data);
         return { job };
+    }
+
+    // Before the ':jobId' routes, or "reorder" would be read as a job id.
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)
+    @Put('/api/admin/jobs/reorder')
+    async reorderJobs(@Body(new CustomZodValidationPipe(JobReorderSchema)) body: JobReorderModel) {
+        return this.reorderJobsAction.execute(body.items);
     }
 
     @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)

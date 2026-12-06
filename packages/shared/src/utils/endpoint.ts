@@ -172,6 +172,7 @@ export const endpoint = {
         update: (id: string) => `/api/admin/jobs/${id}`,
         delete: (id: string) => `/api/admin/jobs/${id}`,
         publish: (id: string) => `/api/admin/jobs/${id}/publish`,
+        reorder: '/api/admin/jobs/reorder',
     },
     adminJobDepartments: {
         list: '/api/admin/job-departments',

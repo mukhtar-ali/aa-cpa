@@ -236,6 +236,20 @@ export const JobApplicationSchema = PublicFormGuardSchema.extend({
 
 export const JobApplicationFormSchema = JobApplicationSchema;
 
+/** A new manual order for the job postings: each job once, with its position (ADM-28). */
+export const JobReorderSchema = z
+    .object({
+        items: z
+            .array(z.object({ id: z.string().min(1).max(64), order: z.number().int().min(0).max(1_000_000) }))
+            .min(1)
+            .max(500),
+    })
+    .refine((body) => new Set(body.items.map((i) => i.id)).size === body.items.length, {
+        message: 'Each job can appear only once',
+        path: ['items'],
+    });
+export type JobReorderModel = z.infer<typeof JobReorderSchema>;
+
 export const JobApplicationStatusSchema = z.object({
     status: JobApplicationStatusEnum,
     assignedToId: z.string().optional().nullable(),

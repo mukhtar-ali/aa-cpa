@@ -37,6 +37,7 @@ import { CreateJobService } from './services/create-job.service';
 import { DeleteJobApplicationService } from './services/delete-job-application.service';
 import { DeleteJobService } from './services/delete-job.service';
 import { PublishJobService } from './services/publish-job.service';
+import { ReorderJobsService } from './services/reorder-jobs.service';
 import { GetAllJobApplicationsService } from './services/get-all-job-applications.service';
 import { GetAllJobsService } from './services/get-all-jobs.service';
 import { GetJobApplicationByIdService } from './services/get-job-application-by-id.service';
@@ -134,6 +135,7 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
                 { provide: GetJobBySlugService, useValue: { execute: jest.fn() } },
                 { provide: DeleteJobService, useValue: { execute: jest.fn() } },
                 { provide: PublishJobService, useValue: { execute: jest.fn() } },
+                { provide: ReorderJobsService, useValue: { execute: jest.fn() } },
                 { provide: GetAllJobApplicationsService, useValue: { execute: jest.fn() } },
                 { provide: GetJobApplicationByIdService, useValue: { execute: jest.fn() } },
                 { provide: UpdateJobApplicationStatusService, useValue: { execute: jest.fn() } },

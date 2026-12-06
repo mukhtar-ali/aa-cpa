@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TestimonialFormSchema, FaqItemFormSchema, getDefaultJobForm, getDefaultNewsForm, JobFormSchema, NewsFormSchema } from '../src';
+import { TestimonialFormSchema, FaqItemFormSchema, getDefaultJobForm, getDefaultNewsForm, JobFormSchema, JobReorderSchema, NewsFormSchema } from '../src';
 
 // ADM-16: article tags and job benefits are edited as rows.
 const ml = (ar: string, en = '') => ({ ar, en });
@@ -150,4 +150,17 @@ describe('testimonial rating messages', () => {
     });
 
     it.each([1, 3, 5, null, undefined])('accepts %s', (value) => expect(message(value)).toBeNull());
+});
+
+describe('JobReorderSchema (ADM-28)', () => {
+    it('accepts each job once with a position', () => {
+        expect(JobReorderSchema.safeParse({ items: [{ id: 'a', order: 0 }, { id: 'b', order: 1 }] }).success).toBe(true);
+    });
+
+    it('refuses a job twice, a negative or fractional position, and an empty list', () => {
+        expect(JobReorderSchema.safeParse({ items: [{ id: 'a', order: 0 }, { id: 'a', order: 1 }] }).success).toBe(false);
+        expect(JobReorderSchema.safeParse({ items: [{ id: 'a', order: -1 }] }).success).toBe(false);
+        expect(JobReorderSchema.safeParse({ items: [{ id: 'a', order: 1.5 }] }).success).toBe(false);
+        expect(JobReorderSchema.safeParse({ items: [] }).success).toBe(false);
+    });
 });
