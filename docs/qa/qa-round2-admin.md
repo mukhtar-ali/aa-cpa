@@ -38,7 +38,7 @@ creation steps and the rest are the tester's observation only.
 | ADM-31 | Partly fixed: an expired session shows a message on sign-in and returns to the page. Text typed before expiry is still lost |
 | ADM-33 | Fixed, not clicked through: Redirects has the standard header (menu button works on phones); long tab rows scroll inside their box |
 | ADM-36 | Fixed, unit-tested, not clicked through: dashboard cards respond to Enter/Space, "Pending Applications" opens the applications tab, recent applications show names, charts use theme colours (they were drawn black) |
-| ADM-37 | Partly fixed: names on icon buttons and selects, a page title per screen. Open: low-contrast text and `aria-controls` on inactive tab triggers (assigned to a second agent) |
+| ADM-37 | Fixed (2026-12-06, `b717142`), checked in the browser with a contrast and `aria-controls` scan of 9 screens in light and dark: the primary orange and destructive red are darker so white text reaches 4.5:1, success badge text is darker, and an inactive tab no longer points at a missing panel. Also: names on icon buttons and selects, a page title per screen. No automated axe run (the package is not installed); the scan was my own script, and text over images is not measured |
 | ADM-38 | Fixed: the starter sign-in page is removed; unknown addresses show the real 404 page |
 | ADM-39 | Fixed, unit-tested: plain-language rating errors |
 | ADM-40 | Fixed, unit-tested: Arabic names no longer produce usernames starting with `_` (and a 101-character overflow found on the way); no Delete on your own user row; CV downloads are offered under the original name (the stored `<uuid>-` prefix is dropped) |
