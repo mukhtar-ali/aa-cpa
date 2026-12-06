@@ -1,0 +1,35 @@
+/*
+ * The rich text editor (CKEditor 5) keeps its own light colours unless these variables are set, so in dark mode it stayed
+ * white (ADM-41). `html.dark` is more specific than the editor's own `:root` rule, so the order of the style sheets does
+ * not matter. The variables come from the admin theme.
+ */
+html.dark {
+  --ck-color-base-foreground: var(--muted);
+  --ck-color-base-background: var(--background);
+  --ck-color-base-border: var(--border);
+  --ck-color-base-text: var(--foreground);
+  --ck-color-text: var(--foreground);
+  --ck-color-shadow-drop: oklch(0 0 0 / 0.4);
+  --ck-color-shadow-inner: oklch(0 0 0 / 0.3);
+  --ck-color-focus-border: var(--ring);
+  --ck-color-toolbar-background: var(--muted);
+  --ck-color-toolbar-border: var(--border);
+  --ck-color-button-default-hover-background: var(--accent);
+  --ck-color-button-default-active-background: var(--accent);
+  --ck-color-button-on-background: var(--accent);
+  --ck-color-button-on-hover-background: var(--accent);
+  --ck-color-button-on-color: var(--accent-foreground);
+  --ck-color-panel-background: var(--popover);
+  --ck-color-panel-border: var(--border);
+  --ck-color-dropdown-panel-background: var(--popover);
+  --ck-color-dropdown-panel-border: var(--border);
+  --ck-color-list-background: var(--popover);
+  --ck-color-list-button-hover-background: var(--accent);
+  --ck-color-list-button-on-background: var(--primary);
+  --ck-color-list-button-on-text: var(--primary-foreground);
+  --ck-color-input-background: var(--background);
+  --ck-color-input-border: var(--input);
+  --ck-color-input-text: var(--foreground);
+  --ck-color-link-default: var(--primary);
+  --ck-color-table-focused-cell-background: var(--accent);
+}

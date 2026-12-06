@@ -14,6 +14,8 @@ import {
     type RedirectFilter,
     type RedirectForm,
 } from '@repo/shared'
+import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -95,16 +97,21 @@ export function Redirects() {
         await fetchRedirects()
     }
 
-    const handleDelete = async (id: string, fromPath: string) => {
-        if (!window.confirm(`Are you sure you want to delete redirect "${fromPath}"?`)) {
-            return
-        }
+    // Asked with the app's own dialog, not the browser's confirm box (ADM-41).
+    const [importSession, setImportSession] = useState(0)
+    const [pendingDelete, setPendingDelete] = useState<{ id: string; fromPath: string } | null>(null)
+    const handleDelete = (id: string, fromPath: string) => setPendingDelete({ id, fromPath })
+    const confirmDelete = async () => {
+        if (!pendingDelete) return
         try {
-            await redirectsApi.delete(id)
+            await redirectsApi.delete(pendingDelete.id)
             await fetchRedirects()
+            toast.success('Redirect deleted')
         } catch (err) {
             console.error('Failed to delete redirect:', err)
-            alert('Failed to delete redirect.')
+            toast.error('Failed to delete redirect.')
+        } finally {
+            setPendingDelete(null)
         }
     }
 
@@ -121,7 +128,7 @@ export function Redirects() {
             window.URL.revokeObjectURL(url)
         } catch (err) {
             console.error('Failed to export CSV:', err)
-            alert('Failed to export redirects CSV.')
+            toast.error('Failed to export redirects CSV.')
         }
     }
 
@@ -153,7 +160,7 @@ export function Redirects() {
                         <Download className="mr-2 h-4 w-4" />
                         Export CSV
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => setIsImportOpen(true)}>
+                    <Button variant="outline" size="sm" onClick={() => { setImportSession((n) => n + 1); setIsImportOpen(true) }}>
                         <Upload className="mr-2 h-4 w-4" />
                         Import CSV
                     </Button>
@@ -342,7 +349,18 @@ export function Redirects() {
                 onSave={handleSave}
             />
 
+            <ConfirmDialog
+                open={pendingDelete !== null}
+                onOpenChange={(open) => !open && setPendingDelete(null)}
+                title="Delete this redirect?"
+                desc={<>The redirect from <code>{pendingDelete?.fromPath}</code> will stop working.</>}
+                confirmText="Delete"
+                destructive
+                handleConfirm={confirmDelete}
+            />
+            {/* A new key per opening: the dialog starts clean instead of showing the last attempt's errors (ADM-41). */}
             <RedirectImportDialog
+                key={importSession}
                 open={isImportOpen}
                 onOpenChange={setIsImportOpen}
                 onImport={redirectsApi.importCsv}
