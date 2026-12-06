@@ -70,7 +70,7 @@ export default async function AboutPage({ params }: Props) {
                             <ul className="flex flex-wrap items-center gap-8 lg:-mt-2.5 lg:w-74 lg:flex-col lg:gap-16">
                                 {a.accreditations.map((logo) => (
                                     <li key={logo.name}>
-                                        <img src={logo.image.src} alt={logo.name} width={logo.image.width} height={logo.image.height} className="max-h-36 w-auto max-w-59 object-contain mix-blend-multiply" />
+                                        <img loading="lazy" decoding="async" src={logo.image.src} alt={logo.name} width={logo.image.width} height={logo.image.height} className="max-h-36 w-auto max-w-59 object-contain mix-blend-multiply" />
                                     </li>
                                 ))}
                             </ul>

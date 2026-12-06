@@ -29,7 +29,7 @@ export const OfficeCard = React.forwardRef<HTMLElement, OfficeCardProps>(({ offi
       {...props}
     >
       {photo && office.image ? (
-        <img src={office.image.src} alt={office.image.decorative ? '' : office.image.alt} width={office.image.width} height={office.image.height} className="aspect-[367/432] w-full object-cover" />
+        <img loading="lazy" decoding="async" src={office.image.src} alt={office.image.decorative ? '' : office.image.alt} width={office.image.width} height={office.image.height} className="aspect-[367/432] w-full object-cover" />
       ) : null}
       <HeadingTag level={headingLevel} className={cn('font-bold', photo ? 'text-h4 text-text-strong' : 'text-h5 text-text-heading')}>{office.city}</HeadingTag>
       <address className={cn('not-italic', photo ? 'text-body-lg text-text-strong' : 'text-body-sm text-text-body')}>{office.address}</address>

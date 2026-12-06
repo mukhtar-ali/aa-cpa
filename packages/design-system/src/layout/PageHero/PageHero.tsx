@@ -35,7 +35,7 @@ export const PageHero = React.forwardRef<HTMLElement, PageHeroProps>(
       {image ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           {/* plain <img>: the library is framework-agnostic; apps decide on next/image */}
-          <img src={image.src} alt="" width={image.width} height={image.height} className="size-full object-cover" />
+          <img fetchPriority="high" decoding="async" src={image.src} alt="" width={image.width} height={image.height} className="size-full object-cover" />
           <div data-overlay className="absolute inset-0 bg-bg-hero/81" />
         </div>
       ) : null}

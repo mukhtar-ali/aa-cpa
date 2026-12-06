@@ -50,7 +50,7 @@ export const ReasonsSection = React.forwardRef<HTMLElement, ReasonsSectionProps>
               {second ? <PillarCard pillar={second} /> : null}
               {third ? <PillarCard pillar={third} className="pb-3.5 sm:col-span-2" /> : null}
             </div>
-            <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[461/542] w-full rounded-section object-cover lg:self-start" />
+            <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[461/542] w-full rounded-section object-cover lg:self-start" />
           </div>
           <StatsStrip stats={stats} locale={locale} />
         </Container>

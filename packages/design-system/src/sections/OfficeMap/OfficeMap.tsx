@@ -20,7 +20,7 @@ export interface OfficeMapProps extends Omit<React.HTMLAttributes<HTMLElement>, 
  */
 export const OfficeMap = React.forwardRef<HTMLElement, OfficeMapProps>(({ offices, map, label, className, ...props }, ref) => (
   <figure ref={ref} className={cn('relative overflow-hidden rounded-section bg-bg-surface-ice', className)} {...props}>
-    <img src={map.src} alt="" aria-hidden="true" width={map.width} height={map.height} className="aspect-[1140/360] min-h-70 w-full object-cover sm:min-h-0" />
+    <img loading="lazy" decoding="async" src={map.src} alt="" aria-hidden="true" width={map.width} height={map.height} className="aspect-[1140/360] min-h-70 w-full object-cover sm:min-h-0" />
     <ul aria-label={label} className="absolute inset-0 list-none">
       {offices
         .filter((office) => office.coordinates)

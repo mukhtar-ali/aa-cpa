@@ -33,7 +33,7 @@ export const ServiceCard = React.forwardRef<HTMLElement, ServiceCardProps>(({ se
         ) : null}
       </div>
       {service.image ? (
-        <img
+        <img loading="lazy" decoding="async"
           src={service.image.src}
           alt={service.image.decorative ? '' : service.image.alt}
           width={service.image.width}

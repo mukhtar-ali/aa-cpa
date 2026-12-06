@@ -38,7 +38,7 @@ export const CredentialsGrid = React.forwardRef<HTMLElement, CredentialsGridProp
                 )}
               >
                 {logo.image ? (
-                  <img src={logo.image.src} alt={logo.image.decorative ? '' : logo.image.alt || logo.name} width={logo.image.width} height={logo.image.height} className="max-h-full max-w-full object-contain" />
+                  <img loading="lazy" decoding="async" src={logo.image.src} alt={logo.image.decorative ? '' : logo.image.alt || logo.name} width={logo.image.width} height={logo.image.height} className="max-h-full max-w-full object-contain" />
                 ) : (
                   <span>{logo.placeholder ? (placeholderLabel ?? logo.name) : logo.name}</span>
                 )}

@@ -34,7 +34,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(({ image, n
   >
     {image ? (
       /* plain <img>: the library is framework-agnostic; apps decide on next/image */
-      <img src={image.src} alt={image.decorative || !labelled ? "" : image.alt || name} width={image.width} height={image.height} className="size-full object-cover" />
+      <img loading="lazy" decoding="async" src={image.src} alt={image.decorative || !labelled ? "" : image.alt || name} width={image.width} height={image.height} className="size-full object-cover" />
     ) : (
       <span {...(labelled ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}>{initials(name)}</span>
     )}

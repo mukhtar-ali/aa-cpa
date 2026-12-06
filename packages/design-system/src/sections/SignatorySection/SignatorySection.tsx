@@ -49,12 +49,12 @@ export const SignatorySection = React.forwardRef<HTMLElement, SignatorySectionPr
               {action.label}
             </Button>
           ) : null}
-          <img src={toSrc(signature as Asset)} alt="" aria-hidden="true" width={360} height={90} className="h-auto max-w-full" />
+          <img loading="lazy" decoding="async" src={toSrc(signature as Asset)} alt="" aria-hidden="true" width={360} height={90} className="h-auto max-w-full" />
         </div>
       </Container>
       {image ? (
         <figure className="flex flex-col">
-          <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[647/769] min-h-0 w-full flex-1 object-cover" />
+          <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[647/769] min-h-0 w-full flex-1 object-cover" />
           {caption ? (
             <figcaption className="flex flex-col gap-2 px-4 py-6 sm:px-6 lg:ps-0 lg:pe-[max(2rem,calc((100vw-71.25rem)/2))]">
               <span className="text-body-md font-bold text-text-strong">{captionTitle}</span>

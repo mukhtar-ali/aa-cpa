@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useReportWebVitals } from 'next/web-vitals';
-import { endpoint } from '@repo/shared';
 import { ANALYTICS_EVENT, type AnalyticsDetail } from '@/src/lib/analytics';
 
 /**
@@ -18,7 +17,11 @@ import { ANALYTICS_EVENT, type AnalyticsDetail } from '@/src/lib/analytics';
  *    network failures are swallowed, never reported or retried in a loop.
  */
 
-const INGEST_URL = `${process.env.NEXT_PUBLIC_API_URL ?? ''}${endpoint.monitoring.ingest}`;
+// Not imported from @repo/shared: that package is one file holding every zod schema, and a client import of it put the
+// admin's validation code (about 60 KB compressed) in a script every visitor downloads. src/monitoring/ingest-path.test.ts
+// keeps this equal to endpoint.monitoring.ingest.
+export const INGEST_PATH = '/api/monitoring';
+const INGEST_URL = `${process.env.NEXT_PUBLIC_API_URL ?? ''}${INGEST_PATH}`;
 const FLUSH_INTERVAL_MS = 10_000;
 const MAX_PER_BATCH = 50; // the API accepts at most 50 of each kind per request
 const MAX_QUEUED = 200; // hard cap on what is held in memory between flushes

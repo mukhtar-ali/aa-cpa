@@ -52,7 +52,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
           {image || quote ? (
             <div className="flex flex-col">
               {image ? (
-                <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[560/442] w-full rounded-section object-cover" />
+                <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[560/442] w-full rounded-section object-cover" />
               ) : null}
               {quote ? (
                 <figure className={cn('relative z-10 flex w-full max-w-95 flex-col gap-4 rounded-cta bg-bg-surface lg:min-h-42.5 p-6 text-text-heading shadow-card-float', image && '-mt-24 lg:-ms-10')}>
@@ -72,7 +72,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
         {photos.length > 0 ? (
           <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
             {photos.map((photo, index) => (
-              <img key={`${photo.src}-${index}`} src={photo.src} alt={photo.decorative ? '' : photo.alt} width={photo.width} height={photo.height} className="aspect-[267/130] w-full rounded-card object-cover" />
+              <img loading="lazy" decoding="async" key={`${photo.src}-${index}`} src={photo.src} alt={photo.decorative ? '' : photo.alt} width={photo.width} height={photo.height} className="aspect-[267/130] w-full rounded-card object-cover" />
             ))}
           </div>
         ) : null}

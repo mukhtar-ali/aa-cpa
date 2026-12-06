@@ -23,7 +23,7 @@ export interface ServiceTabsProps extends Omit<React.HTMLAttributes<HTMLElement>
 }
 
 function ServicePhoto({ image }: { image: ImageRef }) {
-  return <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[557/470] w-full rounded-thumb object-cover" />;
+  return <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[557/470] w-full rounded-thumb object-cover" />;
 }
 
 /**

@@ -23,7 +23,7 @@ export interface ArticleCardCompactProps extends Omit<React.HTMLAttributes<HTMLE
 export const ArticleCardCompact = React.forwardRef<HTMLElement, ArticleCardCompactProps>(({ article, divider = true, locale = 'ar', headingLevel = 3, className, ...props }, ref) => (
   <article ref={ref} className={cn('relative flex items-start gap-4 pb-4.25 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-ring-focus', divider && 'border-b border-solid border-border-inverse', className)} {...props}>
     {article.image ? (
-      <img src={article.image.src} alt={article.image.decorative ? '' : article.image.alt} width={article.image.width} height={article.image.height} className="h-18.75 w-18 shrink-0 rounded-thumb-lg object-cover" />
+      <img loading="lazy" decoding="async" src={article.image.src} alt={article.image.decorative ? '' : article.image.alt} width={article.image.width} height={article.image.height} className="h-18.75 w-18 shrink-0 rounded-thumb-lg object-cover" />
     ) : (
       <div aria-hidden="true" className="h-18.75 w-18 shrink-0 rounded-thumb-lg bg-pine-200" />
     )}

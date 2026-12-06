@@ -118,7 +118,7 @@ export const Pattern = React.forwardRef<HTMLDivElement, PatternProps>(
         {...props}
       >
         {name === 'flow-lines' && <FlowLinesSvg variant={variant} />}
-        {art ? <img src={toSrc(art.src)} alt="" width={art.width} height={art.height} className={cn('absolute max-w-none', art.width === 1512 && 'h-auto min-w-full')} style={{ left, top }} /> : null}
+        {art ? <img loading="lazy" decoding="async" src={toSrc(art.src)} alt="" width={art.width} height={art.height} className={cn('absolute max-w-none', art.width === 1512 && 'h-auto min-w-full')} style={{ left, top }} /> : null}
         {name === 'dots-grid' && <DotsGridSvg />}
         {name === 'logo-lines' && <LogoLines tone={tone} />}
       </div>

@@ -29,7 +29,7 @@ export interface NewsCardProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 export const NewsCard = React.forwardRef<HTMLElement, NewsCardProps>(({ article, readMoreLabel, locale = 'ar', badgeTone = 'gold', headingLevel = 3, className, ...props }, ref) => (
   <article ref={ref} className={cn('group relative flex flex-col gap-3.5 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-ring-focus', className)} {...props}>
     {article.image ? (
-      <img
+      <img loading="lazy" decoding="async"
         src={article.image.src}
         alt={article.image.decorative ? '' : article.image.alt}
         width={article.image.width}

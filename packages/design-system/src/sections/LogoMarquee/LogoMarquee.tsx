@@ -16,11 +16,13 @@ export interface LogoMarqueeProps extends Omit<React.HTMLAttributes<HTMLElement>
   duration?: number;
 }
 
+// The logos are not lazy: the strip slides, so logos that start off screen must already be there when they arrive. They are a
+// few KB each; low priority keeps them behind the page itself, and React does not preload low-priority images.
 function LogoCell({ logo, decorative }: { logo: LogoItem; decorative: boolean }) {
   return (
     <li className="flex h-33 w-60 shrink-0 items-center justify-center rounded-sm border border-solid border-border-decor bg-bg-surface px-8 py-6.5">
       {logo.image ? (
-        <img src={logo.image.src} alt={decorative || logo.image.decorative ? '' : logo.image.alt || logo.name} width={logo.image.width} height={logo.image.height} className="max-h-full max-w-full object-contain" />
+          <img fetchPriority="low" decoding="async" src={logo.image.src} alt={decorative || logo.image.decorative ? '' : logo.image.alt || logo.name} width={logo.image.width} height={logo.image.height} className="max-h-full max-w-full object-contain" />
       ) : (
         <span className="text-body-sm text-text-muted">{decorative ? '' : logo.name}</span>
       )}

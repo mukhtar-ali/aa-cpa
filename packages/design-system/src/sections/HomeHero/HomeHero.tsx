@@ -51,7 +51,7 @@ export const HomeHero = React.forwardRef<HTMLElement, HomeHeroProps>(({ title, b
         </Text>
         <div className="lg:col-span-12 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-end">
           {/* Figma 411:3702: a 630 x 498 cut-out portrait, 254 px in from the start of the grid (percentages, so it narrows with it). */}
-          <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[630/498] w-full object-cover lg:ms-[22.3%] lg:w-[55.3%]" />
+          <img fetchPriority="high" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[630/498] w-full object-cover lg:ms-[22.3%] lg:w-[55.3%]" />
         </div>
       </Container>
     </section>

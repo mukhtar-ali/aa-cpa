@@ -34,8 +34,8 @@ export const GapSection = React.forwardRef<HTMLElement, GapSectionProps>(({ stat
         {tall || small ? (
           // Figma: the tall photo (315 x 415) beside the statement, the small one (220 x 181) at the far end.
           <div className="flex items-start gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-1">
-            {tall ? <img src={tall.src} alt={tall.decorative ? '' : tall.alt} width={tall.width} height={tall.height} className="aspect-[315/415] w-full min-w-0 rounded-thumb object-cover sm:w-[56.5%]" /> : null}
-            {small ? <img src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-[39.5%] rounded-thumb object-cover sm:ms-auto sm:block" /> : null}
+            {tall ? <img loading="lazy" decoding="async" src={tall.src} alt={tall.decorative ? '' : tall.alt} width={tall.width} height={tall.height} className="aspect-[315/415] w-full min-w-0 rounded-thumb object-cover sm:w-[56.5%]" /> : null}
+            {small ? <img loading="lazy" decoding="async" src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-[39.5%] rounded-thumb object-cover sm:ms-auto sm:block" /> : null}
           </div>
         ) : null}
         <div className="flex flex-col gap-4 lg:col-span-4 lg:col-start-1 lg:row-start-2">

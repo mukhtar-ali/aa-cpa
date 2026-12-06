@@ -32,7 +32,7 @@ export const PhotoQuoteBand = React.forwardRef<HTMLElement, PhotoQuoteBandProps>
     <section ref={ref} className={cn('grid bg-bg-inverse text-text-inverse', image && 'lg:grid-cols-2 xl:grid-cols-[1fr_45rem]', className)} {...props}>
       {/* The text column ends on the page grid: 542 px of text, 64 px from the photo. */}
       <div className={cn('relative isolate flex flex-col items-start overflow-hidden px-4 py-16 sm:px-6 lg:pe-16 lg:ps-[max(1.5rem,calc((100vw-71.25rem)/2))]', page ? 'justify-start' : 'justify-center')}>
-        {page ? <img src={toSrc(mark as Asset)} alt="" aria-hidden="true" width={99} height={140} className="pointer-events-none absolute end-18 top-109 -z-10 hidden h-35 w-24.75 object-contain opacity-5 lg:block" /> : null}
+        {page ? <img loading="lazy" decoding="async" src={toSrc(mark as Asset)} alt="" aria-hidden="true" width={99} height={140} className="pointer-events-none absolute end-18 top-109 -z-10 hidden h-35 w-24.75 object-contain opacity-5 lg:block" /> : null}
         <div className="flex max-w-135.5 flex-col items-start">
           <h2 className="text-h1 font-bold whitespace-pre-line">{title}</h2>
           <p className="mt-6 text-body-lg">{body}</p>
@@ -45,7 +45,7 @@ export const PhotoQuoteBand = React.forwardRef<HTMLElement, PhotoQuoteBandProps>
       </div>
       {image ? (
         <div className="relative isolate overflow-hidden">
-          <img src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[720/640] h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[720/640] h-full w-full object-cover" />
           {page ? <Pattern name="quote-lines" /> : null}
         </div>
       ) : null}
