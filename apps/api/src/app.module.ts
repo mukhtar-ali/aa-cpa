@@ -7,6 +7,7 @@ import { LoggerModule } from 'nestjs-pino';
 import * as path from 'path';
 
 import { HttpExceptionFilter } from './common/exception.filter';
+import { UploadExceptionFilter } from './common/upload-exception.filter';
 import { I18nHelper } from './common/i18n.helper';
 import { LangMiddleware } from './common/lang.middleware';
 import { AppThrottlerGuard } from './common/app-throttler.guard';
@@ -92,6 +93,10 @@ import { RevalidateOnWriteInterceptor } from './outbox/revalidate-on-write.inter
         {
             provide: APP_FILTER,
             useClass: HttpExceptionFilter,
+        },
+        {
+            provide: APP_FILTER,
+            useClass: UploadExceptionFilter,
         },
         {
             provide: APP_INTERCEPTOR,
