@@ -14,6 +14,7 @@ import { endpoint } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
 import { isTokenExpired } from './jwt'
 import { getCsrfToken, invalidateCsrfToken } from './csrf'
+import { signInUrlAfterExpiry } from './session-expiry'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
@@ -91,7 +92,8 @@ async function silentRefresh(): Promise<string | null> {
 function handleUnauthorized(): void {
     useAuthStore.getState().auth.reset()
     if (window.location.pathname !== '/sign-in') {
-        window.location.href = '/sign-in'
+        // Say why, and come back to this page after signing in (ADM-31).
+        window.location.href = signInUrlAfterExpiry(window.location)
     }
 }
 
