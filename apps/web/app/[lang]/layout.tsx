@@ -79,20 +79,16 @@ export async function generateMetadata({
         description: seo?.metaDescription || defaultDescription(fallbackLang, ''),
         keywords: seo?.keywords || undefined,
         robots: seo?.robotsDirective || 'index, follow',
-        // Firm mark favicon set in public/images/favicon (exported from packages/design-system/assets/brand/mark-on-light.svg).
+        // Firm mark favicon set in public/images/favicon (RealFaviconGenerator output).
         icons: {
             icon: [
-                { url: '/images/favicon/icon.svg', type: 'image/svg+xml', sizes: 'any' },
-                { url: '/images/favicon/favicon.ico', sizes: '48x48' },
-                { url: '/images/favicon/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-                { url: '/images/favicon/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+                { url: '/images/favicon/favicon.svg', type: 'image/svg+xml' },
+                { url: '/images/favicon/favicon.ico', sizes: 'any' },
+                { url: '/images/favicon/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
             ],
             apple: [{ url: '/images/favicon/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-            // allow-raw: browser pinned-tab colour (emerald-600 token) in the icon manifest, not a style
-            other: [{ rel: 'mask-icon', url: '/images/favicon/safari-pinned-tab.svg', color: '#238b68' }],
         },
         manifest: '/images/favicon/site.webmanifest',
-        other: { 'msapplication-config': '/images/favicon/browserconfig.xml' },
         alternates: seo?.canonicalBase ? { canonical: `${seo.canonicalBase}/${lang}` } : undefined,
         openGraph: seo?.ogImage ? { images: [String(seo.ogImage)] } : undefined,
     };
