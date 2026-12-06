@@ -3,6 +3,7 @@ import {
     ImageFieldSchema,
     ImageRefSchema,
     MultiLanguageFieldSchema,
+    ContentTitleSchema,
     RequiredTitleSchema,
     SlugSchema,
 } from './common.schema';
@@ -26,7 +27,7 @@ export const SectorFormSchema = z.object({
     publishedAt: z.union([z.string(), z.date()]).optional().nullable(),
     featured: z.boolean().default(false),
     bandImage: ImageFieldSchema.optional().nullable(),
-    title: RequiredTitleSchema,
+    title: ContentTitleSchema,
     summary: RequiredTitleSchema,
     bandTitle: MultiLanguageFieldSchema.optional(),
     bandBody: MultiLanguageFieldSchema.optional(),

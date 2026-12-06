@@ -6,7 +6,8 @@ import {
     MultiLanguageFieldSchema,
     optionalRows,
     PublicFormGuardSchema,
-    RequiredTitleSchema,
+    ContentTitleSchema,
+    MetaTitleSchema,
     SaudiMobileSchema,
     SlugSchema,
 } from './common.schema';
@@ -52,13 +53,13 @@ export const JobBenefitItemSchema = z
     });
 
 export const JobTranslationSchema = z.object({
-    title: RequiredTitleSchema,
+    title: ContentTitleSchema,
     summary: MultiLanguageFieldSchema,
     body: MultiLanguageFieldSchema,
     location: MultiLanguageFieldSchema.optional(),
     /** How long a traineeship or contract lasts. */
     duration: MultiLanguageFieldSchema.optional(),
-    metaTitle: MultiLanguageFieldSchema.optional(),
+    metaTitle: MetaTitleSchema.optional(),
     metaDescription: MultiLanguageFieldSchema.optional(),
     keywords: MultiLanguageFieldSchema.optional(),
 });

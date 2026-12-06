@@ -31,6 +31,21 @@ export const RequiredTitleSchema = MultiLanguageFieldSchema.extend({
     en: z.string().default(''),
 });
 
+/**
+ * A title column: 255 characters. A longer title used to reach the database and come back as a 500 (ADM-23). Not for
+ * summaries, which are long text.
+ */
+export const ContentTitleSchema = RequiredTitleSchema.extend({
+    ar: z.string().trim().min(1, 'Arabic title is required').max(255, 'The title must not exceed 255 characters'),
+    en: z.string().max(255, 'The title must not exceed 255 characters').default(''),
+});
+
+/** The SEO title shown in search results; longer than this is cut off there anyway. */
+export const MetaTitleSchema = MultiLanguageFieldSchema.extend({
+    ar: z.string().max(120, 'The SEO title must not exceed 120 characters'),
+    en: z.string().max(120, 'The SEO title must not exceed 120 characters'),
+});
+
 export const SlugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SlugSchema = z
     .string()

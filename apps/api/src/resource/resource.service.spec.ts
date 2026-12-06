@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { S3Client } from '@aws-sdk/client-s3';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, UnsupportedMediaTypeException } from '@nestjs/common';
 import { customEnv } from '@/config/custom-env';
 import { decodeUploadFilename, ResourceService, safeStorageFilename } from './resource.service';
 
@@ -134,6 +134,20 @@ describe('ResourceService.uploadFile ACL handling (MUK-473)', () => {
     it('still reports a clear error when S3 is not configured', async () => {
         customEnv.S3_BUCKET_REGION = '';
         await expect(service.uploadFile(pdf())).rejects.toThrow(InternalServerErrorException);
+    });
+});
+
+// ADM-23: a text file renamed to .png used to come back as a 500 "Failed to upload image".
+describe('ResourceService.uploadImage with bytes that are not an image', () => {
+    const fake = (name: string, mimetype: string) =>
+        ({ originalname: name, mimetype, buffer: Buffer.from('this is plain text, not an image'), size: 32 }) as Express.Multer.File;
+
+    it.each(['image/png', 'image/jpeg', 'image/webp'])('answers 415 for text sent as %s, and stores nothing', async (mimetype) => {
+        const service = new ResourceService();
+        const put = jest.spyOn(service.driver, 'put');
+        await expect(service.uploadImage(fake('photo.png', mimetype))).rejects.toThrow(UnsupportedMediaTypeException);
+        await expect(service.uploadFile(fake('photo.png', mimetype))).rejects.toThrow(UnsupportedMediaTypeException);
+        expect(put).not.toHaveBeenCalled();
     });
 });
 

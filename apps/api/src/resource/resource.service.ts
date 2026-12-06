@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger, UnsupportedMediaTypeException } from '@nestjs/common';
 import { createUniqueFilename } from '@repo/shared';
 import sharp from 'sharp';
 import { customEnv } from '@/config/custom-env';
@@ -91,7 +91,8 @@ export class ResourceService {
                 file = await this.compressImage(file);
             }
         } catch {
-            throw new InternalServerErrorException('Failed to process file');
+            // The bytes are not a readable image (a renamed file, a truncated upload): the sender's problem, not a 500 (ADM-23).
+            throw new UnsupportedMediaTypeException('The file is not a valid image');
         }
 
         const dateFolder = new Date().toISOString().split('T')[0];
@@ -127,7 +128,7 @@ export class ResourceService {
                 height = dims.height;
             }
         } catch {
-            throw new InternalServerErrorException('Failed to process image');
+            throw new UnsupportedMediaTypeException('The file is not a valid image');
         }
 
         const url = await this.uploadFile(file, options);

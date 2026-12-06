@@ -6,7 +6,8 @@ import {
     MultiLanguageFieldSchema,
     optionalRows,
     ArabicRequiredSchema,
-    RequiredTitleSchema,
+    ContentTitleSchema,
+    MetaTitleSchema,
     SlugSchema,
 } from './common.schema';
 import { csvList, PaginationParamsSchema, queryBoolean } from './pagination.schema';
@@ -60,10 +61,10 @@ export const TocItemSchema = z.object({
 });
 
 export const NewsTranslationSchema = z.object({
-    title: RequiredTitleSchema,
+    title: ContentTitleSchema,
     excerpt: MultiLanguageFieldSchema,
     body: MultiLanguageFieldSchema,
-    metaTitle: MultiLanguageFieldSchema.optional(),
+    metaTitle: MetaTitleSchema.optional(),
     metaDescription: MultiLanguageFieldSchema.optional(),
     keywords: MultiLanguageFieldSchema.optional(),
 });

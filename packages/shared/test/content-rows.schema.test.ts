@@ -85,3 +85,28 @@ describe('job experience, closing date and bullets', () => {
         expect(!bad.success && bad.error.issues[0].path).toEqual(['requirements', 0, 'ar']);
     });
 });
+
+// ADM-23: a 400-character title reached the database and came back as a 500; a 400-character SEO title was saved.
+describe('title and SEO title length', () => {
+    const long = (n: number) => 'ن'.repeat(n);
+
+    it.each([
+        ['an article', (title: unknown, metaTitle?: unknown) => NewsFormSchema.safeParse({ ...getDefaultNewsForm(), title, ...(metaTitle ? { metaTitle } : {}) })],
+        ['a job', (title: unknown, metaTitle?: unknown) => JobFormSchema.safeParse({ ...getDefaultJobForm(), departmentId: 'd1', title, ...(metaTitle ? { metaTitle } : {}) })],
+    ])('%s: 255 characters pass, 256 name the title field', (_label, parse) => {
+        expect(parse(ml(long(255), long(255))).success).toBe(true);
+        const tooLong = parse(ml(long(256)));
+        expect(tooLong.success).toBe(false);
+        expect(!tooLong.success && tooLong.error.issues[0].path).toEqual(['title', 'ar']);
+        const tooLongEn = parse(ml('عنوان', 'x'.repeat(256)));
+        expect(!tooLongEn.success && tooLongEn.error.issues[0].path).toEqual(['title', 'en']);
+    });
+
+    it('limits the SEO title to 120 characters', () => {
+        const parse = (metaTitle: ReturnType<typeof ml>) => NewsFormSchema.safeParse({ ...getDefaultNewsForm(), title: ml('عنوان'), metaTitle });
+        expect(parse(ml(long(120), 'x'.repeat(120))).success).toBe(true);
+        const bad = parse(ml('', 'x'.repeat(400)));
+        expect(bad.success).toBe(false);
+        expect(!bad.success && bad.error.issues[0].path).toEqual(['metaTitle', 'en']);
+    });
+});
