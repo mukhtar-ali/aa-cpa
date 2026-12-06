@@ -1,5 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
+import { displayTitle, isEnglishMissing } from '@/lib/display-title'
 import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
@@ -39,11 +40,14 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
   },
   {
     id: 'title',
-    accessorFn: (row) => row.title?.en || row.slug,
+    accessorFn: (row) => displayTitle(row.title, row.slug),
     header: ({ column }) => <DataTableColumnHeader column={column} title='Title' />,
     cell: ({ row }) => (
       <div>
-        <LongText className='max-w-56 font-medium'>{row.getValue('title')}</LongText>
+        <div className='flex items-center gap-2'>
+          <LongText className='max-w-56 font-medium'>{row.getValue('title')}</LongText>
+          {isEnglishMissing(row.original.title) && <Badge variant='outline'>English missing</Badge>}
+        </div>
         <p className='text-xs text-muted-foreground'>/{row.original.slug}</p>
       </div>
     ),
