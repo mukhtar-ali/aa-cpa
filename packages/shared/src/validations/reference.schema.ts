@@ -56,7 +56,13 @@ export const OfficeWebSchema = z.object({
 // ==========================================
 export const TestimonialFormSchema = z.object({
     quote: RequiredTitleSchema,
-    rating: z.number().int().min(1).max(5).optional().nullable(),
+    rating: z
+        .number({ message: 'Rating must be a number from 1 to 5' })
+        .int('Rating must be a whole number from 1 to 5')
+        .min(1, 'Rating must be at least 1')
+        .max(5, 'Rating must be at most 5')
+        .optional()
+        .nullable(),
     name: RequiredTitleSchema,
     role: MultiLanguageFieldSchema,
     company: MultiLanguageFieldSchema.optional().nullable(),

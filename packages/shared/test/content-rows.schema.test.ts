@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FaqItemFormSchema, getDefaultJobForm, getDefaultNewsForm, JobFormSchema, NewsFormSchema } from '../src';
+import { TestimonialFormSchema, FaqItemFormSchema, getDefaultJobForm, getDefaultNewsForm, JobFormSchema, NewsFormSchema } from '../src';
 
 // ADM-16: article tags and job benefits are edited as rows.
 const ml = (ar: string, en = '') => ({ ar, en });
@@ -131,4 +131,23 @@ describe('FAQ scope', () => {
         expect(parsed.success && parsed.data.serviceId).toBeNull();
         expect(faq({ scope }).success).toBe(true);
     });
+});
+
+// ADM-39: a rating of 3.5 said "expected int, received number".
+describe('testimonial rating messages', () => {
+    const rating = (value: unknown) =>
+        TestimonialFormSchema.safeParse({ quote: ml('رأي'), name: ml('اسم'), role: ml(''), rating: value });
+    const message = (value: unknown) => {
+        const parsed = rating(value);
+        return parsed.success ? null : parsed.error.issues.find((issue) => issue.path[0] === 'rating')?.message;
+    };
+
+    it('says what is wrong in plain words', () => {
+        expect(message(3.5)).toBe('Rating must be a whole number from 1 to 5');
+        expect(message(0)).toBe('Rating must be at least 1');
+        expect(message(6)).toBe('Rating must be at most 5');
+        expect(message('x')).toBe('Rating must be a number from 1 to 5');
+    });
+
+    it.each([1, 3, 5, null, undefined])('accepts %s', (value) => expect(message(value)).toBeNull());
 });
