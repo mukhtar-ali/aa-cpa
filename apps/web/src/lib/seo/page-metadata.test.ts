@@ -9,6 +9,7 @@ describe('buildMetadata', () => {
     });
 
     it('builds absolute canonical, alternates with x-default = ar, OG and Twitter card', () => {
+        process.env = { ...originalEnv, APP_ENV: 'production' };
         const m = buildMetadata({
             lang: 'en',
             path: '/services/audit',
@@ -84,7 +85,12 @@ describe('buildMetadata', () => {
         expect(buildMetadata({ lang: 'ar', path: '', fallbackTitle: 't', seo: { noindex: true } }).robots).toEqual({ index: false, follow: false });
     });
 
-    it('sets noindex when APP_ENV is set and is not production', () => {
+    it('sets noindex unless APP_ENV is production, also when it is not set', () => {
+        const unset = { ...originalEnv };
+        delete unset.APP_ENV;
+        process.env = unset;
+        expect(buildMetadata({ lang: 'ar', path: '', fallbackTitle: 't' }).robots).toEqual({ index: false, follow: false });
+
         process.env = { ...originalEnv, APP_ENV: 'staging' };
         expect(buildMetadata({ lang: 'ar', path: '', fallbackTitle: 't' }).robots).toEqual({ index: false, follow: false });
 

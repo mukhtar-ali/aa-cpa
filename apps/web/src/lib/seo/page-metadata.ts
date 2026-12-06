@@ -102,7 +102,8 @@ export function buildMetadata({
     const ogParams = resolveOgImageParams(path, ogType, ogKey);
     const ogImageUrl = seo?.ogImage?.trim() || buildOgImageUrl({ type: ogParams.type, key: ogParams.key, lang });
 
-    const isNonProduction = typeof process !== 'undefined' && Boolean(process.env.APP_ENV && process.env.APP_ENV !== 'production');
+    // Same rule as robots.txt: only APP_ENV=production is indexable, so an unset value (a staging host that forgot it) is not.
+    const isNonProduction = typeof process !== 'undefined' && process.env.APP_ENV !== 'production';
     const shouldNoindex = preview || Boolean(seo?.noindex) || isNonProduction;
 
     return {
