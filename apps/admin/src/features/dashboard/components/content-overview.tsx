@@ -29,14 +29,14 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
           <div className='flex flex-col items-center justify-center gap-3'>
             <div className='relative h-32 w-32'>
               <svg viewBox='0 0 36 36' className='h-32 w-32 -rotate-90'>
-                <circle cx='18' cy='18' r='15.9155' fill='none' stroke='hsl(var(--muted))' strokeWidth='3' />
+                <circle cx='18' cy='18' r='15.9155' fill='none' stroke='var(--muted)' strokeWidth='3' />
                 {!isLoading && totalAll > 0 && (
                   <circle
                     cx='18'
                     cy='18'
                     r='15.9155'
                     fill='none'
-                    stroke='hsl(var(--primary))'
+                    stroke='var(--primary)'
                     strokeWidth='3'
                     strokeDasharray={`${publishedRatio * circumference} ${circumference}`}
                     strokeLinecap='round'

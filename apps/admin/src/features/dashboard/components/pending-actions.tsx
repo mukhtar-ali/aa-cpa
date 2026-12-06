@@ -27,6 +27,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
       count: stats?.jobs.pendingApplications ?? 0,
       icon: UserCheck,
       href: '/careers',
+      search: { tab: 'applications' } as { tab: 'applications' } | undefined,
     },
     {
       key: 'news-draft',
@@ -58,7 +59,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
               <li key={item.key}>
                 <button
                   type='button'
-                  onClick={() => navigate({ to: item.href })}
+                  onClick={() => navigate(item.search ? { to: item.href, search: item.search } : { to: item.href })}
                   className='flex w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors hover:bg-accent'
                 >
                   <span

@@ -94,13 +94,13 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         <CardContent>
           <ResponsiveContainer width='100%' height={250}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray='3 3' stroke='hsl(var(--border))' />
-              <XAxis dataKey='name' stroke='hsl(var(--muted-foreground))' fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke='hsl(var(--muted-foreground))' fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+              <CartesianGrid strokeDasharray='3 3' stroke='var(--border)' />
+              <XAxis dataKey='name' stroke='var(--muted-foreground)' fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke='var(--muted-foreground)' fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
               <Tooltip
-                contentStyle={{ backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius-md)' }}
+                contentStyle={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)' }}
               />
-              <Line type='monotone' dataKey='pageviews' stroke='hsl(var(--primary))' strokeWidth={2} dot={false} />
+              <Line type='monotone' dataKey='pageviews' stroke='var(--primary)' strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>

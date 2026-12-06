@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { applicationActivityItem } from './recent-activity';
 import { LeadStatsModel, LeadStatsQueryModel, PermissionEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 
@@ -80,6 +81,7 @@ export class DashboardService {
                 take: 5,
                 select: {
                     id: true,
+                    fullName: true,
                     createdAt: true,
                     job: {
                         select: {
@@ -131,13 +133,7 @@ export class DashboardService {
                 subLabel: 'Contact submission',
                 createdAt: c.createdAt.toISOString(),
             })),
-            ...recentApplications.map((a: any) => ({
-                id: a.id,
-                type: 'application' as const,
-                label: a.fullName ?? (a.firstName ? `${a.firstName} ${a.lastName ?? ''}`.trim() : 'Applicant'),
-                subLabel: a.job?.translations?.[0]?.title ?? 'a job posting',
-                createdAt: a.createdAt.toISOString(),
-            })),
+            ...recentApplications.map((a: any) => applicationActivityItem(a)),
         ]
             .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
             .slice(0, 8);

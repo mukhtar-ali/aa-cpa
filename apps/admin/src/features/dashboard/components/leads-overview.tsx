@@ -187,15 +187,15 @@ export function LeadsOverview() {
                   <YAxis allowDecimals={false} className='text-[10px] text-muted-foreground' />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'hsl(var(--background))',
-                      borderColor: 'hsl(var(--border))',
+                      backgroundColor: 'var(--background)',
+                      borderColor: 'var(--border)',
                       borderRadius: '0.375rem',
                       fontSize: '12px',
                     }}
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.date || ''}
                     formatter={(val) => [val, isRtl ? 'الإكمالات' : 'Completions']}
                   />
-                  <Bar dataKey='count' fill='hsl(var(--primary))' radius={[4, 4, 0, 0]} />
+                  <Bar dataKey='count' fill='var(--primary)' radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

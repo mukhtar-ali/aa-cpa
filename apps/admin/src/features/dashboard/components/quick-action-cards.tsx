@@ -17,6 +17,8 @@ interface QuickActionCardConfig {
   iconClass: string
   chipClass: string
   href: string
+  /** Opens a tab of the target page, e.g. the applications tab of Careers. */
+  search?: { tab: 'applications' }
 }
 
 export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
@@ -38,6 +40,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       iconClass: 'text-muted-foreground',
       chipClass: 'bg-muted',
       href: '/careers',
+      search: { tab: 'applications' },
     },
     {
       title: 'Content to Publish',
@@ -54,12 +57,20 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       {cards.map((card) => {
         const Icon = card.icon
         const hasAction = card.count > 0
+        const open = () => navigate(card.search ? { to: card.href, search: card.search } : { to: card.href })
         return (
           <Card
             key={card.title}
             role='button'
             tabIndex={0}
-            onClick={() => navigate({ to: card.href })}
+            onClick={open}
+            onKeyDown={(event) => {
+              // A role="button" has to answer Enter and Space itself (ADM-36).
+              if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault()
+                open()
+              }
+            }}
             className={cn(
               'cursor-pointer transition-colors hover:border-primary/40',
               hasAction && 'border-l-4 border-l-primary',

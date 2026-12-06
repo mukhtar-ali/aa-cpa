@@ -170,7 +170,7 @@ export function VitalsChart({
             <Line
               type='monotone'
               dataKey='p50'
-              stroke='hsl(var(--primary))'
+              stroke='var(--primary)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
@@ -181,7 +181,7 @@ export function VitalsChart({
             <Line
               type='monotone'
               dataKey='p75'
-              stroke='hsl(var(--chart-2, var(--primary) / 0.8))'
+              stroke='var(--chart-2)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
@@ -192,7 +192,7 @@ export function VitalsChart({
             <Line
               type='monotone'
               dataKey='p90'
-              stroke='hsl(var(--muted-foreground))'
+              stroke='var(--muted-foreground)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
@@ -268,7 +268,7 @@ export function CompactVitalsChart({
         <Line
           type='monotone'
           dataKey='p75'
-          stroke='hsl(var(--chart-2, var(--primary) / 0.8))'
+          stroke='var(--chart-2)'
           strokeWidth={2}
           dot={false}
           name='p75'
