@@ -30,7 +30,21 @@ creation steps and the rest are the tester's observation only.
 | ADM-25 | Fixed (2026-12-05), unit-tested, not clicked through: a shared rule (`isSafeLinkHref`) refuses `javascript:`, `data:`, `vbscript:` and other schemes in every saved section link (header menu and button, footer, page buttons), the office map link (http(s) only) and redirect targets (path or http(s) only). The website still filters on render |
 | ADM-29 | Fixed (2026-12-05), unit-tested, not clicked through: the admin re-reads the signed-in user (and permissions) when moving between pages, at most every 15 s, and when the browser tab regains focus |
 | ADM-30 | Fixed (2026-12-05), unit-tested, not clicked through, for the places QA named: Save permissions, the enquiry note, the application note and the article save ignore a second click while the first is running. Other dialogs keep their old `disabled` guard only |
-| ADM-22 to 41 | Open or not stated (minor and cosmetic) |
+| ADM-22 | Fixed (2026-12-06, pushed `cd6a346`), unit-tested, not clicked through: a job needs max experience >= min, a published job cannot close in the past, blank responsibility/requirement rows are dropped |
+| ADM-23 | Fixed, unit-tested; title/SEO-title length refused with a field error (checked on the running API); a file that is not a real image answers 415 |
+| ADM-24 | Fixed, unit-tested: an office used by a job answers 409 on delete; deleting an author clears them from their articles |
+| ADM-26 | Fixed, unit-tested; a "service" FAQ without a service is refused (checked on the running API) |
+| ADM-27, 28 (partly) | Fixed, unit-tested, not clicked through: future-dated articles/jobs show "Scheduled"; a picked date is stored as midnight Riyadh time; lists fall back to the Arabic title and show an "English missing" badge. Not done: a "Scheduled" status filter, and drag reordering of lists (needs a decision) |
+| ADM-31 | Partly fixed: an expired session shows a message on sign-in and returns to the page. Text typed before expiry is still lost |
+| ADM-33 | Fixed, not clicked through: Redirects has the standard header (menu button works on phones); long tab rows scroll inside their box |
+| ADM-36 | Fixed, unit-tested, not clicked through: dashboard cards respond to Enter/Space, "Pending Applications" opens the applications tab, recent applications show names, charts use theme colours (they were drawn black) |
+| ADM-37 | Partly fixed: names on icon buttons and selects, a page title per screen. Open: low-contrast text and `aria-controls` on inactive tab triggers (assigned to a second agent) |
+| ADM-38 | Fixed: the starter sign-in page is removed; unknown addresses show the real 404 page |
+| ADM-39 | Fixed, unit-tested: plain-language rating errors |
+| ADM-40 | Fixed, unit-tested: Arabic names no longer produce usernames starting with `_` (and a 101-character overflow found on the way); no Delete on your own user row; CV downloads are offered under the original name (the stored `<uuid>-` prefix is dropped) |
+| ADM-41 | Fixed, not clicked through: redirect delete uses the app dialog, the import dialog starts clean, the rich text editor follows dark mode. The `seo-global` 404 in the console on a fresh database is the intended "not saved yet" answer |
+| ADM-34, 35 | See above (fixed with ADM-09 to 20) |
+| ADM-22 to 41 (rest) | Cosmetic items not listed above stay open |
 | Round 1: mobile without 0 | Reported fixed in `623d907`, not retested |
 | Round 1: Arabic CV names | Retest on the current build |
 
