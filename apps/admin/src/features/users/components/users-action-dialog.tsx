@@ -22,6 +22,7 @@ import {
 import { AddUserToAdminPortalSchema, type AddUserToAdminPortalModel } from '@repo/shared'
 import { Input } from '@/components/ui/input'
 import { useCreateUser } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserActionDialogProps = {
   open: boolean
@@ -36,7 +37,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     defaultValues: { fullName: '', email: '' },
   })
 
-  const onSubmit = async (values: AddUserToAdminPortalModel) => {
+  const onSubmit = useSingleFlight(async (values: AddUserToAdminPortalModel) => {
     try {
       await createUser.mutateAsync(values)
       form.reset()
@@ -44,7 +45,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = createUser.isPending
 

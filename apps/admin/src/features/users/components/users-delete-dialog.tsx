@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import type { AdminViewUserModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteUser } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserDeleteDialogProps = {
   open: boolean
@@ -21,7 +22,7 @@ export function UsersDeleteDialog({
   const [value, setValue] = useState('')
   const deleteUser = useDeleteUser()
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== currentRow.email) return
 
     try {
@@ -31,7 +32,7 @@ export function UsersDeleteDialog({
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = deleteUser.isPending
 

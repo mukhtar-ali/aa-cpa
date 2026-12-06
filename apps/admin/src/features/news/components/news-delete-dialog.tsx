@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import type { NewsModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteNews } from '../hooks/use-news'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type NewsDeleteDialogProps = {
   open: boolean
@@ -18,7 +19,7 @@ export function NewsDeleteDialog({ open, onOpenChange, currentRow }: NewsDeleteD
   const deleteNews = useDeleteNews()
   const confirmSlug = currentRow.slug || currentRow.title?.en || currentRow.id
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== confirmSlug) return
 
     try {
@@ -28,7 +29,7 @@ export function NewsDeleteDialog({ open, onOpenChange, currentRow }: NewsDeleteD
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = deleteNews.isPending
 

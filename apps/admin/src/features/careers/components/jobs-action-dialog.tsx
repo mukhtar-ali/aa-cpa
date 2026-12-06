@@ -37,6 +37,7 @@ import { BilingualField } from '@/components/cms'
 import { PublishDateInput } from '@/components/publish-date-input'
 import { getAdminJobDepartments, getAdminOffices } from '@/lib/reference-api'
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type JobsActionDialogProps = {
   open: boolean
@@ -115,7 +116,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentRow])
 
-  const onSubmit = async (values: JobFormModel) => {
+  const onSubmit = useSingleFlight(async (values: JobFormModel) => {
     try {
       if (isEdit && currentRow) {
         await updateJob.mutateAsync({ id: currentRow.id, data: values })
@@ -126,7 +127,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const [confirmClose, setConfirmClose] = useState(false)
   useUnsavedChanges(open && form.formState.isDirty)

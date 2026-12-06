@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import type { JobModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteJob } from '../hooks/use-jobs'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type JobsMultiDeleteDialogProps = {
   open: boolean
@@ -22,7 +23,7 @@ export function JobsMultiDeleteDialog({ open, onOpenChange, table }: JobsMultiDe
   const deleteJob = useDeleteJob()
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
       toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
       return
@@ -32,7 +33,7 @@ export function JobsMultiDeleteDialog({ open, onOpenChange, table }: JobsMultiDe
     setValue('')
     table.resetRowSelection()
     onOpenChange(false)
-  }
+  })
 
   return (
     <ConfirmDialog

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import type { NewsModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteNews } from '../hooks/use-news'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type NewsMultiDeleteDialogProps = {
   open: boolean
@@ -22,7 +23,7 @@ export function NewsMultiDeleteDialog({ open, onOpenChange, table }: NewsMultiDe
   const deleteNews = useDeleteNews()
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
       toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
       return
@@ -32,7 +33,7 @@ export function NewsMultiDeleteDialog({ open, onOpenChange, table }: NewsMultiDe
     setValue('')
     table.resetRowSelection()
     onOpenChange(false)
-  }
+  })
 
   return (
     <ConfirmDialog

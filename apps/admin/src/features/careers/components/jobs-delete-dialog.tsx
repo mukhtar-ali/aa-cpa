@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import type { JobModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteJob } from '../hooks/use-jobs'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type JobsDeleteDialogProps = {
   open: boolean
@@ -18,7 +19,7 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
   const deleteJob = useDeleteJob()
   const confirmSlug = currentRow.slug || currentRow.title?.en || currentRow.id
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== confirmSlug) return
 
     try {
@@ -28,7 +29,7 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = deleteJob.isPending
 

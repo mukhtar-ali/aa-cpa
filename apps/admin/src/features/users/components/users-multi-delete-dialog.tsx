@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useBulkDeleteUsers } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserMultiDeleteDialogProps<TData> = {
   open: boolean
@@ -32,7 +33,7 @@ export function UsersMultiDeleteDialog<TData>({
 
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
       toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
       return
@@ -55,7 +56,7 @@ export function UsersMultiDeleteDialog<TData>({
     } finally {
       table.resetRowSelection()
     }
-  }
+  })
 
   return (
     <ConfirmDialog

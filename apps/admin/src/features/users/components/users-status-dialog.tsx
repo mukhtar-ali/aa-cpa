@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import type { AdminViewUserModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useSetUserActive } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UsersStatusDialogProps = {
   open: boolean
@@ -14,14 +15,14 @@ export function UsersStatusDialog({ open, onOpenChange, currentRow }: UsersStatu
   const isActive = currentRow.isActive !== false
   const willActivate = !isActive
 
-  const handleConfirm = async () => {
+  const handleConfirm = useSingleFlight(async () => {
     try {
       await setUserActive.mutateAsync({ userId: currentRow.id, isActive: willActivate })
       onOpenChange(false)
     } catch {
       // Error handled by the mutation hook
     }
-  }
+  })
 
   return (
     <ConfirmDialog
