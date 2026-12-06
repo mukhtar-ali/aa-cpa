@@ -140,7 +140,7 @@ export const CredentialWebSchema = z.object({
 // ==========================================
 export const FaqScopeEnum = z.enum(['global', 'contact', 'service']);
 
-export const FaqItemFormSchema = z.object({
+const FaqItemFormFields = z.object({
     question: RequiredTitleSchema,
     answer: MultiLanguageFieldSchema,
     scope: FaqScopeEnum,
@@ -149,7 +149,14 @@ export const FaqItemFormSchema = z.object({
     isPublished: z.boolean().default(true),
 });
 
-export const FaqItemAdminSchema = FaqItemFormSchema.extend({
+/** A "service" FAQ needs its service (otherwise it belongs to no page, ADM-26); any other scope carries none. */
+export const FaqItemFormSchema = FaqItemFormFields.superRefine((faq, ctx) => {
+    if (faq.scope === 'service' && !faq.serviceId?.trim()) {
+        ctx.addIssue({ code: 'custom', path: ['serviceId'], message: 'Choose the service this question belongs to' });
+    }
+}).transform((faq) => (faq.scope === 'service' ? faq : { ...faq, serviceId: null }));
+
+export const FaqItemAdminSchema = FaqItemFormFields.extend({
     id: z.string(),
     service: z
         .object({

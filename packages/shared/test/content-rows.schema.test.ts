@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDefaultJobForm, getDefaultNewsForm, JobFormSchema, NewsFormSchema } from '../src';
+import { FaqItemFormSchema, getDefaultJobForm, getDefaultNewsForm, JobFormSchema, NewsFormSchema } from '../src';
 
 // ADM-16: article tags and job benefits are edited as rows.
 const ml = (ar: string, en = '') => ({ ar, en });
@@ -108,5 +108,27 @@ describe('title and SEO title length', () => {
         const bad = parse(ml('', 'x'.repeat(400)));
         expect(bad.success).toBe(false);
         expect(!bad.success && bad.error.issues[0].path).toEqual(['metaTitle', 'en']);
+    });
+});
+
+// ADM-26: a FAQ set to "One service page" with no service saved and belonged to no page.
+describe('FAQ scope', () => {
+    const faq = (extra: Record<string, unknown>) =>
+        FaqItemFormSchema.safeParse({ question: ml('سؤال'), answer: ml('جواب'), scope: 'global', ...extra });
+
+    it('needs a service when the scope is "service", naming that field', () => {
+        for (const serviceId of [undefined, null, '', '  ']) {
+            const parsed = faq({ scope: 'service', serviceId });
+            expect(parsed.success).toBe(false);
+            expect(!parsed.success && parsed.error.issues[0].path).toEqual(['serviceId']);
+        }
+        const ok = faq({ scope: 'service', serviceId: 's1' });
+        expect(ok.success && ok.data.serviceId).toBe('s1');
+    });
+
+    it.each(['global', 'contact'])('does not need one for %s, and drops a stale one', (scope) => {
+        const parsed = faq({ scope, serviceId: 's1' });
+        expect(parsed.success && parsed.data.serviceId).toBeNull();
+        expect(faq({ scope }).success).toBe(true);
     });
 });
