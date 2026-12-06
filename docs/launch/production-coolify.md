@@ -13,6 +13,7 @@ Caddy/VPS parts of `runbook.md` for a Coolify launch; the content, legal and sig
 | Application shape | Same three apps (api, admin, web) from the same repository; either keep the compose resource without its `mysql` service, or three Dockerfile applications as in `docs/DEPLOY.md` section 5 | Either works; the compose resource deployed cleanly on the test server |
 | Branch | Deploy a **tag or the `main` commit**, not `staging` | Rollback by commit is then unambiguous |
 | Web to API address | Point the website's server-side calls (`BASE_URL`) at the API's **internal** address (for a compose resource `http://api:3001`, set through `WEB_SERVER_API_URL`) | Every page render calls the API; going out through the public URL and Cloudflare adds latency to each render. Browser calls still use the public `NEXT_PUBLIC_API_URL`. Measure before and after (finding V2) |
+| Web capacity | **Dedicated vCPUs, and more than one web instance** if the load test needs it | One web process renders about 14 ms of CPU per page, so about 70 pages/s per core on a fast desktop and about 30 on the shared ARM test server (`staging-verification-2026-12-06.md` V2). Pages cannot be cached because of the per-request CSP nonce. Measure with the k6 scripts on the real server before cutover; do not share the machine with unrelated applications |
 
 ## 2. Environment variables
 
