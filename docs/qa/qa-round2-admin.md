@@ -26,6 +26,10 @@ creation steps and the rest are the tester's observation only.
 | ADM-16 (rest) | Built, checked in the browser: article tags, related sectors and services; job benefits. News/Event tag not built (002 data-model removed it); its leftover admin column, filter and schema fields removed |
 | Draft sector preview (found on the way) | Fixed (2026-12-03), checked in the browser: the sectors page accepts a sector preview token and adds only that draft; /api/sectors/:slug honours the token header. Drafts stay off the public list and pages |
 | Admin heading | "News & Events" renamed to "Articles & Insights" (article list and dashboard card) |
+| ADM-32 | Fixed (2026-12-05), unit-tested, not clicked through: `can-reset-password` answers `false` for an unknown or deleted email, and `reset-password` fails with the same "Invalid or expired OTP" as a wrong code, so neither tells a visitor which emails have accounts. (Response time still differs slightly: an unknown email skips one database lookup.) |
+| ADM-25 | Fixed (2026-12-05), unit-tested, not clicked through: a shared rule (`isSafeLinkHref`) refuses `javascript:`, `data:`, `vbscript:` and other schemes in every saved section link (header menu and button, footer, page buttons), the office map link (http(s) only) and redirect targets (path or http(s) only). The website still filters on render |
+| ADM-29 | Fixed (2026-12-05), unit-tested, not clicked through: the admin re-reads the signed-in user (and permissions) when moving between pages, at most every 15 s, and when the browser tab regains focus |
+| ADM-30 | Fixed (2026-12-05), unit-tested, not clicked through, for the places QA named: Save permissions, the enquiry note, the application note and the article save ignore a second click while the first is running. Other dialogs keep their old `disabled` guard only |
 | ADM-22 to 41 | Open or not stated (minor and cosmetic) |
 | Round 1: mobile without 0 | Reported fixed in `623d907`, not retested |
 | Round 1: Arabic CV names | Retest on the current build |
