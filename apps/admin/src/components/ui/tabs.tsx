@@ -23,7 +23,8 @@ function TabsList({
     <TabsPrimitive.List
       data-slot='tabs-list'
       className={cn(
-        'inline-flex h-9 w-fit items-center justify-center rounded-lg bg-muted p-[3px] text-muted-foreground',
+        // max-w-full + overflow-x-auto: a long row of tabs scrolls inside its own box instead of running over the page (ADM-33).
+        'inline-flex h-9 w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground',
         className
       )}
       {...props}

@@ -14,6 +14,12 @@ import {
     type RedirectFilter,
     type RedirectForm,
 } from '@repo/shared'
+import { ConfigDrawer } from '@/components/config-drawer'
+import { Header } from '@/components/layout/header'
+import { Main } from '@/components/layout/main'
+import { ProfileDropdown } from '@/components/profile-dropdown'
+import { Search as GlobalSearch } from '@/components/search'
+import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -121,10 +127,18 @@ export function Redirects() {
     const totalPages = Math.ceil(total / pageSize) || 1
 
     return (
-        <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <>
+        {/* Same header as every other screen: without it there was no menu button on a phone (ADM-33). */}
+        <Header fixed>
+            <GlobalSearch className="me-auto" />
+            <ThemeSwitch />
+            <ConfigDrawer />
+            <ProfileDropdown />
+        </Header>
+        <Main className="flex flex-1 flex-col gap-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
                         <ArrowRightLeft className="h-7 w-7 text-primary" />
                         Redirects Manager
                     </h2>
@@ -132,7 +146,7 @@ export function Redirects() {
                         Manage 308 permanent and 307 temporary redirects, legacy URL mappings, and CSV import/export.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleExport}>
                         <Download className="mr-2 h-4 w-4" />
                         Export CSV
@@ -335,6 +349,7 @@ export function Redirects() {
                     fetchRedirects()
                 }}
             />
-        </div>
+        </Main>
+        </>
     )
 }
