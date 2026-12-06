@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
 import { cn } from '@/lib/utils'
+import { userRefresher } from '@/lib/current-user'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
@@ -17,6 +19,12 @@ function getSidebarDefault() {
 
 export function AuthenticatedLayout({ children }: { children?: React.ReactNode }) {
     const defaultOpen = getSidebarDefault()
+    // Coming back to the tab: pick up permission changes made while it was in the background (ADM-29).
+    useEffect(() => {
+        const onFocus = () => void userRefresher.refresh()
+        window.addEventListener('focus', onFocus)
+        return () => window.removeEventListener('focus', onFocus)
+    }, [])
     return (
         <SearchProvider>
             <LayoutProvider>
