@@ -83,29 +83,49 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
         });
     });
 
-    describe('OTP verification and reset for deleted accounts', () => {
+    // ADM-32: these two are public, so an unknown or deleted email must be indistinguishable from a wrong code.
+    describe('OTP verification and reset do not reveal which emails have accounts', () => {
         const deleted = { ...activeUser, isDeleted: true };
+        const reset = (email: string) => ({
+            email,
+            otp: '123456',
+            newPassword: 'NewPassw0rd!',
+            passwordConfirmation: 'NewPassw0rd!',
+        });
 
-        it('canResetPassword reports "not found" and never looks up an OTP', async () => {
-            prisma.user.findUnique.mockResolvedValue(deleted);
-            await expect(service.canResetPassword({ email: deleted.email, otp: '123456' })).rejects.toThrow(
-                NotFoundException,
-            );
+        it.each([
+            ['an unknown email', null],
+            ['a deleted account', deleted],
+        ])('canResetPassword says false (not a 404) for %s and never looks up an OTP', async (_label, found) => {
+            prisma.user.findUnique.mockResolvedValue(found);
+            await expect(service.canResetPassword({ email: 'who@example.com', otp: '123456' })).resolves.toBe(false);
             expect(prisma.userOtp.findFirst).not.toHaveBeenCalled();
         });
 
-        it('resetPassword reports "not found" and never changes the password', async () => {
-            prisma.user.findUnique.mockResolvedValue(deleted);
-            await expect(
-                service.resetPassword({
-                    email: deleted.email,
-                    otp: '123456',
-                    newPassword: 'NewPassw0rd!',
-                    passwordConfirmation: 'NewPassw0rd!',
-                }),
-            ).rejects.toThrow(NotFoundException);
+        it('canResetPassword says false for a wrong code on a real account too', async () => {
+            prisma.user.findUnique.mockResolvedValue(activeUser);
+            prisma.userOtp.findFirst.mockResolvedValue(null);
+            await expect(service.canResetPassword({ email: activeUser.email, otp: '000000' })).resolves.toBe(false);
+        });
+
+        it.each([
+            ['an unknown email', null],
+            ['a deleted account', deleted],
+        ])('resetPassword fails for %s exactly like a wrong code and changes nothing', async (_label, found) => {
+            prisma.user.findUnique.mockResolvedValue(found);
+            const failure = await service.resetPassword(reset('who@example.com')).catch((e) => e);
+            expect(failure).toBeInstanceOf(BadRequestException);
+            expect(failure.message).toBe('Invalid or expired OTP');
             expect(prisma.userOtp.findFirst).not.toHaveBeenCalled();
             expect(prisma.user.update).not.toHaveBeenCalled();
+        });
+
+        it('resetPassword on a real account with a wrong code gives the same error', async () => {
+            prisma.user.findUnique.mockResolvedValue(activeUser);
+            prisma.userOtp.findFirst.mockResolvedValue(null);
+            const failure = await service.resetPassword(reset(activeUser.email)).catch((e) => e);
+            expect(failure).toBeInstanceOf(BadRequestException);
+            expect(failure.message).toBe('Invalid or expired OTP');
         });
     });
 

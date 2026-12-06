@@ -179,9 +179,8 @@ export class AuthController {
         @Req() req: Request,
         @Res({ passthrough: true }) res: Response,
     ) {
-        const user = await this.usersService.findByEmail(data.email);
-        await this.usersService.resetPassword(data);
-        await this.authService.revokeAllRefreshTokens(user.id);
+        const userId = await this.usersService.resetPassword(data);
+        await this.authService.revokeAllRefreshTokens(userId);
 
         const { accessToken, refreshToken } = await this.authService.login(
             { email: data.email, password: data.newPassword },

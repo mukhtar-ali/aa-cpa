@@ -240,9 +240,9 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
 
         it('revokes all existing refresh tokens on password reset before issuing a new session', async () => {
             const callOrder: string[] = [];
-            usersService.findByEmail.mockResolvedValue({ id: 'user-456', email: 'user@example.com' });
             usersService.resetPassword.mockImplementation(async () => {
                 callOrder.push('resetPassword');
+                return 'user-456';
             });
             authService.revokeAllRefreshTokens.mockImplementation(async () => {
                 callOrder.push('revokeAllRefreshTokens');
@@ -266,7 +266,6 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
 
             const result = await controller.resetPassword(dto, req, res);
 
-            expect(usersService.findByEmail).toHaveBeenCalledWith('user@example.com');
             expect(usersService.resetPassword).toHaveBeenCalledWith(dto);
             expect(authService.revokeAllRefreshTokens).toHaveBeenCalledWith('user-456');
             expect(callOrder).toEqual(['resetPassword', 'revokeAllRefreshTokens', 'login']);

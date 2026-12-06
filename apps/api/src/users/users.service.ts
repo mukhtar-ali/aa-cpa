@@ -209,18 +209,23 @@ export class UsersService {
         }).catch(err => this.logger.error({ err }, 'Failed to send password reset email'));
     }
 
+    /**
+     * Whether the code is valid. An unknown or deleted email gets the same plain `false` as a wrong code: the answer
+     * must not tell a visitor which emails have accounts (ADM-32).
+     */
     async canResetPassword(data: CanResetPasswordModel): Promise<boolean> {
-        const user = await this.findByEmail(data.email);
-        if (user.isDeleted) throw new NotFoundException('User not found');
+        const user = await this.findByEmail(data.email, false);
+        if (!user || user.isDeleted) return false;
         const userOtp = await this.prisma.userOtp.findFirst({
             where: { userId: user.id, otp: data.otp, type: 'forget_password', isUsed: false, expiresAt: { gt: new Date() } },
         });
         return !!userOtp;
     }
 
-    async resetPassword(data: ResetPasswordModel) {
-        const user = await this.findByEmail(data.email);
-        if (user.isDeleted) throw new NotFoundException('User not found');
+    /** Resets the password and returns the user id. An unknown or deleted email fails exactly like a wrong code. */
+    async resetPassword(data: ResetPasswordModel): Promise<string> {
+        const user = await this.findByEmail(data.email, false);
+        if (!user || user.isDeleted) throw new BadRequestException('Invalid or expired OTP');
         const userOtp = await this.prisma.userOtp.findFirst({
             where: { userId: user.id, otp: data.otp, type: 'forget_password', isUsed: false, expiresAt: { gt: new Date() } },
         });
@@ -228,6 +233,7 @@ export class UsersService {
         if (data.newPassword !== data.passwordConfirmation) throw new BadRequestException('Password confirmation does not match');
         await this.prisma.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(data.newPassword, 10) } });
         await this.prisma.userOtp.update({ where: { id: userOtp.id }, data: { isUsed: true } });
+        return user.id;
     }
 
     async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
