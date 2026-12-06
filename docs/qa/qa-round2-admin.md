@@ -45,8 +45,8 @@ creation steps and the rest are the tester's observation only.
 | ADM-41 | Fixed, not clicked through: redirect delete uses the app dialog, the import dialog starts clean, the rich text editor follows dark mode. The `seo-global` 404 in the console on a fresh database is the intended "not saved yet" answer |
 | ADM-34, 35 | See above (fixed with ADM-09 to 20) |
 | ADM-22 to 41 (rest) | Cosmetic items not listed above stay open |
-| Round 1: mobile without 0 | Reported fixed in `623d907`, not retested |
-| Round 1: Arabic CV names | Retest on the current build |
+| Round 1: mobile without 0 | Retested 2026-12-06 on the running API: `501112224`, `0501112224`, `+966501112224` and Arabic digits all store as `+966501112224` (contact form and job application); the CSV shows the same |
+| Round 1: Arabic CV names | Retested 2026-12-06: the name is stored readable, the download is offered as `السيرة_الذاتية_-_محمد.pdf` (no id prefix) and the CSV keeps it |
 
 ## Blockers
 
