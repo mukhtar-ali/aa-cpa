@@ -103,6 +103,7 @@ function SectionTitle({
           size='icon'
           variant='secondary'
           className='size-4 rounded-full'
+          aria-label='Reset to default'
           onClick={onReset}
         >
           <RotateCcw className='size-3' />

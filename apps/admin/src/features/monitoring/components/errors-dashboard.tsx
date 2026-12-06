@@ -149,7 +149,7 @@ function ErrorList({
               {new Date(error.timestamp).toLocaleTimeString()}
             </div>
             <div className='col-span-1 text-right'>
-              <Button variant='ghost' size='sm' className='h-6 w-6 p-0'>
+              <Button variant='ghost' size='sm' className='h-6 w-6 p-0' aria-label='Open details'>
                 <ExternalLink className='h-3 w-3' />
               </Button>
             </div>

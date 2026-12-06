@@ -194,7 +194,7 @@ export function PerformanceDashboard() {
                 value={days.toString()}
                 onValueChange={(v) => setDays(parseInt(v, 10))}
               >
-                <SelectTrigger className='w-[120px]'>
+                <SelectTrigger className='w-[120px]' aria-label='Time range'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

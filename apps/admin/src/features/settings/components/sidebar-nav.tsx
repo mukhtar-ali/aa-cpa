@@ -39,7 +39,7 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
     <>
       <div className='p-1 md:hidden'>
         <Select value={val} onValueChange={handleSelect}>
-          <SelectTrigger className='h-12 sm:w-48'>
+          <SelectTrigger className='h-12 sm:w-48' aria-label='Settings section'>
             <SelectValue placeholder='Theme' />
           </SelectTrigger>
           <SelectContent>

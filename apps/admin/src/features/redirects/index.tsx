@@ -14,6 +14,7 @@ import {
     type RedirectFilter,
     type RedirectForm,
 } from '@repo/shared'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -125,6 +126,7 @@ export function Redirects() {
     }
 
     const totalPages = Math.ceil(total / pageSize) || 1
+    usePageTitle('Redirects')
 
     return (
         <>
@@ -196,7 +198,7 @@ export function Redirects() {
 
                         <div className="flex gap-2">
                             <Select value={typeFilter} onValueChange={(val) => { setTypeFilter(val); setPage(1); }}>
-                                <SelectTrigger className="w-[140px]">
+                                <SelectTrigger className="w-[140px]" aria-label="Filter by type">
                                     <SelectValue placeholder="Type" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -207,7 +209,7 @@ export function Redirects() {
                             </Select>
 
                             <Select value={sourceFilter} onValueChange={(val) => { setSourceFilter(val); setPage(1); }}>
-                                <SelectTrigger className="w-[150px]">
+                                <SelectTrigger className="w-[150px]" aria-label="Filter by source">
                                     <SelectValue placeholder="Source" />
                                 </SelectTrigger>
                                 <SelectContent>

@@ -57,7 +57,7 @@ export function ServerSidePagination({
               onPageSizeChange(Number(value))
             }}
           >
-            <SelectTrigger className='h-8 w-[70px]'>
+            <SelectTrigger className='h-8 w-[70px]' aria-label='Rows per page'>
               <SelectValue placeholder={limit} />
             </SelectTrigger>
             <SelectContent side='top'>

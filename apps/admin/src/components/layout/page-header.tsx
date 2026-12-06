@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/hooks/use-page-title'
 import { cn } from '@/lib/utils'
 
 type PageHeaderProps = {
@@ -10,6 +11,7 @@ type PageHeaderProps = {
 
 /** The title block every admin page starts with: title, one muted line, and the page's main action(s). */
 export function PageHeader({ title, description, children, className }: PageHeaderProps) {
+  usePageTitle(title)
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-3', className)}>
       <div className='space-y-1'>
