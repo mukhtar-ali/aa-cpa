@@ -11,6 +11,7 @@ import { ThemeProvider } from '@/context/theme-provider'
 import { AuthProvider } from '@/context/auth-provider'
 import { DirectionProvider } from '@/context/direction-provider'
 import { FontProvider } from '@/context/font-provider'
+import { NotFoundError } from '@/features/errors/not-found-error'
 import { routeTree } from './routeTree.gen'
 import './styles/index.css'
 
@@ -48,6 +49,8 @@ const router = createRouter({
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    // An unknown address gets the real 404 page, not the router's bare "Not Found" (ADM-38).
+    defaultNotFoundComponent: NotFoundError,
 })
 
 declare module '@tanstack/react-router' {
