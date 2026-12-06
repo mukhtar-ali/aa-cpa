@@ -42,7 +42,9 @@ FROM nginx:1.29-alpine AS runtime
 # Pick up the Alpine security fixes published since the nginx image was last built (musl, openssl, curl, libxml2, ...).
 RUN apk upgrade --no-cache
 
-COPY apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
+# Rendered at container start by the nginx image (envsubst); ADMIN_HSTS must exist, or the literal ${ADMIN_HSTS} would be sent.
+ENV ADMIN_HSTS=""
+COPY apps/admin/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/admin/dist /usr/share/nginx/html
 
 EXPOSE 80

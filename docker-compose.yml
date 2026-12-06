@@ -81,6 +81,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    environment:
+      # Production: "max-age=31536000; includeSubDomains". Empty sends no HSTS header (staging).
+      ADMIN_HSTS: ${ADMIN_HSTS:-}
     expose:
       - "80"
 
