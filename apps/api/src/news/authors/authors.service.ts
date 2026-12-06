@@ -67,9 +67,12 @@ export class AuthorsService {
             throw new NotFoundException(`Author not found: ${id}`);
         }
 
-        return this.prisma.author.update({
-            where: { id },
-            data: { isDeleted: true },
-        });
+        // The author is soft-deleted, so the database never clears the link (as it would for a real delete): do it here, or the
+        // author keeps appearing on the public article (ADM-24).
+        const [, author] = await this.prisma.$transaction([
+            this.prisma.news.updateMany({ where: { authorId: id }, data: { authorId: null } }),
+            this.prisma.author.update({ where: { id }, data: { isDeleted: true } }),
+        ]);
+        return author;
     }
 }

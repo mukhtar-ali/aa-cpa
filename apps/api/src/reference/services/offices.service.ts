@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { OfficeForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ReferenceMapper } from '../reference.mapper';
@@ -76,6 +76,12 @@ export class OfficesService {
     async delete(id: string) {
         const existing = await this.prisma.office.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Office not found: ${id}`);
+
+        // A job that names this office would be left pointing at a deleted one (ADM-24); same rule as departments.
+        const jobsCount = await this.prisma.job.count({ where: { officeId: id, isDeleted: false } });
+        if (jobsCount > 0) {
+            throw new ConflictException(`Cannot delete office because it is referenced by ${jobsCount} job(s).`);
+        }
 
         await this.prisma.office.update({
             where: { id },
