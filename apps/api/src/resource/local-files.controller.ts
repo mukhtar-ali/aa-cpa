@@ -7,6 +7,7 @@ import type { Response } from 'express';
 import { resolveStorageDriverName } from './storage/storage-config';
 import { customEnv } from '@/config/custom-env';
 import { LOCAL_DOWNLOAD_PATH, LocalStorage } from './storage/local.storage';
+import { downloadNameFromKey } from './storage/storage-keys';
 
 const CONTENT_TYPES: Record<string, string> = { '.pdf': 'application/pdf' };
 
@@ -34,7 +35,7 @@ export class LocalFilesController {
         const name = basename(found.path);
         res.setHeader('Content-Type', CONTENT_TYPES[extname(name).toLowerCase()] ?? 'application/octet-stream');
         // Always a download, never rendered in the browser. The stored name only contains letters, digits . _ -.
-        res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);
+        res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(downloadNameFromKey(name))}`);
         res.setHeader('Cache-Control', 'private, no-store');
         createReadStream(found.path).on('error', () => res.destroy()).pipe(res);
     }

@@ -26,7 +26,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const isSelf = currentUser?.id === row.original.id
   const canEditPermissions = !isSelf && permissions.includes(PermissionEnum.PermissionsUpdate)
   const canToggleActive = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersActivate)
+  const canDelete = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersDelete)
   const isActive = row.original.isActive !== false
+
+  // Nothing to offer (your own row, or no permission): no menu at all rather than an empty or misleading one (ADM-40).
+  if (!canEditPermissions && !canToggleActive && !canDelete) return null
 
   return (
     <DropdownMenu modal={false}>
@@ -67,18 +71,20 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             </DropdownMenuShortcut>
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem
-          onClick={() => {
-            setCurrentRow(row.original)
-            setOpen('delete')
-          }}
-          className='text-destructive!'
-        >
-          Delete
-          <DropdownMenuShortcut>
-            <Trash2 size={16} />
-          </DropdownMenuShortcut>
-        </DropdownMenuItem>
+        {canDelete && (
+          <DropdownMenuItem
+            onClick={() => {
+              setCurrentRow(row.original)
+              setOpen('delete')
+            }}
+            className='text-destructive!'
+          >
+            Delete
+            <DropdownMenuShortcut>
+              <Trash2 size={16} />
+            </DropdownMenuShortcut>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

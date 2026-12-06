@@ -4,7 +4,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { safeHttpUrl } from '@repo/shared';
 import { customEnv } from '@/config/custom-env';
 import { resolveS3Acl } from '../s3-acl';
-import { isOurKey } from './storage-keys';
+import { downloadNameFromKey, isOurKey } from './storage-keys';
 import type { PutOptions, StorageDriver } from './storage-driver';
 
 /** Amazon S3 and S3-compatible stores (Cloudflare R2, MinIO, ...). Reads its settings from customEnv on every call. */
@@ -105,6 +105,12 @@ export class S3Storage implements StorageDriver {
     async signedReadUrl(url: string, expiresInSeconds: number): Promise<string> {
         const key = this.keyFromStoredUrl(url);
         if (!key) return url;
-        return getSignedUrl(this.getClient(), new GetObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }), { expiresIn: expiresInSeconds });
+        // The name the browser offers is the original one, not "<uuid>-name" (ADM-40).
+        const disposition = `inline; filename*=UTF-8''${encodeURIComponent(downloadNameFromKey(key))}`;
+        return getSignedUrl(
+            this.getClient(),
+            new GetObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key, ResponseContentDisposition: disposition }),
+            { expiresIn: expiresInSeconds },
+        );
     }
 }
