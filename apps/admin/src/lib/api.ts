@@ -15,6 +15,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { isTokenExpired } from './jwt'
 import { getCsrfToken, invalidateCsrfToken } from './csrf'
 import { signInUrlAfterExpiry } from './session-expiry'
+import { sessionGate } from './session-gate'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
@@ -89,6 +90,15 @@ async function silentRefresh(): Promise<string | null> {
     return refreshPromise
 }
 
+/**
+ * The session could not be renewed: ask for the password in a dialog on top of the page and carry on with the request
+ * that failed, so nothing typed is lost (ADM-31). Null when there is no page to keep (sign-in) or the user gave up.
+ */
+async function recoverSession(): Promise<string | null> {
+    if (window.location.pathname === '/sign-in') return null
+    return sessionGate.request()
+}
+
 function handleUnauthorized(): void {
     useAuthStore.getState().auth.reset()
     if (window.location.pathname !== '/sign-in') {
@@ -119,6 +129,11 @@ axiosInstance.interceptors.response.use(
             const newToken = await silentRefresh()
             if (newToken) {
                 config.headers = { ...config.headers, Authorization: `Bearer ${newToken}` }
+                return axiosInstance(config)
+            }
+            const resumed = await recoverSession()
+            if (resumed) {
+                config.headers = { ...config.headers, Authorization: `Bearer ${resumed}` }
                 return axiosInstance(config)
             }
             handleUnauthorized()

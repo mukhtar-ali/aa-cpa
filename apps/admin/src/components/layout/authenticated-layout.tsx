@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
+import { SessionExpiredDialog } from '@/components/session-expired-dialog'
 import { cn } from '@/lib/utils'
 import { userRefresher } from '@/lib/current-user'
 import { LayoutProvider } from '@/context/layout-provider'
@@ -40,6 +41,7 @@ export function AuthenticatedLayout({ children }: { children?: React.ReactNode }
                     >
                         {children ?? <Outlet />}
                         <UnsavedChangesGuard />
+                        <SessionExpiredDialog />
                     </SidebarInset>
                 </SidebarProvider>
             </LayoutProvider>
