@@ -65,6 +65,25 @@ describe('News Actions & Filters', () => {
             expect(callArgs.where.services).toEqual({ some: { serviceId: 'serv-1' } });
             expect(callArgs.where.isPublished).toBe(true);
         });
+
+        it('the admin Scheduled filter asks for published articles dated in the future', async () => {
+            const service = new GetAllNewsService(mockPrisma);
+            mockPrisma.news.findMany.mockResolvedValue([]);
+            mockPrisma.news.count.mockResolvedValue(0);
+            await service.execute({ scheduled: true } as any, false);
+            const where = mockPrisma.news.findMany.mock.calls[0][0].where;
+            expect(where.isPublished).toBe(true);
+            expect(where.publishedAt.gt).toBeInstanceOf(Date);
+        });
+
+        it('the public list ignores the scheduled flag', async () => {
+            const service = new GetAllNewsService(mockPrisma);
+            mockPrisma.news.findMany.mockResolvedValue([]);
+            mockPrisma.news.count.mockResolvedValue(0);
+            await service.execute({ scheduled: true } as any, true);
+            const where = mockPrisma.news.findMany.mock.calls[0][0].where;
+            expect(where.publishedAt).toBeUndefined();
+        });
     });
 
     describe('ArticleCategoriesService', () => {

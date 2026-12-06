@@ -154,6 +154,8 @@ export const ArticleDetailWebSchema = ArticleSummaryWebSchema.extend({
 
 export const NewsQuerySchema = PaginationParamsSchema.extend({
     isPublished: queryBoolean,
+    /** Admin list: only articles that are published but dated in the future (ADM-27). */
+    scheduled: queryBoolean,
     isFeatured: queryBoolean,
     categoryId: z.string().optional(),
     sectorId: z.string().optional(),

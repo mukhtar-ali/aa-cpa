@@ -19,7 +19,7 @@ import { NewsPrimaryButtons } from './components/news-primary-buttons'
 import { NewsProvider } from './components/news-provider'
 import { NewsTable } from './components/news-table'
 import { useNews } from './hooks/use-news'
-import { publishedFromStatus } from '@/lib/table-filters'
+import { publishedFromStatus, scheduledFromStatus } from '@/lib/table-filters'
 
 const route = getRouteApi('/_authenticated/news/')
 
@@ -36,6 +36,7 @@ export function News() {
     pageSize,
     search: searchText,
     isPublished: publishedFromStatus(search.status),
+    scheduled: scheduledFromStatus(search.status),
   })
   const items = data?.items ?? []
 

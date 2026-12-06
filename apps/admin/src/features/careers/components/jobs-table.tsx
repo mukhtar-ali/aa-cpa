@@ -109,6 +109,7 @@ export function JobsTable({ data, search, navigate, pageCount }: JobsTableProps)
             title: 'Status',
             options: [
               { label: 'Published', value: 'published' },
+              { label: 'Scheduled', value: 'scheduled' },
               { label: 'Draft', value: 'draft' },
             ],
           },

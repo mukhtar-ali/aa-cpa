@@ -30,6 +30,12 @@ export class GetAllJobsService {
             where.isPublished = (query.isPublished as any) === true || (query.isPublished as any) === 'true';
         }
 
+        // Admin "Scheduled": published, but its publish date is still ahead (ADM-27)
+        if (!webOnly && ((query as any).scheduled === true || (query as any).scheduled === 'true')) {
+            where.isPublished = true;
+            where.publishedAt = { gt: new Date() };
+        }
+
         if (query.departmentId) {
             where.departmentId = query.departmentId;
         } else if (query.department) {

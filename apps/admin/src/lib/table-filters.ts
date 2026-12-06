@@ -20,6 +20,11 @@ export function publishedFromStatus(status: string[] | undefined): boolean | und
   return published
 }
 
+/** Only "Scheduled" selected -> the API's scheduled flag (published, dated in the future); in any other mix it is ignored. */
+export function scheduledFromStatus(status: string[] | undefined): true | undefined {
+  return status?.length === 1 && status[0] === 'scheduled' ? true : undefined
+}
+
 /** Arrays become comma-separated lists (what the API's csvList parameters expect); empty values are dropped. */
 export function toQueryParams(query: object): Record<string, string | number | boolean> {
   const params: Record<string, string | number | boolean> = {}

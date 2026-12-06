@@ -98,6 +98,7 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
             title: 'Status',
             options: [
               { label: 'Published', value: 'published' },
+              { label: 'Scheduled', value: 'scheduled' },
               { label: 'Draft', value: 'draft' },
             ],
           },

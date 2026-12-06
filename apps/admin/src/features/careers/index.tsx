@@ -26,7 +26,7 @@ import { JobsProvider } from './components/jobs-provider'
 import { JobsTable } from './components/jobs-table'
 import { useJobApplications } from './hooks/use-job-applications'
 import { useJobs } from './hooks/use-jobs'
-import { publishedFromStatus, validFacet } from '@/lib/table-filters'
+import { publishedFromStatus, scheduledFromStatus, validFacet } from '@/lib/table-filters'
 
 const route = getRouteApi('/_authenticated/careers/')
 
@@ -44,6 +44,7 @@ export function Careers() {
     search: searchText,
     employmentType: validFacet(search.employmentType, ['full_time', 'part_time', 'contract', 'internship'] as const),
     isPublished: publishedFromStatus(search.status),
+    scheduled: scheduledFromStatus(search.status),
   })
   // Applications used to be fetched as a fixed first page of 50, so everyone after that was unreachable.
   const [applicationsPage, setApplicationsPage] = useState(1)

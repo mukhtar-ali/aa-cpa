@@ -186,6 +186,8 @@ export const JobDetailWebSchema = JobSummaryWebSchema.extend({
 
 export const JobQuerySchema = PaginationParamsSchema.extend({
     isPublished: queryBoolean,
+    /** Admin list: only jobs that are published but dated in the future (ADM-27). */
+    scheduled: queryBoolean,
     departmentId: z.string().optional(),
     department: z.string().optional(),
     employmentType: csvList(EmploymentTypeSchema),
