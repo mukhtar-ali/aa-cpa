@@ -1,5 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
+import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import type { NewsModel } from '@repo/shared'
@@ -56,13 +57,11 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
   },
   {
     id: 'status',
-    accessorFn: (row) => (row.isPublished ? 'published' : 'draft'),
+    accessorFn: (row) => publicationStatus(row),
     header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
-        <Badge variant={row.original.isPublished ? 'success' : 'secondary'}>
-          {row.original.isPublished ? 'Published' : 'Draft'}
-        </Badge>
+        <Badge variant={statusVariant(publicationStatus(row.original))}>{publicationLabel[publicationStatus(row.original)]}</Badge>
         {row.original.isFeatured && <Badge variant='outline'>Featured</Badge>}
       </div>
     ),
