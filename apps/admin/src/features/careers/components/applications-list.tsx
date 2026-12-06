@@ -10,6 +10,7 @@ import { canMoveApplicationStatus, PermissionEnum, type JobApplicationModel } fr
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { AssigneeSelect } from '@/components/assignee-select'
 import { useHasPermission } from '@/hooks/use-has-permission'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 import { getJobApplicationResumeLink } from '@/lib/careers-api'
 import {
   useAddJobApplicationNote,
@@ -72,6 +73,13 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
   const addNote = useAddJobApplicationNote()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
+  // A double-click used to add the same note twice (ADM-30); the mutation reports its own errors.
+  const addNoteOnce = useSingleFlight(async (body: string) => {
+    await addNote
+      .mutateAsync({ id: application.id, body })
+      .then(() => setNote(''))
+      .catch(() => undefined)
+  })
   const detail = useJobApplication(application.id, open)
   const name = applicantName(application)
   const full = detail.data
@@ -186,9 +194,8 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
               className='flex gap-2'
               onSubmit={(e) => {
                 e.preventDefault()
-                if (addNote.isPending) return
                 if (!note.trim()) return toast.error('Write the note first')
-                addNote.mutate({ id: application.id, body: note.trim() }, { onSuccess: () => setNote('') })
+                void addNoteOnce(note.trim())
               }}
             >
               <Input aria-label={`Internal note on ${name}`} placeholder='Add an internal note…' value={note} onChange={(e) => setNote(e.target.value)} />

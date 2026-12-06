@@ -6,6 +6,7 @@ import { getAdminSectors } from '@/lib/sectors-api'
 import { getAdminServices } from '@/lib/services-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 import { useQuery } from '@tanstack/react-query'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -115,7 +116,8 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentRow])
 
-  const onSubmit = async (values: NewsFormModel) => {
+  // One request per click burst: a double-click used to send two updates (ADM-30).
+  const onSubmit = useSingleFlight(async (values: NewsFormModel) => {
     try {
       if (isEdit && currentRow) {
         await updateNews.mutateAsync({ id: currentRow.id, data: values })
@@ -126,7 +128,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const [confirmClose, setConfirmClose] = useState(false)
   useUnsavedChanges(open && form.formState.isDirty)

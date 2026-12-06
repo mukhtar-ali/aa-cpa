@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { PermissionEnum, type LeadAdmin, type LeadStatus } from '@repo/shared'
 import { AssigneeSelect } from '@/components/assignee-select'
 import { useHasPermission } from '@/hooks/use-has-permission'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -60,6 +61,10 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
       toast.success('Note added')
     },
     onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not add the note')),
+  })
+  // A double-click used to add the same note twice (ADM-30); the mutation reports its own errors.
+  const addNoteOnce = useSingleFlight(async (body: string) => {
+    await addNote.mutateAsync(body).catch(() => undefined)
   })
 
   return (
@@ -151,7 +156,7 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
             onSubmit={(e) => {
               e.preventDefault()
               if (!note.trim()) return toast.error('Write the note first')
-              addNote.mutate(note.trim())
+              void addNoteOnce(note.trim())
             }}
           >
             <Input aria-label='Internal note' placeholder='Add an internal note…' data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />

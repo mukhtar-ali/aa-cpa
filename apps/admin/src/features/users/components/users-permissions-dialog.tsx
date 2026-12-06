@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { PERMISSIONS_UI, type AdminViewUserModel, type PermissionEnum } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -57,14 +58,14 @@ export function UsersPermissionsDialog({ open, onOpenChange, currentRow }: Users
       return next
     })
 
-  const handleSave = async () => {
+  const handleSave = useSingleFlight(async () => {
     try {
       await updatePermissions.mutateAsync({ userId: currentRow.id, permissions: [...selected] })
       onOpenChange(false)
     } catch {
       // Error handled by the mutation hook
     }
-  }
+  })
 
   return (
     <Dialog
