@@ -42,3 +42,46 @@ describe('job benefits', () => {
         expect(!parsed.success && parsed.error.issues.some((i) => i.path.join('.') === 'benefits.0.title.ar')).toBe(true);
     });
 });
+
+// ADM-22: jobs accepted "10-2 Years", a past closing date on a published job, and blank bullets.
+describe('job experience, closing date and bullets', () => {
+    const parse = (extra: Record<string, unknown>) =>
+        JobFormSchema.safeParse({ ...getDefaultJobForm(), title: ml('وظيفة'), departmentId: 'd1', ...extra });
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
+
+    it('refuses a maximum below the minimum, on the maximum field', () => {
+        const parsed = parse({ experienceMin: 10, experienceMax: 2 });
+        expect(parsed.success).toBe(false);
+        expect(!parsed.success && parsed.error.issues[0].path).toEqual(['experienceMax']);
+    });
+
+    it.each([[2, 10], [3, 3], [null, 5], [4, null]])('accepts %s to %s years', (experienceMin, experienceMax) => {
+        expect(parse({ experienceMin, experienceMax }).success).toBe(true);
+    });
+
+    it('refuses a negative number of years', () => {
+        expect(parse({ experienceMin: -1 }).success).toBe(false);
+    });
+
+    it('refuses a past closing date on a published job, but not on a draft', () => {
+        const published = parse({ isPublished: true, closesAt: day(-3) });
+        expect(published.success).toBe(false);
+        expect(!published.success && published.error.issues[0].path).toEqual(['closesAt']);
+        expect(parse({ isPublished: false, closesAt: day(-3) }).success).toBe(true);
+    });
+
+    it('accepts today, the future, and no date on a published job', () => {
+        expect(parse({ isPublished: true, closesAt: day(0) }).success).toBe(true);
+        expect(parse({ isPublished: true, closesAt: day(30) }).success).toBe(true);
+        expect(parse({ isPublished: true, closesAt: null }).success).toBe(true);
+    });
+
+    it('drops blank bullets and needs Arabic text for a bullet written in English only', () => {
+        const ok = parse({ responsibilities: [ml('مهمة'), ml('', ' '), ml('أخرى', 'Other')], requirements: [ml('')] });
+        expect(ok.success && ok.data.responsibilities).toEqual([ml('مهمة'), ml('أخرى', 'Other')]);
+        expect(ok.success && ok.data.requirements).toEqual([]);
+        const bad = parse({ requirements: [ml('', 'English only')] });
+        expect(bad.success).toBe(false);
+        expect(!bad.success && bad.error.issues[0].path).toEqual(['requirements', 0, 'ar']);
+    });
+});

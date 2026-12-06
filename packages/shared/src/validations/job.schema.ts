@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+    ArabicRequiredSchema,
     getDefaultMultiLanguageField,
     ImageFieldSchema,
     MultiLanguageFieldSchema,
@@ -62,22 +63,49 @@ export const JobTranslationSchema = z.object({
     keywords: MultiLanguageFieldSchema.optional(),
 });
 
-export const JobFormSchema = JobTranslationSchema.extend({
+/** The job form's fields; `JobFormSchema` adds the rules that look at several of them. */
+const JobFormFields = JobTranslationSchema.extend({
     slug: SlugSchema.optional(),
     departmentId: z.string().min(1, 'Department is required'),
     officeId: z.string().optional().nullable(),
     employmentType: EmploymentTypeSchema,
-    experienceMin: z.number().int().optional().nullable(),
-    experienceMax: z.number().int().optional().nullable(),
+    experienceMin: z.number().int().min(0, 'Experience cannot be negative').optional().nullable(),
+    experienceMax: z.number().int().min(0, 'Experience cannot be negative').optional().nullable(),
     closesAt: z.union([z.string(), z.date()]).optional().nullable(),
-    responsibilities: z.array(MultiLanguageFieldSchema).default([]),
-    requirements: z.array(MultiLanguageFieldSchema).default([]),
+    // Rows left empty are dropped, not saved as blank bullets; a row needs its Arabic text (ADM-22).
+    responsibilities: optionalRows(ArabicRequiredSchema, (item) => item.ar || item.en),
+    requirements: optionalRows(ArabicRequiredSchema, (item) => item.ar || item.en),
     benefits: optionalRows(JobBenefitItemSchema, (b) => b.title.ar || b.title.en),
     order: z.number().int().default(0),
     isPublished: z.boolean().default(false),
     publishedAt: z.union([z.string(), z.date()]).optional().nullable(),
     ogImage: z.union([urlValidation, ImageFieldSchema, z.literal('')]).optional().nullable(),
     noindex: z.boolean().default(false).optional(),
+});
+
+const startOfTodayUtc = () => {
+    const now = new Date();
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+};
+
+export const JobFormSchema = JobFormFields.superRefine((job, ctx) => {
+    if (job.experienceMin != null && job.experienceMax != null && job.experienceMin > job.experienceMax) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['experienceMax'],
+            message: 'Maximum experience cannot be lower than the minimum',
+        });
+    }
+    if (job.isPublished && job.closesAt) {
+        const closes = new Date(job.closesAt).getTime();
+        if (Number.isFinite(closes) && closes < startOfTodayUtc()) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['closesAt'],
+                message: 'A published job cannot close in the past: change the date or unpublish the job',
+            });
+        }
+    }
 });
 
 export const getDefaultJobForm = (): z.infer<typeof JobFormSchema> => ({
@@ -106,7 +134,7 @@ export const getDefaultJobForm = (): z.infer<typeof JobFormSchema> => ({
     noindex: false,
 });
 
-export const JobAdminSchema = JobFormSchema.extend({
+export const JobAdminSchema = JobFormFields.extend({
     id: z.string(),
     createdAt: z.union([z.string(), z.date()]),
     updatedAt: z.union([z.string(), z.date()]),
