@@ -7,6 +7,7 @@ import { getAdminServices } from '@/lib/services-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useSingleFlight } from '@/hooks/use-single-flight'
+import { applyServerFieldErrors } from '@/lib/server-field-errors'
 import { useQuery } from '@tanstack/react-query'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -125,8 +126,9 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
         await createNews.mutateAsync(values)
       }
       onOpenChange(false)
-    } catch {
-      // Error handled by mutation hook
+    } catch (err) {
+      // The mutation hook shows the message; this also marks the field it is about, e.g. a duplicate slug (ADM-39).
+      applyServerFieldErrors(err, form.setError, (name) => name.split('.')[0] in form.getValues())
     }
   })
 

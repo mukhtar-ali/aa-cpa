@@ -38,6 +38,7 @@ import { PublishDateInput } from '@/components/publish-date-input'
 import { getAdminJobDepartments, getAdminOffices } from '@/lib/reference-api'
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs'
 import { useSingleFlight } from '@/hooks/use-single-flight'
+import { applyServerFieldErrors } from '@/lib/server-field-errors'
 
 type JobsActionDialogProps = {
   open: boolean
@@ -124,8 +125,9 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
         await createJob.mutateAsync(values)
       }
       onOpenChange(false)
-    } catch {
-      // Error handled by mutation hook
+    } catch (err) {
+      // The mutation hook shows the message; this also marks the field it is about, e.g. a duplicate slug (ADM-39).
+      applyServerFieldErrors(err, form.setError, (name) => name.split('.')[0] in form.getValues())
     }
   })
 
