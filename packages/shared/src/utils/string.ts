@@ -42,11 +42,15 @@ export const createUniqueSlug = (text: string): string => {
 
 export const createUsername = (name: string): string => {
     const id = Math.floor(Math.random() * 10000);
-    const cleanName = name
-        .toLowerCase()
-        .replace(/\s+/g, '_')
-        .replace(/[^\w_]/g, '');
-    const maxLength = 100 - id.toString().length;
+    // Letters outside a-z (an Arabic name) are dropped, which left only "_1234"; fall back to "user" (ADM-40).
+    const cleanName =
+        name
+            .toLowerCase()
+            .replace(/\s+/g, '_')
+            .replace(/[^\w_]/g, '')
+            .replace(/_+/g, '_')
+            .replace(/^_|_$/g, '') || 'user';
+    const maxLength = 100 - id.toString().length - 1; // the "_" before the number counts too
     return `${cleanName.slice(0, maxLength)}_${id}`;
 };
 
