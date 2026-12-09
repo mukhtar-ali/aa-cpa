@@ -1,3 +1,4 @@
+import type { ArticlesPageWeb } from '@repo/shared';
 import { markSanitizedHtml } from '@repo/design-system/lib';
 import type { ArticleSummary, Author, ImageRef, SanitizedHtml, TocItem } from '@repo/design-system/types';
 import type { Lang } from '@/src/lib/i18n/dictionaries';
@@ -28,9 +29,9 @@ export interface ArticlesPageApi {
     listEyebrow: string;
     listTitle: string;
     featured?: ArticleSummaryApi[];
-    categories?: { id: string; slug: string; name: string; isCaseStory?: boolean }[];
+    categories?: ArticlesPageWeb['categories'];
     items?: ArticleSummaryApi[];
-    pagination?: { page: number; pageSize: number; total: number; totalPages: number };
+    pagination?: ArticlesPageWeb['pagination'];
     seo?: unknown;
 }
 

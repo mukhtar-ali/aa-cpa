@@ -6,6 +6,7 @@ import {
     LinkRefSchema,
     MultiLanguageFieldSchema,
 } from './common.schema';
+import { ArticleSummaryWebSchema } from './news.schema';
 
 /** A unit around a figure ("years", "+"): one string, or one per language. */
 export const UnitSchema = z.union([z.string(), MultiLanguageFieldSchema]);
@@ -302,13 +303,29 @@ export const SectorsPageSectionSchema = z.object({
 
 // --- Articles Page ---
 
+export const ArticlesPageCategoryWebSchema = z.object({
+    id: z.string(),
+    slug: z.string(),
+    name: z.string(),
+    isCaseStory: z.boolean().optional(),
+});
+
+export const ArticlesPagePaginationWebSchema = z.object({
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1),
+    total: z.number().int().min(0),
+    totalPages: z.number().int().min(1),
+});
+
 export const ArticlesPageWebSchema = z.object({
     hero: PageHeroWebSchema,
     featuredTitle: z.string(),
     listEyebrow: z.string(),
     listTitle: z.string(),
-    featured: z.any().optional(),
-    items: z.array(z.any()).optional(),
+    featured: z.array(ArticleSummaryWebSchema),
+    categories: z.array(ArticlesPageCategoryWebSchema),
+    items: z.array(ArticleSummaryWebSchema),
+    pagination: ArticlesPagePaginationWebSchema,
 });
 
 export const ArticlesPageSectionSchema = z.object({

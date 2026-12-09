@@ -11,5 +11,21 @@
   },
   "featuredTitle": "مقال الأسبوع المختار",
   "listEyebrow": "كافة الإصدارات",
-  "listTitle": "أحدث المقالات والتحليلات المهنية"
+  "listTitle": "أحدث المقالات والتحليلات المهنية",
+  "featured": [],
+  "categories": [
+    {
+      "id": "cat-zakat",
+      "slug": "zakat",
+      "name": "الزكاة والضرائب",
+      "isCaseStory": false
+    }
+  ],
+  "items": [],
+  "pagination": {
+    "page": 1,
+    "pageSize": 8,
+    "total": 0,
+    "totalPages": 1
+  }
 }

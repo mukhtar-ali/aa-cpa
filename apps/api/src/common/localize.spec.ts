@@ -1,4 +1,4 @@
-import { localize } from './localize';
+import { localize, localizeText } from './localize';
 
 describe('localize', () => {
     it('picks the language for plain multi-language fields', () => {
@@ -30,5 +30,36 @@ describe('localize', () => {
 
     it('leaves strings, numbers, null and empty arrays alone', () => {
         expect(localize({ a: 'x', b: 1, c: null, d: [] }, 'en')).toEqual({ a: 'x', b: 1, c: null, d: [] });
+    });
+});
+
+describe('localizeText', () => {
+    it('picks the requested language from a bare { ar, en } object', () => {
+        const value = { ar: 'مرحبا', en: 'Hello' };
+        expect(localizeText(value, 'ar', 'fallback')).toBe('مرحبا');
+        expect(localizeText(value, 'en', 'fallback')).toBe('Hello');
+    });
+
+    it('returns a non-empty plain string as-is', () => {
+        expect(localizeText('Plain label', 'en', 'fallback')).toBe('Plain label');
+        expect(localizeText('نص عادي', 'ar', 'fallback')).toBe('نص عادي');
+    });
+
+    it('falls back to Arabic when en is missing/empty and to fallback when requested/ar is missing', () => {
+        expect(localizeText({ ar: 'مرحبا' }, 'en', 'fallback')).toBe('مرحبا');
+        expect(localizeText({ ar: 'مرحبا', en: '   ' }, 'en', 'fallback')).toBe('مرحبا');
+        expect(localizeText({ en: 'Hello' }, 'ar', 'fallback')).toBe('fallback');
+        expect(localizeText({ en: 'Hello', ar: '' }, 'ar', 'fallback')).toBe('fallback');
+    });
+
+    it('returns fallback for empty, whitespace, null, undefined, or non-localized values', () => {
+        expect(localizeText('', 'en', 'fallback')).toBe('fallback');
+        expect(localizeText('   ', 'en', 'fallback')).toBe('fallback');
+        expect(localizeText({ ar: '', en: '' }, 'en', 'fallback')).toBe('fallback');
+        expect(localizeText({ ar: '   ', en: '   ' }, 'ar', 'fallback')).toBe('fallback');
+        expect(localizeText(null, 'en', 'fallback')).toBe('fallback');
+        expect(localizeText(undefined, 'ar', 'fallback')).toBe('fallback');
+        expect(localizeText({}, 'en', 'fallback')).toBe('fallback');
+        expect(localizeText(undefined, 'en')).toBe('');
     });
 });

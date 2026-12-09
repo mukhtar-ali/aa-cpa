@@ -140,6 +140,7 @@ export const ArticleSummaryWebSchema = z.object({
     isCaseStory: z.boolean().optional(),
     sector: z.string().optional(),
     service: z.string().optional(),
+    isFallback: z.boolean().optional(),
 });
 
 export const ArticleDetailWebSchema = ArticleSummaryWebSchema.extend({
@@ -149,7 +150,6 @@ export const ArticleDetailWebSchema = ArticleSummaryWebSchema.extend({
     tags: z.array(z.string()).optional(),
     related: z.array(ArticleSummaryWebSchema).optional(),
     seo: z.any().optional(),
-    isFallback: z.boolean().optional(),
 });
 
 export const NewsQuerySchema = PaginationParamsSchema.extend({

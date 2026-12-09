@@ -50,3 +50,20 @@ export function localize<T>(data: T, lang: Lang): T {
     }
     return result;
 }
+
+/**
+ * Resolves a single localized text value (`{ ar, en }` or plain string) for `lang`, returning `fallback`
+ * when missing or empty. Unlike `localize()`, this works on bare `{ ar, en }` values directly.
+ * For `{ ar, en }` objects, falls back to Arabic when the requested language is missing or empty,
+ * and to `fallback` if neither produces non-whitespace text.
+ */
+export function localizeText(val: unknown, lang: string, fallback = ''): string {
+    if (!val) return fallback;
+    if (typeof val === 'string') return val.trim().length > 0 ? val : fallback;
+    const localized = isMultiLang(val)
+        ? pickLangValue(val, lang as Lang)
+        : (localize({ value: val }, lang as Lang) as { value: unknown }).value;
+    return typeof localized === 'string' && localized.trim().length > 0
+        ? localized
+        : fallback;
+}
