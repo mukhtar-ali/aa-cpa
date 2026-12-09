@@ -102,3 +102,11 @@ Minor, not changed:
 - At 768 Arabic, the footer's "إلى الأعلى" wraps onto two lines.
 - Content: the placeholder service shows as "test content" in English (Arabic: "الاشراف المحاسبي لمشاريع الخارطة"), in the
   services list, the home tabs and the footer.
+
+## 360 — 2026-12-09
+
+All 12 pages in both languages at 360 (24 captures, the same DOM checks, dev server on `b5ea811`): no horizontal
+overflow, no clipped text, no broken images, no Arabic in English pages, `dir` and logo side right on every page. Every
+section stacks to one column in Figma's section order; cards, forms, filters, the job meta pills and the footer columns
+wrap cleanly. No changes needed. (A first run hit a restarting local API: one Careers 500 and some images; a rerun on a
+settled API was clean.) The placeholder service no longer appears: the services list shows five services.
