@@ -25,11 +25,23 @@ four repeated shapes the library does not have yet:
 3. The "this page is only in Arabic" notice on English article pages: `rounded-cta bg-bg-surface-ice text-body-sm`.
 4. Numbered list rows (About commitments): `border-b border-solid border-border-subtle`, large accent numeral.
 
-**Recommendation**: add `FigureCard`, `FactList`, `Notice` and `NumberedList` to the library (feature 001 follow-up), then replace these
-four. That removes about 20 of the 30 classes and reaches roughly 4 %. Not done here because it changes the library, which 003 does not own.
+## Result (2026-12-09, after W1 / 003 D1)
+
+Added `FigureCard`, `FactList`, `Notice`, `NumberedList` (`@repo/design-system/sections`) and `SurfaceCard` (`@repo/design-system/layout`),
+extended existing primitives (`Heading` `tone="strong"`, `Text` `size="h5"` / `tone="heading"`, `Chip` `tone="inverse"`, `LogoMarquee`
+`tone="transparent"`, `ArticleBody` `html` / `variant="compact"`), and replaced inline non-layout classes across `apps/web/app/**`.
+
+| Measure | Before W1 (current tree) | After W1 |
+| --- | --- | --- |
+| Files scanned | 17 | 17 |
+| Classes counted | 378 | 267 |
+| Non-layout | 79 (20.9 %) | 9 (3.4 %) |
+
+**Target met (3.4 % < 5 %).** Only 9 one-off structural/surface glue classes remain (`whitespace-pre-line`, `mix-blend-multiply`,
+`divide-y`, `divide-border-subtle`, `bg-bg-hero` x2, `rounded-t-section`, `rounded-b-none`, `rounded-b-section`).
 
 ## Script
 
 ```sh
-cd apps/web && node -e '<the script kept in the repo history: scans app/**/*.tsx className strings and counts classes outside the layout pattern>'
+node scripts/style-audit.mjs
 ```

@@ -70,6 +70,11 @@ describe('LogoMarquee', () => {
     expect(container.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(2);
   });
 
+  it('supports transparent tone', () => {
+    render(<LogoMarquee label="Our clients" rows={rows} pauseLabel="Pause animation" tone="transparent" />);
+    expect(screen.getByRole('region', { name: 'Our clients' })).toHaveClass('bg-transparent');
+  });
+
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {
     const { container } = render(
       <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>

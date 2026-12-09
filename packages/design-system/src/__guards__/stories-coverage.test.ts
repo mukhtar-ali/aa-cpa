@@ -26,6 +26,12 @@ const NO_FIGMA_NODE: ReadonlySet<string> = new Set([
   'ConsentPreferences',
   // The quote popup is not in the approved Page 1 frames either; designed in code on the contact form's controls, pending client review.
   'QuoteDialog',
+  // Style-audit (003 D1) reusable components extracted from public pages onto existing design tokens.
+  'FigureCard',
+  'FactList',
+  'Notice',
+  'NumberedList',
+  'SurfaceCard',
 ]);
 
 /**

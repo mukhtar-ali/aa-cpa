@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { formatNumber } from '../../lib/format';
 import { FORM_LIMITS, isEmail, isSaudiMobile } from '../../lib/validators';
 import { useChallenge } from '../../lib/use-challenge';
 import { withTimeout } from '../../lib/with-timeout';
@@ -56,6 +57,8 @@ export interface ApplicationFormLabels {
   verify?: string;
   /** Shown when a text field exceeds its maximum length (default: `required`). */
   tooLong?: string;
+  /** Progress label shown while uploading; `{percent}` is replaced with the formatted percentage (e.g. "Uploading… {percent}%"). */
+  uploading?: string;
 }
 
 export interface ApplicationFormServerState {
@@ -87,6 +90,10 @@ export interface ApplicationFormLayoutProps extends Omit<React.HTMLAttributes<HT
   submitTimeoutMs?: number;
   maxCvBytes?: number;
   challenge?: ChallengeSlot;
+  /** Upload completion percentage (0–100); `undefined` hides the progress bar. */
+  uploadProgress?: number;
+  /** Locale used to format the upload percentage digits (default `ar`). */
+  locale?: 'ar' | 'en';
 }
 
 type ErrorField = 'name' | 'mobile' | 'email' | 'linkedin' | 'cv' | 'coverLetter' | 'consent' | 'challenge';
@@ -111,7 +118,8 @@ export function webAddress(value: string): string | null {
  *
  * @figma 514:3194 (unverified)
  */
-export function ApplicationFormLayout({ title, labels, uploadMessages, onSubmit, action, hiddenFields, serverState, aside, eyebrow, intro, submitTimeoutMs = 30_000, maxCvBytes, challenge, className, ...props }: ApplicationFormLayoutProps) {
+export function ApplicationFormLayout({ title, labels, uploadMessages, onSubmit, action, hiddenFields, serverState, aside, eyebrow, intro, submitTimeoutMs = 30_000, maxCvBytes, challenge, uploadProgress, locale = 'ar', className, ...props }: ApplicationFormLayoutProps) {
+  const progressLabelId = React.useId();
   const [initialStartedAt] = React.useState(() => serverState?.startedAt || Date.now());
   const startedAt = React.useRef(initialStartedAt);
   const [values, setValues] = React.useState({
@@ -192,6 +200,20 @@ export function ApplicationFormLayout({ title, labels, uploadMessages, onSubmit,
     return { id: `application-${id}`, message: typeof fieldLabel === 'string' && fieldLabel ? `${fieldLabel}: ${message}` : message };
   });
 
+  const clampedProgress =
+    typeof uploadProgress === 'number' && Number.isFinite(uploadProgress)
+      ? Math.min(100, Math.max(0, Math.round(uploadProgress)))
+      : undefined;
+  const formattedPercent = clampedProgress !== undefined ? formatNumber(clampedProgress, locale) : '';
+  const progressText =
+    clampedProgress !== undefined
+      ? labels.uploading
+        ? labels.uploading.includes('{percent}')
+          ? labels.uploading.replace('{percent}', formattedPercent)
+          : `${labels.uploading} ${formattedPercent}%`
+        : `${formattedPercent}%`
+      : '';
+
   return (
     <section className={cn('grid gap-12 lg:grid-cols-12 lg:gap-x-6', className)} {...props}>
       <div className={cn('flex flex-col gap-8', aside ? 'lg:col-span-7' : 'lg:col-span-12')}>
@@ -261,6 +283,26 @@ export function ApplicationFormLayout({ title, labels, uploadMessages, onSubmit,
               <p role="alert" className="text-body-sm text-status-error">
                 {failureMessage ?? labels.failure}
               </p>
+            ) : null}
+            {clampedProgress !== undefined && status !== 'failed' ? (
+              <div className="flex flex-col gap-2">
+                <p id={progressLabelId} aria-live="polite" className="text-body-sm font-bold text-text-heading">
+                  {progressText}
+                </p>
+                <div
+                  role="progressbar"
+                  aria-labelledby={progressLabelId}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={clampedProgress}
+                  className="h-2 w-full overflow-hidden rounded-pill bg-pine-200"
+                >
+                  <div
+                    className="h-full rounded-pill bg-accent-progress motion-safe:transition-[width] motion-safe:duration-(--motion-duration-fast) motion-safe:ease-standard motion-reduce:transition-none"
+                    style={{ width: `${clampedProgress}%` }}
+                  />
+                </div>
+              </div>
             ) : null}
             <Button type="submit" loading={status === 'submitting'} className="self-start">
               {labels.submit}

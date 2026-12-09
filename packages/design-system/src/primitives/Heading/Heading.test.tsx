@@ -48,13 +48,19 @@ describe('Heading', () => {
     expect(container.querySelector('[data-accent]')).toBeNull();
   });
 
-  it('supports the inverse tone and merges className', () => {
-    render(
+  it('supports the inverse and strong tones and merges className', () => {
+    const { rerender } = render(
       <Heading level={2} tone="inverse" className="mb-4">
         Dark
       </Heading>,
     );
     expect(screen.getByRole('heading')).toHaveClass('text-text-inverse', 'mb-4');
+    rerender(
+      <Heading level={2} tone="strong">
+        Strong
+      </Heading>,
+    );
+    expect(screen.getByRole('heading')).toHaveClass('text-text-strong');
   });
 
   it.each(['ar', 'en'])('works in %s direction without violations', async (lang) => {

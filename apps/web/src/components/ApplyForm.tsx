@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ApplicationFormLayout, type ApplicationFormServerState } from '@repo/design-system/sections';
 import { submitApplicationAction } from '@/src/actions/apply';
@@ -22,6 +22,7 @@ interface Props {
 }
 
 const INITIAL_STATE: ApplyActionState = { ok: false };
+const UPLOAD_TIMEOUT_MS = 30_000;
 
 function toServerState(state: ApplyActionState, labels: Labels['careers'], formLabels: Labels['contactForm']): ApplicationFormServerState | undefined {
     if (!state.submitted) return undefined;
@@ -53,10 +54,11 @@ function toServerState(state: ApplyActionState, labels: Labels['careers'], formL
 }
 
 /** POST the multipart form by XHR to `/api/apply-upload` (research R4: the only reason is upload progress events). */
-function upload(url: string, body: FormData, onProgress: (percent: number) => void): Promise<{ status: number; body: ApplyResult | null }> {
+export function upload(url: string, body: FormData, onProgress: (percent: number) => void): Promise<{ status: number; body: ApplyResult | null }> {
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', url);
+        xhr.timeout = UPLOAD_TIMEOUT_MS;
         xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
         xhr.onload = () => {
             let parsed: ApplyResult | null = null;
@@ -78,6 +80,7 @@ export function ApplyForm({ lang, slug, department, labels, formLabels, aside }:
     const pathname = usePathname();
     const challenge = useHumanCheck();
     const [actionState, formAction] = useActionState(submitApplicationAction, INITIAL_STATE, pathname);
+    const [uploadProgress, setUploadProgress] = useState<number | undefined>(undefined);
     const onSubmit = async (v: Values) => {
         const body = new FormData();
         body.set('fullName', v.name);
@@ -90,7 +93,16 @@ export function ApplyForm({ lang, slug, department, labels, formLabels, aside }:
         body.set('startedAt', String(v.startedAt));
         if (v.turnstileToken) body.set('turnstileToken', v.turnstileToken);
         body.set('resume', v.cv);
-        const { status, body: resBody } = await upload(`/api/apply-upload?slug=${encodeURIComponent(slug)}&lang=${lang}`, body, () => {});
+        setUploadProgress(0);
+        let status: number;
+        let resBody: ApplyResult | null;
+        try {
+            const response = await upload(`/api/apply-upload?slug=${encodeURIComponent(slug)}&lang=${lang}`, body, setUploadProgress);
+            status = response.status;
+            resBody = response.body;
+        } finally {
+            setUploadProgress(undefined);
+        }
         if (status !== 201) {
             if (resBody?.fieldErrors && Object.keys(resBody.fieldErrors).length > 0) {
                 return { fieldErrors: resBody.fieldErrors };
@@ -109,6 +121,8 @@ export function ApplyForm({ lang, slug, department, labels, formLabels, aside }:
     return (
         <ApplicationFormLayout
             id="apply"
+            locale={lang}
+            uploadProgress={uploadProgress}
             title={labels.applyTitle}
             eyebrow={labels.applyEyebrow}
             intro={labels.applyIntro}
@@ -147,6 +161,7 @@ export function ApplyForm({ lang, slug, department, labels, formLabels, aside }:
                 failure: formLabels.failure,
                 verify: formLabels.verify,
                 tooLong: formLabels.tooLong,
+                uploading: labels.uploading,
             }}
         />
     );

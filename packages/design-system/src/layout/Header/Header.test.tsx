@@ -30,20 +30,46 @@ describe('Header', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
   });
 
-  it('marks the active page with aria-current and styles it in both desktop and mobile menus', async () => {
-    render(<Header {...props} />);
+  it('marks the active page with aria-current and colour only (no underline) in solid theme, desktop and mobile', async () => {
+    render(<Header {...props} theme="solid" />);
     const desktopNav = screen.getByRole('navigation', { name: 'Main navigation' });
     const home = within(desktopNav).getByRole('link', { name: 'Home' });
+    const about = within(desktopNav).getByRole('link', { name: 'About' });
     expect(home).toHaveAttribute('aria-current', 'page');
-    expect(home).toHaveClass('border-b-2');
-    expect(within(desktopNav).getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
+    expect(home).toHaveClass('text-text-link');
+    expect(home).not.toHaveClass('border-b-2', 'text-emerald-400');
+    expect(about).not.toHaveAttribute('aria-current');
+    expect(about).not.toHaveClass('text-text-link', 'text-emerald-400', 'border-b-2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Main navigation' });
+    const mobileHome = within(dialog).getByRole('link', { name: 'Home' });
+    const mobileAbout = within(dialog).getByRole('link', { name: 'About' });
+    expect(mobileHome).toHaveAttribute('aria-current', 'page');
+    expect(mobileHome).toHaveClass('text-text-link');
+    expect(mobileHome).not.toHaveClass('border-b-2');
+    expect(mobileAbout).not.toHaveAttribute('aria-current');
+    expect(mobileAbout).toHaveClass('text-text-heading');
+    expect(mobileAbout).not.toHaveClass('text-text-link', 'border-b-2');
+  });
+
+  it('marks the active page with emerald-400 and no underline in hero theme, leaving non-active items unchanged', async () => {
+    render(<Header {...props} theme="hero" />);
+    const desktopNav = screen.getByRole('navigation', { name: 'Main navigation' });
+    const home = within(desktopNav).getByRole('link', { name: 'Home' });
+    const about = within(desktopNav).getByRole('link', { name: 'About' });
+    expect(home).toHaveAttribute('aria-current', 'page');
+    expect(home).toHaveClass('text-emerald-400');
+    expect(home).not.toHaveClass('border-b-2', 'text-text-link');
+    expect(about).not.toHaveAttribute('aria-current');
+    expect(about).not.toHaveClass('text-emerald-400', 'text-text-link', 'border-b-2');
 
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const dialog = await screen.findByRole('dialog', { name: 'Main navigation' });
     const mobileHome = within(dialog).getByRole('link', { name: 'Home' });
     expect(mobileHome).toHaveAttribute('aria-current', 'page');
     expect(mobileHome).toHaveClass('text-text-link');
-    expect(within(dialog).getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
+    expect(mobileHome).not.toHaveClass('border-b-2');
   });
 
   it('shows the CTA as a small primary button link', () => {

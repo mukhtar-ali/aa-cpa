@@ -14,6 +14,8 @@ export interface LogoMarqueeProps extends Omit<React.HTMLAttributes<HTMLElement>
   pauseLabel: string;
   /** Seconds for one loop (default 60). */
   duration?: number;
+  /** Surface background (`page` = `bg-bg-page`, `transparent` inherits the parent section). Default `page`. */
+  tone?: 'page' | 'transparent';
 }
 
 // The logos are not lazy: the strip slides, so logos that start off screen must already be there when they arrive. They are a
@@ -37,12 +39,20 @@ function LogoCell({ logo, decorative }: { logo: LogoItem; decorative: boolean })
  *
  * @figma 569:5848
  */
-export function LogoMarquee({ label, rows, pauseLabel, duration = 60, className, ...props }: LogoMarqueeProps) {
+export function LogoMarquee({ label, rows, pauseLabel, duration = 60, tone = 'page', className, ...props }: LogoMarqueeProps) {
   const reduced = useReducedMotion();
   const [userPaused, setUserPaused] = React.useState(false);
   const paused = reduced || userPaused;
   return (
-    <section aria-label={label} className={cn('ds-marquee-group relative flex flex-col gap-5 overflow-hidden bg-bg-page py-section-md', className)} {...props}>
+    <section
+      aria-label={label}
+      className={cn(
+        'ds-marquee-group relative flex flex-col gap-5 overflow-hidden py-section-md',
+        tone === 'transparent' ? 'bg-transparent' : 'bg-bg-page',
+        className,
+      )}
+      {...props}
+    >
       {rows.map((row, index) => (
         <div key={index} className="relative overflow-hidden">
           <div className="ds-marquee-track flex w-max" data-paused={paused} data-reverse={index % 2 === 1} style={{ ['--ds-marquee-duration' as string]: `${duration}s` }}>

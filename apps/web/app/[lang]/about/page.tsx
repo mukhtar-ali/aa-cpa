@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { Button } from '@repo/design-system/primitives';
-import { LogoMarquee, OfficeCard, PhotoQuoteBand, SignatorySection, Statement } from '@repo/design-system/sections';
+import { Button, Heading, Text } from '@repo/design-system/primitives';
+import { LogoMarquee, NumberedList, OfficeCard, PhotoQuoteBand, SignatorySection, Statement } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
 import { buildMetadata } from '@/src/lib/seo/page-metadata';
@@ -63,7 +63,7 @@ export default async function AboutPage({ params }: Props) {
                     <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
                         <div className="flex flex-col items-start gap-10 lg:max-w-188">
                             {/* Line breaks typed in the admin are kept. */}
-                            <p className="text-h5 font-bold whitespace-pre-line text-text-heading">{a.intro.body}</p>
+                            <Text size="h5" weight="bold" tone="heading" className="whitespace-pre-line">{a.intro.body}</Text>
                             {a.intro.action && <Button href={a.intro.action.href} variant={a.intro.action.variant ?? 'primary'} className="px-5">{a.intro.action.label}</Button>}
                         </div>
                         {a.accreditations.length > 0 && (
@@ -77,34 +77,24 @@ export default async function AboutPage({ params }: Props) {
                         )}
                     </div>
                 </Container>
-                {a.marqueeRows.length > 0 && <LogoMarquee className="bg-transparent pt-16 pb-10" label={labels.home.clients} rows={a.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
+                {a.marqueeRows.length > 0 && <LogoMarquee tone="transparent" className="pt-16 pb-10" label={labels.home.clients} rows={a.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
             </Section>
             {a.signatory && <SignatorySection {...a.signatory} />}
             {a.commitments.items.length > 0 && (
                 <Section tone="inverse" rounded="both" className="lg:py-20">
                     <Container className="flex flex-col gap-10">
                         <div className="flex flex-col gap-4">
-                            <h2 className="text-h2 font-bold">{a.commitments.title}</h2>
-                            {a.commitments.subtitle && <p className="text-h5 font-bold">{a.commitments.subtitle}</p>}
+                            <Heading level={2} tone="inverse">{a.commitments.title}</Heading>
+                            {a.commitments.subtitle && <Text size="h5" weight="bold" tone="inverse">{a.commitments.subtitle}</Text>}
                         </div>
-                        <ol className="flex flex-col">
-                            {a.commitments.items.map((item, i) => (
-                                <li key={item.title} className={`flex items-start gap-12 border-b border-solid border-bg-surface-ice/20 last:border-b-0 ${['pt-3.5 pb-11.75', 'pt-9.25 pb-8.25', 'pt-6.5'][i] ?? 'pt-6.5 pb-8'}`}>
-                                    <span aria-hidden="true" className="-mt-3.5 w-6 shrink-0 text-h1 font-bold text-emerald-500">{i + 1}</span>
-                                    {/* Each commitment reads as one passage: its title, then its text, on the same lines. */}
-                                    <div className={`text-h4 font-bold ${i === 2 ? 'text-emerald-100' : 'text-emerald-50'}`}>
-                                        <h3 className="inline">{item.title}</h3> <p className="inline">{item.body}</p>
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
+                        <NumberedList items={a.commitments.items} tone="inverse" locale={lang} />
                     </Container>
                 </Section>
             )}
             {a.offices.items.length > 0 && (
                 <Section tone="page" className="lg:py-20">
                     <Container className="flex flex-col gap-10">
-                        {a.offices.title && <h2 className="text-h2 font-bold text-text-strong">{a.offices.title}</h2>}
+                        {a.offices.title && <Heading level={2} tone="strong">{a.offices.title}</Heading>}
                         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {a.offices.items.map((office) => (
                                 <li key={office.city} className="min-w-0">

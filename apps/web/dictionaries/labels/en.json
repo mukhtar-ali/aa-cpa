@@ -196,6 +196,7 @@
         "promptAction": "choose a file",
         "hint": "PDF or DOCX, up to 5 MB",
         "uploaded": "uploaded",
+        "uploading": "Uploading… {percent}%",
         "remove": "Remove file",
         "tooLarge": "The file is larger than allowed",
         "wrongType": "This file type is not allowed (PDF or DOCX only)",

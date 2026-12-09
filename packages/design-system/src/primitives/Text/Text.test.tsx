@@ -12,6 +12,7 @@ describe('Text', () => {
   });
 
   it.each([
+    ['h5', 'text-h5'],
     ['lg', 'text-body-lg'],
     ['md', 'text-body-md'],
     ['sm', 'text-body-sm'],
@@ -32,6 +33,7 @@ describe('Text', () => {
 
   it.each([
     ['body', 'text-text-body'],
+    ['heading', 'text-text-heading'],
     ['muted', 'text-text-muted'],
     ['strong', 'text-text-strong'],
     ['inverse', 'text-text-inverse'],

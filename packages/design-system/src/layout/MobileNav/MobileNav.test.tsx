@@ -35,6 +35,30 @@ describe('MobileNav', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it.each(['solid', 'hero'] as const)('styles the active link with colour only and no border-b-2 on %s theme', async (theme) => {
+    render(
+      <MobileNav
+        nav={nav}
+        cta={cta}
+        theme={theme}
+        menuLabel="Menu"
+        closeLabel="Close menu"
+        navLabel="Main"
+        localeSwitch={<a href="/ar">العربية</a>}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await screen.findByRole('dialog', { name: 'Main' });
+    const home = screen.getByRole('link', { name: 'Home' });
+    const services = screen.getByRole('link', { name: 'Services' });
+    expect(home).toHaveAttribute('aria-current', 'page');
+    expect(home).toHaveClass('text-text-link');
+    expect(home).not.toHaveClass('border-b-2', 'text-text-heading');
+    expect(services).not.toHaveAttribute('aria-current');
+    expect(services).toHaveClass('text-text-heading');
+    expect(services).not.toHaveClass('text-text-link', 'border-b-2');
+  });
+
   it('opens a labelled dialog with the nav, CTA and language switch', async () => {
     setup();
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));

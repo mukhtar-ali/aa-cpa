@@ -196,6 +196,7 @@
         "promptAction": "اختر ملفًا",
         "hint": "PDF أو DOCX، حتى 5 ميجابايت",
         "uploaded": "تم الرفع",
+        "uploading": "جارٍ رفع الملف… {percent}%",
         "remove": "إزالة الملف",
         "tooLarge": "الملف أكبر من المسموح",
         "wrongType": "نوع الملف غير مسموح (PDF أو DOCX فقط)",

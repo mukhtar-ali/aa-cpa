@@ -2,7 +2,7 @@ export { Avatar, type AvatarProps } from './Avatar';
 export { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs';
 export { Button, type ButtonProps } from './Button';
 export { CategoryBadge, type CategoryBadgeProps } from './CategoryBadge';
-export { Chip } from './Chip';
+export { Chip, type ChipProps } from './Chip';
 export { Divider, type DividerProps } from './Divider';
 export { Eyebrow, type EyebrowProps } from './Eyebrow';
 export { FilterChipGroup, type FilterChipGroupProps, type FilterChipItem } from './FilterChipGroup';

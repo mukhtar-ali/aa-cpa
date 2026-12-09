@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { formatDate } from '@repo/design-system/lib';
 import { endpoint } from '@repo/shared';
-import { Container, Section } from '@repo/design-system/layout';
-import { ArticleBody, ArticleHeader, AuthorCard, RelatedCarousel, ShareBox, TableOfContents } from '@repo/design-system/sections';
+import { Container, Section, SurfaceCard } from '@repo/design-system/layout';
+import { ArticleBody, ArticleHeader, AuthorCard, Notice, RelatedCarousel, ShareBox, TableOfContents } from '@repo/design-system/sections';
 import { ApiError, apiGet } from '@/src/lib/api/client';
 import { tags } from '@/src/lib/api/endpoints';
 import { ShareTracker } from '@/src/components/ShareTracker';
@@ -106,17 +106,14 @@ export default async function ArticlePage({ params }: Props) {
             <Section tone="page" spacing="none" className="pt-7.5 pb-25">
                 <Container className="grid items-start gap-6 lg:grid-cols-[1fr_22.75rem]">
                     {/* Arabic-only fallback on an English page is marked so screen readers and the layout switch direction (FR-013). */}
-                    <div
+                    <SurfaceCard
                         lang={a.isFallback && lang === 'en' ? 'ar' : undefined}
                         dir={a.isFallback && lang === 'en' ? 'rtl' : undefined}
-                        className="flex min-w-0 flex-col gap-10 rounded-section border border-solid border-border-subtle bg-bg-surface p-6 lg:p-11.75"
                     >
-                        {a.isFallback && lang === 'en' && <p className="rounded-cta bg-bg-surface-ice p-4 text-body-sm" lang="en" dir="ltr">{labels.common.translationFallback}</p>}
-                        <ArticleBody tags={a.tags} tagsLabel={t.tags}>
-                            <div className="ds-prose" dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
-                        </ArticleBody>
+                        {a.isFallback && lang === 'en' && <Notice lang="en" dir="ltr">{labels.common.translationFallback}</Notice>}
+                        <ArticleBody html={a.bodyHtml} tags={a.tags} tagsLabel={t.tags} />
                         {share('bar')}
-                    </div>
+                    </SurfaceCard>
                     <aside className="flex min-w-0 flex-col gap-6">
                         {a.toc.length > 0 && <TableOfContents title={t.toc} label={t.toc} locale={lang} items={a.toc} />}
                         {share('card')}

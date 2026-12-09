@@ -18,6 +18,7 @@ const headingVariants = cva('font-bold', {
     tone: {
       default: 'text-text-heading',
       inverse: 'text-text-inverse',
+      strong: 'text-text-strong',
     },
   },
   defaultVariants: { size: 'h2', tone: 'default' },
@@ -33,7 +34,7 @@ export interface HeadingProps extends Omit<React.HTMLAttributes<HTMLHeadingEleme
   size?: HeadingSize;
   /** Optional second line rendered in the accent gradient (h1-h3 sizes) or solid accent (smaller sizes). */
   accent?: string;
-  tone?: 'default' | 'inverse';
+  tone?: 'default' | 'inverse' | 'strong';
   children: React.ReactNode;
 }
 

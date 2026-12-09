@@ -9,9 +9,9 @@ describe('Chip', () => {
     expect(screen.getByText('Audit')).toHaveClass('h-10', 'px-5.5', 'rounded-full', 'border-border-chip', 'text-text-heading', 'text-body-sm', 'font-bold');
   });
 
-  it('merges className', () => {
-    render(<Chip className="me-2">x</Chip>);
-    expect(screen.getByText('x')).toHaveClass('me-2');
+  it('supports inverse tone and merges className', () => {
+    render(<Chip tone="inverse" className="me-2">x</Chip>);
+    expect(screen.getByText('x')).toHaveClass('border-bg-inverse', 'bg-bg-inverse', 'text-text-inverse', 'me-2');
   });
 
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {

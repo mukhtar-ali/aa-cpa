@@ -59,4 +59,37 @@ describe('ApplicationFormLayout', () => {
     expect(errorEl).toHaveTextContent('Too long');
     expect(screen.getByRole('alert')).toHaveTextContent('Name: Too long');
   });
+
+  it('hides the upload progress bar when uploadProgress is undefined', () => {
+    render(<ApplicationFormLayout title="Apply" labels={{ ...labels, uploading: 'Uploading… {percent}%' }} uploadMessages={uploadMessages} onSubmit={vi.fn()} />);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it.each([
+    ['en', 'Uploading… {percent}%', 'Uploading… 60%'],
+    ['ar', 'جارٍ رفع الملف… {percent}%', 'جارٍ رفع الملف… 60%'],
+  ] as const)('shows upload progress value, tokens, reduced-motion class and localised label in %s', async (lang, template, expected) => {
+    const { container } = render(
+      <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <ApplicationFormLayout
+          title="Apply"
+          locale={lang}
+          uploadProgress={60}
+          labels={{ ...labels, uploading: template }}
+          uploadMessages={uploadMessages}
+          onSubmit={vi.fn()}
+        />
+      </div>,
+    );
+    const bar = screen.getByRole('progressbar', { name: expected });
+    expect(bar).toHaveAttribute('aria-valuemin', '0');
+    expect(bar).toHaveAttribute('aria-valuemax', '100');
+    expect(bar).toHaveAttribute('aria-valuenow', '60');
+    expect(bar).toHaveClass('bg-pine-200');
+    const fill = bar.firstElementChild as HTMLElement;
+    expect(fill).toHaveClass('bg-accent-progress', 'motion-reduce:transition-none');
+    expect(fill.style.width).toBe('60%');
+    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });

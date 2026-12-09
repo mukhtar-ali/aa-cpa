@@ -36,6 +36,7 @@ const pairs: Pair[] = [
   { fg: 'text/strong', bg: LIGHT, min: 4.5, note: 'strong text' },
   { fg: 'text/muted', bg: LIGHT, min: 4.5, note: 'R4 muted' },
   { fg: 'text/link', bg: LIGHT, min: 4.5, note: 'R4 link' },
+  { fg: 'emerald/400', bg: ['bg/hero'], min: 4.5, note: 'active nav link on hero header' },
   { fg: 'neutral/500', bg: [...LIGHT, 'neutral/50', 'emerald/50'], min: 4.5, note: 'placeholder / helper' },
   { fg: 'text/link', bg: ['emerald/50'], min: 4.5, note: 'file upload prompt and status' },
   { fg: 'text/accent', bg: LIGHT, min: 4.5, note: 'gold accent text on light' },

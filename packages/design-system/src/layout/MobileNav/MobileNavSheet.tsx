@@ -42,7 +42,10 @@ export default function MobileNavSheet({ nav, cta, localeSwitch, closeLabel, nav
                     <a
                       href={item.href}
                       aria-current={item.active ? 'page' : undefined}
-                      className={cn('block py-4 text-body-lg font-bold text-text-heading', item.active && 'text-text-link')}
+                      className={cn(
+                        'block py-4 text-body-lg font-bold transition-opacity duration-(--motion-duration-fast) ease-standard hover:opacity-80',
+                        item.active ? 'text-text-link' : 'text-text-heading',
+                      )}
                     >
                       {item.label}
                     </a>

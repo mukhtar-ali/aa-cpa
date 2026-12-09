@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { formatDate, markSanitizedHtml, textLangProps } from '@repo/design-system/lib';
-import { Container, Section } from '@repo/design-system/layout';
+import { Container, Section, SurfaceCard } from '@repo/design-system/layout';
 import { Breadcrumbs, Button, Chip, Heading, MetaPill } from '@repo/design-system/primitives';
-import { EmptyState, JobRow, JobSummaryCard, PerkTile, SectionHeading, ShareBox } from '@repo/design-system/sections';
+import { ArticleBody, EmptyState, JobRow, JobSummaryCard, Notice, PerkTile, SectionHeading, ShareBox } from '@repo/design-system/sections';
 import { ApplyForm } from '@/src/components/ApplyForm';
 import { ShareTracker } from '@/src/components/ShareTracker';
 import { ApiError, apiGet } from '@/src/lib/api/client';
@@ -88,7 +88,7 @@ export default async function JobPage({ params }: Props) {
             <Section tone="page" spacing="sm" className="pt-10 pb-0">
                 <Container className="flex flex-col items-start gap-5">
                     <Breadcrumbs label={labels.home.breadcrumbs} items={breadcrumbs} />
-                    {api.department && <Chip className="border-bg-inverse bg-bg-inverse text-text-inverse">{api.department}</Chip>}
+                    {api.department && <Chip tone="inverse">{api.department}</Chip>}
                     <Heading level={1} {...textLangProps(j.textLang)}>{j.title}</Heading>
                     {j.lead && <p className="sr-only" {...textLangProps(j.textLang)}>{j.lead}</p>}
                     <div className="flex w-full flex-wrap items-center justify-between gap-6">
@@ -107,25 +107,24 @@ export default async function JobPage({ params }: Props) {
             </Section>
             <Section tone="page" spacing="none" className="pt-12 pb-25">
                 <Container className="grid items-start gap-6 lg:grid-cols-[1fr_22.75rem]">
-                    <div className="flex min-w-0 flex-col gap-8 rounded-section border border-solid border-border-subtle bg-bg-surface p-6 lg:p-11.75">
-                        {j.textLang && <p className="rounded-cta bg-bg-surface-ice p-4 text-body-sm">{labels.common.translationFallback}</p>}
+                    <SurfaceCard gap="md">
+                        {j.textLang && <Notice>{labels.common.translationFallback}</Notice>}
                         {/* Arabic-only text on an English page is marked so screen readers and the layout switch direction. */}
                         <div className="flex flex-col gap-8" {...textLangProps(j.textLang)}>
                             {j.bodyHtml && (
                                 <div className="flex flex-col gap-3.5">
                                     {/* A description that brings its own heading needs no second one. */}
                                     {!/^\s*<h[1-6]/i.test(j.bodyHtml) && <Heading level={2} size="h4">{t.about}</Heading>}
-                                    <div className="ds-prose [&>p:first-child]:text-body-md! [&>h2]:mt-0! [&>h2]:text-h4!" dangerouslySetInnerHTML={{ __html: markSanitizedHtml(j.bodyHtml) }} />
+                                    <ArticleBody as="div" variant="compact" html={markSanitizedHtml(j.bodyHtml)} />
                                 </div>
                             )}
                             {([[t.responsibilities, j.responsibilities], [t.requirements, j.requirements]] as const).map(([heading, items]) =>
                                 items.length > 0 ? (
                                     <div key={heading} className="flex flex-col gap-3.5">
                                         <Heading level={2} size="h4">{heading}</Heading>
-                                        {/* The wrapper carries the prose class: its list styles apply to lists inside it. */}
-                                        <div className="ds-prose [&_li]:font-normal [&_ul]:gap-2.5">
+                                        <ArticleBody as="div" variant="compact">
                                             <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
-                                        </div>
+                                        </ArticleBody>
                                     </div>
                                 ) : null,
                             )}
@@ -142,7 +141,7 @@ export default async function JobPage({ params }: Props) {
                                 </div>
                             )}
                         </div>
-                    </div>
+                    </SurfaceCard>
                     <aside className="flex min-w-0 flex-col gap-6">
                         <JobSummaryCard
                             job={j.summary}
@@ -153,15 +152,9 @@ export default async function JobPage({ params }: Props) {
                         />
                         {share('side')}
                         {question && questionAction && (
-                            <div className="relative flex flex-col gap-1.5 rounded-cta bg-bg-surface-ice p-6">
-                                <h2 className="text-body-lg font-bold text-text-heading">
-                                    {/* Figma draws no button: the whole card is the link the admin saved. */}
-                                    <a href={questionAction.href} className="after:absolute after:inset-0">
-                                        {question.title}
-                                    </a>
-                                </h2>
-                                <p className="text-body-sm text-text-body">{question.body}</p>
-                            </div>
+                            <Notice title={question.title} href={questionAction.href}>
+                                {question.body}
+                            </Notice>
                         )}
                     </aside>
                 </Container>

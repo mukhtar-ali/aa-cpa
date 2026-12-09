@@ -24,6 +24,7 @@ export {
   type LogoLinesProps,
 } from './Pattern';
 export { Header, type HeaderProps } from './Header';
+export { SurfaceCard, type SurfaceCardProps } from './SurfaceCard';
 export { MobileNav, type MobileNavProps } from './MobileNav';
 export { WhatsAppFloat, type WhatsAppFloatProps } from './WhatsAppFloat';
 export { UtilityBar, type UtilityBarProps } from './UtilityBar';

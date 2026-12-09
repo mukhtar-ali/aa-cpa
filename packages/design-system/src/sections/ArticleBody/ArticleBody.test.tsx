@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { ArticleBody } from './ArticleBody';
+import { markSanitizedHtml } from '../../lib/sanitized-html';
 
 const content = (
   <>
@@ -49,6 +50,16 @@ describe('ArticleBody', () => {
     expect(within(list).getByText('Audit')).toHaveClass('h-10', 'rounded-full');
     rerender(<ArticleBody>{content}</ArticleBody>);
     expect(screen.queryByRole('list', { name: 'Tags' })).toBeNull();
+  });
+
+  it('renders sanitised html directly inside .ds-prose when html prop is passed and supports compact div variant', () => {
+    const { container, rerender } = render(<ArticleBody html={markSanitizedHtml('<p>Lead paragraph</p><h2 id="h">Heading</h2>')} />);
+    expect(container.querySelector('.ds-prose')).toHaveTextContent('Lead paragraph');
+    expect(screen.getByRole('heading', { level: 2, name: 'Heading' })).toHaveAttribute('id', 'h');
+
+    rerender(<ArticleBody as="div" variant="compact" html={markSanitizedHtml('<p>Compact</p>')} />);
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(container.querySelector('.ds-prose')).toHaveClass('[&_li]:font-normal');
   });
 
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {

@@ -56,7 +56,7 @@ export default async function SectorsPage({ params }: Props) {
                         <SectorIndex sectors={s.index.sectors} label={labels.pages.sectorsLabel} />
                     </div>
                 </Container>
-                {s.marqueeRows.length > 0 && <LogoMarquee className="bg-transparent pt-20 pb-10" label={labels.home.clients} rows={s.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
+                {s.marqueeRows.length > 0 && <LogoMarquee tone="transparent" className="pt-20 pb-10" label={labels.home.clients} rows={s.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
             </Section>
             {s.featured && <PhotoQuoteBand {...s.featured} />}
             {s.caseStories && s.caseStories.items.length > 0 && (

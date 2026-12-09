@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { IconButton } from '@repo/design-system/primitives';
+import { IconButton, Text } from '@repo/design-system/primitives';
 import { ContactItem, FaqAccordion, OfficeCard, OfficeMap, SectionHeading } from '@repo/design-system/sections';
 import { getPage, tryGetPage } from '@/src/lib/api/pages';
 import { getChrome } from '@/src/lib/api/site';
@@ -89,7 +89,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
                                 </ul>
                                 {socials.length > 0 && (
                                     <div className="flex items-center gap-2">
-                                        <p className="min-w-13 text-body-sm font-bold text-text-muted">{labels.contactForm.followUs}</p>
+                                        <Text size="sm" weight="bold" tone="muted" className="min-w-13">{labels.contactForm.followUs}</Text>
                                         <ul className="flex gap-2.5">
                                             {socials.map((social) => (
                                                 <li key={social.network}>

@@ -4,10 +4,11 @@ import { cn } from '../../lib/cn';
 
 const textVariants = cva('', {
   variants: {
-    size: { lg: 'text-body-lg', md: 'text-body-md', sm: 'text-body-sm', xs: 'text-body-xs' },
+    size: { h5: 'text-h5', lg: 'text-body-lg', md: 'text-body-md', sm: 'text-body-sm', xs: 'text-body-xs' },
     weight: { regular: 'font-normal', bold: 'font-bold', extrabold: 'font-extrabold' },
     tone: {
       body: 'text-text-body',
+      heading: 'text-text-heading',
       muted: 'text-text-muted',
       strong: 'text-text-strong',
       inverse: 'text-text-inverse',

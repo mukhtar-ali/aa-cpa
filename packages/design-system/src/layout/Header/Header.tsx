@@ -27,7 +27,7 @@ export interface HeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'ch
 /**
  * Site header (Figma 411:3807): logo at the inline start, nav links (Body/Medium Bold, 40 px gaps), call-to-action and language
  * switch at the end. Below `lg` the nav collapses into the `MobileNav` side sheet. Server shell; only MobileNav is client.
- * Active link style and header height are not specified in the frames (to verify).
+ * Active item uses colour only (`text-text-link` on `solid`, `text-emerald-400` on `hero`, no underline). Header height is not specified in the frames (to verify).
  *
  * @figma 2:3, 411:3807
  */
@@ -54,7 +54,7 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
                     aria-current={item.active ? 'page' : undefined}
                     className={cn(
                       'text-body-md font-bold whitespace-nowrap transition-opacity duration-(--motion-duration-fast) ease-standard hover:opacity-80',
-                      item.active && 'border-b-2 border-current pb-1',
+                      item.active && (hero ? 'text-emerald-400' : 'text-text-link'),
                     )}
                   >
                     {item.label}

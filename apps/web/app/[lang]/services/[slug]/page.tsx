@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { endpoint } from '@repo/shared';
 import { Container, PageHero, Section } from '@repo/design-system/layout';
-import { Button } from '@repo/design-system/primitives';
+import { Button, Heading, Text } from '@repo/design-system/primitives';
 import { textLangProps } from '@repo/design-system/lib';
-import { CtaCards, FaqAccordion, MethodologyList, PhotoQuoteBand, Statement } from '@repo/design-system/sections';
+import { CtaCards, FaqAccordion, MethodologyList, Notice, PhotoQuoteBand, Statement } from '@repo/design-system/sections';
 import { ApiError, apiGet } from '@/src/lib/api/client';
 import { tryGetPage } from '@/src/lib/api/pages';
 import { tags } from '@/src/lib/api/endpoints';
@@ -92,15 +92,15 @@ export default async function ServicePage({ params }: Props) {
             />
             <Section tone="page" pattern="ribbon-inner" className="lg:py-20">
                 <Container className="flex flex-col gap-12">
-                    {s.textLang && <p className="rounded-cta bg-bg-surface-ice p-4 text-body-sm">{labels.common.translationFallback}</p>}
+                    {s.textLang && <Notice>{labels.common.translationFallback}</Notice>}
                     {/* Arabic-only text on an English page is marked so screen readers and the layout switch direction. */}
                     <div className="flex flex-col gap-12" {...textLangProps(s.textLang)}>
                         {s.statement && <Statement>{s.statement}</Statement>}
                         {/* Figma 448:41873: the question at the start of the line, the answer in the other half. */}
                         {s.audience && (
                             <div className="grid gap-4 lg:grid-cols-12 lg:gap-x-6">
-                                <h2 className="text-body-lg font-bold text-text-heading lg:col-span-4">{t.audience}</h2>
-                                <p className="text-h5 font-bold text-text-heading lg:col-span-6 lg:col-start-7">{s.audience}</p>
+                                <Text as="h2" size="lg" weight="bold" tone="heading" className="lg:col-span-4">{t.audience}</Text>
+                                <Text size="h5" weight="bold" tone="heading" className="lg:col-span-6 lg:col-start-7">{s.audience}</Text>
                             </div>
                         )}
                     </div>
@@ -115,7 +115,7 @@ export default async function ServicePage({ params }: Props) {
                     )}
                     {s.sectors.length > 0 && (
                         <div className="flex flex-col gap-4" {...textLangProps(s.textLang)}>
-                            <h2 className="text-h5 font-bold text-text-heading">{t.sectors}</h2>
+                            <Heading level={2} size="h5">{t.sectors}</Heading>
                             <ul className="flex flex-wrap gap-3">
                                 {s.sectors.map((sector) => (
                                     <li key={sector.id}>
