@@ -76,7 +76,18 @@
   animation-direction: reverse;
 }
 
+.ds-marquee-row {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.ds-marquee-row:active {
+  cursor: grabbing;
+}
+
 .ds-marquee-track[data-paused='true'],
+.ds-marquee-track[data-dragging='true'],
 .ds-marquee-track:hover {
   animation-play-state: paused;
 }

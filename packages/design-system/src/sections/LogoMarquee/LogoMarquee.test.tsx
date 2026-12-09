@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { LogoMarquee } from './LogoMarquee';
 
@@ -40,24 +39,11 @@ describe('LogoMarquee', () => {
     expect(tracks[1]).toHaveAttribute('data-reverse', 'true');
   });
 
-  it('the pause button toggles aria-pressed and the paused state', async () => {
-    const { container } = render(<LogoMarquee label="x" rows={rows} pauseLabel="Pause animation" />);
-    const button = screen.getByRole('button', { name: 'Pause animation' });
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('.ds-marquee-track')).toHaveAttribute('data-paused', 'false');
-    await userEvent.click(button);
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-    expect(container.querySelector('.ds-marquee-track')).toHaveAttribute('data-paused', 'true');
-    await userEvent.click(button);
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-  });
-
-  it('is paused from the start under prefers-reduced-motion and the button cannot restart it', () => {
+  it('is paused from the start under prefers-reduced-motion and has no pause button', () => {
     setReducedMotion(true);
     const { container } = render(<LogoMarquee label="x" rows={rows} pauseLabel="Pause" />);
     expect(container.querySelector('.ds-marquee-track')).toHaveAttribute('data-paused', 'true');
-    expect(screen.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeDisabled();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('sets the loop duration through a CSS variable', () => {
@@ -82,6 +68,59 @@ describe('LogoMarquee', () => {
       </div>,
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('LogoMarquee drag', () => {
+  const setup = (reverse = false) => {
+    const { container } = render(<LogoMarquee label="x" rows={[rows[0]!, rows[1]!]} pauseLabel="Pause" duration={60} />);
+    const row = container.querySelectorAll('.ds-marquee-row')[reverse ? 1 : 0] as HTMLElement;
+    const track = row.querySelector('.ds-marquee-track') as HTMLElement;
+    const anim = { animationName: 'ds-marquee', currentTime: 10_000 };
+    track.getAnimations = (() => [anim]) as unknown as typeof track.getAnimations;
+    Object.defineProperty(track, 'scrollWidth', { value: 2000, configurable: true });
+    row.setPointerCapture = () => {};
+    row.hasPointerCapture = () => false;
+    return { row, track, anim };
+  };
+  const drag = (row: HTMLElement, from: number, to: number) => {
+    fireEvent.pointerDown(row, { pointerId: 1, clientX: from, button: 0 });
+    fireEvent.pointerMove(row, { pointerId: 1, clientX: to });
+  };
+
+  it('pauses the row while dragging and resumes on release', () => {
+    const { row, track } = setup();
+    drag(row, 500, 400);
+    expect(track).toHaveAttribute('data-dragging', 'true');
+    fireEvent.pointerUp(row, { pointerId: 1 });
+    expect(track).not.toHaveAttribute('data-dragging');
+  });
+
+  it('dragging left advances a forward row; 1000px (one loop) is the full duration', () => {
+    const { row, anim } = setup();
+    drag(row, 500, 400);
+    // 100px of a 1000px loop = 6s of 60s
+    expect(anim.currentTime).toBeCloseTo(16_000);
+  });
+
+  it('dragging left rewinds a reversed row (its progress runs backwards)', () => {
+    const { row, anim } = setup(true);
+    drag(row, 500, 400);
+    expect(anim.currentTime).toBeCloseTo(4_000);
+  });
+
+  it('wraps around the loop instead of going negative', () => {
+    const { row, anim } = setup();
+    drag(row, 500, 900);
+    expect(anim.currentTime).toBeGreaterThanOrEqual(0);
+    expect(anim.currentTime).toBeLessThan(60_000);
+  });
+
+  it('ignores tiny movements so clicks still work', () => {
+    const { row, track, anim } = setup();
+    drag(row, 500, 502);
+    expect(track).not.toHaveAttribute('data-dragging');
+    expect(anim.currentTime).toBe(10_000);
   });
 });
 
