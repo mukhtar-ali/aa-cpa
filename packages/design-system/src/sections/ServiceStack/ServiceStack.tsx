@@ -45,7 +45,7 @@ export const ServiceStack = React.forwardRef<HTMLDivElement, ServiceStackProps>(
     <div ref={ref} className={cn('flex flex-col gap-10', className)} {...props}>
       <ul ref={list} className="flex flex-col gap-6">
         {services.map((service) => (
-          <li key={service.id}>
+          <li key={service.id} className="min-w-0">
             <ServiceCard service={service} />
           </li>
         ))}

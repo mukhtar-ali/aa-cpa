@@ -78,7 +78,7 @@ export const NewsGrid = React.forwardRef<HTMLDivElement, NewsGridProps>(({ artic
     {filters}
     <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {articles.map((article) => (
-        <li key={article.id}>
+        <li key={article.id} className="min-w-0">
           <NewsCard article={article} readMoreLabel={readMoreLabel} locale={locale} headingLevel={headingLevel} badgeTone={badgeTone} />
         </li>
       ))}

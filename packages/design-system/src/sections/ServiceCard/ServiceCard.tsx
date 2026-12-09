@@ -20,7 +20,7 @@ export const ServiceCard = React.forwardRef<HTMLElement, ServiceCardProps>(({ se
   const Title = `h${level}` as const;
   return (
     <article ref={ref} className={cn('grid gap-8 overflow-hidden rounded-card-lg bg-bg-surface p-8 text-text-strong md:grid-cols-[1fr_26.8125rem]', className)} {...props}>
-      <div className="flex flex-col justify-between gap-8 pt-6 pb-4 md:ps-5.5">
+      <div className="flex min-w-0 flex-col justify-between gap-8 pt-6 pb-4 md:ps-5.5">
         <div className="flex max-w-139 flex-col gap-4">
           <Title className="text-h2 font-bold" {...textLangProps(service.textLang)}>{service.title}</Title>
           <p className="text-body-lg opacity-80" {...textLangProps(service.textLang)}>{service.summary}</p>
@@ -38,7 +38,7 @@ export const ServiceCard = React.forwardRef<HTMLElement, ServiceCardProps>(({ se
           alt={service.image.decorative ? '' : service.image.alt}
           width={service.image.width}
           height={service.image.height}
-          className="aspect-[429/336] w-full rounded-card object-cover"
+          className="aspect-[429/336] w-full min-w-0 rounded-card object-cover"
         />
       ) : null}
     </article>

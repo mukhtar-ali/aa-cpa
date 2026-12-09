@@ -40,7 +40,7 @@ export function ServiceTabs({ eyebrow, title, headline, headlineAccent, services
     <section className={cn('relative isolate overflow-hidden rounded-t-section bg-bg-surface-ice pt-16 pb-16 lg:pt-20 lg:pb-24', className)} {...props}>
       <Pattern name="flow-lines" variant="services" tone="light" className="-z-10" />
       <Tabs.Root defaultValue={services.some((s) => s.id === defaultServiceId) ? defaultServiceId : first.id} orientation="vertical" className="mx-auto grid max-w-301 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,24.5rem)_minmax(0,34.75rem)] lg:justify-between lg:px-8">
-        <div className="flex flex-col gap-8.5">
+        <div className="flex min-w-0 flex-col gap-8.5">
           <div className="flex flex-col gap-8 lg:gap-24">
             <h2 className="max-w-88 text-h4 font-bold whitespace-pre-line text-text-heading">{title}</h2>
             {eyebrow ? <p className="text-body-lg font-bold text-text-heading">{eyebrow}</p> : null}
@@ -60,7 +60,7 @@ export function ServiceTabs({ eyebrow, title, headline, headlineAccent, services
             ))}
           </Tabs.List>
         </div>
-        <div className="flex flex-col gap-8 lg:gap-16">
+        <div className="flex min-w-0 flex-col gap-8 lg:gap-16">
           {headline ? (
             <p className="text-h2 font-bold text-text-heading">
               {headline}

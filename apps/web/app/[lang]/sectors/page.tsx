@@ -65,7 +65,7 @@ export default async function SectorsPage({ params }: Props) {
                         <SectionHeading eyebrow={s.caseStories.eyebrow} title={s.caseStories.title} split action={s.caseStories.action} />
                         <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
                             {s.caseStories.items.map((story) => (
-                                <li key={story.href}>
+                                <li key={story.href} className="min-w-0">
                                     <CaseStoryCard story={story} />
                                 </li>
                             ))}

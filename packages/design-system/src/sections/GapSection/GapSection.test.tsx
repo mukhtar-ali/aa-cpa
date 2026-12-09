@@ -35,6 +35,23 @@ describe('GapSection', () => {
     expect(tall.compareDocumentPosition(small) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('places a single photo in the tall slot and keeps it visible at every width', () => {
+    render(<GapSection {...props} images={[{ src: '/only.jpg', alt: 'Partner portrait', width: 821, height: 1200 }]} />);
+    const img = screen.getByRole('img', { name: 'Partner portrait' });
+    expect(img).toHaveClass('aspect-[315/415]', 'rounded-thumb');
+    expect(img).not.toHaveClass('hidden');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+
+  it('renders no photo column when no images are provided', () => {
+    const { container, rerender } = render(<GapSection statement={props.statement} eyebrow={props.eyebrow} body={props.body} />);
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+    expect(container.querySelector('.lg\\:col-span-6.lg\\:row-start-1')).toBeNull();
+    rerender(<GapSection statement={props.statement} eyebrow={props.eyebrow} body={props.body} images={[]} />);
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+    expect(container.querySelector('.lg\\:col-span-6.lg\\:row-start-1')).toBeNull();
+  });
+
   it('is the page tone with decorative flow lines', () => {
     const { container } = render(<GapSection {...props} />);
     expect(container.firstElementChild).toHaveClass('bg-bg-page');

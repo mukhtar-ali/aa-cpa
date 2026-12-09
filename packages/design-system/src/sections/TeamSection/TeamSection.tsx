@@ -34,7 +34,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
       <Pattern name="logo-stair" className="-z-10 opacity-60" />
       <Container className="flex flex-col gap-7.5">
         <div className={cn('grid items-start gap-12', (image || quote) && 'lg:grid-cols-[32.5rem_35rem] lg:justify-between lg:gap-6')}>
-          <div className="flex flex-col gap-8">
+          <div className="flex min-w-0 flex-col gap-8">
             <SectionHeading eyebrow={eyebrow} title={title} accent={accent} description={body} tone="dark" className="[&_h2]:text-h1" descriptionClassName="text-text-inverse-muted" />
             {stats.length > 0 ? (
               <ul className="flex flex-wrap divide-x divide-border-inverse rounded-cta border border-solid border-border-inverse py-5.5">
@@ -50,7 +50,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
             ) : null}
           </div>
           {image || quote ? (
-            <div className="flex flex-col">
+            <div className="flex min-w-0 flex-col">
               {image ? (
                 <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[560/442] w-full rounded-section object-cover" />
               ) : null}
@@ -72,7 +72,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
         {photos.length > 0 ? (
           <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
             {photos.map((photo, index) => (
-              <img loading="lazy" decoding="async" key={`${photo.src}-${index}`} src={photo.src} alt={photo.decorative ? '' : photo.alt} width={photo.width} height={photo.height} className="aspect-[267/130] w-full rounded-card object-cover" />
+              <img loading="lazy" decoding="async" key={`${photo.src}-${index}`} src={photo.src} alt={photo.decorative ? '' : photo.alt} width={photo.width} height={photo.height} className="aspect-[267/130] w-full min-w-0 rounded-card object-cover" />
             ))}
           </div>
         ) : null}

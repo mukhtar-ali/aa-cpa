@@ -54,6 +54,9 @@ describe('NewsGrid', () => {
     const list = screen.getByRole('list');
     expect(list).toHaveClass('lg:grid-cols-4');
     expect(within(list).getAllByRole('article')).toHaveLength(3);
+    for (const item of within(list).getAllByRole('listitem')) {
+      expect(item).toHaveClass('min-w-0');
+    }
   });
 
   it('renders the optional filter and pagination slots around the grid', () => {

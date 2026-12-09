@@ -31,6 +31,9 @@ describe('CaseStories', () => {
     const list = screen.getByRole('list');
     expect(list).toHaveClass('lg:grid-cols-4');
     expect(within(list).getAllByRole('article')).toHaveLength(4);
+    for (const item of within(list).getAllByRole('listitem')) {
+      expect(item).toHaveClass('min-w-0');
+    }
   });
 
   it.each(['ar', 'en'])('has no axe violations in %s', async (lang) => {

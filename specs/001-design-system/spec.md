@@ -14,7 +14,7 @@ Component Inventory below)
 
 ## Context
 
-The client, Abdulrahman Al-Shubaishiri Professional Consulting (SOCPA licence 522, member of 3E Accounting),
+The client, Abdulrahman Al-Shabibshiri Professional Consulting (SOCPA licence 522, member of 3E Accounting),
 has approved a set of page designs in Figma. Before any page is wired to real content, the team needs one
 shared library of visual building blocks so that all twelve page templates look identical to the approved
 designs, work in Arabic and English, and stay consistent when content changes.

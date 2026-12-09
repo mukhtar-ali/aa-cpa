@@ -25,7 +25,7 @@ export const OfficeCard = React.forwardRef<HTMLElement, OfficeCardProps>(({ offi
   return (
     <article
       ref={ref}
-      className={cn('flex flex-col', photo ? 'gap-6' : 'min-h-42.5 gap-2 rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', className)}
+      className={cn('flex min-w-0 flex-col', photo ? 'gap-6' : 'min-h-42.5 gap-2 rounded-cta border border-solid border-border-subtle bg-bg-surface p-6', className)}
       {...props}
     >
       {photo && office.image ? (

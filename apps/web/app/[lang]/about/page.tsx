@@ -107,7 +107,7 @@ export default async function AboutPage({ params }: Props) {
                         {a.offices.title && <h2 className="text-h2 font-bold text-text-strong">{a.offices.title}</h2>}
                         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {a.offices.items.map((office) => (
-                                <li key={office.city}>
+                                <li key={office.city} className="min-w-0">
                                     <OfficeCard office={office} variant="photo" />
                                 </li>
                             ))}

@@ -12,7 +12,10 @@ export interface GapSectionProps extends Omit<React.HTMLAttributes<HTMLElement>,
   statement: string;
   eyebrow: string;
   body: string;
-  /** Up to two photos: a small one (220 x 181, 10 px radius) and a tall one (315 x 415). Missing photos are simply left out. */
+  /**
+   * Up to two photos. With two images the order is `[small, tall]` (220 × 181 at the inline end, then 315 × 415 beside the
+   * statement); with one image it fills the tall slot (shown at every width). Missing photos are simply left out.
+   */
   images?: ImageRef[];
 }
 
@@ -23,7 +26,7 @@ export interface GapSectionProps extends Omit<React.HTMLAttributes<HTMLElement>,
  * @figma 411:3788, 411:3796, 411:3797, 411:3798, 411:3801, 411:3805
  */
 export const GapSection = React.forwardRef<HTMLElement, GapSectionProps>(({ statement, eyebrow, body, images = [], className, ...props }, ref) => {
-  const [small, tall] = images;
+  const [small, tall] = images.length === 1 ? [undefined, images[0]] : images;
   return (
     <section ref={ref} className={cn('relative isolate overflow-hidden bg-bg-page pt-16 pb-10 text-text-heading lg:pt-20 lg:pb-11.5', className)} {...props}>
       <Pattern name="flow-lines" variant="process" tone="light" className="top-30.75 -z-10" />
@@ -33,9 +36,9 @@ export const GapSection = React.forwardRef<HTMLElement, GapSectionProps>(({ stat
         </Heading>
         {tall || small ? (
           // Figma: the tall photo (315 x 415) beside the statement, the small one (220 x 181) at the far end.
-          <div className="flex items-start gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-1">
+          <div className="flex min-w-0 items-start gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-1">
             {tall ? <img loading="lazy" decoding="async" src={tall.src} alt={tall.decorative ? '' : tall.alt} width={tall.width} height={tall.height} className="aspect-[315/415] w-full min-w-0 rounded-thumb object-cover sm:w-[56.5%]" /> : null}
-            {small ? <img loading="lazy" decoding="async" src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-[39.5%] rounded-thumb object-cover sm:ms-auto sm:block" /> : null}
+            {small ? <img loading="lazy" decoding="async" src={small.src} alt={small.decorative ? '' : small.alt} width={small.width} height={small.height} className="hidden aspect-[220/181] w-[39.5%] min-w-0 rounded-thumb object-cover sm:ms-auto sm:block" /> : null}
           </div>
         ) : null}
         <div className="flex flex-col gap-4 lg:col-span-4 lg:col-start-1 lg:row-start-2">

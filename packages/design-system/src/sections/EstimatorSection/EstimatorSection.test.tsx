@@ -61,3 +61,67 @@ describe('EstimatorSection', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('EstimatorSection (CTA mode)', () => {
+  const ctaProps = {
+    heading: 'Request a quote',
+    intro: 'Choose a service and leave your details. We reply within one business day.',
+    testimonial: props.testimonial,
+    ratingLabel: props.ratingLabel,
+    cta: {
+      title: 'Tell us about your scope',
+      body: 'Send us your company details and we will prepare a suitable proposal.',
+      action: { label: 'Contact us', href: '/en/contact' },
+    },
+  };
+
+  it('keeps the page-tone band and testimonial with a dark CTA card and contact link', () => {
+    const { container } = render(<EstimatorSection {...ctaProps} />);
+    expect(container.firstElementChild).toHaveClass('bg-bg-page');
+    expect(screen.getByRole('heading', { level: 2, name: ctaProps.heading })).toHaveClass('text-h1', 'text-text-strong');
+    expect(screen.getByText(ctaProps.intro)).toBeInTheDocument();
+    expect(screen.getByRole('figure')).toBeInTheDocument();
+    expect(screen.getByText(props.testimonial.quote)).toHaveClass('text-text-strong');
+
+    const cardHeading = screen.getByRole('heading', { level: 3, name: ctaProps.cta.title });
+    expect(cardHeading).toHaveClass('text-h4');
+    expect(cardHeading.parentElement).toHaveClass('bg-bg-inverse', 'rounded-thumb', 'p-12', 'text-text-inverse');
+    expect(screen.getByText(ctaProps.cta.body)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: ctaProps.cta.action.label });
+    expect(link).toHaveAttribute('href', '/en/contact');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('omits the testimonial when absent while keeping the band and CTA card', () => {
+    const { container } = render(<EstimatorSection heading={ctaProps.heading} intro={ctaProps.intro} cta={ctaProps.cta} />);
+    expect(container.firstElementChild).toHaveClass('bg-bg-page');
+    expect(screen.queryByRole('figure')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: ctaProps.heading })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: ctaProps.cta.title })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ctaProps.cta.action.label })).toHaveAttribute('href', '/en/contact');
+  });
+
+  it('leaves out the card body line when none is given', () => {
+    const { title, action } = ctaProps.cta;
+    render(<EstimatorSection heading={ctaProps.heading} intro={ctaProps.intro} cta={{ title, action }} />);
+    expect(screen.queryByText(ctaProps.cta.body)).toBeNull();
+    expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: action.label })).toBeInTheDocument();
+  });
+
+  it('supports home and page variants in CTA mode', () => {
+    const { container, rerender } = render(<EstimatorSection {...ctaProps} variant="home" />);
+    expect(container.querySelector('[aria-hidden="true"] > svg')).not.toBeNull();
+    rerender(<EstimatorSection {...ctaProps} variant="page" />);
+    expect(container.querySelector('[aria-hidden="true"] > img')).not.toBeNull();
+  });
+
+  it.each(['ar', 'en'])('has no axe violations in %s in CTA mode', async (lang) => {
+    const { container } = render(
+      <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <EstimatorSection {...ctaProps} />
+      </div>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

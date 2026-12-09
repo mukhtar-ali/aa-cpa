@@ -57,3 +57,22 @@ export const Arabic: Story = {
     </div>
   ),
 };
+
+export const ContactCta: Story = {
+  render: () => (
+    <div dir="rtl" lang="ar">
+      <EstimatorSection
+        variant="home"
+        heading="اطلب عرض سعر"
+        intro="اختر الخدمة واترك بياناتك، وسنتواصل معك خلال يوم عمل واحد."
+        ratingLabel="5 من 5"
+        testimonial={{ quote: 'شريك يعرف اسمنا ويسلّم تقريره موقّعًا في موعده، دون طبقات وسيطة.', rating: 5, name: 'عمر السالم', role: 'المدير المالي', company: 'شركة نموذجية للمقاولات' }}
+        cta={{
+          title: 'تحدّث معنا عن نطاق عملك',
+          body: 'أرسل لنا تفاصيل منشأتك لنقدّم لك عرضًا مناسبًا.',
+          action: { label: 'تواصل معنا', href: '/ar/contact' },
+        }}
+      />
+    </div>
+  ),
+};

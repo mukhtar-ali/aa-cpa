@@ -1,1 +1,1 @@
-export { EstimatorSection, type EstimatorSectionProps } from './EstimatorSection';
+export { EstimatorSection, type EstimatorSectionProps, type EstimatorSectionCta } from './EstimatorSection';

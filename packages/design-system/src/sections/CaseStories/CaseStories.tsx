@@ -57,7 +57,7 @@ export const CaseStories = React.forwardRef<HTMLElement, CaseStoriesProps>(({ ey
     <SectionHeading eyebrow={eyebrow} title={title} />
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {stories.map((story) => (
-        <li key={story.href + story.title}>
+        <li key={story.href + story.title} className="min-w-0">
           <CaseStoryCard story={story} headingLevel={headingLevel} />
         </li>
       ))}

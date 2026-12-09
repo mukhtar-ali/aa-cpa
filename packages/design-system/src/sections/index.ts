@@ -9,7 +9,7 @@ export { CtaCards, type CtaCardsProps, type CtaCardData } from './CtaCards';
 export { CredentialsGrid, type CredentialsGridProps } from './CredentialsGrid';
 export { CaseStories, CaseStoryCard, type CaseStoriesProps, type CaseStoryCardProps } from './CaseStories';
 export { Estimator, toDigits, type EstimatorProps } from './Estimator';
-export { EstimatorSection, type EstimatorSectionProps } from './EstimatorSection';
+export { EstimatorSection, type EstimatorSectionProps, type EstimatorSectionCta } from './EstimatorSection';
 export { FaqAccordion, type FaqAccordionProps } from './FaqAccordion';
 export { FeaturedNews, type FeaturedNewsProps } from './FeaturedNews';
 export { GapSection, type GapSectionProps } from './GapSection';

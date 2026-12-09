@@ -30,7 +30,7 @@ export const SignatorySection = React.forwardRef<HTMLElement, SignatorySectionPr
   const [captionTitle, ...captionLines] = (caption ?? '').split('\n');
   return (
     <section ref={ref} className={cn('overflow-hidden rounded-section bg-bg-surface-ice text-text-heading', image && 'grid lg:grid-cols-2 xl:grid-cols-[1fr_40.4375rem]', className)} {...props}>
-      <Container className={cn('flex flex-col items-start py-16 lg:py-20', image && 'lg:me-0 lg:ms-auto lg:max-w-[calc(100%-max(0px,(100vw-71.25rem)/2-2rem))] lg:pe-6')}>
+      <Container className={cn('flex min-w-0 flex-col items-start py-16 lg:py-20', image && 'lg:me-0 lg:ms-auto lg:max-w-[calc(100%-max(0px,(100vw-71.25rem)/2-2rem))] lg:pe-6')}>
         <p className="text-h4 font-bold">{eyebrow}</p>
         <h2 className="mt-5 text-h2 font-bold whitespace-pre-line">
           {title}
@@ -53,7 +53,7 @@ export const SignatorySection = React.forwardRef<HTMLElement, SignatorySectionPr
         </div>
       </Container>
       {image ? (
-        <figure className="flex flex-col">
+        <figure className="flex min-w-0 flex-col">
           <img loading="lazy" decoding="async" src={image.src} alt={image.decorative ? '' : image.alt} width={image.width} height={image.height} className="aspect-[647/769] min-h-0 w-full flex-1 object-cover" />
           {caption ? (
             <figcaption className="flex flex-col gap-2 px-4 py-6 sm:px-6 lg:ps-0 lg:pe-[max(2rem,calc((100vw-71.25rem)/2))]">
