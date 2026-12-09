@@ -46,7 +46,7 @@ export const HomeHero = React.forwardRef<HTMLElement, HomeHeroProps>(({ title, b
           ) : null}
         </div>
         {/* In front of the photo: a photo that is not cut out the way Figma's is must not hide the words. */}
-        <Text size="lg" tone="inverse" className="text-text-on-action lg:relative lg:z-10 lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:-mt-1.5 lg:self-start lg:pb-12">
+        <Text size="lg" tone="inverse" className="text-pretty text-text-on-action lg:relative lg:z-10 lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:-mt-1.5 lg:self-start lg:pb-12">
           {body}
         </Text>
         <div className="min-w-0 lg:col-span-12 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-end">

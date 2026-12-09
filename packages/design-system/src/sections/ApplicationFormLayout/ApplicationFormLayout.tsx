@@ -227,7 +227,7 @@ export function ApplicationFormLayout({ title, labels, uploadMessages, onSubmit,
             {labels.success}
           </p>
         ) : (
-          <form action={action} method="post" encType="multipart/form-data" onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-section border border-solid border-border-subtle bg-bg-surface p-6 lg:p-12">
+          <form action={action} method="POST" encType="multipart/form-data" onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-section border border-solid border-border-subtle bg-bg-surface p-6 lg:p-12">
             <FormErrorSummary title={labels.summaryTitle} errors={summaryItems} focusKey={attempt} />
             <div className="grid gap-6 sm:grid-cols-2">
               <Field id="application-name" label={labels.name} required announce={false} error={errors.name}>

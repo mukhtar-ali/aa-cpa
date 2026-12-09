@@ -60,7 +60,7 @@ export default async function JobPage({ params }: Props) {
 
     const breadcrumbs = [
         { label: labels.home.home, href: localizeHref(lang, '/') },
-        { label: t.backToJobs, href: localizeHref(lang, '/careers') },
+        { label: t.breadcrumb, href: localizeHref(lang, '/careers') },
         { label: j.title, href: localizeHref(lang, jobPath(slug)) },
     ];
     const share = (variant: 'inline' | 'side') => (

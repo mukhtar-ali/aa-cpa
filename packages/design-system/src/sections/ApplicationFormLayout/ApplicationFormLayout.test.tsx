@@ -8,6 +8,11 @@ const labels = { name: 'Name', mobile: 'Mobile', email: 'Email', coverLetter: 'C
 const uploadMessages = { prompt: 'Drag a file or', promptAction: 'browse', hint: 'PDF or Word, up to 5 MB', uploaded: (f: File) => `${f.name} attached`, remove: 'Remove', tooLarge: (f: File) => `${f.name} too large`, wrongType: (f: File) => `${f.name} wrong type` };
 
 describe('ApplicationFormLayout', () => {
+  it('renders the form with uppercase method="POST" to match React server-action SSR', () => {
+    const { container } = render(<ApplicationFormLayout title="Apply" labels={labels} uploadMessages={uploadMessages} onSubmit={vi.fn()} />);
+    expect(container.querySelector('form')).toHaveAttribute('method', 'POST');
+  });
+
   it('requires fields and the CV', async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
