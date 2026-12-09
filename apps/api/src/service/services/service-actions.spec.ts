@@ -107,6 +107,27 @@ describe('Service Actions', () => {
         });
     });
 
+    describe('drafts', () => {
+        it('are hidden unless the request carries a verified preview', async () => {
+            mockPrisma.service.findFirst.mockResolvedValue(null);
+            mockPrisma.redirect.findFirst.mockResolvedValue(null);
+            const service = new GetServiceBySlugService(mockPrisma);
+
+            await expect(service.getBySlugWeb('draft-service', 'ar')).rejects.toThrow(NotFoundException);
+            expect(mockPrisma.service.findFirst.mock.calls.at(-1)[0].where).toEqual(
+                expect.objectContaining({ slug: 'draft-service', isPublished: true, isDeleted: false }),
+            );
+        });
+
+        it('are shown for a verified preview, except deleted ones', async () => {
+            mockPrisma.service.findFirst.mockResolvedValue({ id: 's-2', slug: 'draft-service', translations: [], sectors: [], faqs: [] });
+
+            await new GetServiceBySlugService(mockPrisma).getBySlugWeb('draft-service', 'ar', true);
+
+            expect(mockPrisma.service.findFirst.mock.calls.at(-1)[0].where).toEqual({ slug: 'draft-service', isDeleted: false });
+        });
+    });
+
     describe('what a public service page lists', () => {
         it('asks only for published sectors, and for questions in the order the editor set', async () => {
             mockPrisma.service.findFirst.mockResolvedValue({ id: 's-1', slug: 'external-audit', translations: [], sectors: [], faqs: [] });

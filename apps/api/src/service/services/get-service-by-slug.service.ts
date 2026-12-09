@@ -7,11 +7,12 @@ import { ServiceMapper } from '../service.mapper';
 export class GetServiceBySlugService {
     constructor(private readonly prisma: PrismaService) {}
 
-    async getBySlugWeb(slug: string, lang: string, previewToken?: string) {
+    /** `isPreview` must come from the verified preview token (`req.isPreview`), never from a raw request value. */
+    async getBySlugWeb(slug: string, lang: string, isPreview = false) {
         const service = await this.prisma.service.findFirst({
             where: {
                 slug,
-                ...(previewToken ? { isDeleted: false } : publishedNow()),
+                ...(isPreview ? { isDeleted: false } : publishedNow()),
             },
             include: {
                 translations: true,
