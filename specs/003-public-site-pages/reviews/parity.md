@@ -1,0 +1,79 @@
+# Figma parity review (C1) — 2026-12-09
+
+All 12 approved frames on Figma **Page 1** were compared side by side with the production build
+(`next build && next start`, dev API, Arabic, 1512 px wide, reduced motion, images forced to load, page scrolled so
+scroll-triggered reveals ran). The capture script and the comparison strips (Figma left, live right) are kept outside the
+repo; recreate them with `capture.mjs` (Playwright and sharp).
+
+| # | Frame | Node | Live route | Result |
+|---|-------|------|------------|--------|
+| 01 | Homepage – with logo lines | `411:169` | `/ar` | Matches. See H1–H3 |
+| 02 | About | `445:36452` | `/ar/about` | Matches |
+| 03 | Services | `448:41066` | `/ar/services` | Matches. See S1 |
+| 04 | Service detail | `448:41873` | `/ar/services/external-audit` | Matches |
+| 05 | Articles | `473:36031` | `/ar/articles` | Matches |
+| 06 | Article | `506:2706` | `/ar/articles/annual-audit-preparation` | Matches |
+| 07 | Careers | `519:38941` | `/ar/careers` | Matches |
+| 08 | Job | `514:3194` | `/ar/careers/senior-auditor` | Matches. See J1 |
+| 09 | Contact | `524:3651` | `/ar/contact` | Matches |
+| 10 | Privacy | `525:3854` | `/ar/privacy` | Matches |
+| 11 | Terms | `525:4136` | `/ar/terms` | Matches (same template as Privacy) |
+| 12 | Sectors | `547:4555` | `/ar/sectors` | Matches |
+
+Layout, grid, type scale, colours, radii, section order and section backgrounds match on every page. Page heights are
+within ±3% of the frames, except where the content is longer (Services has 6 services against 5 in the frame).
+
+## Fix (batch W3)
+
+- **H1 — the hero paragraph leaves one word alone on its last line.** At 1512 the home hero intro (`HomeHero`, `Text
+  size="lg"`, `lg:col-span-4`) is about 20 px narrower than in the frame, so "أشهر." drops to a line by itself. Add
+  `text-pretty` to that paragraph. Do not widen the column, because the grid is correct.
+- **J1 — the job breadcrumb's middle item reads "الوظائف الشاغرة"; the frame reads "الوظائف".** Cause:
+  `careers/[slug]/page.tsx:63` reuses `t.backToJobs`, the label for the "back to jobs" button. The breadcrumb should
+  use the nav label for Careers. The button keeps `backToJobs`.
+- **D1 — hydration warning on the job page (dev console).** `ApplicationFormLayout.tsx:230` sets `method="post"` and
+  React renders `POST` on the server for a form with a server action. Write `method="POST"`. This is older than W1.
+- **D2 — `RouteFocus` moves focus to `<main>` on first load in dev.** StrictMode runs the effect twice, so the
+  `first` flag is already cleared on the second run and `<main>` shows its focus ring under the header. Production
+  runs the effect once and is not affected. Track the previous pathname instead of a one-time flag. This is older
+  than W1.
+
+## Already decided or in progress
+
+- The active nav link is underlined; it should change colour only. This is fixed in **W1** (decided 2026-12-09).
+- Careers ("الوظائف") appears in the nav but not in the frames. It stays (decided 2026-12-09).
+
+## Intentional differences (keep)
+
+- **Logo marquee "pause" button.** WCAG 2.2.2 requires a way to stop moving content.
+- **Breadcrumbs on the service detail page**, consistent with the Article and Job frames.
+- **Footer:** WhatsApp and working hours in the contact row, Careers in quick links, and legal links (terms,
+  accessibility, cookie settings) in the bottom bar. These are compliance and navigation additions.
+- **Required-field asterisks and a privacy-policy link** in the Contact and Apply forms.
+- **Estimator fine print** is the approved disclaimer text, which is longer than the frame's placeholder line.
+
+## Content differences, not design (owner/client)
+
+- **H2 — Home services tabs:** the six real service names are longer than the four in the frame, so they wrap to two
+  lines. The layout is correct.
+- **H3 — Credentials ("موثقون لدى"):** two logos are live; the frame shows five slots.
+- **S1 — Services list:** the sixth service, "الاشراف المحاسبي لمشاريع الخارطة", has no image and a placeholder
+  description ("مثال …"). It shows publicly on `/ar/services`, the home tabs and the footer. It should be finished or
+  unpublished in the admin before launch.
+- Office order and count ("ثلاثة مكاتب" against "مكتبان"), the floating stat ("يوم عمل واحد" against "24 ساعة"),
+  photos and dates all come from the CMS.
+
+## Earlier design-critique items now judged
+
+| Critique item | Verdict |
+|---------------|---------|
+| ServiceTabs titles wrap | Content length, not layout (H2) |
+| Service CTA icons | Match the frame (chat and question icons in their circles) |
+| Signatory block alignment (About) | Matches the frame |
+| Stray last word in the hero | True. Fix H1 |
+
+## Notes
+
+- Share links show `http://localhost:3000/...` locally because `NEXT_PUBLIC_SITE_URL` isn't set in
+  `apps/web/.env.local`. Production sets it from `WEB_DOMAIN` (`deploy/vps/docker-compose.prod.yml`).
+- Other widths (1024, 768, 360) and English: see the overflow scan entry in `docs/STATUS.md`.
