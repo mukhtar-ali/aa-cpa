@@ -69,7 +69,9 @@ test.describe('contact form', () => {
 });
 
 test.describe('contact form without JavaScript', () => {
-    test.use({ javaScriptEnabled: false, navigationTimeout: 10_000 });
+    // Reduced motion turns off the site's CSS smooth scrolling: without it the page is still gliding after a field
+    // takes focus, and Playwright never finds the consent checkbox stable.
+    test.use({ javaScriptEnabled: false, navigationTimeout: 10_000, contextOptions: { reducedMotion: 'reduce' } });
 
     test('valid submit shows success and creates a lead', async ({ page }) => {
         await page.goto(url('en'));

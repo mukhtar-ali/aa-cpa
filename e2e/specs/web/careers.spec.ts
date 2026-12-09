@@ -85,7 +85,9 @@ test.describe('careers', () => {
 });
 
 test.describe('job application without JavaScript', () => {
-    test.use({ javaScriptEnabled: false, navigationTimeout: 10_000 });
+    // Reduced motion turns off the site's CSS smooth scrolling: without it the page is still gliding after a field
+    // takes focus, and Playwright never finds the consent checkbox stable.
+    test.use({ javaScriptEnabled: false, navigationTimeout: 10_000, contextOptions: { reducedMotion: 'reduce' } });
 
     test('valid PDF submit shows success', async ({ page }) => {
         await openFirstJob(page);
