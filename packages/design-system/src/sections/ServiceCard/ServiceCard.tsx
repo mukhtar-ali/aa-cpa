@@ -19,8 +19,8 @@ export interface ServiceCardProps extends Omit<React.HTMLAttributes<HTMLElement>
 export const ServiceCard = React.forwardRef<HTMLElement, ServiceCardProps>(({ service, level = 2, className, ...props }, ref) => {
   const Title = `h${level}` as const;
   return (
-    <article ref={ref} className={cn('grid gap-8 overflow-hidden rounded-card-lg bg-bg-surface p-8 text-text-strong md:grid-cols-[1fr_26.8125rem]', className)} {...props}>
-      <div className="flex min-w-0 flex-col justify-between gap-8 pt-6 pb-4 md:ps-5.5">
+    <article ref={ref} className={cn('grid gap-8 overflow-hidden rounded-card-lg bg-bg-surface p-8 text-text-strong lg:grid-cols-[1fr_26.8125rem]', className)} {...props}>
+      <div className="flex min-w-0 flex-col justify-between gap-8 pt-6 pb-4 lg:ps-5.5">
         <div className="flex max-w-139 flex-col gap-4">
           <Title className="text-h2 font-bold" {...textLangProps(service.textLang)}>{service.title}</Title>
           <p className="text-body-lg opacity-80" {...textLangProps(service.textLang)}>{service.summary}</p>

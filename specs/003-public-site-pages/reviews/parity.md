@@ -77,3 +77,28 @@ within ±3% of the frames, except where the content is longer (Services has 6 se
 - Share links show `http://localhost:3000/...` locally because `NEXT_PUBLIC_SITE_URL` isn't set in
   `apps/web/.env.local`. Production sets it from `WEB_DOMAIN` (`deploy/vps/docker-compose.prod.yml`).
 - Other widths (1024, 768, 360) and English: see the overflow scan entry in `docs/STATUS.md`.
+
+## 768, 1024 and English — 2026-12-09
+
+Figma Page 1 has only the 1512 Arabic frames, so these widths and English were reviewed against the 1512 design and
+SC-001 rather than side by side. All 12 pages were captured at 768 and 1024 in both languages and in English at 1512
+(60 captures, dev server on the current code), each with DOM checks: horizontal overflow, elements past the viewport,
+clipped text, broken images, Arabic text left in English pages, page direction and logo side, small tap targets.
+
+Result: no horizontal overflow, no broken images, no Arabic in English pages; `dir` and the logo side are right on every
+page, and English mirrors Arabic section by section. Two layout bugs, both fixed in the design system:
+
+- **R1 — Services cards at 768.** `ServiceCard` went two columns at `md` with a fixed 429 px image, leaving about 210 px
+  for the text, so titles broke one word per line. It now goes two columns at `lg`; tablets stack like phones.
+- **R2 — Careers team photo at 1024.** `TeamSection` used fixed columns (`32.5rem` + `35rem`) at `lg`, 1104 px in a
+  976 px container, so the photo ran 112 px past the edge and was cut off. The columns are now
+  `minmax(0, …)`: the same widths at 1512, narrower at 1024.
+
+Minor, not changed:
+
+- The language switch in the top bar (`EN`) is 37 × 22 px, under the 24 px target size; it passes WCAG 2.5.8 through
+  the spacing exception, since nothing else is within 24 px.
+- At 1024 the Arabic top bar shortens the 3E membership line with an ellipsis.
+- At 768 Arabic, the footer's "إلى الأعلى" wraps onto two lines.
+- Content: the placeholder service shows as "test content" in English (Arabic: "الاشراف المحاسبي لمشاريع الخارطة"), in the
+  services list, the home tabs and the footer.

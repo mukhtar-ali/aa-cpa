@@ -33,7 +33,7 @@ export const TeamSection = React.forwardRef<HTMLElement, TeamSectionProps>(
     <section ref={ref} className={cn('relative isolate overflow-hidden rounded-section bg-bg-inverse pt-16 pb-12 text-text-inverse lg:pt-24', className)} {...props}>
       <Pattern name="logo-stair" className="-z-10 opacity-60" />
       <Container className="flex flex-col gap-7.5">
-        <div className={cn('grid items-start gap-12', (image || quote) && 'lg:grid-cols-[32.5rem_35rem] lg:justify-between lg:gap-6')}>
+        <div className={cn('grid items-start gap-12', (image || quote) && 'lg:grid-cols-[minmax(0,32.5rem)_minmax(0,35rem)] lg:justify-between lg:gap-6')}>
           <div className="flex min-w-0 flex-col gap-8">
             <SectionHeading eyebrow={eyebrow} title={title} accent={accent} description={body} tone="dark" className="[&_h2]:text-h1" descriptionClassName="text-text-inverse-muted" />
             {stats.length > 0 ? (
