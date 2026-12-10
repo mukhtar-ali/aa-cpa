@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { PermissionEnum, SectorForm, SectorFormSchema } from '@repo/shared';
+import { PermissionEnum, SectorForm, SectorFormSchema, ReorderRequest, ReorderRequestSchema } from '@repo/shared';
 import { ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
 import { ListSectorsService } from './services/list-services.service';
@@ -43,8 +43,8 @@ export class AdminSectorController {
 
     @ProtectedWithPermissions(PermissionEnum.AdminPortalSectorsUpdate)
     @Put('reorder')
-    async reorder(@Body() body: { items: Array<{ id: string; order: number }> }) {
-        await this.reorderSectorsAction.reorder(body?.items || []);
+    async reorder(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
+        await this.reorderSectorsAction.reorder(body.items, body.expected);
         return { success: true };
     }
 

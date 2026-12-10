@@ -60,7 +60,7 @@ export default defineConfig(
             'src/features/media/**/*.tsx',
             'src/features/settings/system/**/*.tsx',
             'src/i18n/**/*.tsx',
-            'src/components/reorder-dialog.tsx',
+            'src/components/cms/ReorderDialog.tsx',
             'src/components/media-picker.tsx',
             'src/components/revision-history.tsx',
         ],

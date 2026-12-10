@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { FaqItemForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ContentAuditService } from '@/audit/content-audit.service';
@@ -96,15 +96,18 @@ export class FaqsService {
         return { message: 'FAQ item deleted successfully' };
     }
 
-    async reorder(items: { id: string; order: number }[]) {
-        await this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.faqItem.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
-        return { success: true };
+    /**
+     * New order for the questions of one page (a scope, and for service questions one service): the public pages list
+     * each scope on its own, so `expected` is compared within the scope of the questions sent.
+     */
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        const scopes = await this.prisma.faqItem.findMany({
+            where: { id: { in: items.map((item) => item.id) }, isDeleted: false },
+            select: { scope: true, serviceId: true },
+            distinct: ['scope', 'serviceId'],
+        });
+        if (scopes.length > 1) throw new BadRequestException('Questions from different pages cannot be ordered together');
+        const where = scopes[0] ? { scope: scopes[0].scope, serviceId: scopes[0].serviceId } : {};
+        return this.contentAudit.reorder('faq', items, expected, where);
     }
 }

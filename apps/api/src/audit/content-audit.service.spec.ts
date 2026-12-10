@@ -53,4 +53,52 @@ describe('ContentAuditService', () => {
         expect(snap).not.toHaveProperty('serviceId.ar');
         expect(ContentAuditService.label(snap, 's1')).toBe('تدقيق');
     });
+
+    describe('reorder', () => {
+        const reorderSetup = (rows: Array<{ id: string; order: number }>) => {
+            const tx: any = { office: { findMany: jest.fn().mockResolvedValue(rows), update: jest.fn() } };
+            const prisma: any = { $transaction: jest.fn((fn: (t: unknown) => unknown) => fn(tx)) };
+            const audit: any = { record: jest.fn().mockResolvedValue(undefined) };
+            return { tx, audit, service: new ContentAuditService(prisma, audit) };
+        };
+        const saved = [{ id: 'a', order: 0 }, { id: 'b', order: 1 }, { id: 'c', order: 2 }];
+
+        it('writes only the moved items and one content.reorder event, in the same transaction', async () => {
+            const { tx, audit, service } = reorderSetup(saved);
+            await service.reorder('office', [{ id: 'b', order: 0 }, { id: 'a', order: 1 }, { id: 'c', order: 2 }], ['a', 'b', 'c']);
+            expect(tx.office.update.mock.calls.map((c: any[]) => c[0])).toEqual([
+                { where: { id: 'b' }, data: { order: 0 } },
+                { where: { id: 'a' }, data: { order: 1 } },
+            ]);
+            expect(audit.record).toHaveBeenCalledWith(
+                expect.objectContaining({ action: 'content.reorder', targetType: 'office', targetId: null, meta: { count: 3 } }),
+                tx,
+            );
+        });
+
+        it('refuses a stale order with 409 and the current ids', async () => {
+            const { tx, audit, service } = reorderSetup(saved);
+            const error = await service.reorder('office', [{ id: 'a', order: 0 }], ['b', 'a', 'c']).catch((e) => e);
+            expect(error.getStatus()).toBe(409);
+            expect(error.getResponse()).toMatchObject({ currentIds: ['a', 'b', 'c'] });
+            expect(tx.office.update).not.toHaveBeenCalled();
+            expect(audit.record).not.toHaveBeenCalled();
+        });
+
+        it('treats an added or removed item as a conflict, but not items with equal order', async () => {
+            await expect(reorderSetup(saved).service.reorder('office', [{ id: 'a', order: 0 }], ['a', 'b'])).rejects.toThrow('The order changed');
+            const tied = reorderSetup([{ id: 'a', order: 0 }, { id: 'b', order: 0 }]);
+            await expect(tied.service.reorder('office', [{ id: 'b', order: 0 }, { id: 'a', order: 1 }], ['b', 'a'])).resolves.toEqual({ success: true });
+        });
+
+        it('refuses ids that are not in the collection', async () => {
+            await expect(reorderSetup(saved).service.reorder('office', [{ id: 'x', order: 0 }])).rejects.toThrow('not found');
+        });
+
+        it('fails the reorder when the event cannot be recorded', async () => {
+            const { audit, service } = reorderSetup(saved);
+            audit.record.mockRejectedValue(new Error('audit down'));
+            await expect(service.reorder('office', [{ id: 'a', order: 0 }])).rejects.toThrow('audit down');
+        });
+    });
 });

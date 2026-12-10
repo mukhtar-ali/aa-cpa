@@ -74,15 +74,7 @@ export class CredentialsService {
         return { message: 'Credential deleted successfully' };
     }
 
-    async reorder(items: { id: string; order: number }[]) {
-        await this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.credential.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
-        return { success: true };
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        return this.contentAudit.reorder('credential', items, expected);
     }
 }

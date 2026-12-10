@@ -45,8 +45,8 @@ export async function publishAdminService(id: string, isPublished: boolean) {
   return res.data.service
 }
 
-export async function reorderAdminServices(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminServices.reorder, { items })
+export async function reorderAdminServices(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminServices.reorder, { items, expected })
   return res.data
 }
 

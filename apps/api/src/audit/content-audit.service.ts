@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { AuditTargetType } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -40,6 +40,27 @@ const MODELS: Record<ContentTargetType, { delegate: string; translations: boolea
 };
 
 export type ContentSnapshot = Record<string, unknown> | null;
+
+type ReorderDelegate = {
+    findMany: (args: unknown) => Promise<Array<{ id: string; order: number }>>;
+    update: (args: unknown) => Promise<unknown>;
+};
+
+/**
+ * Whether the editor's list is still the saved one: the same items, in an order the saved `order` values agree with.
+ * Equal `order` values (never reordered) may be listed either way round, so a tie is not a conflict.
+ */
+function sameOrder(expected: string[], rows: Array<{ id: string; order: number }>): boolean {
+    if (expected.length !== rows.length) return false;
+    const orderOf = new Map(rows.map((row) => [row.id, row.order]));
+    let previous = -Infinity;
+    for (const id of expected) {
+        const order = orderOf.get(id);
+        if (order === undefined || order < previous) return false;
+        previous = order;
+    }
+    return new Set(expected).size === expected.length;
+}
 
 /**
  * Content events for the audit trail (feature 005, FR-001/FR-002): a readable label and before/after values for every
@@ -136,6 +157,39 @@ export class ContentAuditService {
             if (!result) throw new Error(`Created ${type} was not returned`);
             return result.id;
         }, run);
+    }
+
+    /**
+     * Saves a new manual order for one collection (feature 005, Story 2) with its `content.reorder` event, in one
+     * transaction. Only the items sent move; `where` limits the collection (FAQs: one scope). With `expected` (the ids
+     * as the editor loaded them, published or not) a change made meanwhile is refused with 409 and the current ids, so
+     * nobody's order is silently overwritten.
+     */
+    async reorder(
+        type: ContentTargetType,
+        items: Array<{ id: string; order: number }>,
+        expected?: string[],
+        where: Record<string, unknown> = {},
+    ) {
+        const delegate = (tx: Prisma.TransactionClient) =>
+            (tx as unknown as Record<string, ReorderDelegate>)[MODELS[type].delegate];
+        await this.prisma.$transaction(async (tx) => {
+            const rows = await delegate(tx).findMany({
+                where: { isDeleted: false, ...where },
+                orderBy: [{ order: 'asc' }, { id: 'asc' }],
+                select: { id: true, order: true },
+            });
+            const known = new Map(rows.map((row) => [row.id, row.order]));
+            if (items.some((item) => !known.has(item.id))) throw new NotFoundException('One or more items were not found');
+            if (expected && !sameOrder(expected, rows)) {
+                throw new ConflictException({ message: 'The order changed while you were editing', currentIds: rows.map((row) => row.id) });
+            }
+            for (const item of items) {
+                if (known.get(item.id) !== item.order) await delegate(tx).update({ where: { id: item.id }, data: { order: item.order } });
+            }
+            await this.audit.record({ action: 'content.reorder', targetType: type, targetId: null, meta: { count: items.length } }, tx);
+        });
+        return { success: true };
     }
 
     /** Convenience for create/update: takes the "after" snapshot itself. */

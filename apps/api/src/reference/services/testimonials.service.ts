@@ -91,15 +91,7 @@ export class TestimonialsService {
         return { message: 'Testimonial deleted successfully' };
     }
 
-    async reorder(items: { id: string; order: number }[]) {
-        await this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.testimonial.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
-        return { success: true };
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        return this.contentAudit.reorder('testimonial', items, expected);
     }
 }

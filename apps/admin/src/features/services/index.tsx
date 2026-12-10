@@ -1,4 +1,4 @@
-import { ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
+import { PermissionEnum, ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -6,11 +6,13 @@ import { serviceFields, serviceSharedFields, servicesPageFields } from '@/featur
 import { PreviewButton } from '@/features/content/preview-button'
 import { useSectorOptions } from '@/features/content/use-options'
 import { unwrapList } from '@/lib/api-error'
-import { createAdminService, deleteAdminService, getAdminServices, updateAdminService } from '@/lib/services-api'
+import { createAdminService, deleteAdminService, getAdminServices, reorderAdminServices, updateAdminService } from '@/lib/services-api'
+import { useT } from '@/i18n/use-t'
 
 const listServices = async () => unwrapList<ServiceAdmin>(await getAdminServices({ limit: 100 }))
 
 export function Services() {
+  const t = useT()
   const sectors = useSectorOptions()
   return (
     <PageShell title='Services' description='The services the firm offers and the page that lists them.'>
@@ -33,6 +35,7 @@ export function Services() {
             itemTitle={(service) => service.title?.ar || service.title?.en}
             itemDetail={(service) => `/services/${service.slug}`}
             itemActions={(service) => <PreviewButton kind='service' slug={service.slug} />}
+            reorder={{ title: t('reorder.titles.services'), permission: PermissionEnum.AdminPortalServicesUpdate, save: reorderAdminServices }}
           />
         </TabsContent>
         <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>

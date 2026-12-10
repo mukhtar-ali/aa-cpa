@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import type { PermissionEnum } from '@repo/shared'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
@@ -18,6 +19,9 @@ import {
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUploading } from '@/components/upload/upload-tracker'
+import { ReorderDialog } from '@/components/cms/ReorderDialog'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { useT } from '@/i18n/use-t'
 import { apiErrorMessage } from '@/lib/api-error'
 import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
 import { ErrorSummary } from './ErrorSummary'
@@ -40,6 +44,17 @@ export interface ResourceManagerProps<T extends Item> {
   itemDetail?: (item: T) => string
   /** Extra buttons for one row, e.g. preview. */
   itemActions?: (item: T) => React.ReactNode
+  /** Ordered collections (feature 005, Story 2): a Reorder button, shown only with `permission`. */
+  reorder?: ReorderConfig<T>
+}
+
+export interface ReorderConfig<T extends Item> {
+  title: string
+  permission: PermissionEnum
+  save: (items: Array<{ id: string; order: number }>, expected: string[]) => Promise<unknown>
+  /** Lists ordered per page (FAQs): the page an item belongs to; the dialog asks which page first. */
+  scopeOf?: (item: T) => string
+  scopeLabel?: (scope: string) => string
 }
 
 /** The list of one content type with add, edit and delete. */
@@ -55,6 +70,7 @@ export function ResourceManager<T extends Item>({
   itemTitle,
   itemDetail,
   itemActions,
+  reorder,
 }: ResourceManagerProps<T>) {
   const queryClient = useQueryClient()
   const { data: items, isLoading, error, refetch } = useQuery({ queryKey: [queryKey], queryFn: list })
@@ -129,10 +145,22 @@ export function ResourceManager<T extends Item>({
         <p className='text-sm text-muted-foreground'>
           {!isLoading && items ? `${items.length} total` : ''}
         </p>
-        <Button className='ms-auto' data-testid={`add-${queryKey}`} onClick={() => open(null)}>
-          <Plus className='me-2 h-4 w-4' />
-          Add {noun}
-        </Button>
+        <div className='ms-auto flex gap-2'>
+          {reorder && (
+            <ReorderButton
+              config={reorder}
+              queryKey={queryKey}
+              list={list}
+              itemTitle={itemTitle}
+              disabled={!items?.length}
+              onSaved={() => void refresh()}
+            />
+          )}
+          <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
+            <Plus className='me-2 h-4 w-4' />
+            Add {noun}
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -248,5 +276,46 @@ export function ResourceManager<T extends Item>({
         handleConfirm={() => deleting && destroy.mutate(deleting.id)}
       />
     </div>
+  )
+}
+
+function ReorderButton<T extends Item>({
+  config,
+  queryKey,
+  list,
+  itemTitle,
+  disabled,
+  onSaved,
+}: {
+  config: ReorderConfig<T>
+  queryKey: string
+  list: () => Promise<T[]>
+  itemTitle: (item: T) => string
+  disabled: boolean
+  onSaved: () => void
+}) {
+  const t = useT()
+  const allowed = useHasPermission(config.permission)
+  const [open, setOpen] = useState(false)
+  if (!allowed) return null
+  return (
+    <>
+      <Button variant='outline' data-testid={`reorder-${queryKey}`} disabled={disabled} onClick={() => setOpen(true)}>
+        <ArrowUpDown className='me-2 h-4 w-4' />
+        {t('reorder.button')}
+      </Button>
+      <ReorderDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={config.title}
+        queryKey={[queryKey]}
+        load={list}
+        save={config.save}
+        renderLabel={(item) => itemTitle(item) || '—'}
+        scopeOf={config.scopeOf}
+        scopeLabel={config.scopeLabel}
+        onSaved={onSaved}
+      />
+    </>
   )
 }

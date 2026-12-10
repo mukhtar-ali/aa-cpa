@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ClientLogoForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ContentAuditService } from '@/audit/content-audit.service';
@@ -79,15 +79,14 @@ export class ClientLogosService {
         return { message: 'Client logo deleted successfully' };
     }
 
-    async reorder(items: { id: string; order: number }[]) {
-        await this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.clientLogo.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
-        return { success: true };
+    /** New order within one row of the logo strip: the website shows each row on its own (sorted by row, then order). */
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        const rows = await this.prisma.clientLogo.findMany({
+            where: { id: { in: items.map((item) => item.id) }, isDeleted: false },
+            select: { row: true },
+            distinct: ['row'],
+        });
+        if (rows.length > 1) throw new BadRequestException('Logos from different rows cannot be ordered together');
+        return this.contentAudit.reorder('client_logo', items, expected, rows[0] ? { row: rows[0].row } : {});
     }
 }

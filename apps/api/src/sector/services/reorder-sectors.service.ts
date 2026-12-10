@@ -1,18 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 
 @Injectable()
 export class ReorderSectorsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly contentAudit: ContentAuditService) {}
 
-    async reorder(items: { id: string; order: number }[]) {
-        return this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.sector.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
+    /** New manual order; 409 when `expected` is stale (feature 005, Story 2). */
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        return this.contentAudit.reorder('sector', items, expected);
     }
 }

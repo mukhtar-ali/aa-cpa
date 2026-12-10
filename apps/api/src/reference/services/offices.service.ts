@@ -94,15 +94,7 @@ export class OfficesService {
         return { message: 'Office deleted successfully' };
     }
 
-    async reorder(items: { id: string; order: number }[]) {
-        await this.prisma.$transaction(
-            items.map((item) =>
-                this.prisma.office.update({
-                    where: { id: item.id },
-                    data: { order: item.order },
-                }),
-            ),
-        );
-        return { success: true };
+    async reorder(items: { id: string; order: number }[], expected?: string[]) {
+        return this.contentAudit.reorder('office', items, expected);
     }
 }

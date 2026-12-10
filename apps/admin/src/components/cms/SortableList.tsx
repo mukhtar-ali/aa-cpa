@@ -18,6 +18,7 @@ import {
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/use-t'
 
 export interface SortableItemBase {
   id: string
@@ -94,6 +95,7 @@ function SortableRow({
   onMove: (from: number, to: number) => void
   children: React.ReactNode
 }) {
+  const t = useT()
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
   return (
     <div
@@ -110,7 +112,7 @@ function SortableRow({
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label={`Drag item ${index + 1} to reorder`}
+        aria-label={t('reorder.dragItem', { n: index + 1 })}
         data-testid={`drag-handle-${id}`}
         className='shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing'
       >
@@ -123,7 +125,7 @@ function SortableRow({
           variant='ghost'
           size='icon'
           disabled={index === 0}
-          aria-label={`Move item ${index + 1} up`}
+          aria-label={t('reorder.moveUp', { n: index + 1 })}
           data-testid={`move-up-${id}`}
           onClick={() => onMove(index, index - 1)}
         >
@@ -134,7 +136,7 @@ function SortableRow({
           variant='ghost'
           size='icon'
           disabled={last}
-          aria-label={`Move item ${index + 1} down`}
+          aria-label={t('reorder.moveDown', { n: index + 1 })}
           data-testid={`move-down-${id}`}
           onClick={() => onMove(index, index + 1)}
         >

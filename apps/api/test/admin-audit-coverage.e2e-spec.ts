@@ -39,7 +39,6 @@ import { asActor, bootAuditApp, makeUser } from './audit-e2e-helpers';
 const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
-    'content.reorder', // B2
     'system.maintenance_on', // B4
     'system.maintenance_off', // B4
     'system.refresh', // B4
@@ -229,6 +228,13 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
             await one('content.delete', { targetType: driver.type, targetId: id });
         });
     }
+
+    row('content.reorder', 'one event for a saved order (all seven endpoints: admin-reorder.e2e-spec.ts)', async () => {
+        const first = await prisma.office.create({ data: { city: ar('جدة'), address: ar('شارع'), order: 900_100 } });
+        const second = await prisma.office.create({ data: { city: ar('الدمام'), address: ar('شارع'), order: 900_101 } });
+        await as(() => app.get(OfficesService).reorder([{ id: second.id, order: 900_100 }, { id: first.id, order: 900_101 }]));
+        await one('content.reorder', { targetType: 'office', targetId: null, meta: { count: 2 } });
+    });
 
     // ---------- Sections, settings, estimator ----------
     row('section.update', 'a page section', async () => {

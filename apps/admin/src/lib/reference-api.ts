@@ -103,8 +103,8 @@ export async function deleteAdminOffice(id: string) {
   return res.data
 }
 
-export async function reorderAdminOffices(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminOffices.reorder, { items })
+export async function reorderAdminOffices(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminOffices.reorder, { items, expected })
   return res.data
 }
 
@@ -129,8 +129,8 @@ export async function deleteAdminTestimonial(id: string) {
   return res.data
 }
 
-export async function reorderAdminTestimonials(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminTestimonials.reorder, { items })
+export async function reorderAdminTestimonials(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminTestimonials.reorder, { items, expected })
   return res.data
 }
 
@@ -155,8 +155,8 @@ export async function deleteAdminClientLogo(id: string) {
   return res.data
 }
 
-export async function reorderAdminClientLogos(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminClientLogos.reorder, { items })
+export async function reorderAdminClientLogos(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminClientLogos.reorder, { items, expected })
   return res.data
 }
 
@@ -181,8 +181,8 @@ export async function deleteAdminCredential(id: string) {
   return res.data
 }
 
-export async function reorderAdminCredentials(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminCredentials.reorder, { items })
+export async function reorderAdminCredentials(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminCredentials.reorder, { items, expected })
   return res.data
 }
 
@@ -207,7 +207,7 @@ export async function deleteAdminFaq(id: string) {
   return res.data
 }
 
-export async function reorderAdminFaqs(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminFaqs.reorder, { items })
+export async function reorderAdminFaqs(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminFaqs.reorder, { items, expected })
   return res.data
 }

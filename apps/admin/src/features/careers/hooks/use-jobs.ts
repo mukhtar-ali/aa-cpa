@@ -49,12 +49,9 @@ export function useReorderJobs() {
 
   return useMutation({
     mutationFn: (items: Array<{ id: string; order: number }>) => reorderJobs(items),
+    // The reorder dialog reports success, failure and a conflicting change itself.
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      toast.success('Job order saved')
-    },
-    onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to save the job order'))
     },
   })
 }

@@ -45,7 +45,7 @@ export async function publishAdminSector(id: string, isPublished: boolean) {
   return res.data.sector
 }
 
-export async function reorderAdminSectors(items: Array<{ id: string; order: number }>) {
-  const res = await api.put(endpoint.adminSectors.reorder, { items })
+export async function reorderAdminSectors(items: Array<{ id: string; order: number }>, expected?: string[]) {
+  const res = await api.put(endpoint.adminSectors.reorder, { items, expected })
   return res.data
 }
