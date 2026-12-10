@@ -149,7 +149,7 @@ export function EmailSettingsForm() {
           />
 
           <Button type='submit' disabled={updateEmailSettings.isPending}>
-            {updateEmailSettings.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+            {updateEmailSettings.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
             {updateEmailSettings.isPending ? 'Saving...' : 'Save changes'}
           </Button>
         </form>
@@ -174,7 +174,7 @@ export function EmailSettingsForm() {
             disabled={!testEmailTo || sendTestEmail.isPending}
             onClick={() => sendTestEmail.mutate(testEmailTo)}
           >
-            {sendTestEmail.isPending ? <Loader2 className='mr-2 h-4 w-4 animate-spin' /> : <Send className='mr-2 h-4 w-4' />}
+            {sendTestEmail.isPending ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Send className='me-2 h-4 w-4' />}
             Send test
           </Button>
         </div>

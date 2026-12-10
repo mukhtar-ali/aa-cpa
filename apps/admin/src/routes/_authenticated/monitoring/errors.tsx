@@ -20,7 +20,7 @@ function ErrorsPage() {
   return (
     <MonitoringShell
       activeTab='errors'
-      title='Error Tracking'
+      title='Error tracking'
       description='Monitor JavaScript errors, API failures, and unhandled rejections'
       onRefresh={handleRefresh}
     >

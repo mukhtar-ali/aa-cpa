@@ -14,7 +14,7 @@ export function NotificationSettingsFeature() {
   const fields = notificationFields(services ?? []).filter((field) => field.name !== 'serviceRecipients' || Boolean(services?.length))
 
   return (
-    <ContentSection title='Notifications & Retention' desc='Where inquiries and job applications are emailed, and how long applications are kept.'>
+    <ContentSection title='Notifications & retention' desc='Where inquiries and job applications are emailed, and how long applications are kept.'>
       <div data-testid='notification-settings-feature'>
         {isError && (
           <Alert className='mb-4'>

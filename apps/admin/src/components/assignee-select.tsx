@@ -1,5 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { getAssignableStaff } from '@/lib/staff-api'
+
+const UNASSIGNED = '__unassigned__'
 
 type Props = {
   area: 'leads' | 'applications'
@@ -17,20 +26,23 @@ export function AssigneeSelect({ area, value, currentName, disabled, label, onCh
   const options = staff.data ?? []
   const missing = value && !options.some((s) => s.id === value)
   return (
-    <select
-      aria-label={label}
-      className='max-w-44 rounded-md border bg-background px-2 py-1 text-sm'
-      value={value ?? ''}
+    <Select
+      value={value || UNASSIGNED}
       disabled={disabled || staff.isLoading}
-      onChange={(e) => onChange(e.target.value || null)}
+      onValueChange={(next) => onChange(next === UNASSIGNED ? null : next)}
     >
-      <option value=''>Unassigned</option>
-      {missing && <option value={value}>{currentName || 'Current assignee'}</option>}
-      {options.map((s) => (
-        <option key={s.id} value={s.id}>
-          {s.name}
-        </option>
-      ))}
-    </select>
+      <SelectTrigger size='sm' aria-label={label} className='max-w-44'>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
+        {missing && <SelectItem value={value}>{currentName || 'Current assignee'}</SelectItem>}
+        {options.map((s) => (
+          <SelectItem key={s.id} value={s.id}>
+            {s.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

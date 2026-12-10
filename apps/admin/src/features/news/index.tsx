@@ -1,11 +1,10 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { AlertCircle } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { PageHeader } from '@/components/layout/page-header'
+import { LoadError } from '@/components/load-error'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { TableSkeleton } from '@/components/table-skeleton'
@@ -31,7 +30,7 @@ export function News() {
   const pageSize = search.pageSize ?? 20
 
   const searchText = search.search?.trim() || undefined
-  const { data, isLoading, error } = useNews({
+  const { data, isLoading, error, refetch } = useNews({
     pageNumber: page,
     pageSize,
     search: searchText,
@@ -50,7 +49,7 @@ export function News() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Articles & Insights' description={data ? `${data.totalCount} total` : 'Manage articles and insights.'}>
+        <PageHeader title='Articles & insights' description={data ? `${data.totalCount} total` : 'Manage articles and insights.'}>
           {tab === 'list' && <NewsPrimaryButtons />}
         </PageHeader>
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
@@ -64,10 +63,7 @@ export function News() {
               {isLoading ? (
                 <TableSkeleton columnCount={4} />
               ) : error ? (
-                <Alert variant='destructive'>
-                  <AlertCircle className='h-4 w-4' />
-                  <AlertDescription>Failed to load articles. Please try again.</AlertDescription>
-                </Alert>
+                <LoadError error={error} onRetry={() => void refetch()} />
               ) : (
                 <NewsTable
                   data={items}
@@ -78,11 +74,11 @@ export function News() {
               )}
           </TabsContent>
 
-          <TabsContent keepMounted value='page' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
             <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
           </TabsContent>
 
-          <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
             <PageSeoForm pageKey={SeoPage.News} />
           </TabsContent>
         </Tabs>

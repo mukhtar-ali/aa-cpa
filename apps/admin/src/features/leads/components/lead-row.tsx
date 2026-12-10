@@ -9,6 +9,13 @@ import { useSingleFlight } from '@/hooks/use-single-flight'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
 import { addAdminLeadNote, getAdminLeadById, updateAdminLead } from '@/lib/leads-api'
 
@@ -82,20 +89,26 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
         </div>
         <div className='flex items-center gap-2'>
           <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{lead.status}</Badge>
-          <select
-            aria-label={`Status of ${lead.fullName}`}
-            data-testid={`lead-status-select-${lead.id}`}
-            className='rounded-md border bg-background px-2 py-1 text-sm'
+          <Select
             value={lead.status}
             disabled={status.isPending}
-            onChange={(e) => status.mutate(e.target.value as LeadStatus)}
+            onValueChange={(next) => status.mutate(next as LeadStatus)}
           >
-            {LEAD_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              size='sm'
+              aria-label={`Status of ${lead.fullName}`}
+              data-testid={`lead-status-select-${lead.id}`}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LEAD_STATUSES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {value}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {/* Who handles this enquiry (FR-041, ADM-10). */}
           <AssigneeSelect
             area='leads'

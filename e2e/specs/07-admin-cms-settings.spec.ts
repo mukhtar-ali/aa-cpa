@@ -37,6 +37,6 @@ test.describe('Module 7: Admin page content', () => {
   });
 
   test('TC-CMS-03: Careers page settings save in both languages and persist', async ({ page, request }) => {
-    await editHeroTitle(page, request, '/careers', 'page-careers', '/api/pages/careers', 'Page Settings');
+    await editHeroTitle(page, request, '/careers', 'page-careers', '/api/pages/careers', 'Listing page');
   });
 });

@@ -4,7 +4,7 @@ import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useUploading } from '@/components/upload/upload-tracker'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -29,7 +29,7 @@ const isMissing = (err: unknown) => (err as { response?: { status?: number } } |
 
 /** Loads and saves one block of page content (`/api/admin/sections/:type`). */
 export function SectionEditor({ type, fields, schema, initial = {}, prepare, description }: Props) {
-  const { data, isFetchedAfterMount, error } = useQuery({
+  const { data, isFetchedAfterMount, error, refetch } = useQuery({
     queryKey: ['admin-section', type],
     queryFn: () =>
       getAdminSection<FormValue>(type).catch((err) => {
@@ -44,11 +44,7 @@ export function SectionEditor({ type, fields, schema, initial = {}, prepare, des
 
   if (!isFetchedAfterMount) return <Skeleton className='h-64 w-full' />
   if (error || !data) {
-    return (
-      <Alert variant='destructive'>
-        <AlertDescription>{apiErrorMessage(error, 'Could not load this content. Please reload the page.')}</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
   return <SectionForm key={type} type={type} fields={fields} schema={schema} data={prepare ? prepare(data) : data} description={description} />
 }

@@ -21,7 +21,7 @@ function AnalyticsPage() {
   return (
     <MonitoringShell
       activeTab='analytics'
-      title='User Behavior Analytics'
+      title='User behavior analytics'
       description='Track page views, user interactions, and custom events across your application'
       onRefresh={handleRefresh}
     >

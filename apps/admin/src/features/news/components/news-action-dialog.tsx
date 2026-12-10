@@ -516,7 +516,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
           </div>
           <DialogFooter>
             <Button type='submit' form='news-form' disabled={isLoading || uploading}>
-              {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
               {isLoading ? 'Saving...' : 'Save changes'}
             </Button>
           </DialogFooter>

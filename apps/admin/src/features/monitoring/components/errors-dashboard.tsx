@@ -342,8 +342,8 @@ export function ErrorsDashboard() {
             >
               <TabsList className='grid w-full grid-cols-4'>
                 <TabsTrigger value='all'>All</TabsTrigger>
-                <TabsTrigger value='error'>JS Errors</TabsTrigger>
-                <TabsTrigger value='api'>API Errors</TabsTrigger>
+                <TabsTrigger value='error'>JS errors</TabsTrigger>
+                <TabsTrigger value='api'>API errors</TabsTrigger>
                 <TabsTrigger value='unhandledrejection'>Rejections</TabsTrigger>
               </TabsList>
             </Tabs>

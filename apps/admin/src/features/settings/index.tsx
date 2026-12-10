@@ -12,10 +12,10 @@ import { SidebarNav } from './components/sidebar-nav'
 
 const sidebarNavGroups = [
   {
-    title: 'System Settings',
+    title: 'SEO settings',
     items: [
       {
-        title: 'SEO Defaults',
+        title: 'SEO defaults',
         href: '/settings/seo',
         icon: <SearchIcon size={18} />,
       },
@@ -24,13 +24,19 @@ const sidebarNavGroups = [
         href: '/settings/seo-tracking',
         icon: <Radar size={18} />,
       },
+    ],
+    icon: <SearchIcon size={18} />,
+  },
+  {
+    title: 'System settings',
+    items: [
       {
-        title: 'Email Settings',
+        title: 'Email settings',
         href: '/settings/email',
         icon: <Send size={18} />,
       },
       {
-        title: 'Notifications & Retention',
+        title: 'Notifications & retention',
         href: '/settings/notifications',
         icon: <Bell size={18} />,
       },
@@ -40,7 +46,7 @@ const sidebarNavGroups = [
         icon: <MailWarning size={18} />,
       },
       {
-        title: 'Spam & Bot Protection',
+        title: 'Spam & bot protection',
         href: '/settings/spam',
         icon: <Shield size={18} />,
       },
@@ -61,9 +67,9 @@ export function Settings() {
       </Header>
 
       <Main fixed>
-        <PageHeader title='Site Settings' description='Manage site-wide contact info, social links, and SEO.' />
+        <PageHeader title='System settings' description='Configure SEO defaults, tracking, email, notifications, and spam protection.' />
         <Separator className='my-4 lg:my-6' />
-        <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12'>
+        <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:gap-12'>
           <aside className='top-0 lg:sticky lg:w-1/5'>
             <SidebarNav groups={sidebarNavGroups} />
           </aside>

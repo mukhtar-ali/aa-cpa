@@ -33,7 +33,7 @@ const listFaqs = () => api.getAdminFaqs()
 export function SiteContent() {
   const services = useServiceOptions()
   return (
-    <PageShell title='Site Content & References' description='Offices, questions, proof points, the header and footer, and the legal pages.'>
+    <PageShell title='Site content & references' description='Offices, questions, proof points, the header and footer, and the legal pages.'>
       <Tabs defaultValue='offices'>
         <TabsList className='h-auto flex-wrap'>
           <TabsTrigger value='offices'>Offices</TabsTrigger>

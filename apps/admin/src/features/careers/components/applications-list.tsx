@@ -5,10 +5,18 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { canMoveApplicationStatus, PermissionEnum, type JobApplicationModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { AssigneeSelect } from '@/components/assignee-select'
+import { EmptyState } from '@/components/empty-state'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { useSingleFlight } from '@/hooks/use-single-flight'
 import { getJobApplicationResumeLink } from '@/lib/careers-api'
@@ -101,20 +109,23 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
             {application.status}
           </Badge>
           {canUpdate && (
-            <select
-              aria-label={`Status of ${name}`}
-              className='rounded-md border bg-background px-2 py-1 text-sm'
+            <Select
               value={application.status}
               disabled={update.isPending}
-              onChange={(e) => update.mutate({ id: application.id, data: { status: e.target.value } })}
+              onValueChange={(next) => update.mutate({ id: application.id, data: { status: next } })}
             >
-              {/* Only the current status and the moves the API accepts (ADM-09). */}
-              {APPLICATION_STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger size='sm' aria-label={`Status of ${name}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {/* Only the current status and the moves the API accepts (ADM-09). */}
+                {APPLICATION_STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
+                  <SelectItem key={s.value} value={s.value}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
           <AssigneeSelect
             area='applications'
@@ -225,7 +236,7 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
   }
 
   if (items.length === 0) {
-    return <p className='py-8 text-center text-muted-foreground'>No applications found.</p>
+    return <EmptyState title='No applications found.' />
   }
 
   const pendingDelete = items.find((i) => i.id === pendingDeleteId) ?? null
@@ -250,7 +261,7 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
           desc={`Delete the application from ${applicantName(pendingDelete)}, with their CV, consent record and the emails about it? This cannot be undone.`}
           confirmText={
             <>
-              {deleteApplication.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {deleteApplication.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
               {deleteApplication.isPending ? 'Deleting...' : 'Delete'}
             </>
           }

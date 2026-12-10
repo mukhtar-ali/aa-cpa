@@ -4,11 +4,20 @@ import { toast } from 'sonner'
 import { PermissionEnum } from '@repo/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { apiErrorMessage } from '@/lib/api-error'
 import { exportAdminApplicationsCsv, getJobs, type ApplicationFilters } from '@/lib/careers-api'
 import { downloadFile } from '@/lib/download'
 import { APPLICATION_STATUS_OPTIONS } from './applications-list'
+
+const ALL_VALUE = '__all__'
 
 type Props = {
   search: string
@@ -20,8 +29,6 @@ type Props = {
   onJob: (value: string) => void
   onStatus: (value: string) => void
 }
-
-const selectClass = 'rounded-md border bg-background px-3 py-2 text-sm'
 
 /** Search, job and status filters and the CSV export for applications (FR-041, ADM-09). */
 export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, onJob, onStatus }: Props) {
@@ -46,22 +53,32 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
         value={search}
         onChange={(e) => onSearch(e.target.value)}
       />
-      <select aria-label='Filter by job' className={`${selectClass} max-w-56`} value={jobId} onChange={(e) => onJob(e.target.value)}>
-        <option value=''>All jobs</option>
-        {(jobs.data?.items ?? []).map((job) => (
-          <option key={job.id} value={job.id}>
-            {job.title?.en || job.title?.ar || job.slug}
-          </option>
-        ))}
-      </select>
-      <select aria-label='Filter by status' className={selectClass} value={status} onChange={(e) => onStatus(e.target.value)}>
-        <option value=''>All statuses</option>
-        {APPLICATION_STATUS_OPTIONS.map((s) => (
-          <option key={s.value} value={s.value}>
-            {s.label}
-          </option>
-        ))}
-      </select>
+      <Select value={jobId || ALL_VALUE} onValueChange={(next) => onJob(next === ALL_VALUE ? '' : next)}>
+        <SelectTrigger aria-label='Filter by job' className='max-w-56'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All jobs</SelectItem>
+          {(jobs.data?.items ?? []).map((job) => (
+            <SelectItem key={job.id} value={job.id}>
+              {job.title?.en || job.title?.ar || job.slug}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={status || ALL_VALUE} onValueChange={(next) => onStatus(next === ALL_VALUE ? '' : next)}>
+        <SelectTrigger aria-label='Filter by status'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All statuses</SelectItem>
+          {APPLICATION_STATUS_OPTIONS.map((s) => (
+            <SelectItem key={s.value} value={s.value}>
+              {s.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {canExport && (
         <Button variant='outline' className='ms-auto' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
           <Download className='me-1 h-4 w-4' /> Export CSV

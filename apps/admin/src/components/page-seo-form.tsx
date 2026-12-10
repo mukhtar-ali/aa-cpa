@@ -138,7 +138,7 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
             </Card>
 
             <Button type='submit' disabled={updateSeo.isPending}>
-              {updateSeo.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {updateSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
               {updateSeo.isPending ? 'Saving...' : 'Save changes'}
             </Button>
           </form>

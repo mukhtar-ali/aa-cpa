@@ -89,7 +89,7 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
         {rating && <RatingBadge rating={rating} />}
       </CardHeader>
       <CardContent>
-        <div className='flex items-baseline space-x-2'>
+        <div className='flex items-baseline gap-2'>
           <div className={cn('text-2xl font-bold', valueColor)}>
             {formattedValue}
           </div>

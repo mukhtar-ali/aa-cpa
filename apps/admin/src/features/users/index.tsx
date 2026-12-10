@@ -1,10 +1,9 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { AlertCircle } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
+import { LoadError } from '@/components/load-error'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
@@ -25,7 +24,7 @@ export function Users() {
   const pageSize = (search.pageSize as number) ?? 10
 
   const searchText = (search.search as string | undefined)?.trim() || undefined
-  const { data, isLoading, error } = useUsers(page, pageSize, searchText)
+  const { data, isLoading, error, refetch } = useUsers(page, pageSize, searchText)
 
   const users = data?.items ?? []
 
@@ -45,10 +44,7 @@ export function Users() {
         {isLoading ? (
           <TableSkeleton columnCount={4} />
         ) : error ? (
-          <Alert variant='destructive'>
-            <AlertCircle className='h-4 w-4' />
-            <AlertDescription>Failed to load users. Please try again.</AlertDescription>
-          </Alert>
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : (
           <UsersTable
             data={users}

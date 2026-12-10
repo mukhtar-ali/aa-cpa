@@ -3,6 +3,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 import { PERMISSIONS_UI, type AdminViewUserModel, type PermissionEnum } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
 import { useSingleFlight } from '@/hooks/use-single-flight'
+import { LoadError } from '@/components/load-error'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -28,7 +29,7 @@ export function UsersPermissionsDialog({ open, onOpenChange, currentRow }: Users
   const user = useAuthStore((state) => state.auth.user)
   const callerPermissions = useMemo(() => new Set(user?.permissions ?? []), [user])
 
-  const { data, isLoading, error } = useUserPermissions(currentRow.id, open)
+  const { data, isLoading, error, refetch } = useUserPermissions(currentRow.id, open)
   const updatePermissions = useUpdatePermissions()
   // Only the user's changes are kept in state (permission -> checked); everything else is derived
   // from what the server returned, so there is nothing to sync when the data loads.
@@ -90,11 +91,7 @@ export function UsersPermissionsDialog({ open, onOpenChange, currentRow }: Users
               <Skeleton className='h-5 w-56' />
             </div>
           ) : error ? (
-            <Alert variant='destructive'>
-              <AlertTriangle className='h-4 w-4' />
-              <AlertTitle>Could not load permissions</AlertTitle>
-              <AlertDescription>Please close this dialog and try again.</AlertDescription>
-            </Alert>
+            <LoadError error={error} onRetry={() => void refetch()} />
           ) : (
             <>
               {outranked && (
@@ -142,7 +139,7 @@ export function UsersPermissionsDialog({ open, onOpenChange, currentRow }: Users
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={isLoading || !!error || outranked || !isDirty || isSaving}>
-            {isSaving && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+            {isSaving && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
             {isSaving ? 'Saving...' : 'Save permissions'}
           </Button>
         </DialogFooter>

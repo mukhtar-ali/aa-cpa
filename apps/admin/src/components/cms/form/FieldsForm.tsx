@@ -4,6 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PdfUploadButton } from '@/components/upload/pdf-upload-button'
@@ -106,32 +113,46 @@ function Field({
           {help}
         </div>
       )
-    case 'select':
+    case 'select': {
+      const EMPTY_SELECT_VALUE = '__empty__'
+      const strValue = String(value ?? '')
+      const hasExplicitEmpty = field.options.some((o) => o.value === '')
+      const hasEmptyOption = field.emptyLabel !== undefined && !hasExplicitEmpty
+      const selectValue = hasEmptyOption || hasExplicitEmpty ? (strValue || EMPTY_SELECT_VALUE) : strValue
       return (
         <div className='space-y-1'>
           <Label htmlFor={id}>
             {field.label}
             {star}
           </Label>
-          <select
-            id={id}
-            data-testid={`field-${name}`}
-            className='w-full rounded-md border bg-background px-3 py-2 text-sm'
-            aria-invalid={Boolean(error)}
-            value={String(value ?? '')}
-            onChange={(e) => onChange(e.target.value)}
+          <Select
+            value={selectValue}
+            onValueChange={(next) => onChange(next === EMPTY_SELECT_VALUE ? '' : next)}
           >
-            {(field.emptyLabel !== undefined || !value) && <option value=''>{field.emptyLabel ?? 'Choose…'}</option>}
-            {field.options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id={id}
+              data-testid={`field-${name}`}
+              className='w-full'
+              aria-invalid={Boolean(error)}
+            >
+              <SelectValue placeholder={field.emptyLabel ?? 'Choose…'} />
+            </SelectTrigger>
+            <SelectContent>
+              {hasEmptyOption && (
+                <SelectItem value={EMPTY_SELECT_VALUE}>{field.emptyLabel}</SelectItem>
+              )}
+              {field.options.map((option) => (
+                <SelectItem key={option.value} value={option.value || EMPTY_SELECT_VALUE}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {help}
           <FieldError message={error} />
         </div>
       )
+    }
     case 'multiselect': {
       const selected = (value as string[]) ?? []
       return (

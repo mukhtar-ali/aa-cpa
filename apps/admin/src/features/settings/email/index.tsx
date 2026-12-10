@@ -3,7 +3,7 @@ import { EmailSettingsForm } from './email-settings-form'
 
 export function SettingsEmail() {
   return (
-    <ContentSection title='Email Settings' desc='SMTP configuration used to send system emails.'>
+    <ContentSection title='Email settings' desc='SMTP configuration used to send system emails.'>
       <EmailSettingsForm />
     </ContentSection>
   )

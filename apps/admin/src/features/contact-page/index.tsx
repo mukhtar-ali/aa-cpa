@@ -7,7 +7,7 @@ import { contactPageFields } from '@/features/content/fields'
 
 export function ContactPage() {
   return (
-    <PageShell title='Contact Page' description='Manage the content shown on this public page.'>
+    <PageShell title='Contact page' description='Manage the content shown on this public page.'>
       <Tabs defaultValue='content'>
         <TabsList>
           <TabsTrigger value='content'>Content</TabsTrigger>
@@ -16,7 +16,7 @@ export function ContactPage() {
         <TabsContent keepMounted value='content' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-contact' fields={contactPageFields} schema={ContactPageSectionSchema} />
         </TabsContent>
-        <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
+        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
           <PageSeoForm pageKey={SeoPage.Contact} />
         </TabsContent>
       </Tabs>

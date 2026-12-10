@@ -7,7 +7,7 @@ import { homePageFields } from '@/features/content/fields'
 
 export function Home() {
   return (
-    <PageShell title='Home Page' description='Manage the content shown on this public page.'>
+    <PageShell title='Home page' description='Manage the content shown on this public page.'>
       <Tabs defaultValue='content'>
         <TabsList>
           <TabsTrigger value='content'>Content</TabsTrigger>
@@ -16,7 +16,7 @@ export function Home() {
         <TabsContent keepMounted value='content' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-home' fields={homePageFields} schema={HomePageSectionSchema} />
         </TabsContent>
-        <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
+        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
           <PageSeoForm pageKey={SeoPage.Home} />
         </TabsContent>
       </Tabs>

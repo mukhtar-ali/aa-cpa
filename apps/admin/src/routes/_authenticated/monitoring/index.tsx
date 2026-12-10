@@ -21,7 +21,7 @@ function MonitoringPage() {
   return (
     <MonitoringShell
       activeTab='performance'
-      title='Performance Monitoring'
+      title='Performance monitoring'
       description='Track Core Web Vitals and performance metrics across your application'
       onRefresh={handleRefresh}
     >

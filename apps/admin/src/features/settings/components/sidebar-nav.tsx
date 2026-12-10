@@ -62,7 +62,7 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
       >
         <nav
           className={cn(
-            'flex flex-col space-y-4 lg:space-x-0',
+            'flex flex-col space-y-4',
             className
           )}
           {...props}

@@ -11,7 +11,7 @@ import {
 
 export function ArticleCategories() {
   return (
-    <PageShell title='Article Categories' description='The groups articles are filtered by.'>
+    <PageShell title='Article categories' description='The groups articles are filtered by.'>
       <div className='max-w-3xl'>
         <ResourceManager
           noun='category'

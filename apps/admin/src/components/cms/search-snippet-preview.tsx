@@ -71,7 +71,7 @@ export function SearchSnippetPreview({
       {/* Snippet box (Google style) */}
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
-        className='rounded-md border border-muted bg-white p-3.5 text-left font-sans shadow-[0_1px_6px_rgba(32,33,36,0.1)] dark:bg-zinc-900 dark:border-zinc-800'
+        className='rounded-md border border-muted bg-white p-3.5 text-start font-sans shadow-[0_1px_6px_rgba(32,33,36,0.1)] dark:bg-zinc-900 dark:border-zinc-800'
       >
         <div className='text-xs text-zinc-600 dark:text-zinc-400 truncate mb-1' dir='ltr'>
           {formattedPath}

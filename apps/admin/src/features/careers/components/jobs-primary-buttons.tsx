@@ -16,12 +16,12 @@ export function JobsPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       {canUpdate && (
-        <Button variant='outline' className='space-x-1' onClick={() => setReorderOpen(true)}>
+        <Button variant='outline' className='gap-1' onClick={() => setReorderOpen(true)}>
           <span>Reorder</span> <ArrowUpDown size={16} />
         </Button>
       )}
       {canCreate && (
-        <Button className='space-x-1' onClick={() => setOpen('add')}>
+        <Button className='gap-1' onClick={() => setOpen('add')}>
           <span>Add Job Posting</span> <Plus size={18} />
         </Button>
       )}

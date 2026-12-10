@@ -11,7 +11,6 @@ import {
     Activity,
     BarChart3,
     AlertTriangle,
-    Radar,
     Send,
     Newspaper,
     Briefcase,
@@ -80,7 +79,7 @@ export const sidebarData: SidebarData = {
             ],
         },
         {
-            title: 'CPA Content',
+            title: 'CPA content',
             items: [
                 {
                     title: 'Services',
@@ -95,13 +94,13 @@ export const sidebarData: SidebarData = {
                     permission: PermissionEnum.AdminPortalSectorsView,
                 },
                 {
-                    title: 'Articles & Insights',
+                    title: 'Articles & insights',
                     url: '/news',
                     icon: Newspaper,
                     permission: PermissionEnum.AdminPortalNewsView,
                 },
                 {
-                    title: 'Article Categories',
+                    title: 'Article categories',
                     url: '/article-categories',
                     icon: FolderTree,
                     permission: PermissionEnum.AdminPortalNewsView,
@@ -113,43 +112,43 @@ export const sidebarData: SidebarData = {
                     permission: PermissionEnum.AdminPortalNewsView,
                 },
                 {
-                    title: 'Careers & Jobs',
+                    title: 'Careers',
                     url: '/careers',
                     icon: Briefcase,
                     permission: PermissionEnum.AdminPortalCareersView,
                 },
                 {
-                    title: 'Job Departments',
+                    title: 'Job departments',
                     url: '/job-departments',
                     icon: Landmark,
                     permission: PermissionEnum.AdminPortalCareersView,
                 },
                 {
-                    title: 'Site Content & References',
+                    title: 'Site content & references',
                     url: '/site-content',
                     icon: Layers,
                     permission: PermissionEnum.AdminPortalSiteContentView,
                 },
                 {
-                    title: 'Fee Estimator',
+                    title: 'Fee estimator',
                     url: '/estimator',
                     icon: Calculator,
                     permission: PermissionEnum.AdminPortalEstimatorUpdate,
                 },
                 {
-                    title: 'Home',
+                    title: 'Home page',
                     url: '/home',
                     icon: HomeIcon,
                     permission: PermissionEnum.AdminPortalManageContent,
                 },
                 {
-                    title: 'About Page',
+                    title: 'About page',
                     url: '/about-page',
                     icon: FileText,
                     permission: PermissionEnum.AdminPortalManageContent,
                 },
                 {
-                    title: 'Contact Page',
+                    title: 'Contact page',
                     url: '/contact-page',
                     icon: Phone,
                     permission: PermissionEnum.AdminPortalManageContent,
@@ -166,7 +165,7 @@ export const sidebarData: SidebarData = {
             title: 'Other',
             items: [
                 {
-                    title: 'User Preferences',
+                    title: 'User preferences',
                     icon: UserCog,
                     items: [
                         {
@@ -187,27 +186,22 @@ export const sidebarData: SidebarData = {
                     ],
                 },
                 {
-                    title: 'System Settings',
+                    title: 'System settings',
                     icon: Settings,
                     permission: PermissionEnum.AdminPortalManageContent,
                     items: [
                         {
-                            title: 'SEO Settings',
+                            title: 'SEO settings',
                             url: '/settings/seo',
                             icon: Search,
                         },
                         {
-                            title: 'Site SEO & Tracking',
-                            url: '/settings/seo-tracking',
-                            icon: Radar,
-                        },
-                        {
-                            title: 'Email Settings',
+                            title: 'Email settings',
                             url: '/settings/email',
                             icon: Send,
                         },
                         {
-                            title: 'Notifications & Retention',
+                            title: 'Notifications & retention',
                             url: '/settings/notifications',
                             icon: Bell,
                         },
@@ -218,7 +212,7 @@ export const sidebarData: SidebarData = {
                             permission: PermissionEnum.AdminPortalSettingsNotifications,
                         },
                         {
-                            title: 'Spam & Bot Protection',
+                            title: 'Spam & bot protection',
                             url: '/settings/spam',
                             icon: Shield,
                         },

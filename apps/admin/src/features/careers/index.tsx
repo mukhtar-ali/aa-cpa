@@ -12,6 +12,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { PageSeoForm } from '@/components/page-seo-form'
+import { LoadError } from '@/components/load-error'
 import { CareersPageSectionSchema, PermissionEnum, SeoPage } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
 import { SectionEditor } from '@/components/cms/form'
@@ -99,14 +100,14 @@ export function Careers() {
         >
           <TabsList>
             <TabsTrigger value='jobs'>
-              Job Postings {jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
+              Job postings {jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
             </TabsTrigger>
             {canViewApplications && (
               <TabsTrigger value='applications'>
                 Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
               </TabsTrigger>
             )}
-            <TabsTrigger value='page-settings'>Page Settings</TabsTrigger>
+            <TabsTrigger value='page-settings'>Listing page</TabsTrigger>
             <TabsTrigger value='seo'>SEO</TabsTrigger>
           </TabsList>
 
@@ -114,10 +115,7 @@ export function Careers() {
             {jobsQuery.isLoading ? (
               <TableSkeleton columnCount={4} />
             ) : jobsQuery.error ? (
-              <Alert variant='destructive'>
-                <AlertCircle className='h-4 w-4' />
-                <AlertDescription>Failed to load job postings. Please try again.</AlertDescription>
-              </Alert>
+              <LoadError error={jobsQuery.error} onRetry={() => void jobsQuery.refetch()} />
             ) : (
               <JobsTable
                 data={jobsQuery.data?.items ?? []}
@@ -135,10 +133,7 @@ export function Careers() {
                 <AlertDescription>You do not have permission to view applications.</AlertDescription>
               </Alert>
             ) : applicationsQuery.error ? (
-              <Alert variant='destructive'>
-                <AlertCircle className='h-4 w-4' />
-                <AlertDescription>Failed to load applications. Please try again.</AlertDescription>
-              </Alert>
+              <LoadError error={applicationsQuery.error} onRetry={() => void applicationsQuery.refetch()} />
             ) : (
               <>
                 <ApplicationsToolbar
@@ -178,7 +173,7 @@ export function Careers() {
             <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
           </TabsContent>
 
-          <TabsContent keepMounted value='seo' className='mt-4 max-w-2xl'>
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
             <PageSeoForm pageKey={SeoPage.Careers} />
           </TabsContent>
         </Tabs>

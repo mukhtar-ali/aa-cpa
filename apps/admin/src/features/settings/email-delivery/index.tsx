@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCw } from 'lucide-react'
 import { toast } from 'sonner'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -71,13 +72,9 @@ export function EmailDeliveryFeature() {
         {outbox.isLoading ? (
           <Skeleton className='h-40 w-full' />
         ) : outbox.error ? (
-          <Alert variant='destructive'>
-            <AlertDescription>{apiErrorMessage(outbox.error, 'Could not load the email list. Please reload the page.')}</AlertDescription>
-          </Alert>
+          <LoadError error={outbox.error} onRetry={() => void outbox.refetch()} />
         ) : items.length === 0 ? (
-          <p className='rounded-md border border-dashed p-6 text-sm text-muted-foreground'>
-            {status === 'failed' ? 'No failed emails.' : 'No emails here.'}
-          </p>
+          <EmptyState title={status === 'failed' ? 'No failed emails.' : 'No emails here.'} />
         ) : (
           <ul className='divide-y rounded-md border'>
             {items.map((item) => (
@@ -105,7 +102,7 @@ export function EmailDeliveryFeature() {
             ))}
           </ul>
         )}
-        <p className='text-xs text-muted-foreground'>Shows the latest 100. Failed emails usually mean the mail server settings in Email Settings are wrong or the server is down.</p>
+        <p className='text-xs text-muted-foreground'>Shows the latest 100. Failed emails usually mean the mail server settings in Email settings are wrong or the server is down.</p>
       </div>
     </ContentSection>
   )

@@ -9,8 +9,9 @@
  * - Date range selector (7/30 days)
  */
 import { useState } from 'react'
-import { Loader2, Activity, AlertCircle } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2, Activity } from 'lucide-react'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
 import {
   Card,
   CardContent,
@@ -42,7 +43,7 @@ const METRIC_TYPES: MetricType[] = ['LCP', 'FID', 'CLS', 'TTFB', 'INP']
 // ============= Overview Cards =============
 
 function OverviewCards() {
-  const { data: overview, isLoading, error } = useMetricsOverview()
+  const { data: overview, isLoading, error, refetch } = useMetricsOverview()
 
   if (isLoading) {
     return (
@@ -63,12 +64,7 @@ function OverviewCards() {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load overview data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!overview) {
@@ -104,6 +100,7 @@ function MetricCharts({ period, days }: MetricChartsProps) {
     data: metrics,
     isLoading,
     error,
+    refetch,
   } = useMetrics({ period, type: 'all', days })
 
   if (isLoading) {
@@ -115,25 +112,18 @@ function MetricCharts({ period, days }: MetricChartsProps) {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load metrics data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!metrics || metrics.length === 0) {
     return (
       <Card>
-        <CardContent className='flex items-center justify-center py-12'>
-          <div className='text-center text-muted-foreground'>
-            <Activity className='mx-auto mb-4 h-12 w-12 opacity-20' />
-            <div className='text-sm'>No metrics data available</div>
-            <div className='text-xs'>
-              Performance metrics will appear once collected
-            </div>
-          </div>
+        <CardContent className='p-0'>
+          <EmptyState
+            icon={Activity}
+            title='No metrics data available'
+            description='Performance metrics will appear once collected'
+          />
         </CardContent>
       </Card>
     )

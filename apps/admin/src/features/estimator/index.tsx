@@ -5,7 +5,7 @@ import { estimatorFields } from './fields'
 
 export function EstimatorAdmin() {
   return (
-    <PageShell title='Fee Estimator' description='Questions, prices and approval of the public fee estimate.'>
+    <PageShell title='Fee estimator' description='Questions, prices and approval of the public fee estimate.'>
       <div className='max-w-3xl' data-testid='estimator-feature'>
         <SectionEditor
           type='estimator-config'

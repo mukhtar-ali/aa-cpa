@@ -257,7 +257,7 @@ export function PageSeoForm() {
             </div>
 
             <Button type='submit' disabled={updateSeoMutation.isPending}>
-              {updateSeoMutation.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
               {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'Page'}`}
             </Button>
           </form>

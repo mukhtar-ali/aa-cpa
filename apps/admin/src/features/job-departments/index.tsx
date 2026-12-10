@@ -11,7 +11,7 @@ import {
 
 export function JobDepartments() {
   return (
-    <PageShell title='Job Departments' description='The teams job openings belong to.'>
+    <PageShell title='Job departments' description='The teams job openings belong to.'>
       <div className='max-w-3xl'>
         <ResourceManager
           noun='department'

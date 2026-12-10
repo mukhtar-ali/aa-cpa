@@ -14,10 +14,10 @@ import {
   Eye,
   TrendingUp,
   TrendingDown,
-  AlertCircle,
   BarChart3,
 } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
 import {
   Card,
   CardContent,
@@ -39,7 +39,7 @@ import { EventStatsCard } from './event-stats-card'
 // ============= Overview Cards =============
 
 function OverviewCards() {
-  const { data: overview, isLoading, error } = useAnalyticsOverview()
+  const { data: overview, isLoading, error, refetch } = useAnalyticsOverview()
 
   if (isLoading) {
     return (
@@ -58,12 +58,7 @@ function OverviewCards() {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load overview data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const pageviewsToday = overview?.pageviews?.today ?? 0
@@ -87,16 +82,16 @@ function OverviewCards() {
             <p className='flex items-center text-xs text-muted-foreground'>
               {pageviewsTrend > 0 ? (
                 <>
-                  <TrendingUp className='mr-1 h-3 w-3 text-emerald-600 dark:text-emerald-400' />
+                  <TrendingUp className='me-1 h-3 w-3 text-emerald-600 dark:text-emerald-400' />
                   <span className='text-emerald-600 dark:text-emerald-400'>+{pageviewsTrend}%</span>
                 </>
               ) : (
                 <>
-                  <TrendingDown className='mr-1 h-3 w-3 text-destructive' />
+                  <TrendingDown className='me-1 h-3 w-3 text-destructive' />
                   <span className='text-destructive'>{pageviewsTrend}%</span>
                 </>
               )}
-              <span className='ml-1'>from yesterday</span>
+              <span className='ms-1'>from yesterday</span>
             </p>
           )}
         </CardContent>
@@ -134,6 +129,7 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
     data: pageViews,
     isLoading,
     error,
+    refetch,
   } = useAnalytics({ period, name: 'pageview', days })
 
   if (isLoading) {
@@ -145,25 +141,18 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load analytics data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!pageViews || pageViews.length === 0) {
     return (
       <Card>
-        <CardContent className='flex items-center justify-center py-12'>
-          <div className='text-center text-muted-foreground'>
-            <Eye className='mx-auto mb-4 h-12 w-12 opacity-20' />
-            <div className='text-sm'>No analytics data available</div>
-            <div className='text-xs'>
-              Page views will appear once users navigate the application
-            </div>
-          </div>
+        <CardContent className='p-0'>
+          <EmptyState
+            icon={Eye}
+            title='No analytics data available'
+            description='Page views will appear once users navigate the application'
+          />
         </CardContent>
       </Card>
     )

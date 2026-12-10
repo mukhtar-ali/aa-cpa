@@ -1,6 +1,6 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertCircle, Eye, TrendingDown, TrendingUp } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '@/components/load-error'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyMetricCard, MetricCard } from '@/features/monitoring/components/metric-card'
 import { useMetricsOverview } from '@/features/monitoring/hooks/use-metrics'
@@ -27,7 +27,7 @@ function TrendBadge({ trend }: { trend: number }) {
 }
 
 export function Analytics({ stats, isLoading }: AnalyticsProps) {
-  const { data: overview, isLoading: isLoadingOverview, error } = useMetricsOverview()
+  const { data: overview, isLoading: isLoadingOverview, error, refetch } = useMetricsOverview()
 
   const trend = stats?.pageviewsTrend ?? []
   const counts = trend.map((p) => p.count)
@@ -109,10 +109,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
       <div>
         <h3 className='mb-3 text-sm font-medium text-muted-foreground'>Core Web Vitals</h3>
         {error ? (
-          <Alert variant='destructive'>
-            <AlertCircle className='h-4 w-4' />
-            <AlertDescription>Failed to load performance data</AlertDescription>
-          </Alert>
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : isLoadingOverview ? (
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-5'>
             {METRIC_TYPES.map((type) => (

@@ -285,7 +285,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         )}
 
         <Button type='submit' disabled={updateGlobalSeo.isPending}>
-          {updateGlobalSeo.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+          {updateGlobalSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
           {updateGlobalSeo.isPending ? 'Saving...' : 'Save changes'}
         </Button>
       </form>
