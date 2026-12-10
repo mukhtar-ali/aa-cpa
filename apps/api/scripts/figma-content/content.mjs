@@ -20,8 +20,8 @@ const pageHeader = (title, subtitle) => ({ title, subtitle, image: img('page-hea
 const PHONE = '+966 55 534 6560';
 const EMAIL = 'info@aacpa.sa';
 const FIRM_AR = 'عبدالرحمن الشبيبشيري للاستشارات المهنية';
-const FIRM_EN = 'Abdulrahman Al-Shabibshiri Professional Consulting';
-const FIRM_SHORT = t('الشبيبشيري', 'Al-Shabibshiri');
+const FIRM_EN = 'Abdulrahman AlShubayshiri Professional Consulting';
+const FIRM_SHORT = t('الشبيبشيري', 'AlShubayshiri');
 // `#quote` opens the "get a quote" popup.
 const quoteRequest = (variant) => action('اطلب عرض سعر', 'Request a quote', '#quote', variant);
 
@@ -46,7 +46,7 @@ export const categories = [
 
 export const authors = [
     {
-        name: t('فريق الشبيبشيري', 'Al-Shabibshiri team'),
+        name: t('فريق الشبيبشيري', 'AlShubayshiri team'),
         role: t('شركاء مرخّصون', 'Licensed partners'),
         bio: t('نكتب بلغة واضحة عن المراجعة والضريبة والزكاة، ليستفيد أصحاب المنشآت وفريقهم المالي.', 'We write about audit, tax and zakat in plain language, for business owners and their finance teams.'),
         avatar: img('author.webp'),
@@ -72,7 +72,7 @@ export const offices = [
 
 export const testimonials = [
     {
-        quote: t('«قبل انتقالنا إلى الشبيبشيري كنا ننتظر أسابيع للحصول على تقرير واحد. اليوم يتابع ملفنا شريك مرخّص مباشرة، وتصلنا الملاحظات خلال أيام لا أسابيع.»', '“Before moving to Al-Shabibshiri we waited weeks for a single report. Today a licensed partner follows our file directly, and findings reach us in days, not weeks.”'),
+        quote: t('«قبل انتقالنا إلى الشبيبشيري كنا ننتظر أسابيع للحصول على تقرير واحد. اليوم يتابع ملفنا شريك مرخّص مباشرة، وتصلنا الملاحظات خلال أيام لا أسابيع.»', '“Before moving to AlShubayshiri we waited weeks for a single report. Today a licensed partner follows our file directly, and findings reach us in days, not weeks.”'),
         name: t('عمر السالم', 'Omar Al-Salem'),
         role: t('المدير المالي', 'Chief Financial Officer'),
         company: t('شركة نموذجية للمقاولات', 'Sample Contracting Company'),
@@ -185,7 +185,7 @@ const auditBodyAr = `<p>المراجعة السنوية لا تبدأ عند و�
 const auditBodyEn = `<p>The annual audit does not start when the auditor arrives but weeks earlier. Businesses that prepare their files in advance finish sooner and avoid repeated messages and needless delay.</p>
 <h2>1. Put your accounting records in order</h2>
 <p>Close the monthly accounts and reconcile the bank accounts. Any unexplained difference becomes extra questions during fieldwork; the better documented the reconciliations, the shorter the audit.</p>
-<blockquote><p>“Every document ready before the start saves your team a day of waiting.”</p><p>Licensed partner · Al-Shabibshiri</p></blockquote>
+<blockquote><p>“Every document ready before the start saves your team a day of waiting.”</p><p>Licensed partner · AlShubayshiri</p></blockquote>
 <h2>2. Prepare the supporting documents</h2>
 <ul><li>Bank statements for the full financial year</li><li>Customer and supplier contracts and material commitments</li><li>Fixed asset register and depreciation schedules</li><li>Filed zakat and VAT returns</li></ul>
 <figure class="image"><img src="{{image:home-reasons.webp}}" alt="Preparation meeting with the audit team" width="656" height="340"><figcaption>Preparation meeting with the audit team before fieldwork</figcaption></figure>
@@ -205,7 +205,7 @@ export const articles = [
     }),
     article('ai-and-the-auditor', '2026-11-26', 'audit', 'home-reasons.webp', t('كيف يغيّر الذكاء الاصطناعي عمل مراجع الحسابات؟', 'How is AI changing the auditor’s work?')),
     article('zakat-rules-update', '2026-11-15', 'tax-zakat', 'article-zakat.webp', t('تحديث جديد في أحكام الزكاة للمنشآت', 'A new update to zakat rules for businesses'), { isFeatured: true }),
-    article('joins-3e-network', '2026-11-22', 'company-news', 'article-3e.webp', t('الشبيبشيري تنضم إلى شبكة 3E الدولية', 'Al-Shabibshiri joins the 3E international network'), { isFeatured: true }),
+    article('joins-3e-network', '2026-11-22', 'company-news', 'article-3e.webp', t('الشبيبشيري تنضم إلى شبكة 3E الدولية', 'AlShubayshiri joins the 3E international network'), { isFeatured: true }),
     article('local-content-mid-size', '2026-11-24', 'regulations', 'home-gap.webp', t('ما الجديد في المحتوى المحلي للمنشآت المتوسطة', 'What is new in local content for mid-sized businesses')),
     article('quarterly-tax-return-guide', '2026-11-10', 'regulations', 'article-quarterly.webp', t('دليل الإقرار الضريبي الربع سنوي', 'A guide to the quarterly tax return'), { isFeatured: true }),
     article('audit-vs-review', '2026-11-05', 'audit', 'article-audit-vs-review.webp', t('الفروق بين المراجعة والفحص', 'The difference between an audit and a review')),
@@ -299,7 +299,7 @@ export const sections = {
         footer: {
             description: t('مراجعة يقودها الشركاء، بدقة يدعمها الذكاء الاصطناعي. ترخيص SOCPA رقم 522، وعضو في شبكة 3E Accounting العالمية.', 'Partner-led audit, with AI-supported precision. SOCPA licence No. 522, member of 3E Accounting International.'),
             wordmark: FIRM_SHORT,
-            copyright: t('© 2026 مكتب عبدالرحمن الشبيبشيري للاستشارات المهنية. ترخيص رقم 522. عضو شبكة 3E Accounting.', '© 2026 Abdulrahman Al-Shabibshiri Professional Consulting. Licence No. 522. Member of 3E Accounting.'),
+            copyright: t('© 2026 مكتب عبدالرحمن الشبيبشيري للاستشارات المهنية. ترخيص رقم 522. عضو شبكة 3E Accounting.', '© 2026 Abdulrahman AlShubayshiri Professional Consulting. Licence No. 522. Member of 3E Accounting.'),
             registry: [t('السجل التجاري: 1010469357', 'CR 1010469357'), t('الرقم الضريبي: 310456789200003', 'VAT 310456789200003')],
             socials: [
                 { network: 'linkedin', href: 'https://linkedin.com', label: t('لينكدإن', 'LinkedIn') },
@@ -317,7 +317,7 @@ export const sections = {
     'page-home': {
         hero: {
             title: t('مراجعة يقودها الشركاء، بدقة يدعمها الذكاء الاصطناعي.', 'Partner-led audit, with AI-supported precision.'),
-            body: t('تجمع شركة عبدالرحمن الشبيبشيري للاستشارات المهنية بين خبرة شركاء مرخّصين من الهيئة السعودية للمراجعين والمحاسبين القانونيين (SOCPA) وتقنيات مراجعة ذكية، لتقدّم لك دقة الشركات العالمية الكبرى، بسرعة شريك محلي مباشر نتائج حقيقية في أسابيع، لا أشهر.', 'Abdulrahman Al-Shabibshiri Professional Consulting combines SOCPA-licensed partners with smart audit technology to give you global-firm rigour at the speed of a local partner: real results in weeks, not months.'),
+            body: t('تجمع شركة عبدالرحمن الشبيبشيري للاستشارات المهنية بين خبرة شركاء مرخّصين من الهيئة السعودية للمراجعين والمحاسبين القانونيين (SOCPA) وتقنيات مراجعة ذكية، لتقدّم لك دقة الشركات العالمية الكبرى، بسرعة شريك محلي مباشر نتائج حقيقية في أسابيع، لا أشهر.', 'Abdulrahman AlShubayshiri Professional Consulting combines SOCPA-licensed partners with smart audit technology to give you global-firm rigour at the speed of a local partner: real results in weeks, not months.'),
             actions: [action('اعرف المزيد', 'Learn more', '/about'), action('خدماتنا', 'Our services', '/services', 'secondary')],
             image: img('home-hero.webp', 'شريك في الشركة', 'A partner of the firm'),
         },
@@ -328,7 +328,7 @@ export const sections = {
             images: [img('home-gap.webp')],
         },
         services: {
-            eyebrow: t('لماذا شركة عبدالرحمن الشبيبشيري', 'Why Abdulrahman Al-Shabibshiri'),
+            eyebrow: t('لماذا شركة عبدالرحمن الشبيبشيري', 'Why Abdulrahman AlShubayshiri'),
             title: t('مراجعة وامتثال يواكبان اقتصادًا سعوديًا أكثر ذكاءً', 'Audit and compliance that keep pace with a smarter Saudi economy'),
             intro: t('دقة الشركات العالمية الكبرى', 'Global-firm rigour'),
             accent: t('بسرعة شريك محلي مباشر', 'at the speed of a local partner'),
@@ -380,10 +380,10 @@ export const sections = {
         action: { label: t('تحميل ملف الشركة التعريفي', 'Download the company profile'), href: pdf('company-profile.pdf'), variant: 'primary' },
         signatoryBlock: {
             eyebrow: t('من يوقّع ملفك', 'Who signs your file'),
-            title: t('عبدالرحمن الشبيبشيري للاستشارات المهنية، مرخّص من الهيئة السعودية للمراجعين والمحاسبين القانونيين.', 'Abdulrahman Al-Shabibshiri Professional Consulting, licensed by SOCPA.'),
+            title: t('عبدالرحمن الشبيبشيري للاستشارات المهنية، مرخّص من الهيئة السعودية للمراجعين والمحاسبين القانونيين.', 'Abdulrahman AlShubayshiri Professional Consulting, licensed by SOCPA.'),
             accent: t('120+ عميل في 8 قطاعات', '120+ clients in 8 sectors'),
             paragraphs: [
-                t('بدأنا من ملاحظة بسيطة: معظم المنشآت المتوسطة تقع بين مكتب محاسبة محلي لا يكفي لطلبات البنوك، وشركة عالمية كبرى لا تعرف اسمها. أسّسنا الشبيبشيري لسدّ هذه الفجوة.', 'We started from a simple observation: most mid-sized businesses sit between a local accountant who cannot meet bank requirements and a global firm that does not know their name. We founded Al-Shabibshiri to close that gap.'),
+                t('بدأنا من ملاحظة بسيطة: معظم المنشآت المتوسطة تقع بين مكتب محاسبة محلي لا يكفي لطلبات البنوك، وشركة عالمية كبرى لا تعرف اسمها. أسّسنا الشبيبشيري لسدّ هذه الفجوة.', 'We started from a simple observation: most mid-sized businesses sit between a local accountant who cannot meet bank requirements and a global firm that does not know their name. We founded AlShubayshiri to close that gap.'),
                 t('يشرف على كل ملف شريك مرخّص من الهيئة السعودية للمراجعين والمحاسبين (SOCPA)، وتكشف أدوات التحليل الانحرافات مبكرًا، فيصل إليك تقرير موقّع في موعده.', 'A SOCPA-licensed partner oversees every file and analytics surface anomalies early, so your signed report arrives on time.'),
             ],
             action: quoteRequest(),
@@ -432,7 +432,7 @@ export const sections = {
     'page-careers': {
         hero: pageHeader(t('الوظائف', 'Careers'), t('انضم إلى فريق يعرف اسمك، ويقدّر عملك، ويستثمر في نموّك المهني.', 'Join a team that knows your name, values your work and invests in your growth.')),
         perks: {
-            eyebrow: t('لماذا الشبيبشيري', 'Why Al-Shabibshiri'),
+            eyebrow: t('لماذا الشبيبشيري', 'Why AlShubayshiri'),
             title: t('بيئة عمل تصنع منك مهنيًا أفضل', 'A workplace that makes you a better professional'),
             items: [
                 { icon: 'graduation', ...block('تعلّم بجوار شريك', 'Learn beside a partner', 'إشراف يومي من شريك مرخّص وملفات حقيقية من الشهر الأول.', 'Daily supervision from a licensed partner and real files from the first month.') },
@@ -442,7 +442,7 @@ export const sections = {
             ],
         },
         team: {
-            eyebrow: t('حياتنا في الشبيبشيري', 'Life at Al-Shabibshiri'),
+            eyebrow: t('حياتنا في الشبيبشيري', 'Life at AlShubayshiri'),
             title: t('فريق كبير،', 'A large team,'),
             accent: t('أثر كبير', 'a large impact'),
             body: t('نعمل مع منشآت من قطاعات مختلفة، ويشارك كل عضو في الفريق في ملفات حقيقية منذ يومه الأول، بإشراف مباشر من الشريك المرخّص.', 'We work with businesses across sectors, and everyone works on real files from day one under a licensed partner’s direct supervision.'),

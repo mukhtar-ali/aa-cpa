@@ -7,11 +7,11 @@ const image = { src: '/partner.jpg', alt: 'Managing partner', width: 640, height
 
 describe('FigureCard', () => {
   it('renders a framed figure with rounded-cta, inverse surface and caption lines', () => {
-    render(<FigureCard image={image} caption={'Abdulrahman Al-Shabibshiri\nLicensed CPA'} subtitle="License #123" />);
+    render(<FigureCard image={image} caption={'Abdulrahman AlShubayshiri\nLicensed CPA'} subtitle="License #123" />);
     const figure = screen.getByRole('figure');
     expect(figure).toHaveClass('rounded-cta', 'bg-bg-inverse', 'text-text-inverse');
     expect(screen.getByRole('img', { name: 'Managing partner' })).toHaveAttribute('src', '/partner.jpg');
-    expect(screen.getByText('Abdulrahman Al-Shabibshiri')).toHaveClass('text-body-md', 'font-bold', 'text-text-inverse');
+    expect(screen.getByText('Abdulrahman AlShubayshiri')).toHaveClass('text-body-md', 'font-bold', 'text-text-inverse');
     expect(screen.getByText('Licensed CPA')).toHaveClass('text-body-sm', 'text-text-inverse-muted');
     expect(screen.getByText('License #123')).toHaveClass('text-body-sm', 'text-text-inverse-muted');
   });
@@ -26,7 +26,7 @@ describe('FigureCard', () => {
       <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <FigureCard
           image={{ ...image, alt: lang === 'ar' ? 'الشريك المدير' : 'Managing partner' }}
-          caption={lang === 'ar' ? 'عبدالرحمن الشبيبشيري\nمحاسب قانوني مرخّص' : 'Abdulrahman Al-Shabibshiri\nLicensed CPA'}
+          caption={lang === 'ar' ? 'عبدالرحمن الشبيبشيري\nمحاسب قانوني مرخّص' : 'Abdulrahman AlShubayshiri\nLicensed CPA'}
         />
       </div>,
     );

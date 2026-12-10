@@ -38,7 +38,7 @@ export const English: Story = {
         breadcrumbsLabel="Breadcrumb"
         category="Audit"
         title="What should your company prepare before the annual audit?"
-        author={{ name: 'Al-Shabibshiri team' }}
+        author={{ name: 'AlShubayshiri team' }}
         meta="12 October 2026 · 6 min read"
         cover={cover}
       />

@@ -26,7 +26,7 @@ export const Arabic: Story = {
 export const English: Story = {
   args: {
     image: { src: photo, alt: 'Managing partner', width: 640, height: 480 },
-    caption: 'Abdulrahman Al-Shabibshiri\nSOCPA-licensed audit partner',
+    caption: 'Abdulrahman AlShubayshiri\nSOCPA-licensed audit partner',
   },
   render: (args) => (
     <div dir="ltr" lang="en" className="max-w-md">

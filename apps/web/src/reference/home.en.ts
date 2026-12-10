@@ -6,7 +6,7 @@ const img = (name: string, w: number, h: number) => ({ src: `/reference/${name}.
 export const homeEn: HomeContent = {
   meta: { title: 'Home · Design system reference' },
   chrome: {
-    logo: { href: '#', label: 'Abdulrahman Al-Shabibshiri Professional Consulting' },
+    logo: { href: '#', label: 'Abdulrahman AlShubayshiri Professional Consulting' },
     utility: {
       license: 'SOCPA licence No. 522',
       network: 'Independent member of the 3E Accounting global network (80+ countries)',
@@ -40,12 +40,12 @@ export const homeEn: HomeContent = {
         { type: 'email', label: 'Email', value: 'info@aacpa.sa' },
       ],
       legal: {
-        copyright: '© 2026 Abdulrahman Al-Shabibshiri Professional Consulting. Licence No. 522. Member of 3E Accounting.',
+        copyright: '© 2026 Abdulrahman AlShubayshiri Professional Consulting. Licence No. 522. Member of 3E Accounting.',
         registry: ['CR: 1010469357', 'VAT: 310456789200003'],
         links: [{ label: 'Privacy policy', href: '#' }],
       },
       backToTopLabel: 'Back to top',
-      wordmark: 'ALSHABIBSHIRI',
+      wordmark: 'ALSHUBAYSHIRI',
     },
   },
   labels: { menu: 'Menu', closeMenu: 'Close menu', mainNav: 'Main navigation', socials: 'Social media', services: 'Services', news: 'News' },

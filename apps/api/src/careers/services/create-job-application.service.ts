@@ -224,7 +224,7 @@ export class CreateJobApplicationService {
                         applicationId: created.id,
                         subject:
                             lang === 'en'
-                                ? `Application received for ${jobTitle} — Abdulrahman Al-Shabibshiri Professional Consulting`
+                                ? `Application received for ${jobTitle} — Abdulrahman AlShubayshiri Professional Consulting`
                                 : `تم استلام طلب التوظيف لوظيفة ${jobTitle} — عبدالرحمن الشبيبشيري للاستشارات المهنية`,
                         fullName: created.fullName,
                         jobTitle,

@@ -18,7 +18,7 @@ falling back to the page image instead of a 500 when an item is missing or has n
 
 Live now: About = "About Us | CPA Firm", Contact = "اتصل بنا | محاسبون قانونيون" / "Contact Us | CPA Firm", and the contact
 description "تواصل مع مكاتبنا في الرياض وجدة والخبر" / "Riyadh, Jeddah, and Khobar". The firm's offices are Riyadh, Khobar
-and Qassim, and its name is "عبدالرحمن الشبيبشيري للاستشارات المهنية" / "Abdulrahman Al-Shabibshiri Professional Consulting"
+and Qassim, and its name is "عبدالرحمن الشبيبشيري للاستشارات المهنية" / "Abdulrahman AlShubayshiri Professional Consulting"
 (as on the homepage and in `apps/api/scripts/figma-content/content.mjs`).
 
 Fix: in `apps/api/scripts/figma-content/content.mjs` (and the matching `apps/api/prisma/seed-content/*.ts`), give every

@@ -28,7 +28,7 @@ const props = {
     links: [{ label: 'Privacy policy', href: '/privacy' }],
   },
   backToTopLabel: 'Back to top',
-  wordmark: 'ALSHABIBSHIRI',
+  wordmark: 'ALSHUBAYSHIRI',
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -100,7 +100,7 @@ describe('Footer', () => {
 
   it('the wordmark is decorative: aria-hidden, gradient clipped text', () => {
     render(<Footer {...props} />);
-    const word = screen.getByText('ALSHABIBSHIRI');
+    const word = screen.getByText('ALSHUBAYSHIRI');
     expect(word.closest('[aria-hidden="true"]')).not.toBeNull();
     // One line, sized to the width it has, whatever the length of the name.
     expect(word).toHaveClass('whitespace-nowrap');

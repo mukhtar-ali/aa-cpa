@@ -14,7 +14,7 @@ import { findPageSeo } from '@/seo/page-seo';
 export const KNOWN_PAGE_TITLES: Record<string, { ar: string; en: string }> = {
     home: {
         ar: 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية',
-        en: 'Abdulrahman Al-Shabibshiri Professional Consulting',
+        en: 'Abdulrahman AlShubayshiri Professional Consulting',
     },
     about: { ar: 'من نحن', en: 'About Us' },
     services: { ar: 'خدماتنا', en: 'Our Services' },

@@ -55,7 +55,7 @@ Every "get a quote" button opens a popup: name, mobile, email, wanted service (r
 
 ## Firm name
 
-Written everywhere as **الشبيبشيري** / **Al-Shabibshiri**, as you instructed.
+Written everywhere as **الشبيبشيري** / **AlShubayshiri**, as you instructed.
 
 **Please check this against the commercial registration.** Figma spells it الشبيشيري in all 54 places that name the firm,
 and so does the **logo artwork** (`packages/design-system/assets/brand/`), with "Al-Shabeeshiri" in English. The logo is

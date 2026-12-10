@@ -22,7 +22,7 @@ export function buildJobPostingJsonLd({ lang, slug, title, summary, bodyHtml, po
     const url = `${base}/${lang}/careers/${slug}`;
     const organizationName = lang === 'ar'
         ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
+        : 'Abdulrahman AlShubayshiri Professional Consulting';
 
     const jsonLd: Record<string, unknown> = {
         '@context': 'https://schema.org',

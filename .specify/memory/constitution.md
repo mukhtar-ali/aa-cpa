@@ -1,5 +1,7 @@
 <!--
 Sync Impact Report
+- 1.0.1 → 1.0.2 (2026-12-10, PATCH): English firm name spelled AlShubayshiri, as on the approved English logo (Figma
+  630:3448), on the owner's instruction. The Arabic name الشبيبشيري is unchanged.
 - 1.0.0 → 1.0.1 (2026-11-29, PATCH): firm name spelling corrected on the owner's instruction to الشبيبشيري (Al-Shabibshiri).
   Figma page text and the logo artwork still show the other spelling.
 - Version change: (template, unversioned) → 1.0.0
@@ -24,7 +26,7 @@ Sync Impact Report
 
 # AA-CPA Website Constitution
 
-Production website and CMS for **Abdulrahman Al-Shabibshiri Professional Consulting**
+Production website and CMS for **Abdulrahman AlShubayshiri Professional Consulting**
 (شركة عبدالرحمن الشبيبشيري للاستشارات المهنية), a SOCPA-licensed (No. 522) audit and advisory firm
 in Saudi Arabia and member of the 3E Accounting network. Built on the existing Turborepo monorepo:
 `apps/web` (Next.js 16, Tailwind CSS v4), `apps/api` (NestJS 11, Prisma, MySQL), `apps/admin`
@@ -177,4 +179,4 @@ three apps drifting apart.
 - Reviewers MUST verify constitution compliance on every pull request; complexity or exceptions
   MUST be justified in the plan's Complexity Tracking table.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-29
+**Version**: 1.0.2 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-10

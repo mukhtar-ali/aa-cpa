@@ -18,7 +18,7 @@ export function buildServiceJsonLd({ lang, slug, title, summary, image, audience
     const url = `${base}/${lang}/services/${slug}`;
     const organizationName = lang === 'ar'
         ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
+        : 'Abdulrahman AlShubayshiri Professional Consulting';
 
     const jsonLd: Record<string, unknown> = {
         '@context': 'https://schema.org',

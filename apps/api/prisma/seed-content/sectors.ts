@@ -22,7 +22,7 @@ export const seedSectors = [
         bandTitle: 'A trusted partner for the region’s most regulated sector',
         bandBody: 'We help financial institutions navigate SAMA and CMA standards with total precision and integrity.',
         bandCtaLabel: 'Speak to a Financial Sector Expert',
-        metaTitle: 'Financial Services Audit & Advisory | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Financial Services Audit & Advisory | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Audit, risk, and regulatory compliance services for Saudi financial institutions.',
       },
     },
@@ -44,7 +44,7 @@ export const seedSectors = [
       en: {
         title: 'Real Estate & Construction',
         summary: 'Project cost accounting, Wafi escrow audit, and financial assurance for developers and contractors.',
-        metaTitle: 'Real Estate & Construction Advisory | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Real Estate & Construction Advisory | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Escrow account audit, project accounting, and tax compliance for real estate developers.',
       },
     },
@@ -66,7 +66,7 @@ export const seedSectors = [
       en: {
         title: 'Healthcare & Pharmaceuticals',
         summary: 'Advanced financial assurance and advisory for hospitals, clinical networks, and pharmaceutical manufacturers.',
-        metaTitle: 'Healthcare Financial Advisory & Audit | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Healthcare Financial Advisory & Audit | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Specialized audit, valuation, and revenue cycle assurance for the healthcare sector.',
       },
     },
@@ -88,7 +88,7 @@ export const seedSectors = [
       en: {
         title: 'Manufacturing & Industrial',
         summary: 'Industrial cost accounting, supply chain tax management, and audit for factories and mining operations.',
-        metaTitle: 'Manufacturing Sector Accounting & Audit | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Manufacturing Sector Accounting & Audit | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Cost accounting, inventory valuation, and tax compliance for industrial leaders.',
       },
     },
@@ -110,7 +110,7 @@ export const seedSectors = [
       en: {
         title: 'Retail & E-commerce',
         summary: 'VAT optimization, payment gateway reconciliations, inventory audits, and omni-channel financial management.',
-        metaTitle: 'Retail & E-commerce Accounting & Audit | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Retail & E-commerce Accounting & Audit | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Financial assurance, payment reconciliation, and VAT compliance for retailers.',
       },
     },
@@ -132,7 +132,7 @@ export const seedSectors = [
       en: {
         title: 'Energy & Renewables',
         summary: 'Capital expenditure auditing, ESG reporting support, and financial assurance for energy infrastructure.',
-        metaTitle: 'Energy & Utilities Financial Advisory | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Energy & Utilities Financial Advisory | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Financial audit, tax, and capital modeling for energy and utilities projects.',
       },
     },
@@ -154,7 +154,7 @@ export const seedSectors = [
       en: {
         title: 'Technology & Telecom',
         summary: 'SaaS revenue recognition, IP valuation, and financial advisory for high-growth tech ventures.',
-        metaTitle: 'Technology & Telecom CPA Advisory | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Technology & Telecom CPA Advisory | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Venture finance, revenue recognition, and valuation services for technology enterprises.',
       },
     },
@@ -176,7 +176,7 @@ export const seedSectors = [
       en: {
         title: 'Hospitality & Tourism',
         summary: 'Revenue cycle audits, municipal fee compliance, and financial assurance for hotels and entertainment.',
-        metaTitle: 'Hospitality & Tourism CPA Advisory | Abdulrahman Al-Shabibshiri Professional Consulting',
+        metaTitle: 'Hospitality & Tourism CPA Advisory | Abdulrahman AlShubayshiri Professional Consulting',
         metaDescription: 'Hospitality accounting, operational audit, and tax services aligned with Vision 2030.',
       },
     },

@@ -176,7 +176,7 @@ export class LeadsService {
                         leadId: created.id,
                         subject:
                             lang === 'en'
-                                ? 'We received your inquiry — Abdulrahman Al-Shabibshiri Professional Consulting'
+                                ? 'We received your inquiry — Abdulrahman AlShubayshiri Professional Consulting'
                                 : 'تم استلام استفساركم — عبدالرحمن الشبيبشيري للاستشارات المهنية',
                         fullName: created.fullName,
                     },
@@ -268,7 +268,7 @@ export class LeadsService {
                         leadId: created.id,
                         subject:
                             lang === 'en'
-                                ? 'Your fee estimate & quote request — Abdulrahman Al-Shabibshiri Professional Consulting'
+                                ? 'Your fee estimate & quote request — Abdulrahman AlShubayshiri Professional Consulting'
                                 : 'تقدير الأتعاب وطلب عرض السعر — عبدالرحمن الشبيبشيري للاستشارات المهنية',
                         fullName: created.fullName,
                         range: emailRange,
@@ -369,7 +369,7 @@ export class LeadsService {
                         leadId: created.id,
                         subject:
                             lang === 'en'
-                                ? 'We received your quote request — Abdulrahman Al-Shabibshiri Professional Consulting'
+                                ? 'We received your quote request — Abdulrahman AlShubayshiri Professional Consulting'
                                 : 'تم استلام طلب عرض السعر — عبدالرحمن الشبيبشيري للاستشارات المهنية',
                         fullName: created.fullName,
                         service: serviceTitle(lang),

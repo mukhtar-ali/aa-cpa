@@ -71,7 +71,7 @@ export const English: Story = {
         links: [{ label: 'Privacy policy', href: '#' }],
       }}
       backToTopLabel="Back to top"
-      wordmark="ALSHABIBSHIRI"
+      wordmark="ALSHUBAYSHIRI"
     />
   ),
 };

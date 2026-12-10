@@ -388,7 +388,7 @@ async function seedContent() {
 
     // 10. SEO page keys
     const firmAr = 'عبدالرحمن الشبيبشيري للاستشارات المهنية';
-    const firmEn = 'Abdulrahman Al-Shabibshiri Professional Consulting';
+    const firmEn = 'Abdulrahman AlShubayshiri Professional Consulting';
     const seoPages = [
         { pageKey: 'home', title: { ar: firmAr, en: firmEn }, description: { ar: 'مكتب مراجعة واستشارات زكوية وضريبية مرخّص من الهيئة السعودية للمراجعين والمحاسبين في الرياض والخبر والقصيم', en: 'SOCPA-licensed audit, zakat and tax advisory firm in Riyadh, Al-Khobar and Al-Qassim' } },
         { pageKey: 'about', title: { ar: `من نحن | ${firmAr}`, en: `About Us | ${firmEn}` }, description: { ar: `تعرّف على ${firmAr}: شركاء مرخّصون وعضو في شبكة 3E للمحاسبة في الرياض والخبر والقصيم`, en: `Meet ${firmEn}: SOCPA-licensed partners and 3E Accounting member serving Riyadh, Al-Khobar and Al-Qassim` } },

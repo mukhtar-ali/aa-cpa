@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { AuthorCard } from './AuthorCard';
 
-const author = { name: 'Al-Shabibshiri team', role: 'Licensed partners', bio: 'We write plainly about audit, tax and zakat.', avatar: { src: '/a.jpg', alt: 'Team', width: 56, height: 56 } };
+const author = { name: 'AlShubayshiri team', role: 'Licensed partners', bio: 'We write plainly about audit, tax and zakat.', avatar: { src: '/a.jpg', alt: 'Team', width: 56, height: 56 } };
 
 describe('AuthorCard', () => {
   it('is a complementary card with avatar, bold name, muted role and bio', () => {
@@ -12,7 +12,7 @@ describe('AuthorCard', () => {
     // The avatar sits next to the visible name, so it is decorative (empty alt) and the name is not read twice.
     expect(screen.queryByRole('img')).toBeNull();
     expect(document.querySelector('img')).toHaveAttribute('alt', '');
-    expect(screen.getByText('Al-Shabibshiri team')).toHaveClass('font-bold', 'text-body-md');
+    expect(screen.getByText('AlShubayshiri team')).toHaveClass('font-bold', 'text-body-md');
     expect(screen.getByText('Licensed partners')).toHaveClass('text-text-muted', 'text-body-sm');
     expect(screen.getByText(author.bio)).toHaveClass('text-text-body');
   });

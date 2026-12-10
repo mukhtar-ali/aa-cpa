@@ -38,7 +38,7 @@ export function buildOrganizationJsonLd({
     const base = siteUrl();
     const defaultName = lang === 'ar'
         ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
+        : 'Abdulrahman AlShubayshiri Professional Consulting';
     const orgName = name || defaultName;
 
     const jsonLd: Record<string, unknown> = {

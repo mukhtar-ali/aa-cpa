@@ -199,7 +199,7 @@ export class OutboxWorker {
         const subject =
             payload.subject ||
             (langSuffix === 'en'
-                ? 'Notification from Abdulrahman Al-Shabibshiri Professional Consulting'
+                ? 'Notification from Abdulrahman AlShubayshiri Professional Consulting'
                 : 'إشعار من عبدالرحمن الشبيبشيري للاستشارات المهنية');
 
         await this.emailService.sendEmail(row.to, subject, templateName, payload);

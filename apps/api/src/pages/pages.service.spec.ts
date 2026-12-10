@@ -45,7 +45,7 @@ describe('PagesService', () => {
                                 footerDescription: ml('مكتب محاسبة قانونية ومراجعة', 'CPA Firm'),
                                 registryNumbers: { cr: '1010000000', vat: '300000000000003' },
                                 copyright: ml('جميع الحقوق محفوظة', 'All rights reserved'),
-                                wordmark: ml('عبدالرحمن الشبيبشيري', 'Abdulrahman Al-Shabibshiri Professional Consulting'),
+                                wordmark: ml('عبدالرحمن الشبيبشيري', 'Abdulrahman AlShubayshiri Professional Consulting'),
                                 socials: [{ network: 'linkedin', url: 'https://linkedin.com' }],
                                 contactChannels: [
                                     {

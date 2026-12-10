@@ -38,7 +38,7 @@ const WEIGHTS = [
 ];
 
 const AR_SAMPLE = 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية - حلول التدقيق والضرائب';
-const EN_SAMPLE = 'Abdulrahman Al-Shabibshiri Professional Consulting - Audit & Tax Advisory';
+const EN_SAMPLE = 'Abdulrahman AlShubayshiri Professional Consulting - Audit & Tax Advisory';
 
 export const Scale: StoryObj = {
   render: () => (

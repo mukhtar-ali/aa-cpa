@@ -8,7 +8,7 @@ const props = {
   breadcrumbsLabel: 'Breadcrumb',
   category: 'Audit',
   title: 'What should your company prepare before the annual audit?',
-  author: { name: 'Al-Shabibshiri team' },
+  author: { name: 'AlShubayshiri team' },
   meta: '12 October 2026 · 6 min read',
   dateISO: '2026-10-12',
   cover: { src: '/c.jpg', alt: 'Audit meeting', width: 1140, height: 480 },
@@ -26,12 +26,12 @@ describe('ArticleHeader', () => {
 
   it('shows the author with a 52 px avatar and the date line as a time element', () => {
     render(<ArticleHeader {...props} />);
-    expect(screen.getByText('Al-Shabibshiri team')).toHaveClass('font-bold', 'text-body-md');
+    expect(screen.getByText('AlShubayshiri team')).toHaveClass('font-bold', 'text-body-md');
     expect(screen.getByText(props.meta).tagName).toBe('TIME');
     expect(screen.getByText(props.meta)).toHaveAttribute('datetime', '2026-10-12');
     // The avatar is decorative: the name is already written next to it.
-    expect(screen.queryByRole('img', { name: 'Al-Shabibshiri team' })).toBeNull();
-    expect(screen.getByText('Al-Shabibshiri team').closest('div')?.parentElement?.querySelector('.size-13')).not.toBeNull();
+    expect(screen.queryByRole('img', { name: 'AlShubayshiri team' })).toBeNull();
+    expect(screen.getByText('AlShubayshiri team').closest('div')?.parentElement?.querySelector('.size-13')).not.toBeNull();
   });
 
   it('renders the share slot at the end of the author row', () => {

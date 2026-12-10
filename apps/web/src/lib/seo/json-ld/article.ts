@@ -20,7 +20,7 @@ export function buildArticleJsonLd({ lang, slug, title, excerpt, date, image, au
     const url = `${base}/${lang}/articles/${slug}`;
     const publisherName = lang === 'ar'
         ? 'شركة عبدالرحمن الشبيبشيري للاستشارات المهنية'
-        : 'Abdulrahman Al-Shabibshiri Professional Consulting';
+        : 'Abdulrahman AlShubayshiri Professional Consulting';
 
     const jsonLd: Record<string, unknown> = {
         '@context': 'https://schema.org',

@@ -21,7 +21,7 @@ export const Arabic: Story = {
 export const English: Story = {
   render: () => (
     <div className="max-w-sm">
-      <AuthorCard author={{ name: 'Al-Shabibshiri team', role: 'Licensed partners', bio: 'We write plainly about audit, tax and zakat for business owners and their finance teams.' }} />
+      <AuthorCard author={{ name: 'AlShubayshiri team', role: 'Licensed partners', bio: 'We write plainly about audit, tax and zakat for business owners and their finance teams.' }} />
     </div>
   ),
 };

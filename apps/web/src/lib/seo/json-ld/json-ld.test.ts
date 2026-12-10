@@ -135,7 +135,7 @@ describe('JSON-LD Builders', () => {
                 },
                 publisher: {
                     '@type': 'Organization',
-                    name: 'Abdulrahman Al-Shabibshiri Professional Consulting',
+                    name: 'Abdulrahman AlShubayshiri Professional Consulting',
                     '@id': 'http://localhost:3000/#organization',
                 },
                 keywords: 'Zakat, Tax',
@@ -273,7 +273,7 @@ describe('JSON-LD Builders', () => {
             const data = buildOrganizationJsonLd({
                 lang: 'en',
             });
-            expect(data.name).toBe('Abdulrahman Al-Shabibshiri Professional Consulting');
+            expect(data.name).toBe('Abdulrahman AlShubayshiri Professional Consulting');
             expect(data.inLanguage).toBe('en');
             expect(data.telephone).toBeUndefined();
             expect(data.openingHoursSpecification).toBeUndefined();

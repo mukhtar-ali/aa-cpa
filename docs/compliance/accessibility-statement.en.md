@@ -1,6 +1,6 @@
 # Accessibility statement (DRAFT: publish only after the final audit, task T033)
 
-Abdulrahman Al-Shabibshiri Professional Consulting is committed to making aacpa.sa usable by everyone, including people who use
+Abdulrahman AlShubayshiri Professional Consulting is committed to making aacpa.sa usable by everyone, including people who use
 screen readers, keyboards, voice control or magnification. We aim to meet **WCAG 2.2 level AA**.
 
 ## Conformance status

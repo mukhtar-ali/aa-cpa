@@ -26,10 +26,10 @@ export const seedPages = [
           ar: 'شركة مهنية سعودية معتمدة تقدم خدمات التدقيق المالي، الاستشارات الزكوية والضريبية، وتطوير الحوكمة والأنظمة المالية وفق أرقى المعايير الدولية.',
           en: 'Licensed Saudi CPA firm providing independent audit, zakat and tax compliance, financial advisory, and internal control solutions.',
         },
-        wordmark: { ar: 'الشبيبشيري', en: 'Al-Shabibshiri' },
+        wordmark: { ar: 'الشبيبشيري', en: 'AlShubayshiri' },
         copyright: {
           ar: '© 2026 عبدالرحمن الشبيبشيري للاستشارات المهنية. جميع الحقوق محفوظة.',
-          en: '© 2026 Abdulrahman Al-Shabibshiri Professional Consulting. All rights reserved.',
+          en: '© 2026 Abdulrahman AlShubayshiri Professional Consulting. All rights reserved.',
         },
         registry: ['CR 1010123456', 'VAT 300123456700003'],
         socials: [
@@ -220,7 +220,7 @@ export const seedPages = [
     type: 'page-careers',
     data: {
       hero: {
-        title: { ar: 'انضم إلى فريق يصنع الفارق في مهنة المحاسبة', en: 'Build an Impactful Career with Abdulrahman Al-Shabibshiri Professional Consulting' },
+        title: { ar: 'انضم إلى فريق يصنع الفارق في مهنة المحاسبة', en: 'Build an Impactful Career with Abdulrahman AlShubayshiri Professional Consulting' },
         subtitle: { ar: 'بيئة مهنية محفزة تدعم شغفك بالتعلم وتمنحك فرصاً واعدة للنمو والقيادة.', en: 'A dynamic, supportive environment fostering professional growth, mentorship, and excellence.' },
       },
       perks: {
