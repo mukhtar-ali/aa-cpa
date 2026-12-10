@@ -3,13 +3,21 @@ import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useUploading } from '@/components/upload/upload-tracker'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useUploading } from '@/components/upload/upload-tracker'
 import { apiErrorMessage } from '@/lib/api-error'
 import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
 import { ErrorSummary } from './ErrorSummary'
@@ -49,7 +57,7 @@ export function ResourceManager<T extends Item>({
   itemActions,
 }: ResourceManagerProps<T>) {
   const queryClient = useQueryClient()
-  const { data: items, isLoading, error } = useQuery({ queryKey: [queryKey], queryFn: list })
+  const { data: items, isLoading, error, refetch } = useQuery({ queryKey: [queryKey], queryFn: list })
   const [editing, setEditing] = useState<{ id: string | null; value: FormValue } | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [deleting, setDeleting] = useState<T | null>(null)
@@ -62,6 +70,7 @@ export function ResourceManager<T extends Item>({
   const uploading = useUploading()
   const refresh = () => queryClient.invalidateQueries({ queryKey: [queryKey] })
   const label = noun.charAt(0).toUpperCase() + noun.slice(1)
+  const formId = `resource-form-${queryKey}`
 
   const openNow = (item: T | null) => {
     setErrors({})
@@ -116,41 +125,32 @@ export function ResourceManager<T extends Item>({
 
   return (
     <div className='space-y-4' data-testid={`resource-${queryKey}`}>
-      {editing ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{editing.id ? `Edit ${noun}` : `New ${noun}`}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={submit} noValidate className='space-y-4' data-testid={`form-${queryKey}`}>
-              <FieldsForm fields={fields} value={editing.value} errors={errors} onChange={(value) => setEditing({ ...editing, value })} />
-              <ErrorSummary fields={fields} errors={errors} />
-              <div className='flex gap-2'>
-                <Button type='submit' disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
-                  {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-                  Save {noun}
-                </Button>
-                <Button type='button' variant='outline' disabled={save.isPending} onClick={close}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      ) : (
-        <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
-          <Plus className='me-1 h-4 w-4' /> Add {noun}
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <p className='text-sm text-muted-foreground'>
+          {!isLoading && items ? `${items.length} total` : ''}
+        </p>
+        <Button className='ms-auto' data-testid={`add-${queryKey}`} onClick={() => open(null)}>
+          <Plus className='me-2 h-4 w-4' />
+          Add {noun}
         </Button>
-      )}
+      </div>
 
       {isLoading ? (
         <Skeleton className='h-32 w-full' />
       ) : error ? (
-        <Alert variant='destructive'>
-          <AlertDescription>{apiErrorMessage(error, 'Could not load the list. Please reload the page.')}</AlertDescription>
-        </Alert>
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : !items?.length ? (
-        <p className='rounded-md border border-dashed p-6 text-sm text-muted-foreground'>Nothing here yet.</p>
+        <div className='rounded-md border'>
+          <EmptyState
+            title='Nothing here yet'
+            description={`Add your first ${noun} to get started.`}
+          >
+            <Button size='sm' onClick={() => open(null)}>
+              <Plus className='me-2 h-4 w-4' />
+              Add {noun}
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
         <ul className='divide-y rounded-md border' data-testid={`list-${queryKey}`}>
           {items.map((item) => {
@@ -161,15 +161,21 @@ export function ResourceManager<T extends Item>({
                   <p className='truncate font-medium' dir='auto'>{itemTitle(item) || '(untitled)'}</p>
                   {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
                 </div>
-                <div className='flex shrink-0 items-center gap-2'>
+                <div className='flex shrink-0 items-center gap-1'>
                   {status && (
-                    <Badge variant={statusVariant(status)}>{publicationLabel[status]}</Badge>
+                    <Badge variant={statusVariant(status)} className='me-1'>{publicationLabel[status]}</Badge>
                   )}
                   {itemActions?.(item)}
-                  <Button variant='outline' size='sm' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
+                  <Button variant='ghost' size='icon' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
                     <Pencil className='h-4 w-4' />
                   </Button>
-                  <Button variant='outline' size='sm' aria-label={`Delete ${itemTitle(item)}`} onClick={() => setDeleting(item)}>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label={`Delete ${itemTitle(item)}`}
+                    className='text-destructive hover:text-destructive'
+                    onClick={() => setDeleting(item)}
+                  >
                     <Trash2 className='h-4 w-4' />
                   </Button>
                 </div>
@@ -178,6 +184,42 @@ export function ResourceManager<T extends Item>({
           })}
         </ul>
       )}
+
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(next) => {
+          if (save.isPending) return
+          if (!next) close()
+        }}
+      >
+        <DialogContent className='sm:max-w-3xl'>
+          <DialogHeader className='text-start'>
+            <DialogTitle>{editing?.id ? `Edit ${noun}` : `New ${noun}`}</DialogTitle>
+            <DialogDescription className='sr-only'>
+              {editing?.id ? `Edit ${noun} details.` : `Create a new ${noun}.`}
+            </DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <>
+              <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
+                <form id={formId} onSubmit={submit} noValidate className='space-y-4' data-testid={`form-${queryKey}`}>
+                  <FieldsForm fields={fields} value={editing.value} errors={errors} onChange={(value) => setEditing({ ...editing, value })} />
+                  <ErrorSummary fields={fields} errors={errors} />
+                </form>
+              </div>
+              <DialogFooter>
+                <Button type='button' variant='outline' disabled={save.isPending} onClick={close}>
+                  Cancel
+                </Button>
+                <Button type='submit' form={formId} disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
+                  {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                  Save {noun}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={pendingSwitch !== null}

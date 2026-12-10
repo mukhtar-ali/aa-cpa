@@ -1,13 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum } from '@repo/shared'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { TopNav } from '@/components/layout/top-nav'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
-import { ConfigDrawer } from '@/components/config-drawer'
 import { AnalyticsDashboard } from '@/features/monitoring/components/analytics-dashboard'
+import { MonitoringShell } from '@/features/monitoring/components/monitoring-shell'
 import { requirePermission } from '@/lib/require-permission'
 
 export const Route = createFileRoute('/_authenticated/monitoring/analytics')({
@@ -15,26 +10,22 @@ export const Route = createFileRoute('/_authenticated/monitoring/analytics')({
   component: AnalyticsPage,
 })
 
-const monitoringNav = [
-  { title: 'Performance', href: '/monitoring', isActive: false, disabled: false },
-  { title: 'Analytics', href: '/monitoring/analytics', isActive: true, disabled: false },
-  { title: 'Errors', href: '/monitoring/errors', isActive: false, disabled: false },
-]
-
 function AnalyticsPage() {
-  return (
-    <>
-      <Header>
-        <TopNav links={monitoringNav} />
-        <Search className='ms-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
+  const queryClient = useQueryClient()
 
-      <Main>
-        <AnalyticsDashboard />
-      </Main>
-    </>
+  const handleRefresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['monitoring', 'analytics'] })
+    void queryClient.invalidateQueries({ queryKey: ['monitoring', 'overview'] })
+  }
+
+  return (
+    <MonitoringShell
+      activeTab='analytics'
+      title='User Behavior Analytics'
+      description='Track page views, user interactions, and custom events across your application'
+      onRefresh={handleRefresh}
+    >
+      <AnalyticsDashboard />
+    </MonitoringShell>
   )
 }

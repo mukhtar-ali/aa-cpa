@@ -7,7 +7,17 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
 /** The frame of a content page: top bar, title and body. */
-export function PageShell({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+export function PageShell({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string
+  description?: string
+  actions?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
     <>
       <Header fixed>
@@ -17,7 +27,9 @@ export function PageShell({ title, description, children }: { title: string; des
         <ProfileDropdown />
       </Header>
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title={title} description={description} />
+        <PageHeader title={title} description={description}>
+          {actions}
+        </PageHeader>
         {children}
       </Main>
     </>

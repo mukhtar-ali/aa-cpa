@@ -7,16 +7,12 @@
  * - Error detail modal
  * - Error type filtering
  */
-import { PageHeader } from '@/components/layout/page-header'
 import { useState } from 'react'
-import {
-  AlertCircle,
-  AlertTriangle,
-  Bug,
-  ExternalLink,
-  Clock,
-} from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { AlertTriangle, Bug, Clock, ExternalLink } from 'lucide-react'
+import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
+import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -33,8 +29,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { TableSkeleton } from '@/components/table-skeleton'
 import { useErrors } from '../hooks/use-errors'
 import type { ErrorType, MonitoringError } from '../types'
 
@@ -71,6 +74,7 @@ interface ErrorListProps {
   page: number
   limit: number
   onPageChange: (page: number) => void
+  onPageSizeChange: (pageSize: number) => void
   onErrorSelect: (error: MonitoringError) => void
 }
 
@@ -79,113 +83,111 @@ function ErrorList({
   page,
   limit,
   onPageChange,
+  onPageSizeChange,
   onErrorSelect,
 }: ErrorListProps) {
-  const { data, isLoading, error } = useErrors({ type, page, limit })
+  const { data, isLoading, error, refetch } = useErrors({ type, page, limit })
 
   if (isLoading) {
     return <TableSkeleton columnCount={5} rowCount={10} />
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load errors</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!data || data.data.length === 0) {
     return (
-      <Card>
-        <CardContent className='flex items-center justify-center py-12'>
-          <div className='text-center text-muted-foreground'>
-            <AlertTriangle className='mx-auto mb-4 h-12 w-12 opacity-20' />
-            <div className='text-sm'>No errors recorded</div>
-            <div className='text-xs'>
-              JavaScript errors will appear here when they occur
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className='rounded-md border'>
+        <EmptyState
+          icon={AlertTriangle}
+          title='No errors recorded'
+          description='JavaScript errors will appear here when they occur.'
+        />
+      </div>
     )
   }
+
+  const totalPages = Math.max(1, data.totalPages)
 
   return (
     <div className='space-y-4'>
       {/* Error List */}
       <div className='rounded-md border'>
-        <div className='grid grid-cols-12 gap-4 border-b bg-muted p-3 text-xs font-medium'>
-          <div className='col-span-2'>Type</div>
-          <div className='col-span-4'>Message</div>
-          <div className='col-span-3'>Page</div>
-          <div className='col-span-2'>Time</div>
-          <div className='col-span-1'></div>
-        </div>
-        {data.data.map((error) => (
-          <div
-            key={error.id}
-            className='grid cursor-pointer grid-cols-12 gap-4 border-b p-3 text-xs hover:bg-muted/50'
-            onClick={() => onErrorSelect(error)}
-          >
-            <div className='col-span-2'>
-              <Badge
-                variant={getErrorBadgeVariant(error.type)}
-                className='flex w-fit items-center gap-1'
-              >
-                {getErrorIcon(error.type)}
-                {error.type}
-              </Badge>
-            </div>
-            <div className='col-span-4 truncate font-medium'>
-              {error.message}
-            </div>
-            <div className='col-span-3 truncate text-muted-foreground'>
-              {error.page}
-            </div>
-            <div className='col-span-2 flex items-center gap-1 text-muted-foreground'>
-              <Clock className='h-3 w-3' />
-              {new Date(error.timestamp).toLocaleTimeString()}
-            </div>
-            <div className='col-span-1 text-right'>
-              <Button variant='ghost' size='sm' className='h-6 w-6 p-0' aria-label='Open details'>
-                <ExternalLink className='h-3 w-3' />
-              </Button>
-            </div>
-          </div>
-        ))}
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className='w-[36%]'>Message</TableHead>
+              <TableHead className='w-[16%]'>Type</TableHead>
+              <TableHead className='w-[26%]'>Page</TableHead>
+              <TableHead className='w-[14%]'>Time</TableHead>
+              <TableHead className='w-[8%] text-end'>
+                <span className='sr-only'>Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.data.map((item) => {
+              const label = item.message || `Error ${item.id}`
+              return (
+                <TableRow key={item.id}>
+                  <TableCell className='max-w-md'>
+                    <button
+                      type='button'
+                      onClick={() => onErrorSelect(item)}
+                      className='block max-w-full truncate rounded-xs text-start text-xs font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                    >
+                      {label}
+                    </button>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={getErrorBadgeVariant(item.type)}
+                      className='flex w-fit items-center gap-1'
+                    >
+                      {getErrorIcon(item.type)}
+                      {item.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className='max-w-xs truncate text-xs text-muted-foreground'>
+                    {item.page}
+                  </TableCell>
+                  <TableCell className='text-xs text-muted-foreground'>
+                    <span className='inline-flex items-center gap-1'>
+                      <Clock className='h-3 w-3 shrink-0' />
+                      {new Date(item.timestamp).toLocaleTimeString()}
+                    </span>
+                  </TableCell>
+                  <TableCell className='text-end'>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='h-7 w-7'
+                      aria-label={`View details for ${label}`}
+                      onClick={() => onErrorSelect(item)}
+                    >
+                      <ExternalLink className='h-3.5 w-3.5' />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Pagination */}
-      {data.totalPages > 1 && (
-        <div className='flex items-center justify-between'>
-          <div className='text-sm text-muted-foreground'>
-            Showing {(page - 1) * limit + 1} to{' '}
-            {Math.min(page * limit, data.total)} of {data.total} errors
-          </div>
-          <div className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => onPageChange(page - 1)}
-              disabled={page === 1}
-            >
-              Previous
-            </Button>
-            <span className='text-sm'>
-              Page {page} of {data.totalPages}
-            </span>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => onPageChange(page + 1)}
-              disabled={page === data.totalPages}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
+      {(data.total > 0 || page > 1) && (
+        <ServerSidePagination
+          currentPage={page}
+          totalPages={totalPages}
+          total={data.total}
+          limit={limit}
+          onPageChange={(next) =>
+            onPageChange(Math.min(Math.max(1, next), totalPages))
+          }
+          onPageSizeChange={onPageSizeChange}
+        />
       )}
     </div>
   )
@@ -300,7 +302,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
 export function ErrorsDashboard() {
   const [type, setType] = useState<ErrorType | 'all'>('all')
   const [page, setPage] = useState(1)
-  const [limit] = useState(20)
+  const [limit, setLimit] = useState(20)
   const [selectedError, setSelectedError] = useState<MonitoringError | null>(
     null
   )
@@ -315,6 +317,11 @@ export function ErrorsDashboard() {
     setPage(newPage)
   }
 
+  const handlePageSizeChange = (newLimit: number) => {
+    setLimit(newLimit)
+    setPage(1)
+  }
+
   const handleErrorSelect = (error: MonitoringError) => {
     setSelectedError(error)
     setDetailModalOpen(true)
@@ -322,15 +329,9 @@ export function ErrorsDashboard() {
 
   return (
     <div className='space-y-6'>
-      {/* Header */}
-      <PageHeader
-        title='Error Tracking'
-        description='Monitor JavaScript errors, API failures, and unhandled rejections'
-      />
-
       {/* Type Filter */}
       <div className='flex items-center justify-between'>
-        <h3 className='text-lg font-semibold'>Error Log</h3>
+        <h2 className='text-lg font-semibold'>Error Log</h2>
 
         <div className='flex items-center gap-4'>
           <div className='flex items-center gap-2'>
@@ -356,6 +357,7 @@ export function ErrorsDashboard() {
         page={page}
         limit={limit}
         onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
         onErrorSelect={handleErrorSelect}
       />
 

@@ -58,5 +58,34 @@ describe('ResourceManager publication status badges', () => {
     expect(rowMatches[2]).toContain('data-slot="badge"')
     expect(rowMatches[2]).toContain('bg-secondary')
     expect(rowMatches[2]).toContain('>Draft<')
+
+    // A4: Delete button has destructive styling and Add button sits in the top row
+    expect(rowMatches[0]).toContain('text-destructive')
+    expect(html).toContain('data-testid="add-test-articles"')
+  })
+
+  it('renders EmptyState when there are no items', () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    })
+    queryClient.setQueryData(['test-empty'], [])
+
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={queryClient}>
+        <ResourceManager
+          noun='service'
+          queryKey='test-empty'
+          fields={[]}
+          list={vi.fn(async () => [])}
+          create={vi.fn()}
+          update={vi.fn()}
+          remove={vi.fn()}
+          itemTitle={() => ''}
+        />
+      </QueryClientProvider>
+    )
+
+    expect(html).toContain('Nothing here yet')
+    expect(html).toContain('Add your first service to get started.')
   })
 })

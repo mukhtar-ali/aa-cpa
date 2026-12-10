@@ -68,5 +68,31 @@ describe('Redirects row action buttons', () => {
 
     const deleteButton = getByRole('button', { name: /delete redirect/i })
     expect(deleteButton.getAttribute('aria-label')).toBe('Delete redirect /old-page')
+
+    // A1/A2: uses PageHeader h1, live search without Search submit button, and logical RTL classes
+    const heading = getByRole('heading', { level: 1, name: 'Redirects' })
+    expect(heading).toBeTruthy()
+    expect(within(dom.window.document.body).queryByRole('button', { name: /^search$/i })).toBeNull()
+    expect(html).toContain('start-2.5')
+    expect(html).toContain('ps-8')
+    expect(html).not.toMatch(/\b(mr|pl|left)-[0-9]/)
+  })
+
+  it('shows EmptyState when there are no redirects', () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    })
+    queryClient.setQueryData(['redirects', 1, 10, '', 'all', 'all'], {
+      items: [],
+      total: 0,
+    })
+
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={queryClient}>
+        <Redirects />
+      </QueryClientProvider>
+    )
+
+    expect(html).toContain('No redirects found')
   })
 })

@@ -1,13 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum } from '@repo/shared'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { TopNav } from '@/components/layout/top-nav'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
-import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorsDashboard } from '@/features/monitoring/components/errors-dashboard'
+import { MonitoringShell } from '@/features/monitoring/components/monitoring-shell'
 import { requirePermission } from '@/lib/require-permission'
 
 export const Route = createFileRoute('/_authenticated/monitoring/errors')({
@@ -15,26 +10,21 @@ export const Route = createFileRoute('/_authenticated/monitoring/errors')({
   component: ErrorsPage,
 })
 
-const monitoringNav = [
-  { title: 'Performance', href: '/monitoring', isActive: false, disabled: false },
-  { title: 'Analytics', href: '/monitoring/analytics', isActive: false, disabled: false },
-  { title: 'Errors', href: '/monitoring/errors', isActive: true, disabled: false },
-]
-
 function ErrorsPage() {
-  return (
-    <>
-      <Header>
-        <TopNav links={monitoringNav} />
-        <Search className='ms-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
+  const queryClient = useQueryClient()
 
-      <Main>
-        <ErrorsDashboard />
-      </Main>
-    </>
+  const handleRefresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['monitoring', 'errors'] })
+  }
+
+  return (
+    <MonitoringShell
+      activeTab='errors'
+      title='Error Tracking'
+      description='Monitor JavaScript errors, API failures, and unhandled rejections'
+      onRefresh={handleRefresh}
+    >
+      <ErrorsDashboard />
+    </MonitoringShell>
   )
 }

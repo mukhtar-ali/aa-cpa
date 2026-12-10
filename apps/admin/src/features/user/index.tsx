@@ -37,7 +37,7 @@ const sidebarNavGroups = [
 export function UserFeatures() {
   return (
     <>
-      <Header>
+      <Header fixed>
         <Search className='me-auto' />
         <ThemeSwitch />
         <ConfigDrawer />

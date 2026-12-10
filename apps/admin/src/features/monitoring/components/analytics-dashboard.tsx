@@ -8,7 +8,6 @@
  * - Period selector (daily/hourly)
  * - Date range selector (7/30 days)
  */
-import { PageHeader } from '@/components/layout/page-header'
 import { useState } from 'react'
 import {
   Loader2,
@@ -191,12 +190,6 @@ export function AnalyticsDashboard() {
 
   return (
     <div className='space-y-6'>
-      {/* Header */}
-      <PageHeader
-        title='User Behavior Analytics'
-        description='Track page views, user interactions, and custom events across your application'
-      />
-
       {/* Overview Cards */}
       <section>
         <h3 className='mb-4 text-lg font-semibold'>Overview</h3>

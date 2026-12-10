@@ -8,6 +8,7 @@
  * - Color-coded based on threshold
  */
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import {
   Card,
   CardContent,
@@ -29,28 +30,29 @@ interface RatingBadgeProps {
 }
 
 function RatingBadge({ rating }: RatingBadgeProps) {
-  const colorClasses = {
-    good: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200',
-    'needs-improvement':
-      'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
-    poor: 'bg-destructive/15 text-destructive dark:bg-destructive/25',
+  const variant: Record<Rating, 'success' | 'secondary' | 'destructive'> = {
+    good: 'success',
+    'needs-improvement': 'secondary',
+    poor: 'destructive',
   }
 
-  const label = {
+  const label: Record<Rating, string> = {
     good: 'Good',
     'needs-improvement': 'Needs Improvement',
     poor: 'Poor',
   }
 
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full px-2 py-1 text-xs font-medium',
-        colorClasses[rating]
-      )}
+    <Badge
+      variant={variant[rating]}
+      className={
+        rating === 'needs-improvement'
+          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
+          : undefined
+      }
     >
       {label[rating]}
-    </span>
+    </Badge>
   )
 }
 
