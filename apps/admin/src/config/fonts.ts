@@ -1,19 +1,14 @@
 /**
- * List of available font names (visit the url `/settings/appearance`).
- * This array is used to generate dynamic font classes (e.g., `font-inter`, `font-manrope`).
+ * List of available font names (visit the url `/user/appearance`).
+ * This array is used to generate dynamic font classes (e.g., `font-almarai`, `font-system`).
+ * Fonts are self-hosted in `src/assets/fonts` and declared via `@font-face` in `src/styles/theme.css`.
  *
- * 📝 How to Add a New Font (Tailwind v4+):
+ * How to add a new font (Tailwind v4+):
  * 1. Add the font name here.
- * 2. Update the `<link>` tag in 'index.html' to include the new font from Google Fonts (or any other source).
- * 3. Add the new font family to 'index.css' using the `@theme inline` and `font-family` CSS variable.
- *
- * Example:
- * fonts.ts           → Add 'roboto' to this array.
- * index.html         → Add Google Fonts link for Roboto.
- * index.css          → Add the new font in the CSS, e.g.:
+ * 2. Place the self-hosted `.woff2` files in `src/assets/fonts` and add `@font-face` rules in `src/styles/theme.css`.
+ * 3. Add the new font family variable to `@theme inline` in `src/styles/theme.css`, e.g.:
  *   @theme inline {
- *      // ... other font families
- *      --font-roboto: 'Roboto', var(--font-sans);
+ *     --font-almarai: 'Almarai', system-ui, sans-serif;
  *   }
  */
-export const fonts = ['inter', 'manrope', 'system'] as const
+export const fonts = ['almarai', 'system'] as const

@@ -14,7 +14,7 @@ export function ForgotPassword() {
       <Card className='gap-4'>
         <CardHeader>
           <CardTitle className='text-lg tracking-tight'>
-            Forgot Password
+            Forgot password
           </CardTitle>
           <CardDescription>
             Enter your registered email and <br /> we will send you a link to

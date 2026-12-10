@@ -71,7 +71,7 @@ export function ForgotPasswordForm({
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder='name@example.com' {...field} />
+                <Input placeholder='admin@example.com' {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

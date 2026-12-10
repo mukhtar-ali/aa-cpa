@@ -286,6 +286,7 @@ export function Redirects() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        aria-label={`Edit redirect ${item.fromPath}`}
                                                         onClick={() => {
                                                             setEditingItem(item)
                                                             setDialogSession((n) => n + 1)
@@ -297,6 +298,7 @@ export function Redirects() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        aria-label={`Delete redirect ${item.fromPath}`}
                                                         className="text-destructive hover:text-destructive"
                                                         onClick={() => handleDelete(item.id, item.fromPath)}
                                                     >

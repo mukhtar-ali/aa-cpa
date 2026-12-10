@@ -11,11 +11,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { apiErrorMessage } from '@/lib/api-error'
+import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
 import { ErrorSummary } from './ErrorSummary'
 import { FieldsForm } from './FieldsForm'
 import { serverErrors, toFormValue, validateForm, type FieldDef, type FormErrors, type FormValue } from './model'
 
-type Item = { id: string; isPublished?: boolean }
+type Item = { id: string; isPublished?: boolean; publishedAt?: string | Date | null }
 
 export interface ResourceManagerProps<T extends Item> {
   /** Singular name, e.g. `author`. */
@@ -152,26 +153,29 @@ export function ResourceManager<T extends Item>({
         <p className='rounded-md border border-dashed p-6 text-sm text-muted-foreground'>Nothing here yet.</p>
       ) : (
         <ul className='divide-y rounded-md border' data-testid={`list-${queryKey}`}>
-          {items.map((item) => (
-            <li key={item.id} className='flex items-center justify-between gap-3 p-3'>
-              <div className='min-w-0'>
-                <p className='truncate font-medium' dir='auto'>{itemTitle(item) || '(untitled)'}</p>
-                {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
-              </div>
-              <div className='flex shrink-0 items-center gap-2'>
-                {item.isPublished !== undefined && (
-                  <Badge variant={item.isPublished ? 'default' : 'secondary'}>{item.isPublished ? 'Published' : 'Draft'}</Badge>
-                )}
-                {itemActions?.(item)}
-                <Button variant='outline' size='sm' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
-                  <Pencil className='h-4 w-4' />
-                </Button>
-                <Button variant='outline' size='sm' aria-label={`Delete ${itemTitle(item)}`} onClick={() => setDeleting(item)}>
-                  <Trash2 className='h-4 w-4' />
-                </Button>
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            const status = item.isPublished !== undefined ? publicationStatus(item) : null
+            return (
+              <li key={item.id} className='flex items-center justify-between gap-3 p-3'>
+                <div className='min-w-0'>
+                  <p className='truncate font-medium' dir='auto'>{itemTitle(item) || '(untitled)'}</p>
+                  {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
+                </div>
+                <div className='flex shrink-0 items-center gap-2'>
+                  {status && (
+                    <Badge variant={statusVariant(status)}>{publicationLabel[status]}</Badge>
+                  )}
+                  {itemActions?.(item)}
+                  <Button variant='outline' size='sm' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
+                    <Pencil className='h-4 w-4' />
+                  </Button>
+                  <Button variant='outline' size='sm' aria-label={`Delete ${itemTitle(item)}`} onClick={() => setDeleting(item)}>
+                    <Trash2 className='h-4 w-4' />
+                  </Button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
 

@@ -22,7 +22,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -248,51 +247,6 @@ export function AnalyticsDashboard() {
         {/* Charts */}
         <ChartsSection period={period} days={days} />
       </section>
-
-      {/* Info Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>About Analytics Tracking</CardTitle>
-          <CardDescription>
-            Understanding how user behavior is captured and displayed
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-4'>
-          <div className='grid gap-4 md:grid-cols-2'>
-            <div className='space-y-2'>
-              <div className='font-medium'>Page Views</div>
-              <div className='text-sm text-muted-foreground'>
-                Automatically tracked on every route change in the web
-                application. Shows which pages are most visited and how users
-                navigate through the app.
-              </div>
-            </div>
-            <div className='space-y-2'>
-              <div className='font-medium'>Custom Events</div>
-              <div className='text-sm text-muted-foreground'>
-                Track specific user interactions like button clicks, feature
-                usage, and custom actions using the{' '}
-                <code className='rounded bg-muted px-1 py-0.5 text-xs'>
-                  trackEvent()
-                </code>{' '}
-                API.
-              </div>
-            </div>
-          </div>
-          <div className='mt-4 rounded-lg bg-muted p-4 text-sm'>
-            <p className='mb-2 font-medium'>Developer Integration:</p>
-            <code className='block rounded bg-background p-3 text-xs'>
-              {`import { trackEvent, trackFeature } from '@/lib/monitoring';
-
-// Track custom events
-trackEvent('button_click', { button: 'signup' });
-
-// Track feature usage
-trackFeature('premium_dashboard', { action: 'view' });`}
-            </code>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }

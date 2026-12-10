@@ -504,6 +504,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         type='button'
                         variant='ghost'
                         size='icon'
+                        aria-label={`Remove responsibility ${idx + 1}`}
                         className='text-destructive'
                         onClick={() =>
                           setList(
@@ -553,6 +554,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         type='button'
                         variant='ghost'
                         size='icon'
+                        aria-label={`Remove requirement ${idx + 1}`}
                         className='text-destructive'
                         onClick={() =>
                           setList(

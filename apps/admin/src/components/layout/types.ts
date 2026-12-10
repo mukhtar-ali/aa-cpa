@@ -1,18 +1,6 @@
 import { type LinkProps } from '@tanstack/react-router'
 import { type PermissionEnum } from '@repo/shared'
 
-type User = {
-    name: string
-    email: string
-    avatar: string
-}
-
-type Team = {
-    name: string
-    logo: React.ElementType
-    plan: string
-}
-
 type BaseNavItem = {
     id?: string
     title: string
@@ -40,8 +28,6 @@ type NavGroup = {
 }
 
 type SidebarData = {
-    user: User
-    teams: Team[]
     navGroups: NavGroup[]
 }
 

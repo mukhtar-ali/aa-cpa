@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
+import markOnLight from '@/assets/brand/mark-on-light.svg'
+import markOnDark from '@/assets/brand/mark-on-dark.svg'
 import { cn } from '@/lib/utils'
 import {
   SidebarMenu,
@@ -23,12 +25,30 @@ export function AppTitle() {
             <Link
               to='/'
               onClick={() => setOpenMobile(false)}
-              className='grid flex-1 text-start text-sm leading-tight'
+              aria-label='AlShubayshiri'
+              className='flex flex-1 items-center gap-2 overflow-hidden group-data-[collapsible=icon]:justify-center'
             >
-              <span className='truncate font-bold'>Admin Panel</span>
-              <span className='truncate text-xs'>Content management</span>
+              <img
+                src={markOnLight}
+                alt=''
+                width={24}
+                height={24}
+                className='size-6 shrink-0 object-contain dark:hidden'
+              />
+              <img
+                src={markOnDark}
+                alt=''
+                aria-hidden='true'
+                width={24}
+                height={24}
+                className='hidden size-6 shrink-0 object-contain dark:block'
+              />
+              <span className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
+                <span className='truncate font-bold'>AlShubayshiri</span>
+                <span className='truncate text-xs'>Content management</span>
+              </span>
             </Link>
-            <ToggleSidebar />
+            <ToggleSidebar className='group-data-[collapsible=icon]:hidden' />
           </div>
         </SidebarMenuButton>
       </SidebarMenuItem>

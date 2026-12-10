@@ -5,7 +5,6 @@ import {
     Wrench,
     UserCog,
     Users,
-    Command,
     Mail,
     Search,
     Landmark,
@@ -34,18 +33,6 @@ import { PermissionEnum } from '@repo/shared'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
-    user: {
-        name: 'Admin User',
-        email: 'admin@example.com',
-        avatar: '/avatars/shadcn.jpg',
-    },
-    teams: [
-        {
-            name: 'CPA Admin Portal',
-            logo: Command,
-            plan: 'NestJS + ShadcnUI',
-        },
-    ],
     navGroups: [
         {
             title: 'General',
