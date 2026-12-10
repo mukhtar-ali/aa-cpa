@@ -26,6 +26,21 @@ describe('Logo', () => {
     expect(dark).not.toBe(light);
   });
 
+  it('shows the English lock-up for lang="en", 273 x 60 in both variants', () => {
+    const { rerender } = render(<Logo variant="on-dark" lang="en" label="AA-CPA" />);
+    const dark = screen.getByRole('img');
+    expect(dark.getAttribute('src')).toMatch(/logo-en-on-dark/);
+    expect(dark).toHaveAttribute('width', '273');
+    expect(dark).toHaveAttribute('height', '60');
+    rerender(<Logo variant="on-light" lang="en" label="AA-CPA" />);
+    expect(screen.getByRole('img').getAttribute('src')).toMatch(/logo-en-on-light/);
+  });
+
+  it('defaults to the Arabic lock-up', () => {
+    render(<Logo variant="on-dark" label="AA-CPA" />);
+    expect(screen.getByRole('img').getAttribute('src')).not.toMatch(/logo-en/);
+  });
+
   it('merges className and forwards a ref', () => {
     const ref = { current: null as HTMLImageElement | null };
     render(<Logo variant="on-dark" label="AA-CPA" className="h-10 w-auto" ref={ref} />);

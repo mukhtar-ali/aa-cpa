@@ -137,7 +137,7 @@ export default async function RootLayout({
     ) : undefined;
     const headerLogo = chrome ? (
         <a href={chrome.logo.href}>
-            <Logo variant="on-dark" label={chrome.logo.label} />
+            <Logo variant="on-dark" lang={lang === 'en' ? 'en' : 'ar'} label={chrome.logo.label} />
         </a>
     ) : null;
 
@@ -171,7 +171,7 @@ export default async function RootLayout({
             <Footer
                 logo={
                     <a href={chrome.logo.href}>
-                        <Logo variant="on-dark" label={chrome.logo.label} />
+                        <Logo variant="on-dark" lang={lang === 'en' ? 'en' : 'ar'} label={chrome.logo.label} />
                     </a>
                 }
                 description={chrome.footer.description}
