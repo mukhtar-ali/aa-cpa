@@ -16,7 +16,7 @@ export function ResetPassword() {
       <Card className='max-w-sm gap-4'>
         <CardHeader>
           <CardTitle className='text-base tracking-tight'>
-            Reset Your Password
+            Reset your password
           </CardTitle>
           <CardDescription>
             Enter your new password below. Make sure it&apos;s secure and

@@ -48,7 +48,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pending Actions</CardTitle>
+        <CardTitle>Pending actions</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className='space-y-2'>

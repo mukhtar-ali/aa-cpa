@@ -70,7 +70,7 @@ function OverviewCards() {
       <Card>
         <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
           <CardTitle className='text-sm font-medium'>
-            Page Views Today
+            Page views today
           </CardTitle>
           <Eye className='h-4 w-4 text-muted-foreground' />
         </CardHeader>
@@ -103,7 +103,7 @@ function OverviewCards() {
       {/* Total Events Card */}
       <Card>
         <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-          <CardTitle className='text-sm font-medium'>Tracking Status</CardTitle>
+          <CardTitle className='text-sm font-medium'>Tracking status</CardTitle>
           <BarChart3 className='h-4 w-4 text-muted-foreground' />
         </CardHeader>
         <CardContent>
@@ -163,7 +163,7 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
       {/* Page Views Chart */}
       <AnalyticsChart
         data={pageViews}
-        title='Page Views Trend'
+        title='Page views trend'
         description='Number of page views over time'
         eventName='pageview'
       />
@@ -188,7 +188,7 @@ export function AnalyticsDashboard() {
       {/* Charts Section */}
       <section className='space-y-4'>
         <div className='flex items-center justify-between'>
-          <h3 className='text-lg font-semibold'>Analytics Trends</h3>
+          <h3 className='text-lg font-semibold'>Analytics trends</h3>
 
           {/* Controls */}
           <div className='flex items-center gap-4'>

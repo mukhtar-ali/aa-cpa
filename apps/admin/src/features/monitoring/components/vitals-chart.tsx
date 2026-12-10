@@ -212,7 +212,7 @@ export function VitalsChart({
           <div className='flex items-center gap-2'>
             <div className='h-2 w-2 rounded-full bg-amber-500' />
             <span>
-              Needs Improvement: ≤{' '}
+              Needs improvement: ≤{' '}
               {config.formatValue(config.thresholds.needsImprovement * 1000)}
             </span>
           </div>

@@ -26,7 +26,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
 
   const cards: QuickActionCardConfig[] = [
     {
-      title: 'New Contact Messages',
+      title: 'New contact messages',
       count: stats?.contact.new ?? 0,
       icon: MessageSquare,
       iconClass: 'text-muted-foreground',
@@ -34,7 +34,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       href: '/leads',
     },
     {
-      title: 'Pending Applications',
+      title: 'Pending applications',
       count: stats?.jobs.pendingApplications ?? 0,
       icon: Users,
       iconClass: 'text-muted-foreground',
@@ -43,7 +43,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       search: { tab: 'applications' },
     },
     {
-      title: 'Content to Publish',
+      title: 'Content to publish',
       count: (stats?.news.draft ?? 0) + (stats?.jobs.draft ?? 0),
       icon: FileText,
       iconClass: 'text-muted-foreground',

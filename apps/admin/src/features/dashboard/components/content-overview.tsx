@@ -22,7 +22,7 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Content Overview</CardTitle>
+        <CardTitle>Content overview</CardTitle>
       </CardHeader>
       <CardContent>
         <div className='grid gap-6 sm:grid-cols-2'>
@@ -59,7 +59,7 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
           </div>
 
           <div className='space-y-4'>
-            <p className='text-xs font-medium text-muted-foreground'>Content by Type</p>
+            <p className='text-xs font-medium text-muted-foreground'>Content by type</p>
             {stats?.contentByType.map((item) => {
               const config = TYPE_CONFIG[item.type]
               const Icon = config.icon

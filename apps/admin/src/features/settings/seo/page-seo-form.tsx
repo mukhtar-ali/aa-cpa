@@ -36,14 +36,14 @@ import { useSeo, useUpdateSeo } from '../hooks/use-seo'
 
 export const PAGE_KEYS = [
   { key: 'home', label: 'الرئيسية (Home)', slug: '' },
-  { key: 'about', label: 'من نحن (About Us)', slug: 'about' },
+  { key: 'about', label: 'من نحن (About us)', slug: 'about' },
   { key: 'services', label: 'الخدمات (Services)', slug: 'services' },
   { key: 'sectors', label: 'القطاعات (Sectors)', slug: 'sectors' },
   { key: 'articles', label: 'المقالات والبحوث (Articles)', slug: 'articles' },
   { key: 'careers', label: 'الوظائف (Careers)', slug: 'careers' },
   { key: 'contact', label: 'تواصل معنا (Contact)', slug: 'contact' },
-  { key: 'privacy', label: 'سياسة الخصوصية (Privacy Policy)', slug: 'privacy' },
-  { key: 'terms', label: 'الشروط والأحكام (Terms & Conditions)', slug: 'terms' },
+  { key: 'privacy', label: 'سياسة الخصوصية (Privacy policy)', slug: 'privacy' },
+  { key: 'terms', label: 'الشروط والأحكام (Terms & conditions)', slug: 'terms' },
   { key: 'accessibility', label: 'إمكانية الوصول (Accessibility)', slug: 'accessibility' },
 ] as const
 
@@ -82,7 +82,7 @@ export function PageSeoForm() {
       <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
         <div className='w-full sm:w-72'>
           <label className='text-xs font-medium text-muted-foreground mb-1 block'>
-            Select Page to Configure SEO
+            Select page to configure SEO
           </label>
           <Select value={selectedPage} onValueChange={setSelectedPage}>
             <SelectTrigger>
@@ -130,11 +130,11 @@ export function PageSeoForm() {
                   name={`title.${l.code}`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta Title ({l.label})</FormLabel>
+                      <FormLabel>Meta title ({l.label})</FormLabel>
                       <FormControl>
                         <Input
                           dir={l.code === 'ar' ? 'rtl' : 'ltr'}
-                          placeholder={l.code === 'ar' ? 'عنوان الصفحة لمحركات البحث' : 'Page Meta Title'}
+                          placeholder={l.code === 'ar' ? 'عنوان الصفحة لمحركات البحث' : 'Page meta title'}
                           {...field}
                         />
                       </FormControl>
@@ -151,12 +151,12 @@ export function PageSeoForm() {
                   name={`description.${l.code}`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta Description ({l.label})</FormLabel>
+                      <FormLabel>Meta description ({l.label})</FormLabel>
                       <FormControl>
                         <Textarea
                           dir={l.code === 'ar' ? 'rtl' : 'ltr'}
                           rows={3}
-                          placeholder={l.code === 'ar' ? 'وصف الصفحة لمحركات البحث...' : 'Page Meta Description...'}
+                          placeholder={l.code === 'ar' ? 'وصف الصفحة لمحركات البحث...' : 'Page meta description...'}
                           {...field}
                           value={field.value ?? ''}
                         />
@@ -197,7 +197,7 @@ export function PageSeoForm() {
                 name='ogImage'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Open Graph Image (Social Sharing)</FormLabel>
+                    <FormLabel>Open Graph image (social sharing)</FormLabel>
                     <FormControl>
                       <Input
                         placeholder='https://...'
@@ -240,7 +240,7 @@ export function PageSeoForm() {
                 render={({ field }) => (
                   <FormItem className='flex flex-row items-center justify-between rounded-lg border p-3 sm:col-span-2 bg-card'>
                     <div className='space-y-0.5'>
-                      <FormLabel>Exclude from Search (noindex)</FormLabel>
+                      <FormLabel>Exclude from search (noindex)</FormLabel>
                       <FormDescription>
                         Instructs search engine crawlers not to index or display this page in results.
                       </FormDescription>
@@ -258,7 +258,7 @@ export function PageSeoForm() {
 
             <Button type='submit' disabled={updateSeoMutation.isPending}>
               {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'Page'}`}
+              {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'page'}`}
             </Button>
           </form>
         </Form>

@@ -86,7 +86,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`metaTitleTemplate.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default Meta Title ({l.label})</FormLabel>
+                  <FormLabel>Default meta title ({l.label})</FormLabel>
                   <FormControl>
                     <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                   </FormControl>
@@ -102,7 +102,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`metaDescription.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default Meta Description ({l.label})</FormLabel>
+                  <FormLabel>Default meta description ({l.label})</FormLabel>
                   <FormControl>
                     <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                   </FormControl>
@@ -115,7 +115,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`keywords.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default Keywords ({l.label})</FormLabel>
+                  <FormLabel>Default keywords ({l.label})</FormLabel>
                   <FormControl>
                     <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='comma, separated, keywords' {...field} />
                   </FormControl>
@@ -132,7 +132,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='ogImage'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Default Open Graph Image</FormLabel>
+                <FormLabel>Default Open Graph image</FormLabel>
                 <FormControl>
                   <Input placeholder='https://...' {...field} value={field.value ?? ''} />
                 </FormControl>
@@ -145,7 +145,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='canonicalBase'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Canonical Base URL</FormLabel>
+                <FormLabel>Canonical base URL</FormLabel>
                 <FormControl>
                   <Input placeholder='https://example.com' {...field} value={field.value ?? ''} />
                 </FormControl>
@@ -158,7 +158,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='robotsDirective'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Robots Directive</FormLabel>
+                <FormLabel>Robots directive</FormLabel>
                 <FormControl>
                   <Input placeholder='index, follow' {...field} />
                 </FormControl>
@@ -173,7 +173,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
 
         {showTracking && (
         <div className='space-y-4 rounded-md border p-4'>
-          <p className='text-sm font-medium text-muted-foreground'>Tracking & Analytics</p>
+          <p className='text-sm font-medium text-muted-foreground'>Tracking & analytics</p>
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <FormField
               control={form.control}
@@ -226,11 +226,11 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name='metaPixelId'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Meta (Facebook) Pixel ID</FormLabel>
+                  <FormLabel>Meta (Facebook) pixel ID</FormLabel>
                   <FormControl>
                     <Input placeholder='Numeric ID e.g. 123456789012345' {...field} value={field.value ?? ''} />
                   </FormControl>
-                  <FormDescription>Loads only after user grants Marketing consent.</FormDescription>
+                  <FormDescription>Loads only after user grants marketing consent.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -240,7 +240,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name='consentVersion'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Consent Policy Version</FormLabel>
+                  <FormLabel>Consent policy version</FormLabel>
                   <FormControl>
                     <Input placeholder='1.0' {...field} value={field.value ?? '1.0'} />
                   </FormControl>

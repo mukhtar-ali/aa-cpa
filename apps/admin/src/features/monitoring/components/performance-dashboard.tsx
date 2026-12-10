@@ -151,7 +151,7 @@ export function PerformanceDashboard() {
       {/* Overview Cards */}
       <section>
         <h3 className='mb-4 text-lg font-semibold'>
-          Current Performance (p75)
+          Current performance (p75)
         </h3>
         <OverviewCards />
       </section>
@@ -159,7 +159,7 @@ export function PerformanceDashboard() {
       {/* Charts Section */}
       <section className='space-y-4'>
         <div className='flex items-center justify-between'>
-          <h3 className='text-lg font-semibold'>Performance Trends</h3>
+          <h3 className='text-lg font-semibold'>Performance trends</h3>
 
           {/* Controls */}
           <div className='flex items-center gap-4'>
@@ -226,7 +226,7 @@ export function PerformanceDashboard() {
                     </span>
                     <span className='text-muted-foreground'>|</span>
                     <span className='text-amber-600 dark:text-amber-400'>
-                      Needs Work: ≤{' '}
+                      Needs work: ≤{' '}
                       {config.formatValue(
                         config.thresholds.needsImprovement * 1000
                       )}

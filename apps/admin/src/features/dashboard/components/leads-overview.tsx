@@ -26,11 +26,11 @@ function formatPeriodDates(preset: PeriodPreset): { from: string; to: string } {
 }
 
 const SOURCE_LABELS: Record<string, { ar: string; en: string }> = {
-  quote: { ar: 'طلب عرض سعر', en: 'Quote Request' },
-  contact: { ar: 'نموذج التواصل', en: 'Contact Form' },
-  estimator: { ar: 'الحاسبة التقديرية', en: 'Cost Estimator' },
-  service_page: { ar: 'صفحة الخدمة', en: 'Service Page' },
-  careers: { ar: 'طلبات التوظيف', en: 'Job Applications' },
+  quote: { ar: 'طلب عرض سعر', en: 'Quote request' },
+  contact: { ar: 'نموذج التواصل', en: 'Contact form' },
+  estimator: { ar: 'الحاسبة التقديرية', en: 'Cost estimator' },
+  service_page: { ar: 'صفحة الخدمة', en: 'Service page' },
+  careers: { ar: 'طلبات التوظيف', en: 'Job applications' },
 }
 
 export function LeadsOverview() {
@@ -88,7 +88,7 @@ export function LeadsOverview() {
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <h2 className='text-xl font-bold tracking-tight'>
-            {isRtl ? 'نظرة عامة على العملاء المحتملين' : 'Leads Overview'}
+            {isRtl ? 'نظرة عامة على العملاء المحتملين' : 'Leads overview'}
           </h2>
           <p className='text-xs text-muted-foreground'>
             {isRtl
@@ -103,21 +103,21 @@ export function LeadsOverview() {
             variant={preset === '7d' ? 'default' : 'outline'}
             onClick={() => setPreset('7d')}
           >
-            {isRtl ? 'آخر 7 أيام' : '7 Days'}
+            {isRtl ? 'آخر 7 أيام' : '7 days'}
           </Button>
           <Button
             size='sm'
             variant={preset === '30d' ? 'default' : 'outline'}
             onClick={() => setPreset('30d')}
           >
-            {isRtl ? 'آخر 30 يوم' : '30 Days'}
+            {isRtl ? 'آخر 30 يوم' : '30 days'}
           </Button>
           <Button
             size='sm'
             variant={preset === '90d' ? 'default' : 'outline'}
             onClick={() => setPreset('90d')}
           >
-            {isRtl ? 'آخر 90 يوم' : '90 Days'}
+            {isRtl ? 'آخر 90 يوم' : '90 days'}
           </Button>
           <Button
             size='sm'
@@ -159,7 +159,7 @@ export function LeadsOverview() {
         <CardHeader className='flex flex-row items-center justify-between pb-2'>
           <div>
             <CardTitle className='text-base font-semibold'>
-              {isRtl ? 'إكمالات الحاسبة التقديرية يومياً' : 'Daily Estimator Completions'}
+              {isRtl ? 'إكمالات الحاسبة التقديرية يومياً' : 'Daily estimator completions'}
             </CardTitle>
             <CardDescription className='text-xs'>
               {isRtl
@@ -210,7 +210,7 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب المصدر' : 'Leads by Source'}
+                {isRtl ? 'حسب المصدر' : 'Leads by source'}
               </CardTitle>
               <Users className='h-4 w-4 text-muted-foreground' />
             </div>
@@ -266,7 +266,7 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب الخدمة' : 'Leads by Service'}
+                {isRtl ? 'حسب الخدمة' : 'Leads by service'}
               </CardTitle>
               <Layers className='h-4 w-4 text-muted-foreground' />
             </div>
@@ -319,7 +319,7 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب صفحة الهبوط' : 'Leads by Landing Page'}
+                {isRtl ? 'حسب صفحة الهبوط' : 'Leads by landing page'}
               </CardTitle>
               <Compass className='h-4 w-4 text-muted-foreground' />
             </div>

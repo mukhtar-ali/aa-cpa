@@ -139,8 +139,8 @@ describe('Admin CMS Kit', () => {
       />
     )
     expect(html).toContain('خدمات التدقيق الخارجي في الرياض')
-    expect(html).toContain('Google Search Snippet Preview (AR)')
-    expect(html).toContain('noindex (Hidden from Search)')
+    expect(html).toContain('Google search snippet preview (AR)')
+    expect(html).toContain('noindex (hidden from search)')
     expect(html).toContain('/ 60')
     expect(html).toContain('/ 120–160')
   })

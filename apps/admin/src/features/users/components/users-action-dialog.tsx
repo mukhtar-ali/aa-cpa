@@ -61,7 +61,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>
-          <DialogTitle>Add New User</DialogTitle>
+          <DialogTitle>Add new user</DialogTitle>
           <DialogDescription>
             Add a new user to the admin portal. Click save when you&apos;re done.
           </DialogDescription>
@@ -78,7 +78,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                 name='fullName'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Full name</FormLabel>
                     <FormControl>
                       <Input
                         placeholder='John Doe'

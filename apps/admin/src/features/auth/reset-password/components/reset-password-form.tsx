@@ -98,7 +98,7 @@ export function ResetPasswordForm({
           name='newPassword'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>New Password</FormLabel>
+              <FormLabel>New password</FormLabel>
               <FormControl>
                 <Input
                   type='password'
@@ -121,7 +121,7 @@ export function ResetPasswordForm({
           name='passwordConfirmation'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
+              <FormLabel>Confirm password</FormLabel>
               <FormControl>
                 <Input
                   type='password'
@@ -142,7 +142,7 @@ export function ResetPasswordForm({
               <Loader2 className='ms-2 h-4 w-4 animate-spin' />
             </>
           ) : (
-            'Reset Password'
+            'Reset password'
           )}
         </Button>
       </form>

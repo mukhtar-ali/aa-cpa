@@ -16,7 +16,7 @@ export function Otp() {
       <Card className='gap-4'>
         <CardHeader>
           <CardTitle className='text-base tracking-tight'>
-            Two-factor Authentication
+            Two-factor authentication
           </CardTitle>
           <CardDescription>
             Please enter the authentication code. <br /> We have sent the

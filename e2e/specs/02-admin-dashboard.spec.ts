@@ -12,10 +12,10 @@ test.describe('Module 2: Admin Dashboard & Layout Controls', () => {
 
     // Assert metric cards inside Overview panel
     const overview = page.getByRole('tabpanel', { name: /overview/i });
-    await expect(overview.getByText('New Contact Messages', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Pending Applications', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Content to Publish', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Recent Activity', { exact: true })).toBeVisible();
+    await expect(overview.getByText('New contact messages', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Pending applications', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Content to publish', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Recent activity', { exact: true })).toBeVisible();
   });
 
   test('TC-DASH-02: Sidebar navigation contains all functional modules', async ({ page }) => {

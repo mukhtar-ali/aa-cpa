@@ -210,7 +210,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
         <DialogHeader>
           <div className='flex items-center gap-2'>
             {getErrorIcon(error.type)}
-            <DialogTitle>Error Details</DialogTitle>
+            <DialogTitle>Error details</DialogTitle>
           </div>
           <DialogDescription>Error ID: {error.id}</DialogDescription>
         </DialogHeader>
@@ -240,7 +240,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {error.stack && (
             <div>
               <div className='text-sm font-medium text-muted-foreground'>
-                Stack Trace
+                Stack trace
               </div>
               <div className='mt-1 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs'>
                 <pre className='whitespace-pre-wrap'>{error.stack}</pre>
@@ -331,7 +331,7 @@ export function ErrorsDashboard() {
     <div className='space-y-6'>
       {/* Type Filter */}
       <div className='flex items-center justify-between'>
-        <h2 className='text-lg font-semibold'>Error Log</h2>
+        <h2 className='text-lg font-semibold'>Error log</h2>
 
         <div className='flex items-center gap-4'>
           <div className='flex items-center gap-2'>
@@ -374,7 +374,7 @@ export function ErrorsDashboard() {
       {/* Info Section */}
       <Card>
         <CardHeader>
-          <CardTitle>About Error Tracking</CardTitle>
+          <CardTitle>About error tracking</CardTitle>
           <CardDescription>
             Understanding how errors are captured and displayed
           </CardDescription>
@@ -382,21 +382,21 @@ export function ErrorsDashboard() {
         <CardContent className='space-y-4'>
           <div className='grid gap-4 md:grid-cols-3'>
             <div className='space-y-2'>
-              <div className='font-medium'>JavaScript Errors</div>
+              <div className='font-medium'>JavaScript errors</div>
               <div className='text-sm text-muted-foreground'>
                 Automatically captured from window.onerror. Includes full stack
                 trace and contextual information.
               </div>
             </div>
             <div className='space-y-2'>
-              <div className='font-medium'>API Errors</div>
+              <div className='font-medium'>API errors</div>
               <div className='text-sm text-muted-foreground'>
                 Captured from failed API calls. Includes endpoint URL, status
                 code, and response data.
               </div>
             </div>
             <div className='space-y-2'>
-              <div className='font-medium'>Unhandled Rejections</div>
+              <div className='font-medium'>Unhandled rejections</div>
               <div className='text-sm text-muted-foreground'>
                 Captured from unhandled Promise rejections. Helps catch async
                 errors that would otherwise be silent.

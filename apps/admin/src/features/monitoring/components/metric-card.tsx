@@ -38,7 +38,7 @@ function RatingBadge({ rating }: RatingBadgeProps) {
 
   const label: Record<Rating, string> = {
     good: 'Good',
-    'needs-improvement': 'Needs Improvement',
+    'needs-improvement': 'Needs improvement',
     poor: 'Poor',
   }
 

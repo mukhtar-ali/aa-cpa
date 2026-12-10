@@ -38,7 +38,7 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
     accessorKey: 'fullName',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Full Name' />
+      <DataTableColumnHeader column={column} title='Full name' />
     ),
     cell: ({ row }) => (
       <LongText className='max-w-36'>{row.getValue('fullName') || ''}</LongText>

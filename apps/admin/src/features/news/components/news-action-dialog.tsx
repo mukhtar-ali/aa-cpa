@@ -153,7 +153,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
       >
         <DialogContent className='sm:max-w-3xl'>
           <DialogHeader className='text-start'>
-            <DialogTitle>{isEdit ? 'Edit Article' : 'Add Article'}</DialogTitle>
+            <DialogTitle>{isEdit ? 'Edit article' : 'Add article'}</DialogTitle>
             <DialogDescription>
               Manage bilingual CPA articles, categories, authors, and SEO metadata.
             </DialogDescription>
@@ -349,7 +349,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='readingMinutes'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Reading Minutes (optional)</FormLabel>
+                        <FormLabel>Reading minutes (optional)</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -371,7 +371,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='publishedAt'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Publish Date (optional)</FormLabel>
+                        <FormLabel>Publish date (optional)</FormLabel>
                         <FormControl>
                           <PublishDateInput value={field.value} onChange={field.onChange} />
                         </FormControl>
@@ -386,7 +386,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='ogImage'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Custom Open Graph Image URL</FormLabel>
+                        <FormLabel>Custom Open Graph image URL</FormLabel>
                         <FormControl>
                           <Input
                             placeholder='https://...'
@@ -431,7 +431,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='noindex'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>noindex (Hide from Search)</FormLabel>
+                        <FormLabel className='mb-0'>noindex (hide from search)</FormLabel>
                         <FormControl>
                           <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
                         </FormControl>
@@ -446,7 +446,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   render={({ field, fieldState }) => (
                     <FormItem>
                       <ImageInput
-                        label='Cover Image'
+                        label='Cover image'
                         name='thumbnail'
                         value={coverImageForInput(field.value)}
                         error={fieldState.error?.message}
@@ -503,7 +503,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='tocEnabled'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>Table of Contents</FormLabel>
+                        <FormLabel className='mb-0'>Table of contents</FormLabel>
                         <FormControl>
                           <Switch checked={field.value ?? true} onCheckedChange={field.onChange} />
                         </FormControl>

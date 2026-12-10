@@ -46,7 +46,7 @@ export function NewsDeleteDialog({ open, onOpenChange, currentRow }: NewsDeleteD
       disabled={value.trim() !== confirmSlug || isLoading}
       title={
         <span className='text-destructive'>
-          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} /> Delete Article
+          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} /> Delete article
         </span>
       }
       desc={

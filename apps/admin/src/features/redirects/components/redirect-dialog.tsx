@@ -84,7 +84,7 @@ export function RedirectDialog({
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>
-                            {redirect ? 'Edit Redirect' : 'Add New Redirect'}
+                            {redirect ? 'Edit redirect' : 'Add new redirect'}
                         </DialogTitle>
                         <DialogDescription>
                             Configure URL redirection. From path must be a relative path (e.g. /old-page). Target can be internal or external.
@@ -99,7 +99,7 @@ export function RedirectDialog({
 
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="fromPath">Source Path (From)</Label>
+                            <Label htmlFor="fromPath">Source path (from)</Label>
                             <Input
                                 id="fromPath"
                                 placeholder="/services/old-audit"
@@ -116,7 +116,7 @@ export function RedirectDialog({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="toPath">Target Path or URL (To)</Label>
+                            <Label htmlFor="toPath">Target path or URL (to)</Label>
                             <Input
                                 id="toPath"
                                 placeholder="/services/external-audit"
@@ -133,7 +133,7 @@ export function RedirectDialog({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="type">Redirect Type</Label>
+                            <Label htmlFor="type">Redirect type</Label>
                             <Select
                                 value={type}
                                 onValueChange={(val: 'permanent' | 'temporary') => setType(val)}
@@ -163,7 +163,7 @@ export function RedirectDialog({
                             Cancel
                         </Button>
                         <Button type="submit" disabled={isSaving}>
-                            {isSaving ? 'Saving...' : redirect ? 'Update Redirect' : 'Create Redirect'}
+                            {isSaving ? 'Saving...' : redirect ? 'Update redirect' : 'Create redirect'}
                         </Button>
                     </DialogFooter>
                 </form>

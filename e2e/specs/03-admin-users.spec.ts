@@ -39,7 +39,7 @@ test.describe('Module 3: Admin Users Management', () => {
     // Check dialog visibility
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Add New User');
+    await expect(dialog).toContainText('Add new user');
 
     // Submit empty to trigger validation
     const submitBtn = dialog.getByRole('button', { name: /save|add|submit/i });

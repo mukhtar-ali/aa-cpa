@@ -59,7 +59,7 @@ export function EmailSettingsForm() {
               name='smtpHost'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP Host</FormLabel>
+                  <FormLabel>SMTP host</FormLabel>
                   <FormControl>
                     <Input placeholder='smtp.example.com' {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -72,7 +72,7 @@ export function EmailSettingsForm() {
               name='smtpPort'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP Port</FormLabel>
+                  <FormLabel>SMTP port</FormLabel>
                   <FormControl>
                     <Input type='number' placeholder='587' {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -85,7 +85,7 @@ export function EmailSettingsForm() {
               name='smtpUser'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP Username</FormLabel>
+                  <FormLabel>SMTP username</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -98,7 +98,7 @@ export function EmailSettingsForm() {
               name='smtpPass'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP Password</FormLabel>
+                  <FormLabel>SMTP password</FormLabel>
                   <FormControl>
                     <Input type='password' {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -112,7 +112,7 @@ export function EmailSettingsForm() {
               name='smtpFromEmail'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>From Email</FormLabel>
+                  <FormLabel>From email</FormLabel>
                   <FormControl>
                     <Input type='email' placeholder='no-reply@example.com' {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -125,7 +125,7 @@ export function EmailSettingsForm() {
               name='smtpFromName'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>From Name</FormLabel>
+                  <FormLabel>From name</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>

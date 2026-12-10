@@ -182,7 +182,7 @@ export function Redirects() {
     >
       <Card>
         <CardHeader className='pb-3'>
-          <CardTitle>Redirect Rules ({total})</CardTitle>
+          <CardTitle>Redirect rules ({total})</CardTitle>
           <CardDescription>
             All redirects are cached at the edge and resolved by the Next.js web
             proxy.
@@ -214,7 +214,7 @@ export function Redirects() {
                   <SelectValue placeholder='Type' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>All Types</SelectItem>
+                  <SelectItem value='all'>All types</SelectItem>
                   <SelectItem value='permanent'>Permanent (308)</SelectItem>
                   <SelectItem value='temporary'>Temporary (307)</SelectItem>
                 </SelectContent>
@@ -234,10 +234,10 @@ export function Redirects() {
                   <SelectValue placeholder='Source' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>All Sources</SelectItem>
+                  <SelectItem value='all'>All sources</SelectItem>
                   <SelectItem value='manual'>Manual</SelectItem>
-                  <SelectItem value='legacy_import'>Legacy Import</SelectItem>
-                  <SelectItem value='slug_change'>Slug Change</SelectItem>
+                  <SelectItem value='legacy_import'>Legacy import</SelectItem>
+                  <SelectItem value='slug_change'>Slug change</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -274,9 +274,9 @@ export function Redirects() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className='w-[30%]'>
-                        Source Path (From)
+                        Source path (from)
                       </TableHead>
-                      <TableHead className='w-[30%]'>Target (To)</TableHead>
+                      <TableHead className='w-[30%]'>Target (to)</TableHead>
                       <TableHead className='w-[12%]'>Type</TableHead>
                       <TableHead className='w-[12%]'>Source</TableHead>
                       <TableHead className='w-[8%] text-center'>Hits</TableHead>
@@ -301,8 +301,8 @@ export function Redirects() {
                             }
                           >
                             {item.type === 'permanent'
-                              ? '308 Permanent'
-                              : '307 Temporary'}
+                              ? '308 permanent'
+                              : '307 temporary'}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -310,7 +310,7 @@ export function Redirects() {
                             {item.source === 'legacy_import'
                               ? 'Legacy'
                               : item.source === 'slug_change'
-                                ? 'Slug Change'
+                                ? 'Slug change'
                                 : 'Manual'}
                           </Badge>
                         </TableCell>

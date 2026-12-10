@@ -39,7 +39,7 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
   return (
     <div className='space-y-6'>
       <p className='text-sm text-muted-foreground'>
-        Leave a field empty to use the site-wide default from Settings → SEO Settings.
+        Leave a field empty to use the site-wide default from Settings → SEO settings.
       </p>
 
       {isError ? (
@@ -63,7 +63,7 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
                     name={`title.${l.code}`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Meta Title ({l.label})</FormLabel>
+                        <FormLabel>Meta title ({l.label})</FormLabel>
                         <FormControl>
                           <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                         </FormControl>
@@ -76,7 +76,7 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
                     name={`description.${l.code}`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Meta Description ({l.label})</FormLabel>
+                        <FormLabel>Meta description ({l.label})</FormLabel>
                         <FormControl>
                           <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} value={field.value ?? ''} />
                         </FormControl>
@@ -122,7 +122,7 @@ export function PageSeoForm({ pageKey }: { pageKey: string }) {
                   name='ogImage'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Open Graph Image</FormLabel>
+                      <FormLabel>Open Graph image</FormLabel>
                       <FormControl>
                         <Input
                           placeholder='https://...'

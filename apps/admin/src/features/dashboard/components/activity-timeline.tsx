@@ -22,7 +22,7 @@ export function ActivityTimeline({ items, isLoading }: ActivityTimelineProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent Activity</CardTitle>
+        <CardTitle>Recent activity</CardTitle>
         <CardDescription>Latest contact messages, job applications, and inquiries.</CardDescription>
       </CardHeader>
       <CardContent>

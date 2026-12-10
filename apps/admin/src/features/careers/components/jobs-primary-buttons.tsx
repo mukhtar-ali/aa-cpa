@@ -22,7 +22,7 @@ export function JobsPrimaryButtons() {
       )}
       {canCreate && (
         <Button className='gap-1' onClick={() => setOpen('add')}>
-          <span>Add Job Posting</span> <Plus size={18} />
+          <span>Add job posting</span> <Plus size={18} />
         </Button>
       )}
       {canUpdate && <JobsReorderDialog open={reorderOpen} onOpenChange={setReorderOpen} />}

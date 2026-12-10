@@ -64,7 +64,7 @@ describe('MetricCard rating badge (A3)', () => {
 
     const midHtml = renderToStaticMarkup(<MetricCard type='LCP' value={3000} />)
     expect(midHtml).toContain('data-slot="badge"')
-    expect(midHtml).toContain('>Needs Improvement<')
+    expect(midHtml).toContain('>Needs improvement<')
 
     const poorHtml = renderToStaticMarkup(<MetricCard type='LCP' value={5000} />)
     expect(poorHtml).toContain('data-slot="badge"')

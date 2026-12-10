@@ -78,7 +78,7 @@ export function RedirectImportDialog({
             <DialogContent className="sm:max-w-[600px]">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
-                        <DialogTitle>Import Redirects from CSV</DialogTitle>
+                        <DialogTitle>Import redirects from CSV</DialogTitle>
                         <DialogDescription>
                             Upload a CSV file with columns <code>from,to,type</code> (e.g. <code>/old-path,/new-path,permanent</code>). All-or-nothing validation with loop detection. Max 5,000 rows.
                         </DialogDescription>
@@ -118,7 +118,7 @@ export function RedirectImportDialog({
 
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="csvFile">CSV File</Label>
+                            <Label htmlFor="csvFile">CSV file</Label>
                             <Input
                                 id="csvFile"
                                 type="file"
@@ -142,7 +142,7 @@ export function RedirectImportDialog({
                             Cancel
                         </Button>
                         <Button type="submit" disabled={!file || isUploading}>
-                            {isUploading ? 'Importing...' : 'Upload & Import'}
+                            {isUploading ? 'Importing...' : 'Upload & import'}
                         </Button>
                     </DialogFooter>
                 </form>

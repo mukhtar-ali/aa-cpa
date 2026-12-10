@@ -44,7 +44,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
 
   async function onSubmit(data: OtpFormValues) {
     if (!email) {
-      toast.error('Missing email — please start over from Forgot Password.')
+      toast.error('Missing email — please start over from Forgot password.')
       await navigate({ to: '/forgot-password' })
       return
     }
@@ -75,7 +75,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
       >
         {!email && (
           <div className='rounded-md bg-destructive/10 p-3 text-sm text-destructive'>
-            No email on this link. Please request a new code from the Forgot Password page.
+            No email on this link. Please request a new code from the Forgot password page.
           </div>
         )}
         <FormField
@@ -83,7 +83,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
           name='otp'
           render={({ field }) => (
             <FormItem>
-              <FormLabel className='sr-only'>One-Time Password</FormLabel>
+              <FormLabel className='sr-only'>One-time password</FormLabel>
               <FormControl>
                 <InputOTP
                   maxLength={6}

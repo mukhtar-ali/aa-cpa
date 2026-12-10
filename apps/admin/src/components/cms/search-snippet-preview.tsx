@@ -21,7 +21,7 @@ export function SearchSnippetPreview({
   baseUrl = 'https://aacpa.sa',
 }: SearchSnippetPreviewProps) {
   const isRtl = lang === 'ar'
-  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيبشيري' : 'Page Title | Abdulrahman AlShubayshiri')
+  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيبشيري' : 'Page title | Abdulrahman AlShubayshiri')
   const cleanDesc = description.trim() || (isRtl ? 'أدخل وصفاً للمحتوى يظهر في نتائج محركات البحث لزيادة معدل النقر وجذب الزوار المستهدفين.' : 'Enter a description that will appear in search engine results to improve click-through rates.')
 
   const titleLen = title.trim().length
@@ -58,12 +58,12 @@ export function SearchSnippetPreview({
       <div className='flex items-center justify-between border-b pb-2 text-xs font-medium text-muted-foreground'>
         <span className='flex items-center gap-1.5'>
           <Globe className='h-3.5 w-3.5' />
-          Google Search Snippet Preview ({lang.toUpperCase()})
+          Google search snippet preview ({lang.toUpperCase()})
         </span>
         {noindex && (
           <span className='inline-flex items-center gap-1 rounded bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400'>
             <AlertCircle className='h-3 w-3' />
-            noindex (Hidden from Search)
+            noindex (hidden from search)
           </span>
         )}
       </div>

@@ -51,7 +51,7 @@ const EMPLOYMENT_TYPES = [
   { value: 'part_time', label: 'Part time (دوام جزئي)' },
   { value: 'contract', label: 'Contract (عقد)' },
   { value: 'internship', label: 'Internship (تدريب)' },
-  { value: 'cooperative_training', label: 'Cooperative Training (تدريب تعاوني)' },
+  { value: 'cooperative_training', label: 'Cooperative training (تدريب تعاوني)' },
 ] as const
 
 function toFormValues(job?: JobModel | null): JobFormModel {
@@ -157,7 +157,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
       >
         <DialogContent className='sm:max-w-3xl'>
           <DialogHeader className='text-start'>
-            <DialogTitle>{isEdit ? 'Edit Job Posting' : 'Add Job Posting'}</DialogTitle>
+            <DialogTitle>{isEdit ? 'Edit job posting' : 'Add job posting'}</DialogTitle>
             <DialogDescription>
               Manage bilingual CPA job postings, departments, offices, and closing dates.
             </DialogDescription>
@@ -267,7 +267,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           name={`metaTitle.${l.code}`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Meta Title</FormLabel>
+                              <FormLabel>Meta title</FormLabel>
                               <FormControl>
                                 <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                               </FormControl>
@@ -280,7 +280,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           name={`metaDescription.${l.code}`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Meta Description</FormLabel>
+                              <FormLabel>Meta description</FormLabel>
                               <FormControl>
                                 <Textarea dir={l.code === 'ar' ? 'rtl' : 'ltr'} rows={2} {...field} />
                               </FormControl>
@@ -401,7 +401,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     name='experienceMin'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Min Experience (Years)</FormLabel>
+                        <FormLabel>Min experience (years)</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -419,7 +419,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     name='experienceMax'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Max Experience (Years)</FormLabel>
+                        <FormLabel>Max experience (years)</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -437,7 +437,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     name='closesAt'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Closes At (optional)</FormLabel>
+                        <FormLabel>Closes at (optional)</FormLabel>
                         <FormControl>
                           <Input
                             type='date'
@@ -458,7 +458,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     name='publishedAt'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Publish Date (optional)</FormLabel>
+                        <FormLabel>Publish date (optional)</FormLabel>
                         <FormControl>
                           <PublishDateInput value={field.value} onChange={field.onChange} />
                         </FormControl>
@@ -482,7 +482,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                       }
                     >
                       <Plus className='me-1 h-3.5 w-3.5' />
-                      Add Responsibility
+                      Add responsibility
                     </Button>
                   </div>
                   {responsibilities.map((item, idx) => (
@@ -532,7 +532,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                       }
                     >
                       <Plus className='me-1 h-3.5 w-3.5' />
-                      Add Requirement
+                      Add requirement
                     </Button>
                   </div>
                   {requirements.map((item, idx) => (
@@ -581,7 +581,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                   name='ogImage'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Custom Open Graph Image URL</FormLabel>
+                      <FormLabel>Custom Open Graph image URL</FormLabel>
                       <FormControl>
                         <Input
                           placeholder='https://...'
@@ -612,7 +612,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                     name='noindex'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>noindex (Hide from Search)</FormLabel>
+                        <FormLabel className='mb-0'>noindex (hide from search)</FormLabel>
                         <FormControl>
                           <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
                         </FormControl>

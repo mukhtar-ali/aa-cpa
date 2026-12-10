@@ -257,7 +257,7 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
             await deleteApplication.mutateAsync(pendingDelete.id)
             setPendingDeleteId(null)
           }}
-          title={<span className='text-destructive'>Delete Application</span>}
+          title={<span className='text-destructive'>Delete application</span>}
           desc={`Delete the application from ${applicantName(pendingDelete)}, with their CV, consent record and the emails about it? This cannot be undone.`}
           confirmText={
             <>

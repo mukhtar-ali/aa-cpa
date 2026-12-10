@@ -14,7 +14,7 @@ const COLUMN_CONFIG: Record<
   DashboardContentType,
   { label: string; icon: typeof Newspaper; headerClass: string; href: string }
 > = {
-  news: { label: 'Articles & Insights', icon: Newspaper, headerClass: 'border-border', href: '/news' },
+  news: { label: 'Articles & insights', icon: Newspaper, headerClass: 'border-border', href: '/news' },
   jobs: { label: 'Careers', icon: Briefcase, headerClass: 'border-border', href: '/careers' },
 }
 

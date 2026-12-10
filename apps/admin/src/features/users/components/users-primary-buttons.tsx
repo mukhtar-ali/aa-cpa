@@ -10,7 +10,7 @@ export function UsersPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       <Button className='gap-1' onClick={() => setOpen('add')}>
-        <span>Add User</span> <UserPlus size={18} />
+        <span>Add user</span> <UserPlus size={18} />
       </Button>
     </div>
   )

@@ -46,7 +46,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
       <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Pageviews Today</CardTitle>
+            <CardTitle className='text-sm font-medium'>Pageviews today</CardTitle>
             <Eye className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
@@ -56,7 +56,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         </Card>
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Errors Today</CardTitle>
+            <CardTitle className='text-sm font-medium'>Errors today</CardTitle>
             <AlertCircle className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
@@ -66,7 +66,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>7-Day Total</CardTitle>
+            <CardTitle className='text-sm font-medium'>7-day total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{total7Day}</div>
@@ -75,7 +75,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Daily Avg</CardTitle>
+            <CardTitle className='text-sm font-medium'>Daily avg</CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{dailyAvg}</div>
@@ -88,7 +88,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Traffic Overview</CardTitle>
+          <CardTitle>Traffic overview</CardTitle>
           <CardDescription>Pageviews over the last 7 days</CardDescription>
         </CardHeader>
         <CardContent>
