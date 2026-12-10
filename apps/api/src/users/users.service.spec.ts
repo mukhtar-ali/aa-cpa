@@ -13,6 +13,7 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
     };
     let emailService: { sendEmail: jest.Mock };
     let service: UsersService;
+    let audit: { record: jest.Mock };
 
     const activeUser = {
         id: 'user-1',
@@ -23,14 +24,16 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
     };
 
     beforeEach(() => {
+        audit = { record: jest.fn().mockResolvedValue(undefined) };
         prisma = {
             user: { findUnique: jest.fn(), update: jest.fn().mockReturnValue('user-update-op') },
             refreshToken: { updateMany: jest.fn().mockReturnValue('revoke-op') },
             userOtp: { create: jest.fn(), findFirst: jest.fn(), update: jest.fn() },
-            $transaction: jest.fn().mockResolvedValue([]),
+            $transaction: jest.fn(),
         };
+        prisma.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(prisma));
         emailService = { sendEmail: jest.fn().mockResolvedValue(undefined) };
-        service = new UsersService(prisma as never, emailService as never);
+        service = new UsersService(prisma as never, emailService as never, audit as never);
     });
 
     describe('deleteUser', () => {
@@ -47,8 +50,10 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
                 where: { userId: 'user-1', revokedAt: null },
                 data: { revokedAt: expect.any(Date) },
             });
-            // Both writes are submitted together so they succeed or fail as one.
-            expect(prisma.$transaction).toHaveBeenCalledWith(['user-update-op', 'revoke-op']);
+            // Both writes and the audit event run in one transaction, so they succeed or fail as one.
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+            expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'user.delete', targetId: 'user-1', targetLabel: 'Person' }), prisma);
+            expect(JSON.stringify(audit.record.mock.calls)).not.toContain('person@example.com');
         });
 
         it('does not touch anything when the user does not exist', async () => {
@@ -154,6 +159,7 @@ describe('UsersService permissions management (MUK-464)', () => {
         $transaction: jest.Mock;
     };
     let service: UsersService;
+    let audit: { record: jest.Mock };
 
     const caller = [
         PermissionEnum.PermissionsUpdate,
@@ -165,12 +171,14 @@ describe('UsersService permissions management (MUK-464)', () => {
     const newUser = { id: 'new-user', isDeleted: false, isActive: true, permissions: [] as PermissionEnum[] };
 
     beforeEach(() => {
+        audit = { record: jest.fn().mockResolvedValue(undefined) };
         prisma = {
             user: { findUnique: jest.fn().mockResolvedValue(newUser), update: jest.fn().mockReturnValue('user-update-op') },
             refreshToken: { updateMany: jest.fn().mockReturnValue('revoke-op') },
-            $transaction: jest.fn().mockResolvedValue([]),
+            $transaction: jest.fn(),
         };
-        service = new UsersService(prisma as never, { sendEmail: jest.fn() } as never);
+        prisma.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(prisma));
+        service = new UsersService(prisma as never, { sendEmail: jest.fn() } as never, audit as never);
     });
 
     describe('updatePermissions', () => {
@@ -251,14 +259,14 @@ describe('UsersService permissions management (MUK-464)', () => {
                 where: { userId: 'new-user', revokedAt: null },
                 data: { revokedAt: expect.any(Date) },
             });
-            expect(prisma.$transaction).toHaveBeenCalledWith(['user-update-op', 'revoke-op']);
+            expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'user.deactivate', changes: { isActive: { from: true, to: false } } }), prisma);
         });
 
         it('reactivates without touching refresh tokens', async () => {
             prisma.user.findUnique.mockResolvedValue({ ...newUser, isActive: false });
             await expect(service.setActive(caller, 'new-user', true)).resolves.toEqual({ message: 'User activated.' });
             expect(prisma.refreshToken.updateMany).not.toHaveBeenCalled();
-            expect(prisma.$transaction).toHaveBeenCalledWith(['user-update-op']);
+            expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'user.update' }), prisma);
         });
 
         it('refuses to change a user who holds permissions the caller lacks', async () => {

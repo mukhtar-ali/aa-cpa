@@ -1,11 +1,15 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { JobDepartmentForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
 @Injectable()
 export class JobDepartmentsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async list(query?: any) {
         return this.prisma.jobDepartment.findMany({
@@ -42,13 +46,13 @@ export class JobDepartmentsService {
             throw duplicateNameConflict('slug', `Department slug "${data.slug}" already exists.`);
         }
 
-        return this.prisma.jobDepartment.create({
+        return this.contentAudit.create('job_department', (tx) => tx.jobDepartment.create({
             data: {
                 slug: data.slug,
                 name: data.name as any,
                 order: data.order ?? 0,
             },
-        });
+        }));
     }
 
     async update(id: string, data: JobDepartmentForm) {
@@ -65,14 +69,14 @@ export class JobDepartmentsService {
             }
         }
 
-        return this.prisma.jobDepartment.update({
+        return this.contentAudit.change('job_department', id, (tx) => tx.jobDepartment.update({
             where: { id },
             data: {
                 slug: data.slug,
                 name: data.name as any,
                 order: data.order ?? 0,
             },
-        });
+        }));
     }
 
     async delete(id: string) {
@@ -91,9 +95,9 @@ export class JobDepartmentsService {
             throw new ConflictException(`Cannot delete department because it is referenced by ${jobsCount} job(s).`);
         }
 
-        return this.prisma.jobDepartment.update({
+        return this.contentAudit.change('job_department', id, (tx) => tx.jobDepartment.update({
             where: { id },
             data: { isDeleted: true },
-        });
+        }));
     }
 }

@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { AuthorsService } from '@/news/authors/authors.service';
 import { OfficesService } from './offices.service';
@@ -8,7 +9,7 @@ describe('deleting an office', () => {
         office: { findUnique: jest.fn(), update: jest.fn() },
         job: { count: jest.fn() },
     };
-    const service = new OfficesService(prisma);
+    const service = new OfficesService(prisma, passThroughContentAudit(prisma));
 
     // Only this describe's mocks: resetting all of them would also wipe the author mocks below.
     beforeEach(() => [prisma.office.findUnique, prisma.office.update, prisma.job.count].forEach((mock) => mock.mockReset()));
@@ -42,18 +43,18 @@ describe('deleting an author', () => {
         news: { updateMany: jest.fn((args) => ({ op: 'news.updateMany', args })) },
         $transaction: jest.fn(async (ops: unknown[]) => ops.map((op) => op)),
     };
-    const service = new AuthorsService(prisma);
+    const service = new AuthorsService(prisma, passThroughContentAudit(prisma));
 
     beforeEach(() => jest.clearAllMocks());
 
-    it('takes the author off their articles and soft-deletes them in one transaction', async () => {
+    it('takes the author off their articles and soft-deletes them in one audited transaction', async () => {
         prisma.author.findUnique.mockResolvedValue({ id: 'a1', isDeleted: false });
-        await service.delete('a1');
-        const [operations] = prisma.$transaction.mock.calls[0];
-        expect(operations).toEqual([
-            { op: 'news.updateMany', args: { where: { authorId: 'a1' }, data: { authorId: null } } },
-            { op: 'author.update', args: { where: { id: 'a1' }, data: { isDeleted: true } } },
-        ]);
+        const tx: any = { author: { update: jest.fn() }, news: { updateMany: jest.fn() } };
+        const contentAudit: any = { change: jest.fn((_type, _id, run) => run(tx)) };
+        await new AuthorsService(prisma, contentAudit).delete('a1');
+        expect(contentAudit.change).toHaveBeenCalledWith('author', 'a1', expect.any(Function));
+        expect(tx.news.updateMany).toHaveBeenCalledWith({ where: { authorId: 'a1' }, data: { authorId: null } });
+        expect(tx.author.update).toHaveBeenCalledWith({ where: { id: 'a1' }, data: { isDeleted: true } });
     });
 
     it('does nothing for an unknown author', async () => {

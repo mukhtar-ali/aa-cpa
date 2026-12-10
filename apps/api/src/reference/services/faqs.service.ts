@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { FaqItemForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { ReferenceMapper } from '../reference.mapper';
 
 @Injectable()
 export class FaqsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async listWeb(lang: string, scope?: string, serviceId?: string) {
         const where: any = { isPublished: true, isDeleted: false };
@@ -50,7 +54,7 @@ export class FaqsService {
     }
 
     async create(data: FaqItemForm) {
-        const item = await this.prisma.faqItem.create({
+        const item = await this.contentAudit.create('faq', (tx) => tx.faqItem.create({
             data: {
                 question: data.question as any,
                 answer: data.answer as any,
@@ -59,7 +63,7 @@ export class FaqsService {
                 order: data.order ?? 0,
                 isPublished: data.isPublished ?? true,
             },
-        });
+        }));
         return ReferenceMapper.faqToAdmin(item);
     }
 
@@ -67,7 +71,7 @@ export class FaqsService {
         const existing = await this.prisma.faqItem.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`FAQ item not found: ${id}`);
 
-        const item = await this.prisma.faqItem.update({
+        const item = await this.contentAudit.change('faq', id, (tx) => tx.faqItem.update({
             where: { id },
             data: {
                 question: data.question as any,
@@ -77,7 +81,7 @@ export class FaqsService {
                 order: data.order !== undefined ? data.order : undefined,
                 isPublished: data.isPublished !== undefined ? data.isPublished : undefined,
             },
-        });
+        }));
         return ReferenceMapper.faqToAdmin(item);
     }
 
@@ -85,10 +89,10 @@ export class FaqsService {
         const existing = await this.prisma.faqItem.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`FAQ item not found: ${id}`);
 
-        await this.prisma.faqItem.update({
+        await this.contentAudit.change('faq', id, (tx) => tx.faqItem.update({
             where: { id },
             data: { isDeleted: true, deletedAt: new Date() },
-        });
+        }));
         return { message: 'FAQ item deleted successfully' };
     }
 

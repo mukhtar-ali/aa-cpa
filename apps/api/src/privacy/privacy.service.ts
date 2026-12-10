@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '@/prisma/prisma.service';
+import { AuditService } from '@/audit/audit.service';
 import { ResourceService } from '@/resource/resource.service';
 import { ConsentService } from './consent.service';
 import { legacyApplicationAckIds, outboxWhereForPerson } from './personal-data-outbox';
@@ -18,7 +19,13 @@ export class PrivacyService {
         private readonly prisma: PrismaService,
         private readonly consentService: ConsentService,
         private readonly resourceService: ResourceService,
+        private readonly audit: AuditService,
     ) {}
+
+    /** Audit label for a data subject: never the email itself (feature 005, research R3). */
+    static subjectLabel(emailHash: string): string {
+        return `Data subject ${emailHash.slice(0, 8)}`;
+    }
 
     private normalizeEmail(email: string): string {
         if (!email || typeof email !== 'string' || !email.includes('@')) {
@@ -35,6 +42,16 @@ export class PrivacyService {
             this.prisma.jobApplication.findMany({ where: { email } }),
             this.prisma.consentRecord.findMany({ where: { email } }),
         ]);
+
+        // Recorded before any data leaves the server: no event, no export (fail-closed).
+        const emailHash = this.consentService.hashEmail(email);
+        await this.audit.record({
+            action: 'privacy.export',
+            targetType: 'privacy',
+            targetId: emailHash,
+            targetLabel: PrivacyService.subjectLabel(emailHash),
+            meta: { emailHash, counts: { leads: leads.length, applications: applications.length, consentRecords: consentRecords.length } },
+        });
 
         return {
             email,
@@ -98,19 +115,26 @@ export class PrivacyService {
             // Queued and sent emails keep name, email, mobile and the message or motivation (ADM-03).
             const deletedEmails = outboxWhere ? await tx.emailOutbox.deleteMany({ where: outboxWhere }) : { count: 0 };
 
-            return tx.erasureLog.create({
-                data: {
-                    emailHash,
-                    requestedById,
-                    itemsErased: {
-                        leadsCount: deletedLeads.count ?? 0,
-                        applicationsCount: deletedApps.count ?? 0,
-                        consentRecordsCount: deletedConsents.count ?? 0,
-                        emailsCount: deletedEmails.count ?? 0,
-                        resumesDeletedCount,
-                    },
+            const itemsErased = {
+                leadsCount: deletedLeads.count ?? 0,
+                applicationsCount: deletedApps.count ?? 0,
+                consentRecordsCount: deletedConsents.count ?? 0,
+                emailsCount: deletedEmails.count ?? 0,
+                resumesDeletedCount,
+            };
+            const log = await tx.erasureLog.create({ data: { emailHash, requestedById, itemsErased } });
+            // Same transaction: if the audit event cannot be written, nothing is erased (fail-closed).
+            await this.audit.record(
+                {
+                    action: 'privacy.erase',
+                    targetType: 'privacy',
+                    targetId: emailHash,
+                    targetLabel: PrivacyService.subjectLabel(emailHash),
+                    meta: { erasureLogId: log.id, emailHash, itemsErased },
                 },
-            });
+                tx,
+            );
+            return log;
         });
 
         return {
@@ -179,17 +203,22 @@ export class PrivacyService {
             const purged = expiredApps.filter((app: { id: string }) => appIds.includes(app.id));
             const legacyAckIds = await legacyApplicationAckIds(tx.emailOutbox, purged);
             if (legacyAckIds.length > 0) await tx.emailOutbox.deleteMany({ where: { id: { in: legacyAckIds } } });
-            await tx.erasureLog.create({
-                data: {
-                    emailHash: this.consentService.hashEmail(`retention-batch-${cutoff.toISOString()}`),
-                    requestedById: 'system-retention',
-                    itemsErased: {
-                        applicationsCount: appIds.length,
-                        resumesDeletedCount: resumesDeleted,
-                        retentionMonths,
-                    },
-                },
+            const batchHash = this.consentService.hashEmail(`retention-batch-${cutoff.toISOString()}`);
+            const itemsErased = { applicationsCount: appIds.length, resumesDeletedCount: resumesDeleted, retentionMonths };
+            const log = await tx.erasureLog.create({
+                data: { emailHash: batchHash, requestedById: 'system-retention', itemsErased },
             });
+            await this.audit.record(
+                {
+                    action: 'privacy.erase',
+                    targetType: 'privacy',
+                    targetId: batchHash,
+                    targetLabel: 'Application retention',
+                    meta: { erasureLogId: log.id, emailHash: batchHash, itemsErased, retention: true },
+                    actor: { id: null, name: 'System', kind: 'system' },
+                },
+                tx,
+            );
         });
 
         return appIds.length;

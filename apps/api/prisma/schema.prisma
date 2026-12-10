@@ -330,25 +330,25 @@ model Author {
 }
 
 model News {
-  id             String           @id @default(uuid())
-  slug           String?          @unique @db.VarChar(300)
-  coverImage     Json?            @map("thumbnail")
+  id             String          @id @default(uuid())
+  slug           String?         @unique @db.VarChar(300)
+  coverImage     Json?           @map("thumbnail")
   /// Picture at the top of the article page; the cover (used on cards) when empty.
   pageImage      Json?
   categoryId     String
-  category       ArticleCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category       ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   authorId       String?
-  author         Author?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author         Author?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   readingMinutes Int?
-  tags           Json             @default("[]")
-  isPublished    Boolean          @default(false)
-  isFeatured     Boolean          @default(false)
+  tags           Json            @default("[]")
+  isPublished    Boolean         @default(false)
+  isFeatured     Boolean         @default(false)
   publishedAt    DateTime?
   ogImage        Json?
-  noindex        Boolean          @default(false)
-  isDeleted      Boolean          @default(false)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  noindex        Boolean         @default(false)
+  isDeleted      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   deletedAt      DateTime?
 
   translations NewsTranslation[]
@@ -686,6 +686,36 @@ model EmailOutbox {
 
   @@index([status, nextAttemptAt])
   @@map("email_outbox")
+}
+
+// Append-only audit trail (feature 005, research R1–R4). Rows are never updated; the only delete is the 5-year prune
+// job. No foreign key to users: the actor's name is snapshotted so events stay readable after a user is deleted.
+enum AuditActorKind {
+  user
+  system
+  anonymous
+}
+
+model AuditEvent {
+  id          String         @id @default(uuid())
+  at          DateTime       @default(now())
+  actorId     String?        @db.VarChar(36)
+  actorName   String         @db.VarChar(100)
+  actorKind   AuditActorKind
+  action      String         @db.VarChar(60)
+  targetType  String         @db.VarChar(40)
+  targetId    String?        @db.VarChar(64)
+  targetLabel String?        @db.VarChar(200)
+  changes     Json?
+  meta        Json?
+  ipAddress   String?        @db.VarChar(45)
+  requestId   String?        @db.VarChar(36)
+
+  @@index([at])
+  @@index([actorId, at])
+  @@index([action, at])
+  @@index([targetType, targetId, at])
+  @@map("audit_events")
 }
 
 model ErasureLog {

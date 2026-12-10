@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { publishDateAfterEdit } from '@/common/publish-date';
@@ -8,7 +9,10 @@ import { JobMapper } from '../helpers/job.mapper';
 
 @Injectable()
 export class UpdateJobService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(jobId: string, data: JobFormModel) {
         const existing = await this.prisma.job.findUnique({
@@ -67,7 +71,7 @@ export class UpdateJobService {
         }));
 
         const willBePublished = data.isPublished ?? existing.isPublished;
-        const job = await this.prisma.job.update({
+        const job = await this.contentAudit.change('job', jobId, (tx) => tx.job.update({
             where: { id: jobId },
             data: {
                 slug: data.slug || existing.slug,
@@ -95,7 +99,7 @@ export class UpdateJobService {
                 department: true,
                 office: true,
             },
-        });
+        }));
 
         return JobMapper.toAdmin(job);
     }

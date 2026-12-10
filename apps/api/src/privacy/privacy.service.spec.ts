@@ -4,6 +4,7 @@ import { ConsentService } from './consent.service';
 
 describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
     let service: PrivacyService;
+    let audit: any;
     let consentService: ConsentService;
     let prisma: any;
     let resourceService: any;
@@ -58,7 +59,29 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
         };
 
         consentService = new ConsentService(prisma);
-        service = new PrivacyService(prisma, consentService, resourceService);
+        audit = { record: jest.fn().mockResolvedValue(undefined) };
+        service = new PrivacyService(prisma, consentService, resourceService, audit);
+    });
+
+    // Feature 005: PDPL actions are audited without the email itself; a failed event stops the action.
+    it('records privacy.export with the email hash, never the email', async () => {
+        await service.exportForEmail('subject@example.com');
+        const event = audit.record.mock.calls[0][0];
+        expect(event).toMatchObject({ action: 'privacy.export', targetType: 'privacy', targetId: expect.stringMatching(/^[a-f0-9]{64}$/) });
+        expect(JSON.stringify(event)).not.toContain('subject@example.com');
+    });
+
+    it('refuses the export when the audit event cannot be written', async () => {
+        audit.record.mockRejectedValue(new Error('audit down'));
+        await expect(service.exportForEmail('subject@example.com')).rejects.toThrow('audit down');
+    });
+
+    it('records privacy.erase inside the erasure transaction with the erasure log id', async () => {
+        await service.eraseForEmail('subject@example.com', true, 'admin-1');
+        const [event, tx] = audit.record.mock.calls[0];
+        expect(tx).toBe(prisma);
+        expect(event).toMatchObject({ action: 'privacy.erase', meta: expect.objectContaining({ erasureLogId: 'erasure-1' }) });
+        expect(JSON.stringify(event)).not.toContain('subject@example.com');
     });
 
     it('exports all leads, job applications, and consent records for an email', async () => {

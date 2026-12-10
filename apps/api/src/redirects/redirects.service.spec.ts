@@ -4,6 +4,7 @@ import { RedirectsService } from './redirects.service';
 describe('RedirectsService', () => {
     let service: RedirectsService;
     let prisma: any;
+    let audit: any;
 
     beforeEach(() => {
         prisma = {
@@ -21,7 +22,8 @@ describe('RedirectsService', () => {
             },
             $transaction: jest.fn((cb) => (typeof cb === 'function' ? cb(prisma) : Promise.all(cb))),
         };
-        service = new RedirectsService(prisma);
+        audit = { record: jest.fn().mockResolvedValue(undefined) };
+        service = new RedirectsService(prisma, audit);
     });
 
     describe('recordSlugChange', () => {
@@ -223,5 +225,22 @@ describe('RedirectsService', () => {
             expect(result.imported).toBe(2);
             expect(prisma.$transaction).toHaveBeenCalled();
         });
+    });
+});
+
+describe('RedirectsService audit (feature 005)', () => {
+    it('records redirect.delete with the old path in the delete transaction', async () => {
+        const prisma: any = {
+            redirect: { findUnique: jest.fn().mockResolvedValue({ id: 'r1', fromPath: '/old', toPath: '/new', type: 'permanent' }), delete: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
+            outbox: { create: jest.fn() },
+            emailOutbox: { create: jest.fn() },
+            $transaction: jest.fn((cb: any) => cb(prisma)),
+        };
+        const audit: any = { record: jest.fn().mockResolvedValue(undefined) };
+        await new RedirectsService(prisma, audit).deleteAdmin('r1').catch(() => undefined);
+        expect(audit.record).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'redirect.delete', targetId: 'r1', targetLabel: '/old', changes: expect.objectContaining({ fromPath: { from: '/old', to: null } }) }),
+            prisma,
+        );
     });
 });

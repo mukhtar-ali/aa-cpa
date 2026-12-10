@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createUniqueSlug, getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, firstFreeSlug, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { JobMapper } from '../helpers/job.mapper';
@@ -8,7 +9,10 @@ import { requestedDate } from '@/common/publish-date';
 
 @Injectable()
 export class CreateJobService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(data: JobFormModel) {
         const arTitle = getLangValue(data.title, LanguageEnum.Ar);
@@ -58,7 +62,7 @@ export class CreateJobService {
 
         const isPublished = data.isPublished ?? false;
 
-        const job = await this.prisma.job.create({
+        const job = await this.contentAudit.create('job', (tx) => tx.job.create({
             data: {
                 slug,
                 departmentId,
@@ -82,7 +86,7 @@ export class CreateJobService {
                 department: true,
                 office: true,
             },
-        });
+        }));
 
         return JobMapper.toAdmin(job);
     }

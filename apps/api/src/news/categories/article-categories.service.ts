@@ -1,11 +1,15 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ArticleCategoryForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
 @Injectable()
 export class ArticleCategoriesService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async list(query?: any) {
         return this.prisma.articleCategory.findMany({
@@ -33,14 +37,14 @@ export class ArticleCategoriesService {
             throw duplicateNameConflict('slug', `Category slug "${data.slug}" already exists.`);
         }
 
-        return this.prisma.articleCategory.create({
+        return this.contentAudit.create('article_category', (tx) => tx.articleCategory.create({
             data: {
                 slug: data.slug,
                 name: data.name as any,
                 order: data.order ?? 0,
                 isCaseStory: data.isCaseStory ?? false,
             },
-        });
+        }));
     }
 
     async update(id: string, data: ArticleCategoryForm) {
@@ -57,7 +61,7 @@ export class ArticleCategoriesService {
             }
         }
 
-        return this.prisma.articleCategory.update({
+        return this.contentAudit.change('article_category', id, (tx) => tx.articleCategory.update({
             where: { id },
             data: {
                 slug: data.slug,
@@ -65,7 +69,7 @@ export class ArticleCategoriesService {
                 order: data.order ?? 0,
                 isCaseStory: data.isCaseStory ?? false,
             },
-        });
+        }));
     }
 
     async delete(id: string) {
@@ -84,9 +88,9 @@ export class ArticleCategoriesService {
             throw new ConflictException(`Cannot delete category because it is referenced by ${articlesCount} article(s).`);
         }
 
-        return this.prisma.articleCategory.update({
+        return this.contentAudit.change('article_category', id, (tx) => tx.articleCategory.update({
             where: { id },
             data: { isDeleted: true },
-        });
+        }));
     }
 }

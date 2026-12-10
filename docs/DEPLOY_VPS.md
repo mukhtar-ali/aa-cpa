@@ -121,6 +121,15 @@ docker compose up -d                 # apply an edited .env
 12-character commit SHA. It skips the build, redeploys that tag and re-runs the health gate. By hand: set `IMAGE_TAG=<older SHA>` in `.env`, then
 `docker compose pull && docker compose up -d && WEB_DOMAIN=… ADMIN_DOMAIN=… API_DOMAIN=… ./healthcheck.sh <SHA>`.
 
+### One-off data steps after a release
+
+- **Audit trail (feature 005, first deploy that contains the `audit_events` migration)**: once the new API is up, copy the older CV-download
+  records and PDPL erasure logs into the audit trail: `docker compose run --rm api pnpm audit:migrate-history`. It is safe to run again (rows
+  already copied are skipped) and never changes or deletes the source rows. Nothing in the app or the deploy scripts deletes monitoring
+  events, so the source rows stay available until this has run.
+- **New permissions (feature 005: audit view/export, system control, media)**: the super-admin gets them from
+  `docker compose run --rm api pnpm seed` (it only adds what is missing); grant them to other users on the Users screen.
+
 ### Backups and monitoring
 
 - Nightly encrypted off-site backups (MySQL dump + uploads, restic, 30 daily / 12 monthly): install with `deploy/vps/backup/install.sh`, configure

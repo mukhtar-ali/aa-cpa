@@ -26,7 +26,8 @@ describe('Signed Resume Download & Audit Event (E2E)', () => {
                 return Promise.resolve(null);
             }),
         },
-        monitoringEvent: {
+        // Feature 005: the CV download is recorded in the audit trail (it was a monitoring event before).
+        auditEvent: {
             create: jest.fn().mockImplementation(({ data }: any) => {
                 auditEvents.push(data);
                 return Promise.resolve({ id: 'evt-1', ...data });
@@ -84,9 +85,9 @@ describe('Signed Resume Download & Audit Event (E2E)', () => {
         const location = res.headers['location'];
         expect(location).toBe('private/resumes/cv-123.pdf'); // local driver: not one of our URLs, returned unchanged
         expect(auditEvents).toHaveLength(1);
-        expect(auditEvents[0].name).toBe('cv.download');
-        expect(JSON.parse(auditEvents[0].properties)).toEqual({ applicationId: 'app-123', adminId: 'admin-99' });
-        expect(auditEvents[0]).not.toHaveProperty('props');
+        expect(auditEvents[0]).toMatchObject({ action: 'cv.download', targetType: 'application', targetId: 'app-123', actorId: 'admin-99' });
+        // Never the candidate's name.
+        expect(JSON.stringify(auditEvents[0])).not.toContain('سارة');
     });
 
     it('returns JSON for the admin app with format=json, and still logs the download', async () => {
@@ -100,7 +101,7 @@ describe('Signed Resume Download & Audit Event (E2E)', () => {
 
     it('gives no CV when the audit event cannot be written', async () => {
         currentUserPermissions = [PermissionEnum.AdminPortalApplicationsView];
-        mockPrisma.monitoringEvent.create.mockRejectedValueOnce(new Error('db down'));
+        mockPrisma.auditEvent.create.mockRejectedValueOnce(new Error('db down'));
         await request(app.getHttpServer()).get('/api/admin/applications/app-123/resume').expect(500);
     });
 

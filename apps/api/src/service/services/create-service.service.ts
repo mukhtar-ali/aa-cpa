@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { ServiceFormModel, ServiceFormSchema } from '@repo/shared';
 import { ServiceMapper } from '../service.mapper';
 
 @Injectable()
 export class CreateServiceService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async create(body: ServiceFormModel) {
         const parsed = ServiceFormSchema.safeParse(body);
@@ -30,7 +34,7 @@ export class CreateServiceService {
         });
         const order = data.order || (maxOrder ? maxOrder.order + 1 : 1);
 
-        const service = await this.prisma.service.create({
+        const service = await this.contentAudit.create('service', (tx) => tx.service.create({
             data: {
                 slug: data.slug,
                 image: data.image as any,
@@ -83,7 +87,7 @@ export class CreateServiceService {
                 sectors: true,
                 faqs: true,
             },
-        });
+        }));
 
         return ServiceMapper.toAdmin(service);
     }

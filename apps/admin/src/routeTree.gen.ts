@@ -39,6 +39,7 @@ import { Route as AuthenticatedContactSubmissionsIndexRouteImport } from './rout
 import { Route as AuthenticatedContactPageIndexRouteImport } from './routes/_authenticated/contact-page/index'
 import { Route as AuthenticatedCareersIndexRouteImport } from './routes/_authenticated/careers/index'
 import { Route as AuthenticatedAuthorsIndexRouteImport } from './routes/_authenticated/authors/index'
+import { Route as AuthenticatedAuditIndexRouteImport } from './routes/_authenticated/audit/index'
 import { Route as AuthenticatedArticleCategoriesIndexRouteImport } from './routes/_authenticated/article-categories/index'
 import { Route as AuthenticatedAboutPageIndexRouteImport } from './routes/_authenticated/about-page/index'
 import { Route as AuthenticatedUserAppearanceRouteImport } from './routes/_authenticated/user/appearance'
@@ -215,6 +216,11 @@ const AuthenticatedAuthorsIndexRoute =
     path: '/authors/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAuditIndexRoute = AuthenticatedAuditIndexRouteImport.update({
+  id: '/audit/',
+  path: '/audit/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedArticleCategoriesIndexRoute =
   AuthenticatedArticleCategoriesIndexRouteImport.update({
     id: '/article-categories/',
@@ -320,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/about-page/': typeof AuthenticatedAboutPageIndexRoute
   '/article-categories/': typeof AuthenticatedArticleCategoriesIndexRoute
+  '/audit/': typeof AuthenticatedAuditIndexRoute
   '/authors/': typeof AuthenticatedAuthorsIndexRoute
   '/careers/': typeof AuthenticatedCareersIndexRoute
   '/contact-page/': typeof AuthenticatedContactPageIndexRoute
@@ -362,6 +369,7 @@ export interface FileRoutesByTo {
   '/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/about-page': typeof AuthenticatedAboutPageIndexRoute
   '/article-categories': typeof AuthenticatedArticleCategoriesIndexRoute
+  '/audit': typeof AuthenticatedAuditIndexRoute
   '/authors': typeof AuthenticatedAuthorsIndexRoute
   '/careers': typeof AuthenticatedCareersIndexRoute
   '/contact-page': typeof AuthenticatedContactPageIndexRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/_authenticated/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/_authenticated/about-page/': typeof AuthenticatedAboutPageIndexRoute
   '/_authenticated/article-categories/': typeof AuthenticatedArticleCategoriesIndexRoute
+  '/_authenticated/audit/': typeof AuthenticatedAuditIndexRoute
   '/_authenticated/authors/': typeof AuthenticatedAuthorsIndexRoute
   '/_authenticated/careers/': typeof AuthenticatedCareersIndexRoute
   '/_authenticated/contact-page/': typeof AuthenticatedContactPageIndexRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/user/appearance'
     | '/about-page/'
     | '/article-categories/'
+    | '/audit/'
     | '/authors/'
     | '/careers/'
     | '/contact-page/'
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/user/appearance'
     | '/about-page'
     | '/article-categories'
+    | '/audit'
     | '/authors'
     | '/careers'
     | '/contact-page'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/_authenticated/user/appearance'
     | '/_authenticated/about-page/'
     | '/_authenticated/article-categories/'
+    | '/_authenticated/audit/'
     | '/_authenticated/authors/'
     | '/_authenticated/careers/'
     | '/_authenticated/contact-page/'
@@ -785,6 +797,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuthorsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/audit/': {
+      id: '/_authenticated/audit/'
+      path: '/audit'
+      fullPath: '/audit/'
+      preLoaderRoute: typeof AuthenticatedAuditIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/article-categories/': {
       id: '/_authenticated/article-categories/'
       path: '/article-categories'
@@ -936,6 +955,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMonitoringErrorsRoute: typeof AuthenticatedMonitoringErrorsRoute
   AuthenticatedAboutPageIndexRoute: typeof AuthenticatedAboutPageIndexRoute
   AuthenticatedArticleCategoriesIndexRoute: typeof AuthenticatedArticleCategoriesIndexRoute
+  AuthenticatedAuditIndexRoute: typeof AuthenticatedAuditIndexRoute
   AuthenticatedAuthorsIndexRoute: typeof AuthenticatedAuthorsIndexRoute
   AuthenticatedCareersIndexRoute: typeof AuthenticatedCareersIndexRoute
   AuthenticatedContactPageIndexRoute: typeof AuthenticatedContactPageIndexRoute
@@ -962,6 +982,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAboutPageIndexRoute: AuthenticatedAboutPageIndexRoute,
   AuthenticatedArticleCategoriesIndexRoute:
     AuthenticatedArticleCategoriesIndexRoute,
+  AuthenticatedAuditIndexRoute: AuthenticatedAuditIndexRoute,
   AuthenticatedAuthorsIndexRoute: AuthenticatedAuthorsIndexRoute,
   AuthenticatedCareersIndexRoute: AuthenticatedCareersIndexRoute,
   AuthenticatedContactPageIndexRoute: AuthenticatedContactPageIndexRoute,

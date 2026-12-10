@@ -10,6 +10,7 @@ import { assertAssignable } from '@/common/assignee';
 import { applicationSearchWhere } from './get-all-job-applications.service';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
+import { AuditService } from '@/audit/audit.service';
 import { ResourceService, decodeUploadFilename } from '@/resource/resource.service';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
@@ -29,6 +30,7 @@ export class CreateJobApplicationService {
         private readonly resourceService: ResourceService,
         private readonly consentService: ConsentService,
         private readonly outboxService: OutboxService,
+        private readonly audit: AuditService,
     ) {}
 
     private coerceMultipartBody(raw: Record<string, any> = {}) {
@@ -239,7 +241,8 @@ export class CreateJobApplicationService {
         return { ok: true, success: true, id: application.id };
     }
 
-    async issueSignedResumeUrl(applicationId: string, adminId: string) {
+    /** The audit event takes the actor from the request context. */
+    async issueSignedResumeUrl(applicationId: string) {
         const app = await this.prisma.jobApplication.findUnique({
             where: { id: applicationId },
         });
@@ -251,16 +254,13 @@ export class CreateJobApplicationService {
             throw new NotFoundException('This application has no CV');
         }
 
-        // Audit event (R9 / T064). Written BEFORE the link is issued and not swallowed: no log, no CV.
-        await this.prisma.monitoringEvent.create({
-            data: {
-                sessionId: (adminId || 'admin').slice(0, 36),
-                type: 'audit',
-                name: 'cv.download',
-                page: `/api/admin/applications/${applicationId}/resume`,
-                properties: JSON.stringify({ applicationId, adminId }),
-                timestamp: new Date(),
-            },
+        // Audit event (R9 / T064, moved to the audit trail in feature 005). Written BEFORE the link is issued and not
+        // swallowed: no event, no CV. The label is the short application id, never the candidate's name.
+        await this.audit.record({
+            action: 'cv.download',
+            targetType: 'application',
+            targetId: applicationId,
+            targetLabel: applicationId.slice(0, 8),
         });
 
         const url = await this.resourceService.signedReadUrl(app.resumeKey, RESUME_LINK_TTL_SECONDS);

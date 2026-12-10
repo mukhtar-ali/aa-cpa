@@ -1,10 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuthorForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 
 @Injectable()
 export class AuthorsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async list(query?: any) {
         return this.prisma.author.findMany({
@@ -28,7 +32,7 @@ export class AuthorsService {
             throw new BadRequestException('Author name must be a multi-language object.');
         }
 
-        return this.prisma.author.create({
+        return this.contentAudit.create('author', (tx) => tx.author.create({
             data: {
                 name: data.name as any,
                 role: (data.role || {}) as any,
@@ -36,7 +40,7 @@ export class AuthorsService {
                 avatar: data.avatar || undefined,
                 order: data.order ?? 0,
             },
-        });
+        }));
     }
 
     async update(id: string, data: AuthorForm) {
@@ -47,7 +51,7 @@ export class AuthorsService {
             throw new NotFoundException(`Author not found: ${id}`);
         }
 
-        return this.prisma.author.update({
+        return this.contentAudit.change('author', id, (tx) => tx.author.update({
             where: { id },
             data: {
                 name: data.name as any,
@@ -56,7 +60,7 @@ export class AuthorsService {
                 avatar: data.avatar !== undefined ? data.avatar : undefined,
                 order: data.order ?? 0,
             },
-        });
+        }));
     }
 
     async delete(id: string) {
@@ -69,10 +73,9 @@ export class AuthorsService {
 
         // The author is soft-deleted, so the database never clears the link (as it would for a real delete): do it here, or the
         // author keeps appearing on the public article (ADM-24).
-        const [, author] = await this.prisma.$transaction([
-            this.prisma.news.updateMany({ where: { authorId: id }, data: { authorId: null } }),
-            this.prisma.author.update({ where: { id }, data: { isDeleted: true } }),
-        ]);
-        return author;
+        return this.contentAudit.change('author', id, async (tx) => {
+            await tx.news.updateMany({ where: { authorId: id }, data: { authorId: null } });
+            return tx.author.update({ where: { id }, data: { isDeleted: true } });
+        });
     }
 }

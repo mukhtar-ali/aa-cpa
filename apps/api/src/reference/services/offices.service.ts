@@ -1,11 +1,15 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { OfficeForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { ReferenceMapper } from '../reference.mapper';
 
 @Injectable()
 export class OfficesService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async listWeb(lang: string) {
         const items = await this.prisma.office.findMany({
@@ -32,7 +36,7 @@ export class OfficesService {
     }
 
     async create(data: OfficeForm) {
-        const office = await this.prisma.office.create({
+        const office = await this.contentAudit.create('office', (tx) => tx.office.create({
             data: {
                 city: data.city as any,
                 address: data.address as any,
@@ -46,7 +50,7 @@ export class OfficesService {
                 order: data.order ?? 0,
                 isPublished: data.isPublished ?? true,
             },
-        });
+        }));
         return ReferenceMapper.officeToAdmin(office);
     }
 
@@ -54,7 +58,7 @@ export class OfficesService {
         const existing = await this.prisma.office.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Office not found: ${id}`);
 
-        const office = await this.prisma.office.update({
+        const office = await this.contentAudit.change('office', id, (tx) => tx.office.update({
             where: { id },
             data: {
                 city: data.city as any,
@@ -69,7 +73,7 @@ export class OfficesService {
                 order: data.order !== undefined ? data.order : undefined,
                 isPublished: data.isPublished !== undefined ? data.isPublished : undefined,
             },
-        });
+        }));
         return ReferenceMapper.officeToAdmin(office);
     }
 
@@ -83,10 +87,10 @@ export class OfficesService {
             throw new ConflictException(`Cannot delete office because it is referenced by ${jobsCount} job(s).`);
         }
 
-        await this.prisma.office.update({
+        await this.contentAudit.change('office', id, (tx) => tx.office.update({
             where: { id },
             data: { isDeleted: true, deletedAt: new Date() },
-        });
+        }));
         return { message: 'Office deleted successfully' };
     }
 

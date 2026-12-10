@@ -30,6 +30,7 @@ describe('Admin PDPL Privacy Export & Erase (E2E)', () => {
         emailOutbox: {
             deleteMany: jest.fn().mockResolvedValue({ count: 2 }),
         },
+        auditEvent: { create: jest.fn().mockResolvedValue({}) },
         erasureLog: {
             create: jest.fn().mockImplementation(({ data }: any) =>
                 Promise.resolve({ id: 'erasure-1', ...data }),

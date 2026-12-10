@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { CreateSectorService } from './create-sector.service';
 import { DeleteSectorService } from './delete-sector.service';
@@ -47,7 +48,7 @@ describe('Sector Actions', () => {
 
     describe('PublishSectorService', () => {
         it('throws BadRequestException if publishing without Arabic title', async () => {
-            const service = new PublishSectorService(mockPrisma);
+            const service = new PublishSectorService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.sector.findUnique.mockResolvedValue({
                 id: 'sec-1',
                 translations: [{ language: 'ar', title: '', summary: '' }],
@@ -57,7 +58,7 @@ describe('Sector Actions', () => {
         });
 
         it('successfully publishes when Arabic title and summary exist', async () => {
-            const service = new PublishSectorService(mockPrisma);
+            const service = new PublishSectorService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.sector.findUnique.mockResolvedValue({
                 id: 'sec-1',
                 translations: [{ language: 'ar', title: 'قطاع البنوك', summary: 'ملخص' }],
@@ -71,7 +72,7 @@ describe('Sector Actions', () => {
 
     describe('DeleteSectorService', () => {
         it('throws ConflictException when referenced by articles', async () => {
-            const service = new DeleteSectorService(mockPrisma);
+            const service = new DeleteSectorService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.sector.findUnique.mockResolvedValue({ id: 'sec-1', isDeleted: false });
             mockPrisma.articleSector.count.mockResolvedValue(2);
 
@@ -79,7 +80,7 @@ describe('Sector Actions', () => {
         });
 
         it('soft deletes when no references exist', async () => {
-            const service = new DeleteSectorService(mockPrisma);
+            const service = new DeleteSectorService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.sector.findUnique.mockResolvedValue({ id: 'sec-1', isDeleted: false });
             mockPrisma.articleSector.count.mockResolvedValue(0);
             mockPrisma.sector.update.mockResolvedValue({ id: 'sec-1', isDeleted: true });

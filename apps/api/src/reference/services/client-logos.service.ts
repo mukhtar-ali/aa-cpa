@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ClientLogoForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { ReferenceMapper } from '../reference.mapper';
 
 @Injectable()
 export class ClientLogosService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async listWeb(row?: number) {
         const where: any = { isPublished: true, isDeleted: false };
@@ -33,7 +37,7 @@ export class ClientLogosService {
     }
 
     async create(data: ClientLogoForm) {
-        const item = await this.prisma.clientLogo.create({
+        const item = await this.contentAudit.create('client_logo', (tx) => tx.clientLogo.create({
             data: {
                 name: data.name,
                 logo: data.logo || null,
@@ -42,7 +46,7 @@ export class ClientLogosService {
                 order: data.order ?? 0,
                 isPublished: data.isPublished ?? true,
             },
-        });
+        }));
         return ReferenceMapper.clientLogoToAdmin(item);
     }
 
@@ -50,7 +54,7 @@ export class ClientLogosService {
         const existing = await this.prisma.clientLogo.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Client logo not found: ${id}`);
 
-        const item = await this.prisma.clientLogo.update({
+        const item = await this.contentAudit.change('client_logo', id, (tx) => tx.clientLogo.update({
             where: { id },
             data: {
                 name: data.name,
@@ -60,7 +64,7 @@ export class ClientLogosService {
                 order: data.order !== undefined ? data.order : undefined,
                 isPublished: data.isPublished !== undefined ? data.isPublished : undefined,
             },
-        });
+        }));
         return ReferenceMapper.clientLogoToAdmin(item);
     }
 
@@ -68,10 +72,10 @@ export class ClientLogosService {
         const existing = await this.prisma.clientLogo.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Client logo not found: ${id}`);
 
-        await this.prisma.clientLogo.update({
+        await this.contentAudit.change('client_logo', id, (tx) => tx.clientLogo.update({
             where: { id },
             data: { isDeleted: true, deletedAt: new Date() },
-        });
+        }));
         return { message: 'Client logo deleted successfully' };
     }
 

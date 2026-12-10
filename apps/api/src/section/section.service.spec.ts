@@ -12,7 +12,7 @@ describe('SectionService legacy SMTP password upgrade', () => {
     beforeEach(() => {
         customEnv.JWT_SECRET = ROOT;
         prisma = { section: { findUnique: jest.fn(), update: jest.fn().mockResolvedValue({}), upsert: jest.fn() } };
-        service = new SectionService(prisma as never);
+        service = new SectionService(prisma as never, { record: jest.fn() } as never);
     });
 
     afterAll(() => {
@@ -58,5 +58,56 @@ describe('SectionService legacy SMTP password upgrade', () => {
     it('never blocks application startup when the upgrade fails', async () => {
         prisma.section.findUnique.mockRejectedValue(new Error('db down'));
         await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
+    });
+});
+
+// Feature 005: every section save writes exactly one audit event inside its transaction.
+describe('SectionService.updateSection audit', () => {
+    const setup = (record = jest.fn().mockResolvedValue(undefined)) => {
+        const tx: any = {
+            section: {
+                findUnique: jest.fn().mockResolvedValue({ data: { title: 'old', smtpPass: 'enc:1' } }),
+                upsert: jest.fn().mockResolvedValue({ type: 't' }),
+            },
+        };
+        const prisma: any = { $transaction: jest.fn((fn: (tx: unknown) => unknown) => fn(tx)) };
+        const audit: any = { record };
+        return { tx, prisma, audit, service: new SectionService(prisma, audit) };
+    };
+
+    it.each([
+        ['estimator-config', 'estimator.update', 'estimator'],
+        ['spam-settings', 'settings.update', 'settings'],
+        ['email-settings', 'settings.update', 'settings'],
+        ['page-home', 'section.update', 'section'],
+        ['legal-privacy', 'section.update', 'section'],
+    ])('saves %s with one %s event in the same transaction', async (type, action, targetType) => {
+        const { tx, audit, service } = setup();
+        await service.updateSection(type, { title: 'new', smtpPass: 'enc:2' });
+        expect(audit.record).toHaveBeenCalledTimes(1);
+        const [event, client] = audit.record.mock.calls[0];
+        expect(client).toBe(tx);
+        expect(event).toMatchObject({ action, targetType, targetId: type });
+        expect(event.changes.title).toEqual({ from: 'old', to: 'new' });
+        expect(JSON.stringify(event.changes)).not.toContain('enc:');
+    });
+
+    it('uses the caller’s audit action when given', async () => {
+        const { audit, service } = setup();
+        await service.updateSection('system-settings', { maintenance: { enabled: true } }, { auditAction: 'system.maintenance_on' });
+        expect(audit.record.mock.calls[0][0]).toMatchObject({ action: 'system.maintenance_on', targetType: 'system' });
+    });
+
+    it('fails the save when the audit event cannot be written (fail-closed)', async () => {
+        const { service } = setup(jest.fn().mockRejectedValue(new Error('audit down')));
+        await expect(service.updateSection('estimator-config', { a: 1 })).rejects.toThrow('audit down');
+    });
+
+    it('runs registered save hooks inside the transaction', async () => {
+        const { tx, service } = setup();
+        const hook = jest.fn().mockResolvedValue(undefined);
+        service.registerSaveHook(hook);
+        await service.updateSection('legal-terms', { a: 1 }, { restoredFromId: 'rev-1' });
+        expect(hook).toHaveBeenCalledWith(tx, { type: 'legal-terms', data: { a: 1 }, ctx: { restoredFromId: 'rev-1' } });
     });
 });

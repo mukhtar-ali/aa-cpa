@@ -1,6 +1,7 @@
 import { PrismaService } from '@/prisma/prisma.service';
 import { RedirectsService } from '@/redirects/redirects.service';
 import { databaseTarget } from '@/config/test-database';
+import { AuditService } from '@/audit/audit.service';
 
 /**
  * RedirectsService against the REAL database (the other redirects e2e mocks Prisma): unique keys, the chain/loop rules and the
@@ -8,7 +9,7 @@ import { databaseTarget } from '@/config/test-database';
  */
 describe('RedirectsService on a real database', () => {
     const prisma = new PrismaService();
-    const service = new RedirectsService(prisma);
+    const service = new RedirectsService(prisma, new AuditService(prisma));
 
     beforeAll(async () => {
         await prisma.$connect();

@@ -32,8 +32,11 @@ import {
   type NavLink,
   type NavGroup as NavGroupProps,
 } from './types'
+import { useT } from '@/i18n/use-t'
 
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({ title, items: rawItems }: NavGroupProps) {
+  const t = useT()
+  const items = rawItems.map((item) => (item.titleKey ? { ...item, title: t(item.titleKey) } : item))
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   return (

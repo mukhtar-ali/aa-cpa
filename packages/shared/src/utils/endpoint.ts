@@ -6,6 +6,7 @@ export const endpoint = {
         changeEmail: '/api/auth/change-email',
         changeUsername: '/api/auth/change-username',
         updateFullName: '/api/auth/update-full-name',
+        updateLanguage: '/api/auth/update-language',
         forgetPassword: '/api/auth/forget-password',
         canResetPassword: '/api/auth/can-reset-password',
         resetPassword: '/api/auth/reset-password',
@@ -37,6 +38,7 @@ export const endpoint = {
     site: {
         chrome: '/api/site/chrome',
         seoGlobal: '/api/site/seo-global',
+        maintenance: '/api/site/maintenance',
     },
     pages: {
         home: '/api/pages/home',
@@ -231,6 +233,9 @@ export const endpoint = {
         update: (id: string) => `/api/admin/leads/${id}`,
         addNote: (id: string) => `/api/admin/leads/${id}/notes`,
         exportCsv: '/api/admin/leads/export.csv',
+        bulk: '/api/admin/leads/bulk',
+        activity: (id: string) => `/api/admin/leads/${id}/activity`,
+        followUp: (id: string) => `/api/admin/leads/${id}/follow-up`,
     },
     adminApplications: {
         list: '/api/admin/applications',
@@ -239,10 +244,36 @@ export const endpoint = {
         addNote: (id: string) => `/api/admin/applications/${id}/notes`,
         resume: (id: string) => `/api/admin/applications/${id}/resume`,
         exportCsv: '/api/admin/applications/export.csv',
+        bulk: '/api/admin/applications/bulk',
     },
     adminPrivacy: {
         export: '/api/admin/privacy/export',
         erase: '/api/admin/privacy/erase',
+    },
+    adminAudit: {
+        list: '/api/admin/audit',
+        getById: (id: string) => `/api/admin/audit/${id}`,
+        exportCsv: '/api/admin/audit/export.csv',
+    },
+    adminSystem: {
+        settings: '/api/admin/system/settings',
+        maintenance: '/api/admin/system/maintenance',
+        refresh: '/api/admin/system/refresh',
+        followUpTemplates: '/api/admin/system/follow-up-templates',
+    },
+    adminPreviewDrafts: {
+        create: '/api/admin/preview-drafts',
+    },
+    adminMedia: {
+        list: '/api/admin/media',
+        getById: (id: string) => `/api/admin/media/${id}`,
+        update: (id: string) => `/api/admin/media/${id}`,
+        delete: (id: string) => `/api/admin/media/${id}`,
+    },
+    adminRevisions: {
+        list: (entityKey: string) => `/api/admin/revisions/${entityKey}`,
+        getById: (entityKey: string, id: string) => `/api/admin/revisions/${entityKey}/${id}`,
+        restore: (entityKey: string, id: string) => `/api/admin/revisions/${entityKey}/${id}/restore`,
     },
     adminOutbox: {
         list: '/api/admin/outbox',

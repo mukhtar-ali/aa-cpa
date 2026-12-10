@@ -31,6 +31,7 @@ describe('Redirects Feature (E2E)', () => {
 
     const mockPrisma = {
         $transaction: jest.fn().mockImplementation(async (cb: any) => cb(mockPrisma)),
+        auditEvent: { create: jest.fn().mockResolvedValue({}) },
         redirect: {
             findMany: jest.fn().mockImplementation(({ where }: any = {}) => {
                 let res = [...mockRedirectDb];

@@ -1,9 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 
 @Injectable()
 export class PublishSectorService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async publish(id: string, isPublished: boolean) {
         const sector = await this.prisma.sector.findUnique({
@@ -24,12 +28,12 @@ export class PublishSectorService {
             }
         }
 
-        return this.prisma.sector.update({
+        return this.contentAudit.change('sector', id, (tx) => tx.sector.update({
             where: { id },
             data: {
                 isPublished,
                 publishedAt: isPublished ? (sector.publishedAt || new Date()) : null,
             },
-        });
+        }));
     }
 }

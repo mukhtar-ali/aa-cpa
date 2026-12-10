@@ -26,3 +26,4 @@ export * from './settings.schema';
 export * from './redirect.schema';
 export * from './og.schema';
 export * from './dashboard.schema';
+export * from './audit.schema';

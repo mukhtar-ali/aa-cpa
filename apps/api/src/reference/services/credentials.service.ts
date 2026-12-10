@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CredentialForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { ReferenceMapper } from '../reference.mapper';
 
 @Injectable()
 export class CredentialsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async listWeb(lang: string) {
         const items = await this.prisma.credential.findMany({
@@ -30,7 +34,7 @@ export class CredentialsService {
     }
 
     async create(data: CredentialForm) {
-        const item = await this.prisma.credential.create({
+        const item = await this.contentAudit.create('credential', (tx) => tx.credential.create({
             data: {
                 name: data.name as any,
                 logo: data.logo || null,
@@ -38,7 +42,7 @@ export class CredentialsService {
                 order: data.order ?? 0,
                 isPublished: data.isPublished ?? true,
             },
-        });
+        }));
         return ReferenceMapper.credentialToAdmin(item);
     }
 
@@ -46,7 +50,7 @@ export class CredentialsService {
         const existing = await this.prisma.credential.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Credential not found: ${id}`);
 
-        const item = await this.prisma.credential.update({
+        const item = await this.contentAudit.change('credential', id, (tx) => tx.credential.update({
             where: { id },
             data: {
                 name: data.name as any,
@@ -55,7 +59,7 @@ export class CredentialsService {
                 order: data.order !== undefined ? data.order : undefined,
                 isPublished: data.isPublished !== undefined ? data.isPublished : undefined,
             },
-        });
+        }));
         return ReferenceMapper.credentialToAdmin(item);
     }
 
@@ -63,10 +67,10 @@ export class CredentialsService {
         const existing = await this.prisma.credential.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Credential not found: ${id}`);
 
-        await this.prisma.credential.update({
+        await this.contentAudit.change('credential', id, (tx) => tx.credential.update({
             where: { id },
             data: { isDeleted: true, deletedAt: new Date() },
-        });
+        }));
         return { message: 'Credential deleted successfully' };
     }
 

@@ -1,9 +1,13 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 
 @Injectable()
 export class DeleteSectorService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async delete(id: string) {
         const sector = await this.prisma.sector.findUnique({
@@ -25,12 +29,12 @@ export class DeleteSectorService {
             });
         }
 
-        return this.prisma.sector.update({
+        return this.contentAudit.change('sector', id, (tx) => tx.sector.update({
             where: { id },
             data: {
                 isDeleted: true,
                 deletedAt: new Date(),
             },
-        });
+        }));
     }
 }

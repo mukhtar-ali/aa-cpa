@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { GetAllNewsService } from './get-all-news.service';
 import { GetNewsBySlugService } from './get-news-by-slug.service';
@@ -88,7 +89,7 @@ describe('News Actions & Filters', () => {
 
     describe('ArticleCategoriesService', () => {
         it('creates a category with valid name and slug', async () => {
-            const service = new ArticleCategoriesService(mockPrisma);
+            const service = new ArticleCategoriesService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.articleCategory.create.mockResolvedValue({
                 id: 'cat-1',
                 slug: 'tax',
@@ -110,7 +111,7 @@ describe('News Actions & Filters', () => {
         });
 
         it('prevents deletion if articles reference category', async () => {
-            const service = new ArticleCategoriesService(mockPrisma);
+            const service = new ArticleCategoriesService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.articleCategory.findUnique.mockResolvedValue({ id: 'cat-1', isDeleted: false });
             mockPrisma.news.count.mockResolvedValue(3);
 
@@ -120,7 +121,7 @@ describe('News Actions & Filters', () => {
 
     describe('AuthorsService', () => {
         it('creates an author with name and role', async () => {
-            const service = new AuthorsService(mockPrisma);
+            const service = new AuthorsService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.author.create.mockResolvedValue({
                 id: 'auth-1',
                 name: { ar: 'محمد', en: 'Mohammed' },

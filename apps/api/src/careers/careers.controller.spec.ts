@@ -30,6 +30,7 @@ import { ResourceService } from '@/resource/resource.service';
 import { SizeValidator } from '@/resource/size.validator';
 import { PageContentService } from '@/section/page-content.service';
 import { SectionService } from '@/section/section.service';
+import { AuditService } from '@/audit/audit.service';
 import { UsersService } from '@/users/users.service';
 import { CareersController } from './careers.controller';
 import { CreateJobApplicationService } from './services/create-job-application.service';
@@ -125,6 +126,7 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
                 { provide: OutboxService, useValue: outboxService },
                 { provide: EmailService, useValue: emailService },
                 { provide: SectionService, useValue: sectionService },
+                { provide: AuditService, useValue: { record: jest.fn().mockResolvedValue(undefined) } },
                 { provide: PageContentService, useValue: {} },
                 { provide: JwtService, useValue: { verifyAsync: jest.fn() } },
                 { provide: UsersService, useValue: { getById: jest.fn() } },

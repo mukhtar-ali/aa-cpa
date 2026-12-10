@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { ServiceFormModel, ServiceFormSchema } from '@repo/shared';
 import { ServiceMapper } from '../service.mapper';
 
 @Injectable()
 export class UpdateServiceService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async update(id: string, body: ServiceFormModel) {
         const parsed = ServiceFormSchema.safeParse(body);
@@ -25,6 +29,8 @@ export class UpdateServiceService {
         if (!current || current.isDeleted) {
             throw new NotFoundException(`Service not found: ${id}`);
         }
+        // Several writes follow (redirects, translations): the event is recorded once they all succeeded.
+        const before = await this.contentAudit.snapshot('service', id);
 
         // If slug changed, write redirect
         if (current.slug !== data.slug) {
@@ -165,6 +171,7 @@ export class UpdateServiceService {
             },
         });
 
+        await this.contentAudit.recordSaved('service', id, before);
         return ServiceMapper.toAdmin(fullService);
     }
 

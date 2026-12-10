@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { TestimonialForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { ReferenceMapper } from '../reference.mapper';
 
 @Injectable()
 export class TestimonialsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async listWeb(lang: string, placement?: string) {
         const items = await this.prisma.testimonial.findMany({
@@ -39,7 +43,7 @@ export class TestimonialsService {
     }
 
     async create(data: TestimonialForm) {
-        const item = await this.prisma.testimonial.create({
+        const item = await this.contentAudit.create('testimonial', (tx) => tx.testimonial.create({
             data: {
                 quote: data.quote as any,
                 rating: data.rating ?? null,
@@ -51,7 +55,7 @@ export class TestimonialsService {
                 isPublished: data.isPublished ?? true,
                 placement: data.placement || ['home'],
             },
-        });
+        }));
         return ReferenceMapper.testimonialToAdmin(item);
     }
 
@@ -59,7 +63,7 @@ export class TestimonialsService {
         const existing = await this.prisma.testimonial.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Testimonial not found: ${id}`);
 
-        const item = await this.prisma.testimonial.update({
+        const item = await this.contentAudit.change('testimonial', id, (tx) => tx.testimonial.update({
             where: { id },
             data: {
                 quote: data.quote as any,
@@ -72,7 +76,7 @@ export class TestimonialsService {
                 isPublished: data.isPublished !== undefined ? data.isPublished : undefined,
                 placement: data.placement !== undefined ? data.placement : undefined,
             },
-        });
+        }));
         return ReferenceMapper.testimonialToAdmin(item);
     }
 
@@ -80,10 +84,10 @@ export class TestimonialsService {
         const existing = await this.prisma.testimonial.findUnique({ where: { id } });
         if (!existing || existing.isDeleted) throw new NotFoundException(`Testimonial not found: ${id}`);
 
-        await this.prisma.testimonial.update({
+        await this.contentAudit.change('testimonial', id, (tx) => tx.testimonial.update({
             where: { id },
             data: { isDeleted: true, deletedAt: new Date() },
-        });
+        }));
         return { message: 'Testimonial deleted successfully' };
     }
 

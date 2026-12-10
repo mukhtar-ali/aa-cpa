@@ -38,6 +38,9 @@ import { LeadsModule } from './leads/leads.module';
 import { EstimatorModule } from './estimator/estimator.module';
 import { OgModule } from './og/og.module';
 import { RevalidateOnWriteInterceptor } from './outbox/revalidate-on-write.interceptor';
+import { AuditModule } from './audit/audit.module';
+import { AuditOnWriteInterceptor } from './audit/audit-on-write.interceptor';
+import { AuditContextMiddleware } from './audit/request-context';
 
 @Module({
     imports: [
@@ -64,6 +67,7 @@ import { RevalidateOnWriteInterceptor } from './outbox/revalidate-on-write.inter
         ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 60 }]),
         ScheduleModule.forRoot(),
         PrismaModule,
+        AuditModule,
         AuthModule,
         EmailModule,
         UsersModule,
@@ -106,6 +110,11 @@ import { RevalidateOnWriteInterceptor } from './outbox/revalidate-on-write.inter
             provide: APP_INTERCEPTOR,
             useClass: RevalidateOnWriteInterceptor,
         },
+        // Audit trail safety net (feature 005): a generic event for any admin write that recorded no specific one.
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: AuditOnWriteInterceptor,
+        },
         // ThrottlerModule.forRoot() only registers the config — without this guard,
         // nothing was ever actually being throttled (including the pre-existing
         // @Throttle() on monitoring.controller.ts, which was a silent no-op).
@@ -117,6 +126,6 @@ import { RevalidateOnWriteInterceptor } from './outbox/revalidate-on-write.inter
 })
 export class AppModule implements NestModule {
     configure(consumer: MiddlewareConsumer) {
-        consumer.apply(WebServerMiddleware, LangMiddleware).forRoutes('*');
+        consumer.apply(WebServerMiddleware, LangMiddleware, AuditContextMiddleware).forRoutes('*');
     }
 }

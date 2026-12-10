@@ -27,6 +27,7 @@ import {
     Shield,
     ArrowRightLeft,
     MailWarning,
+    History,
 } from 'lucide-react'
 import { PermissionEnum } from '@repo/shared'
 import { type SidebarData } from '../types'
@@ -75,6 +76,13 @@ export const sidebarData: SidebarData = {
                     url: '/users',
                     icon: Users,
                     permission: PermissionEnum.AdminPortalUsersView,
+                },
+                {
+                    title: 'Audit log',
+                    titleKey: 'nav.auditLog',
+                    url: '/audit',
+                    icon: History,
+                    permission: PermissionEnum.AdminPortalAuditView,
                 },
             ],
         },

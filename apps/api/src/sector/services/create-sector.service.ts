@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { SectorForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { SectorMapper } from '../sector.mapper';
 
 @Injectable()
 export class CreateSectorService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(data: SectorForm) {
         // Enforce Arabic title & summary
@@ -19,7 +23,7 @@ export class CreateSectorService {
             throw duplicateNameConflict('slug', `Sector slug "${data.slug}" is already taken.`);
         }
 
-        return this.prisma.$transaction(async (tx) => {
+        return this.contentAudit.create('sector', async (tx) => {
             const sector = await tx.sector.create({
                 data: {
                     slug: data.slug,

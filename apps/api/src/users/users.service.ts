@@ -9,6 +9,8 @@ import * as bcrypt from 'bcrypt';
 import { customEnv } from '@/config/custom-env';
 import { EmailService } from '@/email/email.service';
 import { PrismaService } from '@/prisma/prisma.service';
+import { AuditService } from '@/audit/audit.service';
+import { diffAllowed } from '@/audit/audit-redaction';
 import { buildPaginationResult } from '@/common/pagination/pagination.util';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 
@@ -19,7 +21,22 @@ export class UsersService {
     constructor(
         private prisma: PrismaService,
         private readonly emailService: EmailService,
+        private readonly audit: AuditService,
     ) {}
+
+    /** One user event inside the change's transaction (feature 005): the label is the user's name, never their email. */
+    private recordUser(
+        tx: Parameters<AuditService['record']>[1],
+        action: 'user.create' | 'user.update' | 'user.deactivate' | 'user.delete' | 'user.permissions',
+        user: { id: string; fullName?: string | null; username?: string | null },
+        before: Record<string, unknown> | null,
+        after: Record<string, unknown> | null,
+    ) {
+        return this.audit.record(
+            { action, targetType: 'user', targetId: user.id, targetLabel: user.fullName || user.username || user.id, changes: diffAllowed('user', before, after) },
+            tx,
+        );
+    }
 
     async addUserToAdminPortal(data: AddUserToAdminPortalModel) {
         // ADM-18: a deleted user's email can be used for a new account (the deleted record keeps a renamed address).
@@ -33,14 +50,19 @@ export class UsersService {
             username = createUsername(data.fullName);
         }
 
-        const user = await this.prisma.user.create({
-            data: {
-                fullName: data.fullName,
-                email: data.email,
-                username,
-                password: await bcrypt.hash(createdPassword, 10),
-                permissions: [],
-            },
+        const password = await bcrypt.hash(createdPassword, 10);
+        const user = await this.prisma.$transaction(async (tx) => {
+            const created = await tx.user.create({
+                data: {
+                    fullName: data.fullName,
+                    email: data.email,
+                    username,
+                    password,
+                    permissions: [],
+                },
+            });
+            await this.recordUser(tx, 'user.create', created, null, { fullName: created.fullName, username: created.username, isActive: created.isActive });
+            return created;
         });
 
         this.emailService.sendEmail(user.email, 'Welcome to the Admin Portal', 'new-user-to-admin-portal', {
@@ -61,7 +83,11 @@ export class UsersService {
 
     async updateFullName(userId: string, fullName: string) {
         await this.getById(userId);
-        await this.prisma.user.update({ where: { id: userId }, data: { fullName } });
+        await this.prisma.$transaction(async (tx) => {
+            const before = await tx.user.findUnique({ where: { id: userId } });
+            const after = await tx.user.update({ where: { id: userId }, data: { fullName } });
+            await this.recordUser(tx, 'user.update', after, before ? { fullName: before.fullName } : null, { fullName });
+        });
     }
 
     async changeUsername(userId: string, data: ChangeUsernameModel) {
@@ -70,7 +96,11 @@ export class UsersService {
         if (!isPasswordValid) throw new BadRequestException('Password is incorrect');
         const existing = await this.getByUsername(data.newUsername, false);
         if (existing && existing.id !== userId) throw new BadRequestException('Username is already taken');
-        await this.prisma.user.update({ where: { id: userId }, data: { username: data.newUsername } });
+        await this.prisma.$transaction(async (tx) => {
+            const before = await tx.user.findUnique({ where: { id: userId } });
+            const after = await tx.user.update({ where: { id: userId }, data: { username: data.newUsername } });
+            await this.recordUser(tx, 'user.update', after, before ? { username: before.username } : null, { username: after.username });
+        });
     }
 
     async changeEmail(userId: string, data: ChangeEmailModel) {
@@ -133,7 +163,10 @@ export class UsersService {
             throw new ForbiddenException('You cannot grant permissions you do not hold.');
         }
 
-        await this.prisma.user.update({ where: { id: userId }, data: { permissions: requested } });
+        await this.prisma.$transaction(async (tx) => {
+            await tx.user.update({ where: { id: userId }, data: { permissions: requested } });
+            await this.recordUser(tx, 'user.permissions', user, { permissions: user.permissions }, { permissions: requested });
+        });
     }
 
     /** Activates or deactivates a user. Deactivating also revokes all of their refresh tokens. */
@@ -142,16 +175,13 @@ export class UsersService {
         if (user.isDeleted) throw new NotFoundException('User not found');
         this.assertCanManage(actorPermissions, user);
 
-        const operations = [this.prisma.user.update({ where: { id: userId }, data: { isActive } })];
-        if (!isActive) {
-            operations.push(
-                this.prisma.refreshToken.updateMany({
-                    where: { userId, revokedAt: null },
-                    data: { revokedAt: new Date() },
-                }) as never,
-            );
-        }
-        await this.prisma.$transaction(operations);
+        await this.prisma.$transaction(async (tx) => {
+            await tx.user.update({ where: { id: userId }, data: { isActive } });
+            if (!isActive) {
+                await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+            }
+            await this.recordUser(tx, isActive ? 'user.update' : 'user.deactivate', user, { isActive: user.isActive }, { isActive });
+        });
         return { message: isActive ? 'User activated.' : 'User deactivated.' };
     }
 
@@ -182,10 +212,11 @@ export class UsersService {
         const now = new Date();
         // Deactivate as well as soft-delete, and revoke every refresh token, so the account cannot
         // refresh into a new access token (the AuthGuard also rejects it immediately).
-        await this.prisma.$transaction([
-            this.prisma.user.update({ where: { id }, data: { isDeleted: true, isActive: false, deletedAt: now } }),
-            this.prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } }),
-        ]);
+        await this.prisma.$transaction(async (tx) => {
+            await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false, deletedAt: now } });
+            await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } });
+            await this.recordUser(tx, 'user.delete', target, null, null);
+        });
         return { message: 'User deleted successfully.' };
     }
 

@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { OfficesService } from './offices.service';
 import { TestimonialsService } from './testimonials.service';
 import { ClientLogosService } from './client-logos.service';
@@ -44,7 +45,7 @@ describe('Reference Entities Actions', () => {
     });
 
     it('OfficesService lists published offices ordered by order', async () => {
-        const service = new OfficesService(mockPrisma);
+        const service = new OfficesService(mockPrisma, passThroughContentAudit(mockPrisma));
         mockPrisma.office.findMany.mockResolvedValue([]);
         await service.listWeb('ar');
         expect(mockPrisma.office.findMany).toHaveBeenCalledWith({
@@ -54,14 +55,14 @@ describe('Reference Entities Actions', () => {
     });
 
     it('TestimonialsService filters by placement', async () => {
-        const service = new TestimonialsService(mockPrisma);
+        const service = new TestimonialsService(mockPrisma, passThroughContentAudit(mockPrisma));
         mockPrisma.testimonial.findMany.mockResolvedValue([]);
         await service.listWeb('ar', 'home');
         expect(mockPrisma.testimonial.findMany).toHaveBeenCalled();
     });
 
     it('FaqsService filters by scope and serviceId', async () => {
-        const service = new FaqsService(mockPrisma);
+        const service = new FaqsService(mockPrisma, passThroughContentAudit(mockPrisma));
         mockPrisma.faqItem.findMany.mockResolvedValue([]);
         await service.listWeb('ar', 'service', 'serv-1');
         expect(mockPrisma.faqItem.findMany).toHaveBeenCalledWith({

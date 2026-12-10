@@ -358,11 +358,9 @@ export class CareersController {
     async downloadApplicationResume(
         @Param('id') id: string,
         @Query('format') format: string | undefined,
-        @Req() req: any,
         @Res() res: any,
     ) {
-        const adminId = req?.user?.id || 'admin';
-        const signed = await this.createApplicationAction.issueSignedResumeUrl(id, adminId);
+        const signed = await this.createApplicationAction.issueSignedResumeUrl(id);
         // The admin app authenticates with a header, so it asks for JSON and opens the short-lived link itself.
         if (format === 'json') {
             return res.status(HttpStatus.OK).json(signed);

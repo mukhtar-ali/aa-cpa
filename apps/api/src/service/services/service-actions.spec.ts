@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { ListServicesService } from './list-services.service';
 import { GetServiceBySlugService } from './get-service-by-slug.service';
@@ -147,7 +148,7 @@ describe('Service Actions', () => {
                 translations: [{ language: 'ar', title: '', summary: '' }],
             });
 
-            const service = new PublishServiceService(mockPrisma);
+            const service = new PublishServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
             await expect(service.publish('s-1', true)).rejects.toThrow(BadRequestException);
         });
 
@@ -158,7 +159,7 @@ describe('Service Actions', () => {
             });
             mockPrisma.service.update.mockResolvedValue({ id: 's-1', isPublished: true });
 
-            const service = new PublishServiceService(mockPrisma);
+            const service = new PublishServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
             const result = await service.publish('s-1', true);
             expect(result.isPublished).toBe(true);
         });
@@ -169,7 +170,7 @@ describe('Service Actions', () => {
             mockPrisma.service.findUnique.mockResolvedValue({ id: 's-1', isDeleted: false });
             mockPrisma.contact.count.mockResolvedValue(3); // 3 leads reference this service
 
-            const service = new DeleteServiceService(mockPrisma);
+            const service = new DeleteServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
             await expect(service.delete('s-1')).rejects.toThrow(ConflictException);
         });
 
@@ -179,7 +180,7 @@ describe('Service Actions', () => {
             mockPrisma.articleService.count.mockResolvedValue(0);
             mockPrisma.service.update.mockResolvedValue({ id: 's-1', isDeleted: true });
 
-            const service = new DeleteServiceService(mockPrisma);
+            const service = new DeleteServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
             await service.delete('s-1');
             expect(mockPrisma.service.update).toHaveBeenCalledWith({
                 where: { id: 's-1' },
@@ -200,7 +201,7 @@ describe('Service Actions', () => {
                 translations: [],
             });
 
-            const service = new UpdateServiceService(mockPrisma);
+            const service = new UpdateServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
             await service.update('s-1', {
                 slug: 'new-slug',
                 title: { ar: 'عنوان', en: 'Title' },

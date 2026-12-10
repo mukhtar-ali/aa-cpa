@@ -13,7 +13,9 @@ describe('Cache Headers & Revalidation Outbox (E2E)', () => {
     let outboxWorker: OutboxWorker;
     const outboxRows: any[] = [];
 
-    const mockPrisma = {
+    const mockPrisma: any = {
+        $transaction: jest.fn().mockImplementation(async (fn: any) => fn(mockPrisma)),
+        auditEvent: { create: jest.fn().mockResolvedValue({}) },
         service: {
             findMany: jest.fn().mockResolvedValue([]),
             findUnique: jest.fn().mockResolvedValue({

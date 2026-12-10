@@ -34,7 +34,7 @@ export class AuthGuard implements CanActivate {
             // Access tokens live for 24 h, so a deactivated or soft-deleted account must be rejected
             // here on every request, not only when it next logs in or refreshes.
             if (!user.isActive || user.isDeleted) throw new UnauthorizedException();
-            request.user = { id: payload.id, permissions: user.permissions };
+            request.user = { id: payload.id, permissions: user.permissions, fullName: user.fullName };
         } catch {
             throw new UnauthorizedException();
         }

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { getLangValue, LanguageEnum, NewsFormModel } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { publishDateAfterEdit } from '@/common/publish-date';
@@ -8,7 +9,10 @@ import { NewsMapper } from '../helpers/news.mapper';
 
 @Injectable()
 export class UpdateNewsService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(newsId: string, data: NewsFormModel) {
         const existing = await this.prisma.news.findUnique({
@@ -36,7 +40,7 @@ export class UpdateNewsService {
 
         const willBePublished = data.isPublished ?? existing.isPublished;
 
-        const news = await this.prisma.$transaction(async (tx) => {
+        const news = await this.contentAudit.change('article', newsId, async (tx) => {
             // Check slug redirect
             if (data.slug && data.slug !== existing.slug) {
                 if (await releaseNameFromDeleted(tx.news as never, 'slug', data.slug, 300)) {

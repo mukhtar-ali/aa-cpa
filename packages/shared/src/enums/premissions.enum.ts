@@ -58,6 +58,16 @@ export enum PermissionEnum {
     AdminPortalSeoUpdate = 'admin_portal.seo.update',
 
     MonitoringView = 'monitoring.view',
+
+    // Audit trail (feature 005)
+    AdminPortalAuditView = 'admin_portal.audit.view',
+    AdminPortalAuditExport = 'admin_portal.audit.export',
+
+    // System controls: maintenance mode and public site refresh (feature 005)
+    AdminPortalSystemControl = 'admin_portal.system.control',
+
+    // Media library (feature 005)
+    AdminPortalMediaManage = 'admin_portal.media.manage',
 }
 
 export const ALL_PERMISSIONS = Object.values(PermissionEnum);
@@ -189,5 +199,25 @@ export const PERMISSIONS_UI: PermissionGroupUI[] = [
             { key: PermissionEnum.AdminPortalSeoView, displayName: 'View SEO & Redirects' },
             { key: PermissionEnum.AdminPortalSeoUpdate, displayName: 'Update SEO & Redirects' },
         ],
+    },
+    {
+        group: 'admin_portal_audit',
+        displayName: 'Admin Portal - Audit Log',
+        permissions: [
+            { key: PermissionEnum.AdminPortalAuditView, displayName: 'View Audit Log' },
+            { key: PermissionEnum.AdminPortalAuditExport, displayName: 'Export Audit Log' },
+        ],
+    },
+    {
+        group: 'admin_portal_system',
+        displayName: 'Admin Portal - System',
+        permissions: [
+            { key: PermissionEnum.AdminPortalSystemControl, displayName: 'Maintenance Mode & Site Refresh' },
+        ],
+    },
+    {
+        group: 'admin_portal_media',
+        displayName: 'Admin Portal - Media Library',
+        permissions: [{ key: PermissionEnum.AdminPortalMediaManage, displayName: 'Manage Media Library' }],
     },
 ];

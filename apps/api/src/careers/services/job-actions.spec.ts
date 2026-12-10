@@ -1,3 +1,4 @@
+import { passThroughContentAudit } from '@/audit/testing';
 import { GetAllJobsService } from './get-all-jobs.service';
 import { JobDepartmentsService } from '../departments/job-departments.service';
 
@@ -54,7 +55,7 @@ describe('Careers / Job Actions & Filters', () => {
 
     describe('JobDepartmentsService', () => {
         it('creates a job department', async () => {
-            const service = new JobDepartmentsService(mockPrisma);
+            const service = new JobDepartmentsService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.jobDepartment.create.mockResolvedValue({
                 id: 'dept-1',
                 slug: 'tax',
@@ -73,7 +74,7 @@ describe('Careers / Job Actions & Filters', () => {
         });
 
         it('prevents deletion if department has jobs', async () => {
-            const service = new JobDepartmentsService(mockPrisma);
+            const service = new JobDepartmentsService(mockPrisma, passThroughContentAudit(mockPrisma));
             mockPrisma.jobDepartment.findUnique.mockResolvedValue({ id: 'dept-1', isDeleted: false });
             mockPrisma.job.count.mockResolvedValue(2);
 

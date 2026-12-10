@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '@/prisma/prisma.service';
+import { AuditService } from '@/audit/audit.service';
+import { diffAllowed } from '@/audit/audit-redaction';
 import { enqueueRevalidate, tagsForEntity } from '@/outbox/revalidate';
 import {
     RedirectForm,
@@ -39,7 +41,24 @@ export class RedirectsService {
     private pendingHits = new Map<string, number>();
     private static readonly MAX_PENDING_PATHS = 10_000;
 
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly audit: AuditService,
+    ) {}
+
+    private recordRedirect(
+        tx: Parameters<AuditService['record']>[1],
+        action: 'redirect.create' | 'redirect.update' | 'redirect.delete',
+        id: string,
+        before: Record<string, unknown> | null,
+        after: Record<string, unknown> | null,
+    ) {
+        const label = String((after ?? before)?.fromPath ?? id);
+        return this.audit.record(
+            { action, targetType: 'redirect', targetId: id, targetLabel: label, changes: diffAllowed('redirect', before, after) },
+            tx,
+        );
+    }
 
     /** Asks the web app to drop its cached redirect map (tag `redirects`) through the outbox, like every other content change. */
     private async revalidateMap(): Promise<void> {
@@ -338,23 +357,27 @@ export class RedirectsService {
             data: { toPath: terminalToPath },
         });
 
-        const redirect = await this.prisma.redirect.create({
-            data: {
-                fromPath,
-                toPath: terminalToPath,
-                type,
-                source: source || 'manual',
-                createdById: userId ?? null,
-            },
-            include: {
-                createdBy: {
-                    select: {
-                        id: true,
-                        fullName: true,
-                        email: true,
+        const redirect = await this.prisma.$transaction(async (tx) => {
+            const created = await tx.redirect.create({
+                data: {
+                    fromPath,
+                    toPath: terminalToPath,
+                    type,
+                    source: source || 'manual',
+                    createdById: userId ?? null,
+                },
+                include: {
+                    createdBy: {
+                        select: {
+                            id: true,
+                            fullName: true,
+                            email: true,
+                        },
                     },
                 },
-            },
+            });
+            await this.recordRedirect(tx, 'redirect.create', created.id, null, created);
+            return created;
         });
 
         await this.revalidateMap();
@@ -400,24 +423,28 @@ export class RedirectsService {
             data: { toPath: terminalToPath },
         });
 
-        const updated = await this.prisma.redirect.update({
-            where: { id },
-            data: {
-                fromPath,
-                toPath: terminalToPath,
-                type,
-                source: source || existing.source,
-                ...(userId ? { createdById: userId } : {}),
-            },
-            include: {
-                createdBy: {
-                    select: {
-                        id: true,
-                        fullName: true,
-                        email: true,
+        const updated = await this.prisma.$transaction(async (tx) => {
+            const saved = await tx.redirect.update({
+                where: { id },
+                data: {
+                    fromPath,
+                    toPath: terminalToPath,
+                    type,
+                    source: source || existing.source,
+                    ...(userId ? { createdById: userId } : {}),
+                },
+                include: {
+                    createdBy: {
+                        select: {
+                            id: true,
+                            fullName: true,
+                            email: true,
+                        },
                     },
                 },
-            },
+            });
+            await this.recordRedirect(tx, 'redirect.update', id, existing, saved);
+            return saved;
         });
 
         await this.revalidateMap();
@@ -433,7 +460,10 @@ export class RedirectsService {
             throw new NotFoundException(`Redirect with ID "${id}" not found.`);
         }
 
-        await this.prisma.redirect.delete({ where: { id } });
+        await this.prisma.$transaction(async (tx) => {
+            await tx.redirect.delete({ where: { id } });
+            await this.recordRedirect(tx, 'redirect.delete', id, existing, null);
+        });
         await this.revalidateMap();
     }
 
@@ -666,6 +696,10 @@ export class RedirectsService {
                     },
                 });
             }
+            await this.audit.record(
+                { action: 'redirect.import', targetType: 'redirect', targetLabel: `${parsedRows.length} redirects`, meta: { rows: parsedRows.length } },
+                tx,
+            );
         });
 
         await this.revalidateMap();

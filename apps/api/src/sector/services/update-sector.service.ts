@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { SectorForm } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { SectorMapper } from '../sector.mapper';
 
 @Injectable()
 export class UpdateSectorService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(id: string, data: SectorForm) {
         if (!data.title?.ar?.trim() || !data.summary?.ar?.trim()) {
@@ -22,7 +26,7 @@ export class UpdateSectorService {
             throw new NotFoundException(`Sector not found: ${id}`);
         }
 
-        return this.prisma.$transaction(async (tx) => {
+        return this.contentAudit.change('sector', id, async (tx) => {
             // Slug change detection -> record redirect
             if (data.slug && data.slug !== existing.slug) {
                 if (await releaseNameFromDeleted(tx.sector as never, 'slug', data.slug, 120)) {

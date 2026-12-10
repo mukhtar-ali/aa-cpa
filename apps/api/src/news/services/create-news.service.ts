@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createUniqueSlug, getLangValue, LanguageEnum, NewsFormModel } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, firstFreeSlug, releaseNameFromDeleted } from '@/common/unique-names';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { NewsMapper } from '../helpers/news.mapper';
@@ -8,7 +9,10 @@ import { requestedDate } from '@/common/publish-date';
 
 @Injectable()
 export class CreateNewsService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private readonly contentAudit: ContentAuditService,
+    ) {}
 
     async execute(data: NewsFormModel) {
         // Enforce Arabic title
@@ -58,7 +62,7 @@ export class CreateNewsService {
 
         const isPublished = data.isPublished ?? false;
 
-        const news = await this.prisma.$transaction(async (tx) => {
+        const news = await this.contentAudit.create('article', async (tx) => {
             const created = await tx.news.create({
                 data: {
                     slug,
