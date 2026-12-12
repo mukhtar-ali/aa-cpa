@@ -108,6 +108,6 @@ describe('SectionService.updateSection audit', () => {
         const hook = jest.fn().mockResolvedValue(undefined);
         service.registerSaveHook(hook);
         await service.updateSection('legal-terms', { a: 1 }, { restoredFromId: 'rev-1' });
-        expect(hook).toHaveBeenCalledWith(tx, { type: 'legal-terms', data: { a: 1 }, ctx: { restoredFromId: 'rev-1' } });
+        expect(hook).toHaveBeenCalledWith(tx, { type: 'legal-terms', data: { a: 1 }, before: expect.anything(), ctx: { restoredFromId: 'rev-1' } });
     });
 });

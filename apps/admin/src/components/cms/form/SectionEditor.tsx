@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { isPreviewableSection } from '@repo/shared'
+import { isPreviewableSection, isRevisionedSection } from '@repo/shared'
 import { useUploading } from '@/components/upload/upload-tracker'
+import { RevisionHistory } from '@/components/cms/RevisionHistory'
 import { LoadError } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -84,6 +85,7 @@ export function SectionForm({
     onSuccess: (_, payload) => {
       setSaved(snapshot(value))
       queryClient.setQueryData(['admin-section', type], payload)
+      void queryClient.invalidateQueries({ queryKey: ['revisions', type] })
       toast.success('Saved. The public site updates within a minute.')
     },
     onError: (err: unknown) => {
@@ -91,6 +93,15 @@ export function SectionForm({
       toast.error(apiErrorMessage(err, 'Could not save'))
     },
   })
+
+  /** A restored version is saved already: the form shows it as it is. */
+  const restored = (content: unknown) => {
+    const next = toFormValue(resolve(content as FormValue), content as FormValue)
+    setValue(next)
+    setSaved(snapshot(next))
+    setErrors({})
+    queryClient.setQueryData(['admin-section', type], content)
+  }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -143,6 +154,9 @@ export function SectionForm({
         </Button>
       )}
       {canEdit && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}
+      {canEdit && isRevisionedSection(type) && (
+        <RevisionHistory type={type} canRestore={canSave} unsaved={snapshot(value) !== saved} onRestored={restored} />
+      )}
     </form>
   )
 }

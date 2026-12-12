@@ -5,8 +5,9 @@ const LOCALES: Record<AdminLanguage, string> = { ar: 'ar-SA', en: 'en-GB' }
 /** Gregorian calendar and Arabic-Indic digits in Arabic; firm records are kept in Gregorian dates. */
 const calendar = (language: AdminLanguage) => (language === 'ar' ? { calendar: 'gregory' as const } : {})
 
-export function formatDateTime(value: string | Date, language: AdminLanguage): string {
-  return new Intl.DateTimeFormat(LOCALES[language], { dateStyle: 'medium', timeStyle: 'short', ...calendar(language) }).format(new Date(value))
+/** `seconds`: for lists where two entries can fall in the same minute. */
+export function formatDateTime(value: string | Date, language: AdminLanguage, seconds = false): string {
+  return new Intl.DateTimeFormat(LOCALES[language], { dateStyle: 'medium', timeStyle: seconds ? 'medium' : 'short', ...calendar(language) }).format(new Date(value))
 }
 
 export function formatDate(value: string | Date, language: AdminLanguage): string {

@@ -138,6 +138,8 @@ docker compose up -d                 # apply an edited .env
 - **Media library (feature 005, first deploy that contains the `media_assets` migration)**: once the new API is up, add the
   pictures the content already uses: `docker compose run --rm api pnpm media:backfill`. Safe to run again. It lists any
   picture it cannot find in storage. Files that were uploaded earlier but that nothing uses are not found and not listed.
+- **Revision history (feature 005)**: the legal pages and the pricing keep their last 50 saves from this release on (new
+  `content_revisions` table, applied with the other migrations). No step is needed.
 - **Lead follow-up (feature 005)**: the lead history needs the new `lead_activities` table (applied with the other migrations).
   The WhatsApp and email greetings are edited under Settings > Notifications; until then built-in Arabic and English texts are used.
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is

@@ -42,7 +42,6 @@ const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
     'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
-    'revision.restore', // B8
 ]);
 
 const ar = (text: string) => ({ ar: text, en: `${text} (en)` });
@@ -388,6 +387,12 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
         jest.spyOn(app.get(ResourceService), 'deleteStoredFile').mockResolvedValueOnce();
         await http().delete(`/api/admin/media/${asset.id}`).set('Authorization', admin.token).expect(204);
         await one('media.delete', { targetType: 'media', targetId: asset.id });
+    });
+    row('revision.restore', 'an earlier legal page saved again', async () => {
+        const data = { version: '1', hero: { title: { ar: 'ا', en: 'Audit' } }, summary: [], sections: [] };
+        const revision = await prisma.contentRevision.create({ data: { entityKey: 'legal-accessibility', data } });
+        await http().post(`/api/admin/revisions/legal-accessibility/${revision.id}/restore`).set('Authorization', admin.token).expect(200);
+        await one('revision.restore', { targetType: 'section', targetId: 'legal-accessibility' });
     });
     row('privacy.export', 'with the email hash and never the email', async () => {
         const email = `subject-${++seq}@test.local`;

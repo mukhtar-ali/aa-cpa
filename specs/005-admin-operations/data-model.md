@@ -84,10 +84,12 @@ Rules: an asset with usages cannot be deleted; a description change is copied in
 | entityKey | String(100) | `legal-privacy`, `legal-terms`, `legal-accessibility`, `estimator-config` |
 | data | Json | full snapshot after the save |
 | actorId | String? | |
+| actorName | String(100)? | name at save time; empty for the content as it was before history started |
 | createdAt | DateTime | indexed with entityKey |
 | restoredFromId | String? | set when this revision was created by a restore |
 
-Newest 50 per `entityKey` kept; older pruned on write.
+Newest 50 per `entityKey` kept; older pruned on write. The first save of content that existed before history
+started also keeps what it replaces (added while building B8).
 
 ## User (changed, Story 10)
 

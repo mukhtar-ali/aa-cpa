@@ -718,6 +718,22 @@ model MediaAsset {
   @@map("media_assets")
 }
 
+/// One saved version of a legal page or of the estimator pricing (feature 005). The newest 50 of each are kept.
+model ContentRevision {
+  id             String   @id @default(uuid())
+  entityType     String   @default("section") @db.VarChar(20)
+  entityKey      String   @db.VarChar(100)
+  data           Json
+  actorId        String?
+  /// The name at the time, so a removed user stays readable.
+  actorName      String?  @db.VarChar(100)
+  createdAt      DateTime @default(now())
+  restoredFromId String?
+
+  @@index([entityKey, createdAt])
+  @@map("content_revisions")
+}
+
 // ============================================================
 // Privacy & Compliance (Consent Records, Outbox, Erasure Logs)
 // ============================================================

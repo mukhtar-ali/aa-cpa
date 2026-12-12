@@ -25,6 +25,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
 import { NewsModule } from './news/news.module';
 import { CareersModule } from './careers/careers.module';
 import { MediaModule } from '@/media/media.module';
+import { RevisionsModule } from '@/revisions/revisions.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthModule } from './health/health.module';
 import { ServiceModule } from './service/service.module';
@@ -82,6 +83,7 @@ import { AuditContextMiddleware } from './audit/request-context';
         NewsModule,
         CareersModule,
         MediaModule,
+        RevisionsModule,
         DashboardModule,
         HealthModule,
         ServiceModule,

@@ -197,13 +197,13 @@ built in T013–T015 (Arabic and English both filled), and dates/numbers use `ap
 
 **Goal**: History, compare and restore for Legal pages and estimator pricing. **Independent test**: Q8.
 
-- [ ] T091 [US9] Add `ContentRevision` model (data-model.md) with migration
-- [ ] T092 [P] [US9] Create `packages/shared/src/validations/revision.schema.ts`
-- [ ] T093 [US9] Create `apps/api/src/revisions/{revisions.module,revisions.service,revisions.controller}.ts`: `snapshot(entityKey, data, actorId, tx)` called inside the `updateSection` transaction (T017) for `legal-privacy`, `legal-terms`, `legal-accessibility`, `estimator-config`, pruning to the newest 50; GET list and detail; POST restore (re-validate with the current section schema → 422 with errors; otherwise save through `updateSection(key, data, { auditAction: 'revision.restore', restoredFromId })`: exactly one event, `revision.restore` with the diff, and the new revision carries `restoredFromId`; revalidates)
-- [ ] T094 [P] [US9] API e2e `apps/api/test/admin-revisions.e2e-spec.ts`: snapshot per save, prune at 50, restore creates a new revision and audit event, invalid snapshot → 422, permissions follow the section's update permission
-- [ ] T095 [US9] Add dependency `diff` (jsdiff) to `apps/admin/package.json` (reason in the PR: word diff, research R10) in its own commit
-- [ ] T096 [US9] Create `apps/admin/src/components/cms/RevisionHistory.tsx`: list (who/when, "restored from"), pick two to compare, per-field per-language diff (rich text compared as plain text by words, additions and removals marked with text and colour, not colour alone), restore with confirm; add a "History" button to `SectionEditor.tsx` for the four covered types and to `apps/admin/src/features/estimator/index.tsx`
-- [ ] T097 [P] [US9] Admin test `apps/admin/src/components/cms/__tests__/revision-history.spec.tsx` (diff marks, restore confirm, axe) and Playwright `e2e/specs/20-admin-revisions.spec.ts` covering Q8
+- [x] T091 [US9] `ContentRevision` model and migration `20261213000000_content_revisions`
+- [x] T092 [P] [US9] `packages/shared/src/validations/revision.schema.ts`
+- [x] T093 [US9] `apps/api/src/revisions/*`: snapshot inside the section save, list, detail, restore
+- [x] T094 [P] [US9] `apps/api/test/admin-revisions.e2e-spec.ts`
+- [x] T095 [US9] `diff` (jsdiff) in `apps/admin/package.json`, own commit
+- [x] T096 [US9] `components/cms/RevisionHistory.tsx`, "History" in `SectionEditor.tsx` (the estimator uses the same editor)
+- [x] T097 [P] [US9] `components/cms/__tests__/revision-history.spec.tsx` and `e2e/specs/21-admin-revisions.spec.ts`
 
 ---
 

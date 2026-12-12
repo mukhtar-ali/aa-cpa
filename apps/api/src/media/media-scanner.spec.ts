@@ -72,6 +72,8 @@ describe('scanContent', () => {
             'JobApplication', 'Redirect', 'Contact', 'LeadActivity', 'ConsentRecord', 'EmailOutbox', 'AuditEvent',
             'ErasureLog', 'MonitoringMetric', 'MonitoringError', 'MonitoringEvent', 'MonitoringMetricRollup',
             'MonitoringEventRollup', 'MonitoringErrorRollup', 'PreviewDraft', 'MediaAsset',
+            // Old versions may name a deleted picture: restoring one checks that its pictures still exist.
+            'ContentRevision',
         ];
         const scanned = CONTENT_SOURCES.flatMap((s) => [
             s.model.charAt(0).toUpperCase() + s.model.slice(1),

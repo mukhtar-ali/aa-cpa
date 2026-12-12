@@ -24,11 +24,16 @@ export interface SectionSaveContext {
     restoredFromId?: string;
 }
 
+export interface SectionSave {
+    type: string;
+    data: unknown;
+    /** What the save replaced, if the section existed. */
+    before: { data: unknown; updatedAt: Date } | null;
+    ctx: SectionSaveContext;
+}
+
 /** Runs inside a section save's transaction (revisions, Story 9). */
-export type SectionSaveHook = (
-    tx: Prisma.TransactionClient,
-    save: { type: string; data: unknown; ctx: SectionSaveContext },
-) => Promise<void>;
+export type SectionSaveHook = (tx: Prisma.TransactionClient, save: SectionSave) => Promise<void>;
 
 export function auditTargetForSection(type: string, action?: AuditAction): { action: AuditAction; targetType: AuditTargetType } {
     const targetType: AuditTargetType =
@@ -115,7 +120,7 @@ export class SectionService implements OnApplicationBootstrap {
                 },
                 tx,
             );
-            for (const hook of this.saveHooks) await hook(tx, { type, data, ctx });
+            for (const hook of this.saveHooks) await hook(tx, { type, data, before, ctx });
             return saved;
         });
     }

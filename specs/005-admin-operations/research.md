@@ -183,6 +183,8 @@ Compare: the admin diffs two snapshots per field and per language; rich text is 
 `diff` (jsdiff, MIT, ~20 kB: no word-diff exists in the stack and writing a correct one is not worth it). Restore
 re-validates the snapshot against the current section schema; if it fails, restore is refused with the validation
 errors (spec edge case). Restore = normal section save + `restoredFromId`, so it revalidates and is audited.
+Restore is also refused when the version uses a picture that has since been deleted from the media library. A
+description change made in the media library edits the page without adding a version.
 
 ## R11. Arabic admin interface (Story 10)
 

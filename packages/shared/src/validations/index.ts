@@ -33,3 +33,4 @@ export * from './role.schema';
 export * from './system.schema';
 export * from './bulk.schema';
 export * from './media.schema';
+export * from './revision.schema';

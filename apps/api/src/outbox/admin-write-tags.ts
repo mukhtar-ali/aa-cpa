@@ -14,7 +14,8 @@ const RULES: Array<[RegExp, string[]]> = [
 export function tagsForAdminWrite(url: string, body?: unknown): string[] {
     const path = url.split('?')[0] ?? '';
 
-    const section = /^\/api\/admin\/sections\/([a-z0-9-]+)$/.exec(path)?.[1];
+    // Restoring a version saves the section, so it refreshes the same pages.
+    const section = /^\/api\/admin\/(?:sections\/([a-z0-9-]+)|revisions\/([a-z0-9-]+)\/[^/]+\/restore)$/.exec(path)?.slice(1).find(Boolean);
     if (section) {
         // The chrome payload carries the site key of the forms' human check.
         if (section === 'site-chrome' || section === 'spam-settings') return ['chrome'];
