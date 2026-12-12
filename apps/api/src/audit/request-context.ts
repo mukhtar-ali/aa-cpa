@@ -11,6 +11,8 @@ export interface AuditRequestContext {
     req?: {
         ip?: string;
         user?: { id?: string; fullName?: string };
+        /** The verified preview token of a public read (set by PublicCacheInterceptor). */
+        preview?: { draftId?: string } | null;
     };
     requestId: string;
     /** Set once a specific audit event was written, so the write interceptor does not add a generic one. */

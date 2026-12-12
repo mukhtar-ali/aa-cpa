@@ -18,6 +18,14 @@ export const en = {
     none: '—',
     cancel: 'Cancel',
   },
+  preview: {
+    label: 'Preview',
+    arabic: 'Arabic',
+    english: 'English',
+    note: 'Shows what you have typed, without saving it, on the website. The link works for 30 minutes for anyone who has it.',
+    failed: 'Could not open the preview',
+    invalid: 'Not previewed: some fields need attention.',
+  },
   reorder: {
     button: 'Reorder',
     description:

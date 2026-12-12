@@ -8,7 +8,13 @@ import { currentAuditContext } from './request-context';
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /** Signed-in writes that are not admin actions worth a trail entry (session plumbing). */
-const IGNORED = [/^\/api\/auth\/(logout|refresh|csrf-token)\b/, /^\/api\/monitoring\//, /^\/api\/upload\b/];
+const IGNORED = [
+    /^\/api\/auth\/(logout|refresh|csrf-token)\b/,
+    /^\/api\/monitoring\//,
+    /^\/api\/upload\b/,
+    // A preview changes nothing: the content is saved (and audited) only by the section save.
+    /^\/api\/admin\/preview-drafts\b/,
+];
 
 const SEGMENT_TYPES: Array<[RegExp, AuditTargetType]> = [
     [/\/services\b/, 'service'],

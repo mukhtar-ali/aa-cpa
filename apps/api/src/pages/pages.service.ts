@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { publishedNow } from '@/common/visibility';
 import { PrismaService } from '@/prisma/prisma.service';
+import { readPreviewDraft } from '@/preview/preview-draft.read';
 import { localize, localizeText } from '@/common/localize';
 import { sanitizeRichText } from '@/common/sanitize-html.util';
 import { toImageRef } from '@/common/image-field.util';
@@ -154,8 +155,9 @@ export class PagesService {
     }
 
     private async getSectionData(type: string): Promise<any> {
-        const row = await this.prisma.section.findUnique({ where: { type } });
-        return normalizeSectionData<Record<string, any>>(type, row?.data ?? {});
+        const draft = await readPreviewDraft(this.prisma, type);
+        const stored = draft === undefined ? (await this.prisma.section.findUnique({ where: { type } }))?.data : draft;
+        return normalizeSectionData<Record<string, any>>(type, stored ?? {});
     }
 
     private async getPublicEstimator(lang: string) {

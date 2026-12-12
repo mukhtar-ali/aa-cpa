@@ -3,14 +3,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { isPreviewableSection, PermissionEnum } from '@repo/shared'
 import { useUploading } from '@/components/upload/upload-tracker'
 import { LoadError } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiErrorMessage } from '@/lib/api-error'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { useT } from '@/i18n/use-t'
+import { createPreviewDraft } from '@/lib/preview-api'
 import { getAdminSection, updateAdminSection } from '@/lib/sections-api'
 import { ErrorSummary } from './ErrorSummary'
 import { FieldsForm } from './FieldsForm'
+import { SectionPreviewControls, type PreviewLanguage } from './SectionPreviewControls'
 import { serverErrors, toFormValue, validateForm, type FieldDef, type FormErrors, type FormValue } from './model'
 
 interface Props {
@@ -65,6 +70,8 @@ export function SectionForm({
   const current = resolve(value)
   const queryClient = useQueryClient()
   const uploading = useUploading()
+  const t = useT()
+  const canEditContent = useHasPermission(PermissionEnum.AdminPortalSiteContentUpdate)
   const save = useMutation({
     mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
     onSuccess: (_, payload) => {
@@ -89,6 +96,31 @@ export function SectionForm({
     save.mutate(result.payload)
   }
 
+  // Same checks as Save, so a preview never shows something that could not be saved.
+  const preview = async (lang: PreviewLanguage) => {
+    const result = validateForm(current, value, schema)
+    setErrors(result.errors)
+    if (Object.keys(result.errors).length > 0) {
+      toast.error(t('preview.invalid'))
+      return
+    }
+    // Opened during the click so the browser does not block it while the address is fetched.
+    const tab = window.open('', '_blank')
+    try {
+      const { url } = await createPreviewDraft({ sectionType: type, data: result.payload, lang })
+      if (tab) {
+        tab.opener = null
+        tab.location.href = url
+      } else {
+        window.location.assign(url)
+      }
+    } catch (err) {
+      tab?.close()
+      setErrors(serverErrors(err))
+      toast.error(apiErrorMessage(err, t('preview.failed')))
+    }
+  }
+
   return (
     <form onSubmit={submit} noValidate className='space-y-4' data-testid={`section-form-${type}`}>
       {description && <p className='text-sm text-muted-foreground'>{description}</p>}
@@ -98,6 +130,7 @@ export function SectionForm({
         {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
         Save
       </Button>
+      {canEditContent && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}
     </form>
   )
 }

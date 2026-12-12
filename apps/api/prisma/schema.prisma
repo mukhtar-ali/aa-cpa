@@ -852,3 +852,16 @@ model MonitoringErrorRollup {
   @@index([period, type])
   @@map("monitoring_error_rollups")
 }
+
+// Unsaved section content an editor is previewing on the public site (feature 005, Story 3). Expires after 30 minutes.
+model PreviewDraft {
+  id          String   @id @default(uuid())
+  sectionType String   @db.VarChar(100)
+  data        Json
+  createdById String   @db.VarChar(36)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([expiresAt])
+  @@map("preview_drafts")
+}

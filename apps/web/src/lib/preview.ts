@@ -5,6 +5,8 @@ export interface PreviewPayload {
     kind: PreviewKind;
     key: string;
     exp: number;
+    /** A preview of unsaved page content: the API reads it from the token, the web app only passes it on. */
+    draftId?: string;
 }
 
 /** Cookie holding the editor's token (httpOnly): pages read it server-side to ask the API for drafts. */

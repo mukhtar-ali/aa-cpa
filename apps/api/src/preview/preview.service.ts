@@ -8,6 +8,8 @@ export interface PreviewTokenPayload {
     kind: PreviewKind;
     key: string;
     exp: number;
+    /** Set for a preview of unsaved section content (feature 005, Story 3). */
+    draftId?: string;
 }
 
 @Injectable()
@@ -21,7 +23,7 @@ export class PreviewService {
     }
 
     issueToken(
-        input: { kind: PreviewKind; key: string },
+        input: { kind: PreviewKind; key: string; draftId?: string },
         expiresInSeconds = 900,
     ): { token: string; url: string; expiresAt: string } {
         const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
@@ -32,6 +34,7 @@ export class PreviewService {
             kind: input.kind,
             key: input.key,
             exp,
+            ...(input.draftId ? { draftId: input.draftId } : {}),
         };
         const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
         const signature = crypto

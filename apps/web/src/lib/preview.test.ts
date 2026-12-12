@@ -14,6 +14,9 @@ describe('verifyPreviewToken', () => {
     it('accepts a valid token', () => {
         expect(verifyPreviewToken(sign({ kind: 'service', key: 'audit', exp: future() }), SECRET)).toMatchObject({ kind: 'service', key: 'audit' });
     });
+    it('keeps the draftId of an unsaved-content preview', () => {
+        expect(verifyPreviewToken(sign({ kind: 'page', key: 'home', exp: future(), draftId: 'd-1' }), SECRET)).toMatchObject({ key: 'home', draftId: 'd-1' });
+    });
     it('rejects wrong secret, expired, forged signature, junk and unknown kind', () => {
         expect(verifyPreviewToken(sign({ kind: 'service', key: 'a', exp: future() }, 'other'), SECRET)).toBeNull();
         expect(verifyPreviewToken(sign({ kind: 'service', key: 'a', exp: 1 }), SECRET)).toBeNull();
