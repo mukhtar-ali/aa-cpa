@@ -47,8 +47,14 @@ describe('SectionEditor preview', () => {
     expect((await renderForm(type)).button('ar')).toBeNull()
   })
 
-  it('has no preview without the permission to edit site content', async () => {
+  it('has no preview and no Save without the permission to edit site content', async () => {
     expect((await renderForm('page-home', [PermissionEnum.AdminPortalSiteContentView])).button('ar')).toBeNull()
+    expect(document.querySelector('[data-testid="section-save-page-home"]')).toBeNull()
+  })
+
+  it('offers Save and preview to a holder of the legacy Manage Content permission', async () => {
+    expect((await renderForm('page-home', [PermissionEnum.AdminPortalManageContent])).button('ar')).not.toBeNull()
+    expect(document.querySelector('[data-testid="section-save-page-home"]')).not.toBeNull()
   })
 
   it('posts the unsaved values in the chosen language and sends the new tab to the link', async () => {

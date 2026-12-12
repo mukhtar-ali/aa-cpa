@@ -30,6 +30,7 @@ import {
     History,
 } from 'lucide-react'
 import { PermissionEnum } from '@repo/shared'
+import { PAGE_EDITOR_PERMISSIONS } from '@/lib/page-permissions'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
@@ -147,19 +148,19 @@ export const sidebarData: SidebarData = {
                     title: 'Home page',
                     url: '/home',
                     icon: HomeIcon,
-                    permission: PermissionEnum.AdminPortalManageContent,
+                    permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
                     title: 'About page',
                     url: '/about-page',
                     icon: FileText,
-                    permission: PermissionEnum.AdminPortalManageContent,
+                    permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
                     title: 'Contact page',
                     url: '/contact-page',
                     icon: Phone,
-                    permission: PermissionEnum.AdminPortalManageContent,
+                    permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
                     title: 'Redirects',

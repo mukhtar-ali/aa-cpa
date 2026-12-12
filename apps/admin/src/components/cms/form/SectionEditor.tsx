@@ -129,10 +129,13 @@ export function SectionForm({
       {description && <p className='text-sm text-muted-foreground'>{description}</p>}
       <FieldsForm fields={current} value={value} onChange={setValue} errors={errors} />
       <ErrorSummary fields={current} errors={errors} />
-      <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
-        {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-        Save
-      </Button>
+      {/* A viewer may read the pages (and the legal ones) but not save them. */}
+      {(!isPreviewableSection(type) || canEditContent) && (
+        <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
+          {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          Save
+        </Button>
+      )}
       {canEditContent && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}
     </form>
   )

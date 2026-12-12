@@ -9,8 +9,8 @@ type BaseNavItem = {
     titleKey?: TranslationKey
     badge?: string
     icon?: React.ElementType
-    /** If set, the item is hidden unless the current user has this permission. */
-    permission?: PermissionEnum
+    /** If set, the item is hidden unless the current user has this permission (any one of them, for a list). */
+    permission?: PermissionEnum | PermissionEnum[]
 }
 
 type NavLink = BaseNavItem & {
