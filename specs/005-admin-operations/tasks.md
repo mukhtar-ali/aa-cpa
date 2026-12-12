@@ -180,16 +180,16 @@ built in T013–T015 (Arabic and English both filled), and dates/numbers use `ap
 
 **Goal**: Browse/reuse images, central alt text, remove unused. **Independent test**: Q7.
 
-- [ ] T081 [US8] Add `MediaAsset` and `MediaUsage` models (data-model.md) to `apps/api/prisma/schema.prisma` with migration
-- [ ] T082 [P] [US8] Create `packages/shared/src/validations/media.schema.ts` (`MediaAssetSchema` with usages, `MediaQuerySchema`, `MediaAltUpdateSchema`, `MediaAltUpdateResultSchema`)
-- [ ] T083 [US8] In `apps/api/src/resource/resource.service.ts` `uploadImage`: after a public upload, create a `MediaAsset` (never for `visibility: 'private'`); unit test that private uploads create nothing
-- [ ] T084 [US8] Create `apps/api/src/media/media-usage-indexer.ts`: `scanValue(json)` finds every image field (objects matching `ImageFieldSchema`/`ImageRefSchema` shape) with its JSON path and alt; `reindexEntity(entityType, entityId, data)` replaces that entity's `MediaUsage` rows and sets `altOverridden`; `rebuildAll()` walks every model with images and every `Section`; nightly cron; called after admin writes from a small hook next to the revalidate interceptor, and on admin deletes it removes that entity's usages at once (so a deleted page frees its images immediately); unit tests `media-usage-indexer.spec.ts`
-- [ ] T085 [US8] Create `apps/api/src/media/{media.module,media.service,media.controller}.ts`: GET list (search by file name/alt, `unused` filter, cursor), GET detail with usages, PATCH alt (updates every usage with `altOverridden = false` in the entity's stored JSON/columns in one transaction, returns `{ updated, keptOverride }`, records `media.alt_update`, revalidates affected entities), DELETE (409 with usages when used; deletes the stored file via `deleteStoredFile`; records `media.delete`)
-- [ ] T086 [US8] Create `apps/api/src/scripts/backfill-media.ts` (+ `pnpm --filter api media:backfill`): creates assets for every public image URL found by `rebuildAll()`'s scan, size from storage HEAD, idempotent; skips private/CV keys; add the run step to the B7 PR and `docs/DEPLOY_VPS.md`
-- [ ] T087 [P] [US8] API e2e `apps/api/test/admin-media.e2e-spec.ts`: upload creates asset; CV upload does not; list/search/unused; alt propagation respects overrides; delete refused while used; usages cleared when the using entity is deleted; with `AuditService.record` overridden to throw, deletion is refused and the file stays (fail-closed); permissions
-- [ ] T088 [US8] Admin library screen `apps/admin/src/features/media/index.tsx` + route `apps/admin/src/routes/_authenticated/media/index.tsx` (grid, search, unused filter, detail with usages and alt editing, delete with confirm) and sidebar entry gated by `media.manage`
-- [ ] T089 [US8] Add "Choose from library" to `apps/admin/src/components/cms/form/ImageInput.tsx` (and `apps/admin/src/components/cms/ImageField.tsx` if still used): `MediaPicker` dialog `apps/admin/src/components/cms/MediaPicker.tsx` with search; picking fills url, width, height and both alts
-- [ ] T090 [P] [US8] Admin tests `apps/admin/src/components/cms/__tests__/media-picker.spec.tsx`, `apps/admin/src/features/media/__tests__/media-library.spec.tsx` (axe LTR/RTL) and Playwright `e2e/specs/19-admin-media-library.spec.ts` covering Q7
+- [x] T081 [US8] `MediaAsset` model and migration `20261212300000_media_assets` (no `MediaUsage` table, see data-model.md)
+- [x] T082 [P] [US8] `packages/shared/src/validations/media.schema.ts`
+- [x] T083 [US8] Each public image upload is added to the library (`media/media-registry.ts`); private uploads never are
+- [x] T084 [US8] `media/media-scanner.ts` reads usages from the content itself, replacing the planned indexer, hook and nightly job; unit tests
+- [x] T085 [US8] `media/{media.module,media.service,media.controller}.ts`: list, detail, description change with propagation, delete
+- [x] T086 [US8] `scripts/backfill-media.ts` (`pnpm media:backfill`), step added to `docs/DEPLOY_VPS.md`
+- [x] T087 [P] [US8] `apps/api/test/admin-media.e2e-spec.ts`
+- [x] T088 [US8] Admin library screen, route and sidebar entry (`media.view`; edit by `media.update`, delete by `media.delete`)
+- [x] T089 [US8] "Choose from library" in `ImageInput` (`components/media-picker.tsx`); `ImageField.tsx` is not used by any screen
+- [x] T090 [P] [US8] `features/media/__tests__/media-library.spec.tsx` (includes the picker) and `e2e/specs/20-admin-media-library.spec.ts`
 
 ---
 

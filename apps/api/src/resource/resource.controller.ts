@@ -4,6 +4,7 @@ import {
     FileTypeValidator,
     ParseFilePipe,
     Post,
+    Req,
     UploadedFile,
     UseInterceptors,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { CONTENT_EDIT_PERMISSIONS, endpoint } from '@repo/shared';
 import { ProtectedWithAnyPermission } from '@/auth/decorators/auth.decorator';
+import { MediaRegistry } from '@/media/media-registry';
 import { SizeValidator } from './size.validator';
 import { MAX_IMAGE_BYTES, MAX_PDF_BYTES, MAX_VIDEO_BYTES } from './upload-limits';
 import { ResourceService } from './resource.service';
@@ -20,7 +22,10 @@ import { ResourceService } from './resource.service';
 @Throttle({ default: { limit: 300, ttl: 15 * 60 * 1000 } })
 @Controller()
 export class ResourceController {
-    constructor(private readonly resourceService: ResourceService) {}
+    constructor(
+        private readonly resourceService: ResourceService,
+        private readonly media: MediaRegistry,
+    ) {}
 
     @ProtectedWithAnyPermission(...CONTENT_EDIT_PERMISSIONS)
     @Post(endpoint.upload.image)
@@ -36,8 +41,9 @@ export class ResourceController {
             },
         }),
     )
-    async uploadImage(@UploadedFile() image: Express.Multer.File) {
+    async uploadImage(@UploadedFile() image: Express.Multer.File, @Req() req?: { user?: { id?: string } }) {
         const result = await this.resourceService.uploadImage(image);
+        await this.media.register(result, req?.user?.id);
         return { data: result.url, url: result.url, width: result.width, height: result.height };
     }
 

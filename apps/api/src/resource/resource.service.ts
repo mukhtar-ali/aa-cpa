@@ -145,6 +145,10 @@ export class ResourceService {
         return this.driver.copy(fromKey, toKey);
     }
 
+    sizeOfKey(key: string): Promise<number> {
+        return this.driver.size(key);
+    }
+
     deleteObject(key: string): Promise<void> {
         return this.driver.delete(key);
     }

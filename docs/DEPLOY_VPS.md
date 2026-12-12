@@ -135,6 +135,9 @@ docker compose up -d                 # apply an edited .env
   admin switch does not (if the API cannot be asked, the website stays open).
 
 - **CV viewer (feature 005)**: the admin shows PDF CVs in a frame, so ADMIN_PORTAL_URL on the API must be the exact address the admin is served from, and a proxy in front of the API must not add its own X-Frame-Options. With S3 storage, open one CV in the viewer after deploying.
+- **Media library (feature 005, first deploy that contains the `media_assets` migration)**: once the new API is up, add the
+  pictures the content already uses: `docker compose run --rm api pnpm media:backfill`. Safe to run again. It lists any
+  picture it cannot find in storage. Files that were uploaded earlier but that nothing uses are not found and not listed.
 - **Lead follow-up (feature 005)**: the lead history needs the new `lead_activities` table (applied with the other migrations).
   The WhatsApp and email greetings are edited under Settings > Notifications; until then built-in Arabic and English texts are used.
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is

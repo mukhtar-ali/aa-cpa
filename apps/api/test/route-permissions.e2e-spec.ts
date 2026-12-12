@@ -116,6 +116,10 @@ route('delete', '/api/admin/redirects/:id', P.AdminPortalRedirectsDelete);
 
 route('get', '/api/admin/outbox', P.AdminPortalEmailDeliveryView);
 route('post', '/api/admin/outbox/:id/retry', P.AdminPortalEmailDeliveryUpdate);
+route('get', '/api/admin/media', { anyOf: [P.AdminPortalMediaView, ...CONTENT_EDIT_PERMISSIONS] });
+route('get', '/api/admin/media/:id', { anyOf: [P.AdminPortalMediaView, ...CONTENT_EDIT_PERMISSIONS] });
+route('patch', '/api/admin/media/:id', P.AdminPortalMediaUpdate);
+route('delete', '/api/admin/media/:id', P.AdminPortalMediaDelete);
 route('get', '/api/admin/audit', P.AdminPortalAuditView);
 route('get', '/api/admin/audit/:id', P.AdminPortalAuditView);
 route('get', '/api/admin/audit/export.csv', P.AdminPortalAuditExport);

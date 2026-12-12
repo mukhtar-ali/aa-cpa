@@ -15,7 +15,7 @@ export class TestRequest implements PromiseLike<SupertestResponse> {
     private reqHeaders: Record<string, string> = {};
     private jsonBody: any = undefined;
     private fields: Array<[string, string]> = [];
-    private files: Array<{ name: string; buffer: Buffer; filename?: string }> = [];
+    private files: Array<{ name: string; buffer: Buffer; filename?: string; contentType?: string }> = [];
     private expectedStatus?: number;
     private expectedHeader?: [string, string | RegExp];
 
@@ -46,11 +46,12 @@ export class TestRequest implements PromiseLike<SupertestResponse> {
         return this;
     }
 
-    attach(name: string, fileOrPath: Buffer | string, filename = 'file.bin') {
+    attach(name: string, fileOrPath: Buffer | string, options: string | { filename: string; contentType?: string } = 'file.bin') {
+        const { filename, contentType } = typeof options === 'string' ? { filename: options, contentType: undefined } : options;
         const buffer = Buffer.isBuffer(fileOrPath)
             ? fileOrPath
             : Buffer.from(fileOrPath);
-        this.files.push({ name, buffer, filename });
+        this.files.push({ name, buffer, filename, contentType });
         return this;
     }
 
@@ -80,7 +81,7 @@ export class TestRequest implements PromiseLike<SupertestResponse> {
                 formData.append(k, v);
             }
             for (const f of this.files) {
-                const blob = new Blob([new Uint8Array(f.buffer)]);
+                const blob = new Blob([new Uint8Array(f.buffer)], { type: f.contentType ?? '' });
                 formData.append(f.name, blob, f.filename);
             }
             body = formData;

@@ -21,7 +21,7 @@ endpoints and `SortableList`, the signed preview token, the revalidation outbox,
 shadcn/ui), Next.js 16 web (one change).
 **Primary Dependencies**: existing; new `diff` (jsdiff) in `apps/admin` only (research R10).
 **Storage**: MySQL 8 / MariaDB via Prisma 6. New tables `AuditEvent`, `PreviewDraft`, `LeadActivity`, `MediaAsset`,
-`MediaUsage`, `ContentRevision`; new column `User.adminLanguage`; new section type `system-settings`.
+`ContentRevision`; new column `User.adminLanguage`; new section type `system-settings`.
 **Testing**: Jest unit + e2e (API; every new endpoint: validation, auth, RBAC), Vitest + Testing Library + axe
 (admin), Playwright admin journeys (`e2e/specs/NN-*.spec.ts`, new ones 15–21), web unit tests for the proxy change.
 **Target Platform**: existing Docker/VPS deployment; no infrastructure change.
@@ -84,12 +84,12 @@ packages/shared/src/
 └── validations/{audit,reorder,system,bulk,media,revision}.schema.ts (new), {preview,lead,user}.schema.ts (changed)
 
 apps/api/
-├── prisma/schema.prisma + migrations               # AuditEvent, PreviewDraft, LeadActivity, MediaAsset, MediaUsage, ContentRevision, User.adminLanguage
+├── prisma/schema.prisma + migrations               # AuditEvent, PreviewDraft, LeadActivity, MediaAsset, ContentRevision, User.adminLanguage
 ├── src/audit/{audit.module,audit.service,audit.controller,audit-on-write.interceptor,audit-redaction,audit-prune.cron}.ts
 ├── src/system/{system.module,system.controller,system.service}.ts          # maintenance, refresh, follow-up templates
 ├── src/preview/{preview-drafts.service,…}                                  # draftId tokens, draft substitution
 ├── src/leads/{lead-activity.service, bulk}  · src/careers/services/{bulk-applications,…}
-├── src/media/{media.module,media.service,media-usage-indexer,media.controller}.ts
+├── src/media/{media.module,media.service,media-library,media-scanner,media-registry,media.controller}.ts
 ├── src/revisions/{revisions.module,revisions.service,revisions.controller}.ts
 ├── src/section/section.service.ts                  # revision + audit hooks on updateSection
 └── src/scripts/{migrate-audit-history,backfill-media}.ts

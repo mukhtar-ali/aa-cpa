@@ -74,6 +74,11 @@ export class S3Storage implements StorageDriver {
         await client.send(new HeadObjectCommand({ Bucket, Key: toKey }));
     }
 
+    async size(key: string): Promise<number> {
+        const head = await this.getClient().send(new HeadObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }));
+        return head.ContentLength ?? 0;
+    }
+
     async delete(key: string): Promise<void> {
         await this.getClient().send(new DeleteObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }));
     }

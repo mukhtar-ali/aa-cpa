@@ -111,6 +111,10 @@ export class LocalStorage implements StorageDriver {
         await fs.access(to);
     }
 
+    async size(key: string): Promise<number> {
+        return (await fs.stat(this.fileFor(key))).size;
+    }
+
     async delete(key: string): Promise<void> {
         try {
             await fs.unlink(this.fileFor(key));

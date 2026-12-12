@@ -32,6 +32,8 @@ export interface StorageDriver {
     /** Copies an object to another key (the copy is private) and confirms the copy exists. */
     copy(fromKey: string, toKey: string): Promise<void>;
     delete(key: string): Promise<void>;
+    /** The stored object's size in bytes. Throws if it is not there. */
+    size(key: string): Promise<number>;
     /** A short-lived link for reading an object this driver stored. URLs that are not ours are returned unchanged. */
     signedReadUrl(url: string, expiresInSeconds: number, options?: SignedReadOptions): Promise<string>;
 }

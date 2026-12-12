@@ -29,6 +29,7 @@ import {
     MailWarning,
     History,
     KeyRound,
+    Images,
 } from 'lucide-react'
 import { PermissionEnum } from '@repo/shared'
 import { PAGE_EDITOR_PERMISSIONS, SETTINGS_PAGES, SETTINGS_PERMISSIONS } from '@/lib/page-permissions'
@@ -72,6 +73,13 @@ export const sidebarData: SidebarData = {
                     url: '/leads',
                     icon: Mail,
                     permission: PermissionEnum.AdminPortalLeadsView,
+                },
+                {
+                    title: 'Media library',
+                    titleKey: 'nav.media',
+                    url: '/media',
+                    icon: Images,
+                    permission: PermissionEnum.AdminPortalMediaView,
                 },
                 {
                     title: 'Users',

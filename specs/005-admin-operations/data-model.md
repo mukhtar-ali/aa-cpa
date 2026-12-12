@@ -64,16 +64,16 @@ Applications keep their history in `AuditEvent`: every status or assignment chan
 `application.update` event per application (a bulk action also writes one `application.bulk_update` summary with
 `{ count, ids }`); no separate table.
 
-## MediaAsset and MediaUsage (new, Story 8)
+## MediaAsset (new, Story 8)
 
-**MediaAsset**: `id`, `url` (unique), `storageKey`, `fileName`, `mimeType`, `width`, `height`, `sizeBytes`, `altAr`,
+**MediaAsset**: `id`, `url` (unique), `storageKey`, `fileName`, `mimeType`, `width?`, `height?`, `sizeBytes`, `altAr`,
 `altEn`, `uploadedById?`, `createdAt`. Only public images; never private uploads.
 
-**MediaUsage**: `id`, `assetId → MediaAsset (cascade)`, `entityType`, `entityId`, `fieldPath` (JSON path such as
-`hero.image`), `altOverridden` (boolean, true when the field's alt differs from the asset's). Unique
-`(assetId, entityType, entityId, fieldPath)`. Rebuilt per entity on save and nightly.
+**Usages are not stored** (changed while building B7, replaces the planned `MediaUsage` table): they are read from the
+content each time the library is read, so they cannot go stale. Each is `{ entityType, entityId, label, fieldPath,
+altOverridden }`; `altOverridden` is true when the place's description differs from the library's and is not empty.
 
-Rules: an asset with usages cannot be deleted; alt edits propagate to usages with `altOverridden = false`.
+Rules: an asset with usages cannot be deleted; a description change is copied into every place that is not overridden.
 
 ## ContentRevision (new, Story 9)
 

@@ -1,3 +1,4 @@
+import { ResourceService } from '@/resource/resource.service';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -41,8 +42,6 @@ const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
     'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
-    'media.delete', // B7
-    'media.alt_update', // B7
     'revision.restore', // B8
 ]);
 
@@ -368,6 +367,27 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
         const application = await seedApplication(`ab-${++seq}@test.local`);
         await http().post('/api/admin/applications/bulk').set('Authorization', admin.token).send({ ids: [application.id], status: 'rejected' }).expect(200);
         await one('application.bulk_update', { targetType: 'application', meta: { count: 1, ids: [application.id], status: 'rejected' } });
+    });
+    const seedAsset = () =>
+        prisma.mediaAsset.create({
+            data: {
+                url: `http://localhost:3001/uploads/2026-01-01/audit-${Date.now()}-${++seq}.webp`,
+                storageKey: `nest-next-starter/uploads/2026-01-01/audit-${seq}.webp`,
+                fileName: 'audit.webp',
+                mimeType: 'image/webp',
+                sizeBytes: 1,
+            },
+        });
+    row('media.alt_update', 'a new description, with before and after', async () => {
+        const asset = await seedAsset();
+        await http().patch(`/api/admin/media/${asset.id}`).set('Authorization', admin.token).send({ altAr: 'واجهة', altEn: 'Front' }).expect(200);
+        await one('media.alt_update', { targetType: 'media', targetId: asset.id, changes: { altAr: { from: '', to: 'واجهة' }, altEn: { from: '', to: 'Front' } } });
+    });
+    row('media.delete', 'an unused image removed', async () => {
+        const asset = await seedAsset();
+        jest.spyOn(app.get(ResourceService), 'deleteStoredFile').mockResolvedValueOnce();
+        await http().delete(`/api/admin/media/${asset.id}`).set('Authorization', admin.token).expect(204);
+        await one('media.delete', { targetType: 'media', targetId: asset.id });
     });
     row('privacy.export', 'with the email hash and never the email', async () => {
         const email = `subject-${++seq}@test.local`;

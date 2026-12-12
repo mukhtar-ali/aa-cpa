@@ -1,3 +1,9 @@
+import { useState } from 'react'
+import { Images } from 'lucide-react'
+import type { MediaAssetModel } from '@repo/shared'
+import { MediaPicker } from '@/components/media-picker'
+import { useT } from '@/i18n/use-t'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ImageUploadField } from '@/components/upload/image-upload-field'
@@ -46,6 +52,16 @@ export function ImageInput({
 }) {
   const current: ImageValue = { ...DEFAULT_SIZE, ...value, url: value?.url ?? '', alt: value?.alt ?? { ar: '', en: '' } }
 
+  const t = useT()
+  const [picking, setPicking] = useState(false)
+
+  /** A picture from the library brings its size and both descriptions (FR-030). */
+  const pick = async (asset: MediaAssetModel) => {
+    setPicking(false)
+    const size = asset.width && asset.height ? { width: asset.width, height: asset.height } : await measure(asset.url)
+    onChange({ ...size, url: asset.url, alt: { ar: asset.altAr, en: asset.altEn } })
+  }
+
   const setUrl = (url: string) => {
     if (!url) return onChange(null)
     onChange({ ...current, url })
@@ -63,6 +79,10 @@ export function ImageInput({
           onChange(url === current.url ? { ...current, ...size } : withNewPicture(url, size))
         }}
       />
+      <Button type='button' variant='outline' size='sm' data-testid={`${name}-library`} onClick={() => setPicking(true)}>
+        <Images className='me-1 h-4 w-4' /> {t('media.choose')}
+      </Button>
+      {picking && <MediaPicker onPick={(asset) => void pick(asset)} onClose={() => setPicking(false)} />}
       <div className='space-y-1'>
         <Label htmlFor={`${name}-url`} className='text-xs'>
           Image address (filled in by the upload)

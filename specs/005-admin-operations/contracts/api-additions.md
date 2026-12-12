@@ -49,9 +49,9 @@ specific action).
 | POST `/api/admin/leads/:id/follow-up` | `admin_portal.leads.update` | writes activity; returns nothing (client builds link) |
 | POST `/api/admin/applications/bulk` | `admin_portal.applications.update` | statuses: `shortlisted`, `rejected`, plus any `JobApplicationStatus`; one `application.update` per application plus one `application.bulk_update` summary |
 | GET `/api/admin/applications/:id/resume?disposition=inline` (exists, new param) | `admin_portal.applications.view` | inline → `cv.view`, else `cv.download`; PDF only for inline (415 otherwise); the inline file response allows framing by the admin origin only |
-| GET `/api/admin/media` · GET `/api/admin/media/:id` | `admin_portal.media.manage`, or any content update permission for the picker (read only) | |
-| PATCH `/api/admin/media/:id` | `admin_portal.media.manage` | alt update + propagation result |
-| DELETE `/api/admin/media/:id` | `admin_portal.media.manage` | 409 with usages when in use |
+| GET `/api/admin/media` · GET `/api/admin/media/:id` | `admin_portal.media.view`, or any content create/update permission for the picker (read only) | |
+| PATCH `/api/admin/media/:id` | `admin_portal.media.update` | alt update + propagation result |
+| DELETE `/api/admin/media/:id` | `admin_portal.media.delete` | 409 with usages when in use |
 | GET `/api/admin/revisions/:entityKey` · GET `/api/admin/revisions/:entityKey/:id` | update permission of that entity | |
 | POST `/api/admin/revisions/:entityKey/:id/restore` | update permission of that entity | 422 when the snapshot no longer validates |
 | POST `/api/auth/update-language` (new, alongside `update-full-name` and `change-username` in `auth.controller.ts`) | signed in | `UpdateLanguageSchema`; saves the caller's own language only |

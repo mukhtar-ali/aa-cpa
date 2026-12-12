@@ -140,6 +140,7 @@ model User {
   refreshTokens        RefreshToken[]
   assignedContacts     Contact[]        @relation("AssignedContacts")
   leadActivities       LeadActivity[]   @relation("LeadActivityActor")
+  mediaAssets         MediaAsset[] @relation("MediaAssetUploader")
   assignedApplications JobApplication[] @relation("AssignedApplications")
   createdRedirects     Redirect[]       @relation("UserRedirects")
 
@@ -695,6 +696,26 @@ model LeadActivity {
 
   @@index([leadId, at])
   @@map("lead_activities")
+}
+
+/// A public image in the media library (feature 005). Where it is used is read from the content itself.
+model MediaAsset {
+  id           String   @id @default(uuid())
+  url          String   @unique @db.VarChar(500)
+  storageKey   String   @db.VarChar(500)
+  fileName     String   @db.VarChar(255)
+  mimeType     String   @db.VarChar(100)
+  width        Int?
+  height       Int?
+  sizeBytes    Int
+  altAr        String   @default("") @db.VarChar(255)
+  altEn        String   @default("") @db.VarChar(255)
+  uploadedById String?
+  uploadedBy   User?    @relation("MediaAssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("media_assets")
 }
 
 // ============================================================

@@ -32,6 +32,7 @@ import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedRedirectsIndexRouteImport } from './routes/_authenticated/redirects/index'
 import { Route as AuthenticatedNewsIndexRouteImport } from './routes/_authenticated/news/index'
 import { Route as AuthenticatedMonitoringIndexRouteImport } from './routes/_authenticated/monitoring/index'
+import { Route as AuthenticatedMediaIndexRouteImport } from './routes/_authenticated/media/index'
 import { Route as AuthenticatedLeadsIndexRouteImport } from './routes/_authenticated/leads/index'
 import { Route as AuthenticatedJobDepartmentsIndexRouteImport } from './routes/_authenticated/job-departments/index'
 import { Route as AuthenticatedHomeIndexRouteImport } from './routes/_authenticated/home/index'
@@ -177,6 +178,11 @@ const AuthenticatedMonitoringIndexRoute =
     path: '/monitoring/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMediaIndexRoute = AuthenticatedMediaIndexRouteImport.update({
+  id: '/media/',
+  path: '/media/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLeadsIndexRoute = AuthenticatedLeadsIndexRouteImport.update({
   id: '/leads/',
   path: '/leads/',
@@ -349,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/home/': typeof AuthenticatedHomeIndexRoute
   '/job-departments/': typeof AuthenticatedJobDepartmentsIndexRoute
   '/leads/': typeof AuthenticatedLeadsIndexRoute
+  '/media/': typeof AuthenticatedMediaIndexRoute
   '/monitoring/': typeof AuthenticatedMonitoringIndexRoute
   '/news/': typeof AuthenticatedNewsIndexRoute
   '/redirects/': typeof AuthenticatedRedirectsIndexRoute
@@ -394,6 +401,7 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedHomeIndexRoute
   '/job-departments': typeof AuthenticatedJobDepartmentsIndexRoute
   '/leads': typeof AuthenticatedLeadsIndexRoute
+  '/media': typeof AuthenticatedMediaIndexRoute
   '/monitoring': typeof AuthenticatedMonitoringIndexRoute
   '/news': typeof AuthenticatedNewsIndexRoute
   '/redirects': typeof AuthenticatedRedirectsIndexRoute
@@ -443,6 +451,7 @@ export interface FileRoutesById {
   '/_authenticated/home/': typeof AuthenticatedHomeIndexRoute
   '/_authenticated/job-departments/': typeof AuthenticatedJobDepartmentsIndexRoute
   '/_authenticated/leads/': typeof AuthenticatedLeadsIndexRoute
+  '/_authenticated/media/': typeof AuthenticatedMediaIndexRoute
   '/_authenticated/monitoring/': typeof AuthenticatedMonitoringIndexRoute
   '/_authenticated/news/': typeof AuthenticatedNewsIndexRoute
   '/_authenticated/redirects/': typeof AuthenticatedRedirectsIndexRoute
@@ -492,6 +501,7 @@ export interface FileRouteTypes {
     | '/home/'
     | '/job-departments/'
     | '/leads/'
+    | '/media/'
     | '/monitoring/'
     | '/news/'
     | '/redirects/'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/job-departments'
     | '/leads'
+    | '/media'
     | '/monitoring'
     | '/news'
     | '/redirects'
@@ -585,6 +596,7 @@ export interface FileRouteTypes {
     | '/_authenticated/home/'
     | '/_authenticated/job-departments/'
     | '/_authenticated/leads/'
+    | '/_authenticated/media/'
     | '/_authenticated/monitoring/'
     | '/_authenticated/news/'
     | '/_authenticated/redirects/'
@@ -771,6 +783,13 @@ declare module '@tanstack/react-router' {
       path: '/monitoring'
       fullPath: '/monitoring/'
       preLoaderRoute: typeof AuthenticatedMonitoringIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/media/': {
+      id: '/_authenticated/media/'
+      path: '/media'
+      fullPath: '/media/'
+      preLoaderRoute: typeof AuthenticatedMediaIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/leads/': {
@@ -1005,6 +1024,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeIndexRoute: typeof AuthenticatedHomeIndexRoute
   AuthenticatedJobDepartmentsIndexRoute: typeof AuthenticatedJobDepartmentsIndexRoute
   AuthenticatedLeadsIndexRoute: typeof AuthenticatedLeadsIndexRoute
+  AuthenticatedMediaIndexRoute: typeof AuthenticatedMediaIndexRoute
   AuthenticatedMonitoringIndexRoute: typeof AuthenticatedMonitoringIndexRoute
   AuthenticatedNewsIndexRoute: typeof AuthenticatedNewsIndexRoute
   AuthenticatedRedirectsIndexRoute: typeof AuthenticatedRedirectsIndexRoute
@@ -1034,6 +1054,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeIndexRoute: AuthenticatedHomeIndexRoute,
   AuthenticatedJobDepartmentsIndexRoute: AuthenticatedJobDepartmentsIndexRoute,
   AuthenticatedLeadsIndexRoute: AuthenticatedLeadsIndexRoute,
+  AuthenticatedMediaIndexRoute: AuthenticatedMediaIndexRoute,
   AuthenticatedMonitoringIndexRoute: AuthenticatedMonitoringIndexRoute,
   AuthenticatedNewsIndexRoute: AuthenticatedNewsIndexRoute,
   AuthenticatedRedirectsIndexRoute: AuthenticatedRedirectsIndexRoute,

@@ -63,6 +63,7 @@ export default defineConfig(
             'src/i18n/**/*.tsx',
             'src/components/cms/ReorderDialog.tsx',
             'src/components/media-picker.tsx',
+            'src/components/media-grid.tsx',
             'src/components/revision-history.tsx',
         ],
         ignores: ['**/__tests__/**', '**/*.spec.tsx', '**/*.test.tsx'],

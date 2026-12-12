@@ -164,13 +164,12 @@ embed `{ url, width, height, alt: { ar, en } }` (`ImageFieldSchema`) in rows and
   never indexed (FR-034).
 - **Backfill**: a one-off script walks every image column and section JSON, collects image URLs, and creates assets
   (dimensions from the field; size from storage HEAD).
-- **Usage index**: `MediaUsage` (assetId, entity type, entity id, field path) rebuilt for an entity on every save of
-  that entity (the write interceptor already sees every admin write; a usage-indexer service receives the entity and
-  rescans its JSON), plus a nightly full rebuild as a safety net.
-- **Central alt text**: the asset holds `altAr/altEn`. Picking from the library copies the alt into the field. Editing
-  alt in the library updates every usage whose alt still equals the asset's previous alt (not overridden) and reports
-  how many were updated and how many kept their own text.
-- **Delete**: refused while `MediaUsage` has rows; deletes the stored file and the row; audited.
+- **Usages** (decided while building B7, replaces a stored usage index): `media-scanner.ts` reads every content table
+  each time the library is read, finding image objects, plain address fields and pictures in rich text. A stored index
+  would need a hook on every write path plus a nightly rebuild, and a missed one would let an image in use be deleted.
+  At this site's size the scan is fast. A unit test fails when a new table is added without saying whether it is content.
+  For B8: a restored revision may name an image deleted since, so restore must check that its images still exist.
+- **Delete**: refused while the content uses the image; deletes the stored file and the row; audited.
 
 **Alternative rejected**: making image fields reference asset ids instead of embedding URLs (changes every content
 schema, the public API and the web mappers; violates "no public site change" in spirit and costs far more).
