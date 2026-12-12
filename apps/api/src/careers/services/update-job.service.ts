@@ -1,5 +1,6 @@
+import { assertMayChangeLive } from '@/audit/live-content';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { getLangValue, JobFormModel, LanguageEnum } from '@repo/shared';
+import { getLangValue, JobFormModel, LanguageEnum, PermissionEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
@@ -20,6 +21,8 @@ export class UpdateJobService {
             include: { translations: true },
         });
         if (!existing || existing.isDeleted) throw new NotFoundException('Job not found');
+        // Checked here because the redirect is written before the audited transaction.
+        if (existing.isPublished || data.isPublished) assertMayChangeLive(PermissionEnum.AdminPortalCareersPublish);
 
         const arTitle = getLangValue(data.title, LanguageEnum.Ar);
         if (!arTitle?.trim()) {

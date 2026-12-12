@@ -7,6 +7,11 @@ vi.mock('@/components/upload/upload-tracker', () => ({
   useUploading: () => false,
 }))
 
+// Static rendering cannot see a signed-in user: these tests look as someone who may do everything.
+vi.mock('@/hooks/use-area-access', () => ({
+  useAreaAccess: () => ({ view: true, create: true, update: true, delete: true, publish: true, export: true, erase: true, canChange: () => true }),
+}))
+
 type SampleItem = {
   id: string
   title: string
@@ -31,6 +36,7 @@ describe('ResourceManager publication status badges', () => {
       <QueryClientProvider client={queryClient}>
         <ResourceManager
           noun='article'
+          area='news'
           queryKey='test-articles'
           fields={[]}
           list={vi.fn(async () => items)}
@@ -74,6 +80,7 @@ describe('ResourceManager publication status badges', () => {
       <QueryClientProvider client={queryClient}>
         <ResourceManager
           noun='service'
+          area='services'
           queryKey='test-empty'
           fields={[]}
           list={vi.fn(async () => [])}

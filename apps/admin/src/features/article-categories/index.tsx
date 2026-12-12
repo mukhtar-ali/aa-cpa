@@ -15,6 +15,7 @@ export function ArticleCategories() {
       <div className='max-w-3xl'>
         <ResourceManager
           noun='category'
+          area='news'
           queryKey='admin-article-categories'
           fields={articleCategoryFields}
           schema={ArticleCategoryFormSchema}

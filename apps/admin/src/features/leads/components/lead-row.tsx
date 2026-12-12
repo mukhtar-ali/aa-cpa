@@ -89,26 +89,28 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
         </div>
         <div className='flex items-center gap-2'>
           <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{lead.status}</Badge>
-          <Select
-            value={lead.status}
-            disabled={status.isPending}
-            onValueChange={(next) => status.mutate(next as LeadStatus)}
-          >
-            <SelectTrigger
-              size='sm'
-              aria-label={`Status of ${lead.fullName}`}
-              data-testid={`lead-status-select-${lead.id}`}
+          {canUpdate && (
+            <Select
+              value={lead.status}
+              disabled={status.isPending}
+              onValueChange={(next) => status.mutate(next as LeadStatus)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LEAD_STATUSES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {value}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                size='sm'
+                aria-label={`Status of ${lead.fullName}`}
+                data-testid={`lead-status-select-${lead.id}`}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LEAD_STATUSES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {value}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           {/* Who handles this enquiry (FR-041, ADM-10). */}
           <AssigneeSelect
             area='leads'
@@ -164,19 +166,21 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
               </li>
             ))}
           </ul>
-          <form
-            className='flex gap-2'
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!note.trim()) return toast.error('Write the note first')
-              void addNoteOnce(note.trim())
-            }}
-          >
-            <Input aria-label='Internal note' placeholder='Add an internal note…' data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
-            <Button type='submit' size='sm' disabled={addNote.isPending} data-testid={`lead-note-submit-${lead.id}`}>
-              Add note
-            </Button>
-          </form>
+          {canUpdate && (
+            <form
+              className='flex gap-2'
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!note.trim()) return toast.error('Write the note first')
+                void addNoteOnce(note.trim())
+              }}
+            >
+              <Input aria-label='Internal note' placeholder='Add an internal note…' data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
+              <Button type='submit' size='sm' disabled={addNote.isPending} data-testid={`lead-note-submit-${lead.id}`}>
+                Add note
+              </Button>
+            </form>
+          )}
         </div>
       )}
     </li>

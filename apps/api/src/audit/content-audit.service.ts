@@ -1,9 +1,10 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { AuditTargetType } from '@repo/shared';
+import { PermissionEnum as P, type AuditTargetType } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
 import { diffAllowed } from './audit-redaction';
 import { AuditService } from './audit.service';
+import { assertMayChangeLive } from './live-content';
 
 export type ContentTargetType = Extract<
     AuditTargetType,
@@ -23,20 +24,24 @@ export type ContentTargetType = Extract<
 
 type Db = Prisma.TransactionClient | PrismaService;
 
-/** Prisma delegate and whether the model keeps its text in a `translations` table. */
-const MODELS: Record<ContentTargetType, { delegate: string; translations: boolean }> = {
-    service: { delegate: 'service', translations: true },
-    sector: { delegate: 'sector', translations: true },
-    article: { delegate: 'news', translations: true },
-    job: { delegate: 'job', translations: true },
-    author: { delegate: 'author', translations: false },
-    article_category: { delegate: 'articleCategory', translations: false },
-    job_department: { delegate: 'jobDepartment', translations: false },
-    office: { delegate: 'office', translations: false },
-    testimonial: { delegate: 'testimonial', translations: false },
-    client_logo: { delegate: 'clientLogo', translations: false },
-    credential: { delegate: 'credential', translations: false },
-    faq: { delegate: 'faqItem', translations: false },
+/**
+ * Prisma delegate, whether the model keeps its text in a `translations` table, the tick that lets someone change what
+ * visitors see of it, and whether it can be a draft. Authors, categories and departments cannot: once they exist, the
+ * website may be showing them.
+ */
+const MODELS: Record<ContentTargetType, { delegate: string; translations: boolean; publish: P; drafts: boolean }> = {
+    service: { delegate: 'service', translations: true, publish: P.AdminPortalServicesPublish, drafts: true },
+    sector: { delegate: 'sector', translations: true, publish: P.AdminPortalSectorsPublish, drafts: true },
+    article: { delegate: 'news', translations: true, publish: P.AdminPortalNewsPublish, drafts: true },
+    job: { delegate: 'job', translations: true, publish: P.AdminPortalCareersPublish, drafts: true },
+    author: { delegate: 'author', translations: false, publish: P.AdminPortalNewsPublish, drafts: false },
+    article_category: { delegate: 'articleCategory', translations: false, publish: P.AdminPortalNewsPublish, drafts: false },
+    job_department: { delegate: 'jobDepartment', translations: false, publish: P.AdminPortalCareersPublish, drafts: false },
+    office: { delegate: 'office', translations: false, publish: P.AdminPortalSiteContentPublish, drafts: true },
+    testimonial: { delegate: 'testimonial', translations: false, publish: P.AdminPortalSiteContentPublish, drafts: true },
+    client_logo: { delegate: 'clientLogo', translations: false, publish: P.AdminPortalSiteContentPublish, drafts: true },
+    credential: { delegate: 'credential', translations: false, publish: P.AdminPortalSiteContentPublish, drafts: true },
+    faq: { delegate: 'faqItem', translations: false, publish: P.AdminPortalSiteContentPublish, drafts: true },
 };
 
 export type ContentSnapshot = Record<string, unknown> | null;
@@ -97,6 +102,12 @@ export class ContentAuditService {
         return flat;
     }
 
+    /** Whether visitors may be seeing this item. */
+    static isLive(type: ContentTargetType, snapshot: ContentSnapshot): boolean {
+        if (!snapshot || snapshot.isDeleted === true) return false;
+        return !MODELS[type].drafts || snapshot.isPublished === true;
+    }
+
     static label(snapshot: ContentSnapshot, fallback: string): string {
         if (!snapshot) return fallback;
         const pick = (value: unknown): string | null => {
@@ -144,9 +155,14 @@ export class ContentAuditService {
     async change<T>(type: ContentTargetType, id: string | ((result: NoInfer<T>) => string), run: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
         return this.prisma.$transaction(async (tx) => {
             const before = typeof id === 'string' ? await this.snapshot(type, id, tx) : null;
+            // Refused before the write when the item is already on the website; after it (rolled back) when the write
+            // would put it there.
+            if (ContentAuditService.isLive(type, before)) assertMayChangeLive(MODELS[type].publish);
             const result = await run(tx);
             const targetId = typeof id === 'string' ? id : id(result);
-            await this.record(type, targetId, before, await this.snapshot(type, targetId, tx), tx);
+            const after = await this.snapshot(type, targetId, tx);
+            if (MODELS[type].drafts && ContentAuditService.isLive(type, after)) assertMayChangeLive(MODELS[type].publish);
+            await this.record(type, targetId, before, after, tx);
             return result;
         });
     }
@@ -171,6 +187,7 @@ export class ContentAuditService {
         expected?: string[],
         where: Record<string, unknown> = {},
     ) {
+        assertMayChangeLive(MODELS[type].publish);
         const delegate = (tx: Prisma.TransactionClient) =>
             (tx as unknown as Record<string, ReorderDelegate>)[MODELS[type].delegate];
         await this.prisma.$transaction(async (tx) => {

@@ -130,6 +130,19 @@ docker compose up -d                 # apply an edited .env
 - **New permissions (feature 005: audit view/export, system control, media)**: the super-admin gets them from
   `docker compose run --rm api pnpm seed` (it only adds what is missing); grant them to other users on the Users screen.
 
+- **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is
+  needed, but check the result:
+  - Someone who held every permission gets **Super Admin**; someone with none gets **No access**; users with the same
+    permissions share a role named "Converted role N" ("دور محوّل N"), which you can rename on the Roles screen.
+  - The API log lists each user and role (`docker compose logs api | grep "given to user"`), and the audit log records it.
+  - If the log says **"No active user is Super Admin"**, run `docker compose run --rm api pnpm seed`: it makes the seeded
+    account Super Admin again.
+  - Then review the converted roles: **Publish** is now separate from Edit. People who could edit services, sectors,
+    articles, careers, reference lists or page content keep publishing; a new role gets it only when you tick it.
+  - Changing a user's role now needs "Users: Edit".
+  - Rollback: the old permission lists are left in the database untouched, so the previous release still works with them.
+    Role changes made after the upgrade do not carry back.
+
 ### Backups and monitoring
 
 - Nightly encrypted off-site backups (MySQL dump + uploads, restic, 30 daily / 12 monthly): install with `deploy/vps/backup/install.sh`, configure

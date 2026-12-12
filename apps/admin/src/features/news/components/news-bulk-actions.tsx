@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { Trash2 } from 'lucide-react'
@@ -13,6 +14,9 @@ type NewsBulkActionsProps = {
 
 export function NewsBulkActions({ table }: NewsBulkActionsProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const access = useAreaAccess('news')
+  const selected = table.getFilteredSelectedRowModel().rows
+  if (!access.delete || !selected.every((row) => access.canChange(row.original.isPublished))) return null
 
   return (
     <>

@@ -41,7 +41,7 @@ export class AdminSectorController {
         return { sector };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSectorsUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSectorsUpdate, PermissionEnum.AdminPortalSectorsPublish)
     @Put('reorder')
     async reorder(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         await this.reorderSectorsAction.reorder(body.items, body.expected);

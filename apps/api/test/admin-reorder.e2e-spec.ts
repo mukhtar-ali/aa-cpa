@@ -18,39 +18,39 @@ type Collection = {
     path: string;
     delegate: string;
     targetType: string;
-    permission: PermissionEnum;
+    permissions: PermissionEnum[];
     revalidates: string;
     make: (prisma: PrismaService, order: number, isPublished: boolean, scope: Record<string, unknown>) => Promise<{ id: string }>;
 };
 
 const COLLECTIONS: Collection[] = [
     {
-        path: 'services', delegate: 'service', targetType: 'service', permission: PermissionEnum.AdminPortalServicesUpdate, revalidates: 'services',
+        path: 'services', delegate: 'service', targetType: 'service', permissions: [PermissionEnum.AdminPortalServicesUpdate, PermissionEnum.AdminPortalServicesPublish], revalidates: 'services',
         make: (prisma, order, isPublished) => prisma.service.create({ data: { slug: `reorder-${tag()}`, order, isPublished } }),
     },
     {
-        path: 'sectors', delegate: 'sector', targetType: 'sector', permission: PermissionEnum.AdminPortalSectorsUpdate, revalidates: 'sectors',
+        path: 'sectors', delegate: 'sector', targetType: 'sector', permissions: [PermissionEnum.AdminPortalSectorsUpdate, PermissionEnum.AdminPortalSectorsPublish], revalidates: 'sectors',
         make: (prisma, order, isPublished) => prisma.sector.create({ data: { slug: `reorder-${tag()}`, order, isPublished } }),
     },
     {
-        path: 'offices', delegate: 'office', targetType: 'office', permission: PermissionEnum.AdminPortalSiteContentUpdate, revalidates: 'chrome',
+        path: 'offices', delegate: 'office', targetType: 'office', permissions: [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], revalidates: 'chrome',
         make: (prisma, order, isPublished) => prisma.office.create({ data: { city: json('الرياض'), address: json('شارع'), order, isPublished } }),
     },
     {
-        path: 'testimonials', delegate: 'testimonial', targetType: 'testimonial', permission: PermissionEnum.AdminPortalSiteContentUpdate, revalidates: 'chrome',
+        path: 'testimonials', delegate: 'testimonial', targetType: 'testimonial', permissions: [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], revalidates: 'chrome',
         make: (prisma, order, isPublished) =>
             prisma.testimonial.create({ data: { quote: json('رأي'), name: json('عميل'), role: json('مدير'), order, isPublished } }),
     },
     {
-        path: 'client-logos', delegate: 'clientLogo', targetType: 'client_logo', permission: PermissionEnum.AdminPortalSiteContentUpdate, revalidates: 'chrome',
+        path: 'client-logos', delegate: 'clientLogo', targetType: 'client_logo', permissions: [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], revalidates: 'chrome',
         make: (prisma, order, isPublished, scope) => prisma.clientLogo.create({ data: { name: `Logo ${tag()}`, logo: image, order, isPublished, ...scope } }),
     },
     {
-        path: 'credentials', delegate: 'credential', targetType: 'credential', permission: PermissionEnum.AdminPortalSiteContentUpdate, revalidates: 'chrome',
+        path: 'credentials', delegate: 'credential', targetType: 'credential', permissions: [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], revalidates: 'chrome',
         make: (prisma, order, isPublished) => prisma.credential.create({ data: { name: json('اعتماد'), logo: image, order, isPublished } }),
     },
     {
-        path: 'faqs', delegate: 'faqItem', targetType: 'faq', permission: PermissionEnum.AdminPortalSiteContentUpdate, revalidates: 'chrome',
+        path: 'faqs', delegate: 'faqItem', targetType: 'faq', permissions: [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], revalidates: 'chrome',
         make: (prisma, order, isPublished, scope) =>
             prisma.faqItem.create({ data: { question: json('سؤال'), answer: json('جواب'), order, isPublished, ...scope } }),
     },
@@ -75,7 +75,7 @@ describe('Reorder every ordered collection (E2E, real database)', () => {
         let scope: Record<string, unknown> = {};
 
         beforeAll(async () => {
-            editor = await makeUser(prisma, jwt, [collection.permission], `Reorder ${collection.path}`);
+            editor = await makeUser(prisma, jwt, collection.permissions, `Reorder ${collection.path}`);
             // FAQs are ordered per page: give this spec a page (a service's questions) of its own.
             if (collection.path === 'faqs') {
                 const service = await prisma.service.create({ data: { slug: `faq-scope-${tag()}` } });
@@ -152,7 +152,7 @@ describe('Reorder every ordered collection (E2E, real database)', () => {
     });
 
     it('refuses to order questions from different pages together', async () => {
-        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate], 'Reorder mixed faqs');
+        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], 'Reorder mixed faqs');
         const service = await prisma.service.create({ data: { slug: `faq-mixed-${tag()}` } });
         const onService = await prisma.faqItem.create({ data: { question: json('س'), answer: json('ج'), scope: 'service', serviceId: service.id } });
         const onContact = await prisma.faqItem.create({ data: { question: json('س'), answer: json('ج'), scope: 'contact' } });
@@ -164,7 +164,7 @@ describe('Reorder every ordered collection (E2E, real database)', () => {
     });
 
     it('refuses to order logos from different rows together', async () => {
-        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate], 'Reorder mixed logos');
+        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish], 'Reorder mixed logos');
         const first = await prisma.clientLogo.create({ data: { name: 'A', logo: image, row: 1 } });
         const second = await prisma.clientLogo.create({ data: { name: 'B', logo: image, row: 2 } });
         const res = await request(app.getHttpServer())

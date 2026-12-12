@@ -42,6 +42,11 @@ vi.mock('@/components/theme-switch', () => ({ ThemeSwitch: () => null }))
 vi.mock('@/components/config-drawer', () => ({ ConfigDrawer: () => null }))
 vi.mock('@/components/profile-dropdown', () => ({ ProfileDropdown: () => null }))
 
+// Static rendering cannot see a signed-in user: these tests look as someone who may do everything.
+vi.mock('@/hooks/use-area-access', () => ({
+  useAreaAccess: () => ({ view: true, create: true, update: true, delete: true, publish: true, export: true, erase: true, canChange: () => true }),
+}))
+
 describe('Redirects row action buttons', () => {
   it('gives each row edit and delete icon button an accessible name with the source path', () => {
     const queryClient = new QueryClient({

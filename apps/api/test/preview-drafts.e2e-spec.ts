@@ -100,7 +100,8 @@ describe('Preview unsaved page content (E2E, real database)', () => {
     it('invalid content answers 422 with the same errors as saving, and stores nothing', async () => {
         const drafts = await prisma.previewDraft.count({ where: { createdById: editor.id } });
         const preview = await post({ sectionType: 'page-home', data: {} });
-        const save = await request(app.getHttpServer()).put('/api/admin/sections/page-home').set('Authorization', editor.token).send({});
+        const publisher = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish], 'Preview Publisher');
+        const save = await request(app.getHttpServer()).put('/api/admin/sections/page-home').set('Authorization', publisher.token).send({});
         expect(preview.status).toBe(422);
         expect(save.status).toBe(400);
         expect(preview.body.errors).toEqual(save.body.errors);

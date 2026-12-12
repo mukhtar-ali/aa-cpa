@@ -1,8 +1,7 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { ArrowUpDown, Plus } from 'lucide-react'
-import { PermissionEnum } from '@repo/shared'
 import { Button } from '@/components/ui/button'
-import { useHasPermission } from '@/hooks/use-has-permission'
 import { JobsReorderDialog } from './jobs-reorder-dialog'
 import { useJobsContext } from './jobs-provider'
 
@@ -10,12 +9,14 @@ export function JobsPrimaryButtons() {
   const { setOpen } = useJobsContext()
   const [reorderOpen, setReorderOpen] = useState(false)
   // ADM-06: a view-only user saw Add, which the API then refused.
-  const canCreate = useHasPermission(PermissionEnum.AdminPortalCareersCreate)
-  const canUpdate = useHasPermission(PermissionEnum.AdminPortalCareersUpdate)
-  if (!canCreate && !canUpdate) return null
+  const access = useAreaAccess('careers')
+  const canCreate = access.create
+  // The order is what visitors see, so reordering also takes Publish.
+  const canReorder = access.update && access.publish
+  if (!canCreate && !canReorder) return null
   return (
     <div className='flex gap-2'>
-      {canUpdate && (
+      {canReorder && (
         <Button variant='outline' className='gap-1' onClick={() => setReorderOpen(true)}>
           <span>Reorder</span> <ArrowUpDown size={16} />
         </Button>
@@ -25,7 +26,7 @@ export function JobsPrimaryButtons() {
           <span>Add job posting</span> <Plus size={18} />
         </Button>
       )}
-      {canUpdate && <JobsReorderDialog open={reorderOpen} onOpenChange={setReorderOpen} />}
+      {canReorder && <JobsReorderDialog open={reorderOpen} onOpenChange={setReorderOpen} />}
     </div>
   )
 }

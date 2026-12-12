@@ -12,6 +12,11 @@ export function sectionEditPermission(type: string): PermissionEnum {
   return PermissionEnum.AdminPortalPagesUpdate
 }
 
+/** Page content shows on the website as soon as it is saved, so saving it also takes Publish. */
+export function sectionPublishPermission(type: string): PermissionEnum | null {
+  return sectionEditPermission(type) === PermissionEnum.AdminPortalPagesUpdate ? PermissionEnum.AdminPortalPagesPublish : null
+}
+
 /** The settings screens and what each takes, in menu order. */
 export const SETTINGS_PAGES = {
   '/settings/seo': PermissionEnum.AdminPortalPageSeoView,

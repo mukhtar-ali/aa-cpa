@@ -41,7 +41,7 @@ export class AdminServiceController {
         return { service };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesUpdate, PermissionEnum.AdminPortalServicesPublish)
     @Put('reorder')
     async reorder(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         await this.reorderServicesAction.reorder(body.items, body.expected);

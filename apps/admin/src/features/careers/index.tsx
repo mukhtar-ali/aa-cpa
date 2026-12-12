@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
@@ -32,6 +33,10 @@ import { publishedFromStatus, scheduledFromStatus, validFacet } from '@/lib/tabl
 const route = getRouteApi('/_authenticated/careers/')
 
 export function Careers() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const tab = search.tab ?? 'jobs'
@@ -107,8 +112,8 @@ export function Careers() {
                 Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
               </TabsTrigger>
             )}
-            <TabsTrigger value='page-settings'>Listing page</TabsTrigger>
-            <TabsTrigger value='seo'>SEO</TabsTrigger>
+            {showPageTab && <TabsTrigger value='page-settings'>Listing page</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
           </TabsList>
 
           <TabsContent keepMounted value='jobs' className='mt-4'>
@@ -169,13 +174,17 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent keepMounted value='page-settings' className='mt-4 max-w-3xl'>
-            <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
-          </TabsContent>
+          {showPageTab && (
+            <TabsContent keepMounted value='page-settings' className='mt-4 max-w-3xl'>
+              <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
+            </TabsContent>
+          )}
 
-          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
-            <PageSeoForm pageKey={SeoPage.Careers} />
-          </TabsContent>
+          {showSeoTab && (
+            <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+              <PageSeoForm pageKey={SeoPage.Careers} />
+            </TabsContent>
+          )}
         </Tabs>
       </Main>
 

@@ -53,7 +53,7 @@ export class AdminReferenceController {
         return this.officesService.create(data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish)
     @Put('offices/reorder')
     async reorderOffices(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         return this.officesService.reorder(body.items, body.expected);
@@ -95,7 +95,7 @@ export class AdminReferenceController {
         return this.testimonialsService.create(data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish)
     @Put('testimonials/reorder')
     async reorderTestimonials(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         return this.testimonialsService.reorder(body.items, body.expected);
@@ -137,7 +137,7 @@ export class AdminReferenceController {
         return this.clientLogosService.create(data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish)
     @Put('client-logos/reorder')
     async reorderClientLogos(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         return this.clientLogosService.reorder(body.items, body.expected);
@@ -179,7 +179,7 @@ export class AdminReferenceController {
         return this.credentialsService.create(data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish)
     @Put('credentials/reorder')
     async reorderCredentials(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         return this.credentialsService.reorder(body.items, body.expected);
@@ -224,7 +224,7 @@ export class AdminReferenceController {
         return this.faqsService.create(data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate, PermissionEnum.AdminPortalSiteContentPublish)
     @Put('faqs/reorder')
     async reorderFaqs(@Body(new CustomZodValidationPipe(ReorderRequestSchema)) body: ReorderRequest) {
         return this.faqsService.reorder(body.items, body.expected);

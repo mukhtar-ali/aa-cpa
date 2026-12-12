@@ -10,6 +10,7 @@ export function Authors() {
       <div className='max-w-3xl'>
         <ResourceManager
           noun='author'
+          area='news'
           queryKey='admin-authors'
           fields={authorFields}
           schema={AuthorFormSchema}

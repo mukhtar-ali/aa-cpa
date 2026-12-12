@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -52,6 +53,7 @@ import { RedirectDialog } from './components/redirect-dialog'
 import { RedirectImportDialog } from './components/redirect-import-dialog'
 
 export function Redirects() {
+  const access = useAreaAccess('redirects')
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -162,21 +164,25 @@ export function Redirects() {
             <Download className='me-2 h-4 w-4' />
             Export CSV
           </Button>
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => {
-              setImportSession((n) => n + 1)
-              setIsImportOpen(true)
-            }}
-          >
-            <Upload className='me-2 h-4 w-4' />
-            Import CSV
-          </Button>
-          <Button size='sm' onClick={openCreateDialog}>
-            <Plus className='me-2 h-4 w-4' />
-            Add redirect
-          </Button>
+          {access.create && (
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={() => {
+                setImportSession((n) => n + 1)
+                setIsImportOpen(true)
+              }}
+            >
+              <Upload className='me-2 h-4 w-4' />
+              Import CSV
+            </Button>
+          )}
+          {access.create && (
+            <Button size='sm' onClick={openCreateDialog}>
+              <Plus className='me-2 h-4 w-4' />
+              Add redirect
+            </Button>
+          )}
         </>
       }
     >
@@ -259,7 +265,7 @@ export function Redirects() {
                     : 'Create your first redirect rule or import them from a CSV file.'
                 }
               >
-                {!hasActiveFilters && (
+                {!hasActiveFilters && access.create && (
                   <Button size='sm' onClick={openCreateDialog}>
                     <Plus className='me-2 h-4 w-4' />
                     Add redirect
@@ -319,29 +325,33 @@ export function Redirects() {
                         </TableCell>
                         <TableCell className='text-end'>
                           <div className='flex justify-end gap-1'>
-                            <Button
-                              variant='ghost'
-                              size='icon'
-                              aria-label={`Edit redirect ${item.fromPath}`}
-                              onClick={() => {
-                                setEditingItem(item)
-                                setDialogSession((n) => n + 1)
-                                setIsDialogOpen(true)
-                              }}
-                            >
-                              <Pencil className='h-4 w-4' />
-                            </Button>
-                            <Button
-                              variant='ghost'
-                              size='icon'
-                              aria-label={`Delete redirect ${item.fromPath}`}
-                              className='text-destructive hover:text-destructive'
-                              onClick={() =>
-                                handleDelete(item.id, item.fromPath)
-                              }
-                            >
-                              <Trash2 className='h-4 w-4' />
-                            </Button>
+                            {access.update && (
+                              <Button
+                                variant='ghost'
+                                size='icon'
+                                aria-label={`Edit redirect ${item.fromPath}`}
+                                onClick={() => {
+                                  setEditingItem(item)
+                                  setDialogSession((n) => n + 1)
+                                  setIsDialogOpen(true)
+                                }}
+                              >
+                                <Pencil className='h-4 w-4' />
+                              </Button>
+                            )}
+                            {access.delete && (
+                              <Button
+                                variant='ghost'
+                                size='icon'
+                                aria-label={`Delete redirect ${item.fromPath}`}
+                                className='text-destructive hover:text-destructive'
+                                onClick={() =>
+                                  handleDelete(item.id, item.fromPath)
+                                }
+                              >
+                                <Trash2 className='h-4 w-4' />
+                              </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>

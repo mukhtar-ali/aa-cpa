@@ -15,7 +15,10 @@ const reach = (...permissions: PermissionEnum[]) => ({
 describe('section permissions', () => {
     it('lets each kind of section through with its own permission only', () => {
         expect(reach(P.AdminPortalPagesView)).toEqual({ read: PAGES, write: [] });
-        expect(reach(P.AdminPortalPagesUpdate)).toEqual({ read: PAGES, write: PAGES });
+        // Editing alone does not put page content on the website.
+        expect(reach(P.AdminPortalPagesUpdate)).toEqual({ read: PAGES, write: [] });
+        expect(reach(P.AdminPortalPagesPublish)).toEqual({ read: [], write: [] });
+        expect(reach(P.AdminPortalPagesUpdate, P.AdminPortalPagesPublish)).toEqual({ read: PAGES, write: PAGES });
         expect(reach(P.AdminPortalEstimatorView)).toEqual({ read: [SectionType.EstimatorConfig], write: [] });
         expect(reach(P.AdminPortalEstimatorUpdate)).toEqual({ read: [SectionType.EstimatorConfig], write: [SectionType.EstimatorConfig] });
         expect(reach(P.AdminPortalNotificationSettingsUpdate)).toEqual({ read: SETTINGS, write: SETTINGS });

@@ -30,7 +30,7 @@ describe('Section permissions (E2E, real database)', () => {
     };
 
     it('a content editor reads and saves pages, and nothing else', async () => {
-        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesUpdate], 'Content Editor');
+        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish], 'Content Editor');
         expect(await status('put', 'legal-accessibility', editor.token)).toBe(200);
         expect(await status('get', 'legal-accessibility', editor.token)).toBe(200);
         for (const type of ['estimator-config', 'spam-settings', 'notification-settings']) {

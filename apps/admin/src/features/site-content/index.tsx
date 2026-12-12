@@ -36,7 +36,6 @@ const LEGAL = [
 
 const listFaqs = () => api.getAdminFaqs()
 
-const UPDATE = PermissionEnum.AdminPortalSiteContentUpdate
 /** FAQs are listed per page; questions of the service scope per service. */
 const faqPage = (faq: { scope: string; serviceId?: string | null }) => (faq.scope === 'service' ? `service:${faq.serviceId ?? ''}` : faq.scope)
 
@@ -68,34 +67,34 @@ export function SiteContent() {
         {showLists && (
           <>
             <TabsContent keepMounted value='offices' className='mt-4 max-w-3xl'>
-              <ResourceManager noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
+              <ResourceManager area='site_content' noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
                 list={api.getAdminOffices} create={api.createAdminOffice} update={api.updateAdminOffice} remove={api.deleteAdminOffice}
                 itemTitle={(office) => office.city?.ar || office.city?.en} itemDetail={(office) => office.address?.ar || office.address?.en || ''}
-                reorder={{ title: t('reorder.titles.offices'), permission: UPDATE, save: api.reorderAdminOffices }} />
+                reorder={{ title: t('reorder.titles.offices'), save: api.reorderAdminOffices }} />
             </TabsContent>
             <TabsContent keepMounted value='faqs' className='mt-4 max-w-3xl'>
-              <ResourceManager noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
+              <ResourceManager area='site_content' noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
                 list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
                 itemTitle={(faq) => faq.question?.ar || faq.question?.en} itemDetail={(faq) => `Shown on: ${faq.scope}`}
-                reorder={{ title: t('reorder.titles.faqs'), permission: UPDATE, save: api.reorderAdminFaqs, scopeOf: faqPage, scopeLabel: faqPageLabel }} />
+                reorder={{ title: t('reorder.titles.faqs'), save: api.reorderAdminFaqs, scopeOf: faqPage, scopeLabel: faqPageLabel }} />
             </TabsContent>
             <TabsContent keepMounted value='testimonials' className='mt-4 max-w-3xl'>
-              <ResourceManager noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
+              <ResourceManager area='site_content' noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
                 list={api.getAdminTestimonials} create={api.createAdminTestimonial} update={api.updateAdminTestimonial} remove={api.deleteAdminTestimonial}
                 itemTitle={(item) => item.name?.ar || item.name?.en} itemDetail={(item) => item.quote?.ar || item.quote?.en}
-                reorder={{ title: t('reorder.titles.testimonials'), permission: UPDATE, save: api.reorderAdminTestimonials }} />
+                reorder={{ title: t('reorder.titles.testimonials'), save: api.reorderAdminTestimonials }} />
             </TabsContent>
             <TabsContent keepMounted value='logos' className='mt-4 max-w-3xl'>
-              <ResourceManager noun='client logo' queryKey='admin-client-logos' fields={clientLogoFields} schema={ClientLogoFormSchema}
+              <ResourceManager area='site_content' noun='client logo' queryKey='admin-client-logos' fields={clientLogoFields} schema={ClientLogoFormSchema}
                 list={api.getAdminClientLogos} create={api.createAdminClientLogo} update={api.updateAdminClientLogo} remove={api.deleteAdminClientLogo}
                 itemTitle={(logo) => logo.name}
-                reorder={{ title: t('reorder.titles.clientLogos'), permission: UPDATE, save: api.reorderAdminClientLogos, scopeOf: (logo) => String(logo.row ?? 1), scopeLabel: (row) => t('reorder.logoRow', { row: Number(row) }) }} />
+                reorder={{ title: t('reorder.titles.clientLogos'), save: api.reorderAdminClientLogos, scopeOf: (logo) => String(logo.row ?? 1), scopeLabel: (row) => t('reorder.logoRow', { row: Number(row) }) }} />
             </TabsContent>
             <TabsContent keepMounted value='credentials' className='mt-4 max-w-3xl'>
-              <ResourceManager noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
+              <ResourceManager area='site_content' noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
                 list={api.getAdminCredentials} create={api.createAdminCredential} update={api.updateAdminCredential} remove={api.deleteAdminCredential}
                 itemTitle={(item) => item.name?.ar || item.name?.en}
-                reorder={{ title: t('reorder.titles.credentials'), permission: UPDATE, save: api.reorderAdminCredentials }} />
+                reorder={{ title: t('reorder.titles.credentials'), save: api.reorderAdminCredentials }} />
             </TabsContent>
           </>
         )}

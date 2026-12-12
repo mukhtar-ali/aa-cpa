@@ -47,6 +47,21 @@ describe('SectionEditor preview', () => {
     expect((await renderForm(type, Object.values(PermissionEnum))).button('ar')).toBeNull()
   })
 
+  it('offers a preview but no Save to someone who may edit page content but not publish it', async () => {
+    const view = await renderForm('page-home', [PermissionEnum.AdminPortalPagesUpdate])
+    expect(view.button('ar')).not.toBeNull()
+    expect(document.querySelector('[data-testid="section-save-page-home"]')).toBeNull()
+    expect(document.querySelector('[data-testid="publish-note-live"]')).not.toBeNull()
+
+    await renderForm('page-home', [PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish])
+    expect(document.querySelector('[data-testid="section-save-page-home"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="publish-note-live"]')).toBeNull()
+
+    // Settings are not page content: Edit is enough to save them.
+    await renderForm('spam-settings', [PermissionEnum.AdminPortalNotificationSettingsUpdate])
+    expect(document.querySelector('[data-testid="section-save-spam-settings"]')).not.toBeNull()
+  })
+
   it('has no preview and no Save without the permission to edit site content', async () => {
     expect((await renderForm('page-home', [PermissionEnum.AdminPortalPagesView])).button('ar')).toBeNull()
     expect(document.querySelector('[data-testid="section-save-page-home"]')).toBeNull()

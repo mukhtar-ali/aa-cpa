@@ -163,7 +163,7 @@ export class SectionController {
         return this.sectionService.getSection('about-hero');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.hero)
     async updateAboutHero(@Body(new CustomZodValidationPipe(AboutUsHeroSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-hero', body);
@@ -175,7 +175,7 @@ export class SectionController {
         return this.sectionService.getSection('about-content');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.content)
     async updateAboutContent(@Body(new CustomZodValidationPipe(AboutContentSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-content', body);
@@ -187,7 +187,7 @@ export class SectionController {
         return this.sectionService.getSection('about-mission-vision');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.missionVision)
     async updateAboutMissionVision(@Body(new CustomZodValidationPipe(AboutMissionVisionSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-mission-vision', body);
@@ -199,7 +199,7 @@ export class SectionController {
         return this.sectionService.getSection('about-core-values');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.coreValues)
     async updateAboutCoreValues(@Body(new CustomZodValidationPipe(AboutCoreValuesSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-core-values', body);
@@ -211,7 +211,7 @@ export class SectionController {
         return this.sectionService.getSection('about-leadership');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.leadership)
     async updateAboutLeadership(@Body(new CustomZodValidationPipe(AboutLeadershipSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-leadership', body);
@@ -223,7 +223,7 @@ export class SectionController {
         return this.sectionService.getSection('about-partners');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.about.partners)
     async updateAboutPartners(@Body(new CustomZodValidationPipe(AboutPartnersSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('about-partners', body);
@@ -242,7 +242,7 @@ export class SectionController {
         return this.sectionService.getSection('contact-hero');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.contact.hero)
     async updateContactHero(@Body(new CustomZodValidationPipe(ContactUsHeroSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('contact-hero', body);
@@ -274,7 +274,7 @@ export class SectionController {
         return this.sectionService.getSection('contact-form');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.contact.form)
     async updateContactFormSection(@Body(new CustomZodValidationPipe(ContactUsFormSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('contact-form', body);
@@ -286,7 +286,7 @@ export class SectionController {
         return this.sectionService.getSection('home-hero');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.home.hero)
     async updateHomeHero(@Body(new CustomZodValidationPipe(HomeHeroSectionSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('home-hero', body);
@@ -298,7 +298,7 @@ export class SectionController {
         return this.sectionService.getSection('home-showcase');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.home.showcase)
     async updateHomeShowcase(@Body(new CustomZodValidationPipe(HomeShowcaseSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('home-showcase', body);
@@ -310,7 +310,7 @@ export class SectionController {
         return this.sectionService.getSection('home-about-teaser');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(endpoint.home.aboutTeaser)
     async updateHomeAboutTeaser(@Body(new CustomZodValidationPipe(HomeAboutTeaserSchema)) body: Record<string, unknown>) {
         return this.sectionService.updateSection('home-about-teaser', body);

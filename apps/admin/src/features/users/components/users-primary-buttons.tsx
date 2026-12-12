@@ -1,3 +1,5 @@
+import { PermissionEnum } from '@repo/shared'
+import { useHasPermission } from '@/hooks/use-has-permission'
 import {
     // MailPlus,
     UserPlus
@@ -7,6 +9,9 @@ import { useUsers } from './users-provider'
 
 export function UsersPrimaryButtons() {
   const { setOpen } = useUsers()
+  // Only who may add users is offered the button.
+  const canCreate = useHasPermission(PermissionEnum.AdminPortalUsersCreate)
+  if (!canCreate) return null
   return (
     <div className='flex gap-2'>
       <Button className='gap-1' onClick={() => setOpen('add')}>

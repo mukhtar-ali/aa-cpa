@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
@@ -29,6 +30,7 @@ const SOURCES = ['quote', 'contact', 'estimator', 'service_page']
 const ALL_VALUE = '__all__'
 
 export function Leads() {
+  const canExport = useAreaAccess('leads').export
   const [status, setStatus] = useState('')
   const [source, setSource] = useState('')
   const [search, setSearch] = useState('')
@@ -127,9 +129,11 @@ export function Leads() {
             To
             <Input type='date' className='w-auto' aria-label='Received until' value={to} min={from || undefined} onChange={filter(setTo)} />
           </label>
-          <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-            <Download className='me-1 h-4 w-4' /> Export CSV
-          </Button>
+          {canExport && (
+            <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
+              <Download className='me-1 h-4 w-4' /> Export CSV
+            </Button>
+          )}
         </div>
 
         {leads.isLoading ? (

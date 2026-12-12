@@ -5,19 +5,25 @@ import { PermissionEnum as P, SectionType } from '@repo/shared';
  * through the permissions guard.
  */
 function permissionsFor(type: string) {
-    if (type === SectionType.EstimatorConfig) return { read: P.AdminPortalEstimatorView, write: P.AdminPortalEstimatorUpdate };
+    if (type === SectionType.EstimatorConfig) return { read: P.AdminPortalEstimatorView, write: [P.AdminPortalEstimatorUpdate] };
     if (type === SectionType.NotificationSettings || type === SectionType.SpamSettings) {
-        return { read: P.AdminPortalNotificationSettingsView, write: P.AdminPortalNotificationSettingsUpdate };
+        return { read: P.AdminPortalNotificationSettingsView, write: [P.AdminPortalNotificationSettingsUpdate] };
     }
-    return { read: P.AdminPortalPagesView, write: P.AdminPortalPagesUpdate };
+    // Page content is on the website as soon as it is saved, so saving it also takes Publish.
+    return { read: P.AdminPortalPagesView, write: [P.AdminPortalPagesUpdate, P.AdminPortalPagesPublish] };
 }
 
-/** Someone who may save a section may also read it. */
+/** Someone who may edit a section may also read it, whether or not they may publish it. */
 export function canReadSection(type: string, userPermissions: readonly string[]) {
     const { read, write } = permissionsFor(type);
-    return userPermissions.includes(read) || userPermissions.includes(write);
+    return userPermissions.includes(read) || userPermissions.includes(write[0]);
+}
+
+/** A preview changes nothing visitors see, so editing is enough (Publish is only for saving). */
+export function canPreviewSection(type: string, userPermissions: readonly string[]) {
+    return userPermissions.includes(permissionsFor(type).write[0]);
 }
 
 export function canWriteSection(type: string, userPermissions: readonly string[]) {
-    return userPermissions.includes(permissionsFor(type).write);
+    return permissionsFor(type).write.every((permission) => userPermissions.includes(permission));
 }

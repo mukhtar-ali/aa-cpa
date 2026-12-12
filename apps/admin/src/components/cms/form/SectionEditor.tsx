@@ -9,8 +9,10 @@ import { LoadError } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiErrorMessage } from '@/lib/api-error'
-import { sectionEditPermission } from '@/lib/page-permissions'
+import { sectionEditPermission, sectionPublishPermission } from '@/lib/page-permissions'
+import { PublishNote } from '@/components/publish-note'
 import { useHasPermission } from '@/hooks/use-has-permission'
+import { useAuthStore } from '@/stores/auth-store'
 import { useT } from '@/i18n/use-t'
 import { createPreviewDraft } from '@/lib/preview-api'
 import { getAdminSection, updateAdminSection } from '@/lib/sections-api'
@@ -73,6 +75,10 @@ export function SectionForm({
   const uploading = useUploading()
   const t = useT()
   const canEdit = useHasPermission(sectionEditPermission(type))
+  const publish = sectionPublishPermission(type)
+  const held = useAuthStore((state) => state.auth.user?.permissions)
+  // Editing without Publish still allows a preview, which changes nothing visitors see.
+  const canSave = canEdit && (!publish || Boolean(held?.includes(publish)))
   const save = useMutation({
     mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
     onSuccess: (_, payload) => {
@@ -88,6 +94,7 @@ export function SectionForm({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
+    if (!canSave) return
     const result = validateForm(current, value, schema)
     setErrors(result.errors)
     if (Object.keys(result.errors).length > 0) {
@@ -128,7 +135,8 @@ export function SectionForm({
       <FieldsForm fields={current} value={value} onChange={setValue} errors={errors} />
       <ErrorSummary fields={current} errors={errors} />
       {/* A viewer may read the pages (and the legal ones) but not save them. */}
-      {canEdit && (
+      {canEdit && !canSave && <PublishNote />}
+      {canSave && (
         <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
           {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
           Save

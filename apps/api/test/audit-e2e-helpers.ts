@@ -44,7 +44,7 @@ export async function makeUser(prisma: PrismaService, jwt: JwtService, permissio
 
 /** Runs service code as `actor`, the way a request would (for actions not driven through HTTP here). */
 export function asActor<T>(actor: { id: string; fullName: string }, fn: () => Promise<T>): Promise<T> {
-    return runWithAuditContext({ req: { user: { id: actor.id, fullName: actor.fullName }, ip: '127.0.0.1' } as never, requestId: 'e2e' }, fn);
+    return runWithAuditContext({ req: { user: { id: actor.id, fullName: actor.fullName, permissions: Object.values(PermissionEnum) }, ip: '127.0.0.1' } as never, requestId: 'e2e' }, fn);
 }
 
 export async function eventsFor(prisma: PrismaService, where: { action?: string; targetType?: string; targetId?: string | null; actorId?: string }) {

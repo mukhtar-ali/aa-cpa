@@ -15,6 +15,7 @@ export function JobDepartments() {
       <div className='max-w-3xl'>
         <ResourceManager
           noun='department'
+          area='careers'
           queryKey='admin-job-departments'
           fields={jobDepartmentFields}
           schema={JobDepartmentFormSchema}

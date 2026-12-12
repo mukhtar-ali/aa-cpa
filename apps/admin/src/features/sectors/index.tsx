@@ -1,4 +1,5 @@
-import { PermissionEnum, SectorFormSchema, SectorsPageSectionSchema, SeoPage, type SectorAdmin } from '@repo/shared'
+import { useAreaAccess } from '@/hooks/use-area-access'
+import { SectorFormSchema, SectorsPageSectionSchema, SeoPage, type SectorAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
 import { PageSeoForm } from '@/components/page-seo-form'
@@ -13,6 +14,10 @@ import { useT } from '@/i18n/use-t'
 const listSectors = async () => unwrapList<SectorAdmin>(await getAdminSectors({ limit: 100 }))
 
 export function Sectors() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const t = useT()
   const services = useServiceOptions()
   return (
@@ -20,12 +25,13 @@ export function Sectors() {
       <Tabs defaultValue='list'>
         <TabsList>
           <TabsTrigger value='list'>Sectors</TabsTrigger>
-          <TabsTrigger value='page'>Listing page</TabsTrigger>
-          <TabsTrigger value='seo'>SEO</TabsTrigger>
+          {showPageTab && <TabsTrigger value='page'>Listing page</TabsTrigger>}
+          {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
         </TabsList>
         <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
             noun='sector'
+            area='sectors'
             queryKey='admin-sectors'
             fields={sectorFields(services)}
             schema={SectorFormSchema}
@@ -36,15 +42,19 @@ export function Sectors() {
             itemTitle={(sector) => sector.title?.ar || sector.title?.en}
             itemDetail={(sector) => `/sectors/${sector.slug}`}
             itemActions={(sector) => <PreviewButton kind='sector' slug={sector.slug} />}
-            reorder={{ title: t('reorder.titles.sectors'), permission: PermissionEnum.AdminPortalSectorsUpdate, save: reorderAdminSectors }}
+            reorder={{ title: t('reorder.titles.sectors'), save: reorderAdminSectors }}
           />
         </TabsContent>
-        <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
-          <SectionEditor type='page-sectors' fields={sectorsPageFields} schema={SectorsPageSectionSchema} />
-        </TabsContent>
-        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
-          <PageSeoForm pageKey={SeoPage.Sectors} />
-        </TabsContent>
+        {showPageTab && (
+          <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
+            <SectionEditor type='page-sectors' fields={sectorsPageFields} schema={SectorsPageSectionSchema} />
+          </TabsContent>
+        )}
+        {showSeoTab && (
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+            <PageSeoForm pageKey={SeoPage.Sectors} />
+          </TabsContent>
+        )}
       </Tabs>
     </PageShell>
   )

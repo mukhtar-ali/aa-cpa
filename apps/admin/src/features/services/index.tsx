@@ -1,4 +1,5 @@
-import { PermissionEnum, SeoPage, ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
+import { useAreaAccess } from '@/hooks/use-area-access'
+import { SeoPage, ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
 import { PageSeoForm } from '@/components/page-seo-form'
@@ -13,6 +14,10 @@ import { useT } from '@/i18n/use-t'
 const listServices = async () => unwrapList<ServiceAdmin>(await getAdminServices({ limit: 100 }))
 
 export function Services() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const t = useT()
   const sectors = useSectorOptions()
   return (
@@ -20,13 +25,14 @@ export function Services() {
       <Tabs defaultValue='list'>
         <TabsList>
           <TabsTrigger value='list'>Services</TabsTrigger>
-          <TabsTrigger value='page'>Listing page</TabsTrigger>
-          <TabsTrigger value='shared'>Service page cards</TabsTrigger>
-          <TabsTrigger value='seo'>SEO</TabsTrigger>
+          {showPageTab && <TabsTrigger value='page'>Listing page</TabsTrigger>}
+          {showPageTab && <TabsTrigger value='shared'>Service page cards</TabsTrigger>}
+          {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
         </TabsList>
         <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
             noun='service'
+            area='services'
             queryKey='admin-services'
             fields={serviceFields(sectors)}
             schema={ServiceFormSchema}
@@ -37,18 +43,24 @@ export function Services() {
             itemTitle={(service) => service.title?.ar || service.title?.en}
             itemDetail={(service) => `/services/${service.slug}`}
             itemActions={(service) => <PreviewButton kind='service' slug={service.slug} />}
-            reorder={{ title: t('reorder.titles.services'), permission: PermissionEnum.AdminPortalServicesUpdate, save: reorderAdminServices }}
+            reorder={{ title: t('reorder.titles.services'), save: reorderAdminServices }}
           />
         </TabsContent>
-        <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
-          <SectionEditor type='page-services' fields={servicesPageFields} schema={ServicesPageSectionSchema} />
-        </TabsContent>
-        <TabsContent keepMounted value='shared' className='mt-4 max-w-3xl'>
-          <SectionEditor type='service-shared' fields={serviceSharedFields} schema={ServiceSharedSectionSchema} />
-        </TabsContent>
-        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
-          <PageSeoForm pageKey={SeoPage.Services} />
-        </TabsContent>
+        {showPageTab && (
+          <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
+            <SectionEditor type='page-services' fields={servicesPageFields} schema={ServicesPageSectionSchema} />
+          </TabsContent>
+        )}
+        {showPageTab && (
+          <TabsContent keepMounted value='shared' className='mt-4 max-w-3xl'>
+            <SectionEditor type='service-shared' fields={serviceSharedFields} schema={ServiceSharedSectionSchema} />
+          </TabsContent>
+        )}
+        {showSeoTab && (
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+            <PageSeoForm pageKey={SeoPage.Services} />
+          </TabsContent>
+        )}
       </Tabs>
     </PageShell>
   )

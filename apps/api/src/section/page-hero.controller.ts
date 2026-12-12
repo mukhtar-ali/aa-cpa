@@ -26,7 +26,7 @@ export class PageHeroController {
         return this.sectionService.getSection(sectionType(page));
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(':page')
     async update(
         @Param('page', new ParseEnumPipe(ListingHeroPage)) page: ListingHeroPage,

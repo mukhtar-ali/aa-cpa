@@ -29,12 +29,12 @@ function collection(path: string, idName: string, view: P, create: P, update: P,
 }
 
 collection('/api/admin/services', 'id', P.AdminPortalServicesView, P.AdminPortalServicesCreate, P.AdminPortalServicesUpdate, P.AdminPortalServicesDelete);
-route('put', '/api/admin/services/reorder', P.AdminPortalServicesUpdate);
+route('put', '/api/admin/services/reorder', [P.AdminPortalServicesUpdate, P.AdminPortalServicesPublish]);
 route('put', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
 route('patch', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
 
 collection('/api/admin/sectors', 'id', P.AdminPortalSectorsView, P.AdminPortalSectorsCreate, P.AdminPortalSectorsUpdate, P.AdminPortalSectorsDelete);
-route('put', '/api/admin/sectors/reorder', P.AdminPortalSectorsUpdate);
+route('put', '/api/admin/sectors/reorder', [P.AdminPortalSectorsUpdate, P.AdminPortalSectorsPublish]);
 route('put', '/api/admin/sectors/:id/publish', P.AdminPortalSectorsPublish);
 
 for (const base of ['/api/admin/news', '/api/news']) {
@@ -47,11 +47,11 @@ collection('/api/admin/article-categories', 'id', P.AdminPortalNewsView, P.Admin
 for (const base of ['/api/admin/jobs', '/api/jobs']) {
     collection(base, 'jobId', P.AdminPortalCareersView, P.AdminPortalCareersCreate, P.AdminPortalCareersUpdate, P.AdminPortalCareersDelete);
 }
-route('put', '/api/admin/jobs/reorder', P.AdminPortalCareersUpdate);
+route('put', '/api/admin/jobs/reorder', [P.AdminPortalCareersUpdate, P.AdminPortalCareersPublish]);
 route('put', '/api/admin/jobs/:jobId/publish', P.AdminPortalCareersPublish);
 collection('/api/admin/job-departments', 'id', P.AdminPortalCareersView, P.AdminPortalCareersCreate, P.AdminPortalCareersUpdate, P.AdminPortalCareersDelete);
 route('get', '/api/careers-page/settings', P.AdminPortalCareersView);
-route('put', '/api/careers-page/settings', P.AdminPortalCareersUpdate);
+route('put', '/api/careers-page/settings', [P.AdminPortalCareersUpdate, P.AdminPortalCareersPublish]);
 
 const APPLY_VIEW = P.AdminPortalApplicationsView;
 route('get', '/api/admin/applications', APPLY_VIEW);
@@ -76,7 +76,7 @@ route('post', '/api/admin/privacy/erase', [P.AdminPortalLeadsErase, P.AdminPorta
 
 for (const list of ['offices', 'testimonials', 'client-logos', 'credentials', 'faqs']) {
     collection(`/api/admin/${list}`, 'id', P.AdminPortalSiteContentView, P.AdminPortalSiteContentCreate, P.AdminPortalSiteContentUpdate, P.AdminPortalSiteContentDelete);
-    route('put', `/api/admin/${list}/reorder`, P.AdminPortalSiteContentUpdate);
+    route('put', `/api/admin/${list}/reorder`, [P.AdminPortalSiteContentUpdate, P.AdminPortalSiteContentPublish]);
 }
 
 for (const path of [
@@ -85,7 +85,7 @@ for (const path of [
     '/api/home/about-teaser', '/api/page-hero/:page',
 ]) {
     route('get', path, P.AdminPortalPagesView);
-    route('put', path, P.AdminPortalPagesUpdate);
+    route('put', path, [P.AdminPortalPagesUpdate, P.AdminPortalPagesPublish]);
 }
 for (const path of ['/api/common/website-info', '/api/common/email-settings']) {
     route('get', path, P.AdminPortalSystemSettingsView);
@@ -233,12 +233,14 @@ describe('Route permissions (E2E, real database)', () => {
         ['spam-settings', P.AdminPortalNotificationSettingsView, P.AdminPortalNotificationSettingsUpdate],
         ['site-chrome', P.AdminPortalPagesView, P.AdminPortalPagesUpdate],
         ['page-home', P.AdminPortalPagesView, P.AdminPortalPagesUpdate],
-    ])('section %s is read with View and saved with Edit', async (type, view, update) => {
+    ])('section %s is read with View and saved with Edit (page content also with Publish)', async (type, view, update) => {
         const path = `/api/admin/sections/${type}`;
+        const save = view === P.AdminPortalPagesView ? [update, P.AdminPortalPagesPublish] : [update];
         const without = ALL_PERMISSIONS.filter((p) => p !== view && p !== update);
         expect(await call('get', path, without)).toBe(403);
         expect(await call('get', path, [view])).not.toBe(403);
         expect(await call('put', path, [view])).toBe(403);
-        expect(await call('put', path, [update])).not.toBe(403);
+        if (save.length > 1) expect(await call('put', path, [update])).toBe(403);
+        expect(await call('put', path, save)).not.toBe(403);
     });
 });

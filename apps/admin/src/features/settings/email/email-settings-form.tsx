@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
@@ -13,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useEmailSettings, useSendTestEmail, useUpdateEmailSettings } from '../hooks/use-email-settings'
 
 export function EmailSettingsForm() {
+  const canSave = useAreaAccess('system_settings').update
   const { data, isLoading, isError, error, refetch } = useEmailSettings()
   const updateEmailSettings = useUpdateEmailSettings()
   const sendTestEmail = useSendTestEmail()
@@ -148,37 +150,41 @@ export function EmailSettingsForm() {
             )}
           />
 
-          <Button type='submit' disabled={updateEmailSettings.isPending}>
-            {updateEmailSettings.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-            {updateEmailSettings.isPending ? 'Saving...' : 'Save changes'}
-          </Button>
+          {canSave && (
+            <Button type='submit' disabled={updateEmailSettings.isPending}>
+              {updateEmailSettings.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+              {updateEmailSettings.isPending ? 'Saving...' : 'Save changes'}
+            </Button>
+          )}
         </form>
       </Form>
 
-      <div className='space-y-2 rounded-md border p-4'>
-        <p className='text-sm font-medium'>Send a test email</p>
-        <p className='text-sm text-muted-foreground'>
-          Sends using the settings currently saved above (save first if you just changed them).
-        </p>
-        <div className='flex items-center gap-2'>
-          <Input
-            type='email'
-            placeholder='you@example.com'
-            value={testEmailTo}
-            onChange={(e) => setTestEmailTo(e.target.value)}
-            className='max-w-xs'
-          />
-          <Button
-            type='button'
-            variant='outline'
-            disabled={!testEmailTo || sendTestEmail.isPending}
-            onClick={() => sendTestEmail.mutate(testEmailTo)}
-          >
-            {sendTestEmail.isPending ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Send className='me-2 h-4 w-4' />}
-            Send test
-          </Button>
+      {canSave && (
+        <div className='space-y-2 rounded-md border p-4'>
+          <p className='text-sm font-medium'>Send a test email</p>
+          <p className='text-sm text-muted-foreground'>
+            Sends using the settings currently saved above (save first if you just changed them).
+          </p>
+          <div className='flex items-center gap-2'>
+            <Input
+              type='email'
+              placeholder='you@example.com'
+              value={testEmailTo}
+              onChange={(e) => setTestEmailTo(e.target.value)}
+              className='max-w-xs'
+            />
+            <Button
+              type='button'
+              variant='outline'
+              disabled={!testEmailTo || sendTestEmail.isPending}
+              onClick={() => sendTestEmail.mutate(testEmailTo)}
+            >
+              {sendTestEmail.isPending ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Send className='me-2 h-4 w-4' />}
+              Send test
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

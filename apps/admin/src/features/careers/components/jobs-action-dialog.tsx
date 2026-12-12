@@ -1,3 +1,5 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
+import { PublishNote } from '@/components/publish-note'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -88,6 +90,9 @@ function toFormValues(job?: JobModel | null): JobFormModel {
 
 export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionDialogProps) {
   const isEdit = !!currentRow
+  const access = useAreaAccess('careers')
+  // Something already on the website can only be saved with Publish; without it new work stays a draft.
+  const maySave = access.canChange(currentRow?.isPublished)
   const createJob = useCreateJob()
   const updateJob = useUpdateJob()
   const [lang, setLang] = useState<'en' | 'ar'>('ar')
@@ -118,6 +123,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
   }, [open, currentRow])
 
   const onSubmit = useSingleFlight(async (values: JobFormModel) => {
+    if (!maySave) return
     try {
       if (isEdit && currentRow) {
         await updateJob.mutateAsync({ id: currentRow.id, data: values })
@@ -163,6 +169,8 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
             </DialogDescription>
           </DialogHeader>
           <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
+            {!maySave && <PublishNote />}
+            {maySave && !access.publish && <PublishNote kind='draft' />}
             <Form {...form}>
               <form id='job-form' onSubmit={form.handleSubmit(onSubmit, () => {
                   setLang('ar')
@@ -595,18 +603,20 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                 />
 
                 <div className='flex flex-wrap items-center gap-8'>
-                  <FormField
-                    control={form.control}
-                    name='isPublished'
-                    render={({ field }) => (
-                      <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>Published</FormLabel>
-                        <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
+                  {access.publish && (
+                    <FormField
+                      control={form.control}
+                      name='isPublished'
+                      render={({ field }) => (
+                        <FormItem className='flex flex-row items-center gap-2'>
+                          <FormLabel className='mb-0'>Published</FormLabel>
+                          <FormControl>
+                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
                   <FormField
                     control={form.control}
                     name='noindex'
@@ -624,10 +634,12 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
             </Form>
           </div>
           <DialogFooter>
-            <Button type='submit' form='job-form' disabled={isLoading}>
-              {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {isLoading ? 'Saving...' : 'Save changes'}
-            </Button>
+            {maySave && (
+              <Button type='submit' form='job-form' disabled={isLoading}>
+                {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                {isLoading ? 'Saving...' : 'Save changes'}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

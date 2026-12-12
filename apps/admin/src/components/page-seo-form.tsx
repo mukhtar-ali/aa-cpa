@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -50,6 +51,7 @@ export const PAGE_KEYS = [
 
 /** Per-page SEO form. Omit `pageKey` to show the page selector (Settings → SEO settings). */
 export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
+  const canSave = useAreaAccess('page_seo').update
   const [selectedPage, setSelectedPage] = useState<SeoPage>(SeoPage.Home)
   const [lang, setLang] = useState<LanguageCode>('ar')
   const activePageKey = pageKey ?? selectedPage
@@ -268,10 +270,12 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
               />
             </div>
 
-            <Button type='submit' disabled={updateSeoMutation.isPending}>
-              {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'page'}`}
-            </Button>
+            {canSave && (
+              <Button type='submit' disabled={updateSeoMutation.isPending}>
+                {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'page'}`}
+              </Button>
+            )}
           </form>
         </Form>
       )}

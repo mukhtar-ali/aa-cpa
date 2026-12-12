@@ -96,6 +96,10 @@ export const en = {
     rolesLoadFailed: 'Could not load the roles.',
     save: 'Save',
   },
+  publish: {
+    live: 'This is on the website. Saving or removing it needs the Publish permission.',
+    draft: 'This is saved as a draft. Putting it on the website needs the Publish permission.',
+  },
   preview: {
     label: 'Preview',
     arabic: 'Arabic',

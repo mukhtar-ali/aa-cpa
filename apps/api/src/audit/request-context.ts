@@ -10,7 +10,7 @@ import { randomUUID } from 'crypto';
 export interface AuditRequestContext {
     req?: {
         ip?: string;
-        user?: { id?: string; fullName?: string };
+        user?: { id?: string; fullName?: string; permissions?: string[] };
         /** The verified preview token of a public read (set by PublicCacheInterceptor). */
         preview?: { draftId?: string } | null;
     };

@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -9,8 +10,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { PermissionEnum, type JobModel } from '@repo/shared'
-import { useHasPermission } from '@/hooks/use-has-permission'
+import { type JobModel } from '@repo/shared'
 import { useJobsContext } from './jobs-provider'
 
 type DataTableRowActionsProps = {
@@ -20,8 +20,9 @@ type DataTableRowActionsProps = {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useJobsContext()
   // ADM-06: only the actions the API will accept.
-  const canEdit = useHasPermission(PermissionEnum.AdminPortalCareersUpdate)
-  const canDelete = useHasPermission(PermissionEnum.AdminPortalCareersDelete)
+  const access = useAreaAccess('careers')
+  const canEdit = access.update
+  const canDelete = access.delete && access.canChange(row.original.isPublished)
   if (!canEdit && !canDelete) return null
 
   return (

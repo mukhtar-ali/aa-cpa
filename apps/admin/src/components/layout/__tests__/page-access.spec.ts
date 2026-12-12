@@ -40,3 +40,16 @@ describe('access to the Home, About and Contact editors', () => {
     }
   })
 })
+
+describe('a role with one area', () => {
+  const urlsFor = (permissions: PermissionEnum[]) =>
+    filterNavGroupsByPermissions(sidebarData.navGroups, permissions).flatMap((group) =>
+      group.items.flatMap((item) => ('items' in item && item.items ? item.items.map((sub) => sub.url) : [item.url]))
+    )
+
+  it('adds that screen to the menu and no other', () => {
+    const nothing = urlsFor([])
+    expect(urlsFor([PermissionEnum.AdminPortalRedirectsView]).filter((url) => !nothing.includes(url))).toEqual(['/redirects'])
+    expect(urlsFor([PermissionEnum.AdminPortalRolesView]).filter((url) => !nothing.includes(url))).toEqual(['/roles'])
+  })
+})

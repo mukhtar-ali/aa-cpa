@@ -1,10 +1,10 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { PermissionEnum, type JobModel } from '@repo/shared'
-import { useHasPermission } from '@/hooks/use-has-permission'
+import { type JobModel } from '@repo/shared'
 import { DataTableBulkActions as BulkActionsToolbar } from '@/components/data-table'
 import { JobsMultiDeleteDialog } from './jobs-multi-delete-dialog'
 
@@ -15,8 +15,9 @@ type JobsBulkActionsProps = {
 export function JobsBulkActions({ table }: JobsBulkActionsProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   // ADM-06: the only bulk action is delete; hide the toolbar for users who may not delete.
-  const canDelete = useHasPermission(PermissionEnum.AdminPortalCareersDelete)
-  if (!canDelete) return null
+  const access = useAreaAccess('careers')
+  const selected = table.getFilteredSelectedRowModel().rows
+  if (!access.delete || !selected.every((row) => access.canChange(row.original.isPublished))) return null
 
   return (
     <>

@@ -111,7 +111,7 @@ export class CareersController {
         return this.sectionService.getSection('careers-page');
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate, PermissionEnum.AdminPortalCareersPublish)
     @Put(endpoint.careersPage.settings)
     async updateCareersPageSettings(
         @Body(new CustomZodValidationPipe(CareersPageSettingsSchema)) body: unknown,
@@ -200,7 +200,7 @@ export class CareersController {
     }
 
     // Before the ':jobId' routes, or "reorder" would be read as a job id.
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate, PermissionEnum.AdminPortalCareersPublish)
     @Put('/api/admin/jobs/reorder')
     async reorderJobs(@Body(new CustomZodValidationPipe(JobReorderSchema)) body: JobReorderModel) {
         return this.reorderJobsAction.execute(body.items);

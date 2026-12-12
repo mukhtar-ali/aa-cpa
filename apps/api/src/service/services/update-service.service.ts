@@ -1,8 +1,9 @@
+import { assertMayChangeLive } from '@/audit/live-content';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ContentAuditService } from '@/audit/content-audit.service';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
-import { ServiceFormModel, ServiceFormSchema } from '@repo/shared';
+import { PermissionEnum, ServiceFormModel, ServiceFormSchema } from '@repo/shared';
 import { ServiceMapper } from '../service.mapper';
 
 @Injectable()
@@ -29,6 +30,9 @@ export class UpdateServiceService {
         if (!current || current.isDeleted) {
             throw new NotFoundException(`Service not found: ${id}`);
         }
+        // Checked here because writes happen before the audited transaction.
+        if (current.isPublished || data.isPublished) assertMayChangeLive(PermissionEnum.AdminPortalServicesPublish);
+
         // Several writes follow (redirects, translations): the event is recorded once they all succeeded.
         const before = await this.contentAudit.snapshot('service', id);
 

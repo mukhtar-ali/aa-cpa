@@ -48,18 +48,18 @@ description: "Tasks for feature 006: Roles and Permissions"
 
 **Independent test**: quickstart Q4.
 
-- [ ] T019 [US4] `apps/api/src/audit/live-content.ts` (`assertMayChangeLive(area)`) applied per research R5: `content-audit.service.ts`, service update, section save, jobs reorder, careers page settings; unit tests
-- [ ] T020 [US4] API e2e `test/publish-rule.e2e-spec.ts`: per content type, without Publish: create draft allowed, create published, publish, edit live, delete live and reorder refused; edit and delete draft allowed; page save refused, preview allowed
-- [ ] T021 [US4] Admin: hide publish controls, send drafts, and replace Save/Delete on live items and page sections with a note that putting it on the website needs Publish
+- [x] T019 [US4] `apps/api/src/audit/live-content.ts` (`assertMayChangeLive(area)`) applied per research R5: `content-audit.service.ts`, service update, section save, jobs reorder, careers page settings; unit tests
+- [x] T020 [US4] API e2e `test/publish-rule.e2e-spec.ts`: per content type, without Publish: create draft allowed, create published, publish, edit live, delete live and reorder refused; edit and delete draft allowed; page save refused, preview allowed
+- [x] T021 [US4] Admin: hide publish controls, send drafts, and replace Save/Delete on live items and page sections with a note that putting it on the website needs Publish
 
 ## Phase 5: Admin shows only what the role allows (US5; P2)
 
 **Independent test**: quickstart Q5 and Q6.
 
-- [ ] T022 [US5] Gate every Add, Edit, Delete, Reorder, Export and tab by its tick (`ResourceManager`, news, careers, leads, applications, redirects, settings, SEO tabs); uploads shown to any content editor
-- [ ] T023 [P] [US5] Admin tests: per area, a View-only user sees no change controls; route guards refuse missing areas
-- [ ] T024 [US5] Playwright `e2e/specs/18-admin-roles.spec.ts` (Q2, Q3, Q5, Q6 with axe)
-- [ ] T025 `docs/DEPLOY_VPS.md`: what the first start does to users; README permission notes
+- [x] T022 [US5] Gate every Add, Edit, Delete, Reorder, Export and tab by its tick (`ResourceManager`, news, careers, leads, applications, redirects, settings, SEO tabs); uploads shown to any content editor
+- [x] T023 [P] [US5] Admin tests: per area, a View-only user sees no change controls; route guards refuse missing areas
+- [x] T024 [US5] Playwright `e2e/specs/18-admin-roles.spec.ts` (Q2, Q3, Q5, Q6 with axe)
+- [x] T025 `docs/DEPLOY_VPS.md`: what the first start does to users; README permission notes
 
 **Checkpoint**: R3 commit.
 

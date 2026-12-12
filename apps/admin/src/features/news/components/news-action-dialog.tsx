@@ -1,3 +1,5 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
+import { PublishNote } from '@/components/publish-note'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -82,6 +84,9 @@ function toFormValues(news?: NewsModel | null): NewsFormModel {
 
 export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionDialogProps) {
   const isEdit = !!currentRow
+  const access = useAreaAccess('news')
+  // Something already on the website can only be saved with Publish; without it new work stays a draft.
+  const maySave = access.canChange(currentRow?.isPublished)
   const createNews = useCreateNews()
   const updateNews = useUpdateNews()
   const [lang, setLang] = useState<'en' | 'ar'>('ar')
@@ -119,6 +124,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
 
   // One request per click burst: a double-click used to send two updates (ADM-30).
   const onSubmit = useSingleFlight(async (values: NewsFormModel) => {
+    if (!maySave) return
     try {
       if (isEdit && currentRow) {
         await updateNews.mutateAsync({ id: currentRow.id, data: values })
@@ -159,6 +165,8 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
             </DialogDescription>
           </DialogHeader>
           <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
+            {!maySave && <PublishNote />}
+            {maySave && !access.publish && <PublishNote kind='draft' />}
             <Form {...form}>
               <form
                 id='news-form'
@@ -474,18 +482,20 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                 />
 
                 <div className='flex flex-wrap items-center gap-8'>
-                  <FormField
-                    control={form.control}
-                    name='isPublished'
-                    render={({ field }) => (
-                      <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>Published</FormLabel>
-                        <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
+                  {access.publish && (
+                    <FormField
+                      control={form.control}
+                      name='isPublished'
+                      render={({ field }) => (
+                        <FormItem className='flex flex-row items-center gap-2'>
+                          <FormLabel className='mb-0'>Published</FormLabel>
+                          <FormControl>
+                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
                   <FormField
                     control={form.control}
                     name='isFeatured'
@@ -515,10 +525,12 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
             </Form>
           </div>
           <DialogFooter>
-            <Button type='submit' form='news-form' disabled={isLoading || uploading}>
-              {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {isLoading ? 'Saving...' : 'Save changes'}
-            </Button>
+            {maySave && (
+              <Button type='submit' form='news-form' disabled={isLoading || uploading}>
+                {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                {isLoading ? 'Saving...' : 'Save changes'}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

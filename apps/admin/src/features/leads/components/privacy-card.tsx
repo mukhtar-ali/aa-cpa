@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -13,6 +14,9 @@ const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
 /** A person's rights under the PDPL: hand over, or erase, everything held about one email address. */
 export function PrivacyCard() {
+  // Export takes either Erase tick; erasing takes both (the same rules as the API).
+  const eraseLeads = useAreaAccess('leads').erase
+  const eraseApplications = useAreaAccess('applications').erase
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
@@ -51,6 +55,8 @@ export function PrivacyCard() {
     },
   })
 
+  if (!eraseLeads && !eraseApplications) return null
+
   return (
     <Card>
       <CardHeader>
@@ -62,9 +68,11 @@ export function PrivacyCard() {
           <Button type='button' variant='secondary' data-testid='pdpl-export-btn' disabled={exportData.isPending} onClick={() => check() && exportData.mutate(email.trim())}>
             Export JSON
           </Button>
-          <Button type='button' variant='destructive' data-testid='pdpl-erase-btn' disabled={erase.isPending} onClick={() => check() && setConfirming(true)}>
-            Erase their data
-          </Button>
+          {eraseLeads && eraseApplications && (
+            <Button type='button' variant='destructive' data-testid='pdpl-erase-btn' disabled={erase.isPending} onClick={() => check() && setConfirming(true)}>
+              Erase their data
+            </Button>
+          )}
         </div>
         {error && (
           <p className='text-sm text-destructive' role='alert'>

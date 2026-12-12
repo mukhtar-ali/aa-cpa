@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCw } from 'lucide-react'
@@ -32,6 +33,7 @@ const BADGE: Record<OutboxStatus, 'default' | 'secondary' | 'destructive' | 'out
  * name applicants and enquirers.
  */
 export function EmailDeliveryFeature() {
+  const canRetry = useAreaAccess('email_delivery').update
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<OutboxStatus | ''>('failed')
   const outbox = useQuery({
@@ -92,10 +94,10 @@ export function EmailDeliveryFeature() {
                 </div>
                 <div className='flex items-center gap-2'>
                   <Badge variant={BADGE[item.status]}>{item.status}</Badge>
-                  {(item.status === 'failed' || item.status === 'pending') && (
-                    <Button variant='outline' size='sm' disabled={retry.isPending} onClick={() => retry.mutate(item.id)}>
-                      <RotateCw className='me-1 h-4 w-4' /> Retry
-                    </Button>
+                  {canRetry && (item.status === 'failed' || item.status === 'pending') && (
+                      <Button variant='outline' size='sm' disabled={retry.isPending} onClick={() => retry.mutate(item.id)}>
+                        <RotateCw className='me-1 h-4 w-4' /> Retry
+                      </Button>
                   )}
                 </div>
               </li>

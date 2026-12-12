@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpDown, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
-import type { PermissionEnum } from '@repo/shared'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
@@ -20,7 +19,8 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUploading } from '@/components/upload/upload-tracker'
 import { ReorderDialog } from '@/components/cms/ReorderDialog'
-import { useHasPermission } from '@/hooks/use-has-permission'
+import { PublishNote } from '@/components/publish-note'
+import { useAreaAccess, type PermissionAreaKey } from '@/hooks/use-area-access'
 import { useT } from '@/i18n/use-t'
 import { apiErrorMessage } from '@/lib/api-error'
 import { publicationLabel, publicationStatus, statusVariant } from '@/lib/publication'
@@ -33,6 +33,8 @@ type Item = { id: string; isPublished?: boolean; publishedAt?: string | Date | n
 export interface ResourceManagerProps<T extends Item> {
   /** Singular name, e.g. `author`. */
   noun: string
+  /** The permission area of this list: decides which controls the signed-in user sees. */
+  area: PermissionAreaKey
   queryKey: string
   fields: FieldDef[]
   schema?: Parameters<typeof validateForm>[2]
@@ -44,13 +46,12 @@ export interface ResourceManagerProps<T extends Item> {
   itemDetail?: (item: T) => string
   /** Extra buttons for one row, e.g. preview. */
   itemActions?: (item: T) => React.ReactNode
-  /** Ordered collections (feature 005, Story 2): a Reorder button, shown only with `permission`. */
+  /** Ordered collections (feature 005, Story 2): a Reorder button for who may edit and publish. */
   reorder?: ReorderConfig<T>
 }
 
 export interface ReorderConfig<T extends Item> {
   title: string
-  permission: PermissionEnum
   save: (items: Array<{ id: string; order: number }>, expected: string[]) => Promise<unknown>
   /** Lists ordered per page (FAQs): the page an item belongs to; the dialog asks which page first. */
   scopeOf?: (item: T) => string
@@ -60,6 +61,7 @@ export interface ReorderConfig<T extends Item> {
 /** The list of one content type with add, edit and delete. */
 export function ResourceManager<T extends Item>({
   noun,
+  area,
   queryKey,
   fields,
   schema,
@@ -73,6 +75,12 @@ export function ResourceManager<T extends Item>({
   reorder,
 }: ResourceManagerProps<T>) {
   const queryClient = useQueryClient()
+  const access = useAreaAccess(area)
+  // Types with a Published switch can be drafts; the others (authors, categories, departments) show once they exist.
+  const draftable = fields.some((field) => field.name === 'isPublished')
+  const isLive = (item: T | null | undefined) => Boolean(item && (!draftable || item.isPublished))
+  // Without Publish the switch is not offered, and what is saved stays a draft.
+  const shown = access.publish ? fields : fields.filter((field) => field.name !== 'isPublished')
   const { data: items, isLoading, error, refetch } = useQuery({ queryKey: [queryKey], queryFn: list })
   const [editing, setEditing] = useState<{ id: string | null; value: FormValue } | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
@@ -97,9 +105,14 @@ export function ResourceManager<T extends Item>({
   const open = (item: T | null) => (dirty ? setPendingSwitch({ item }) : openNow(item))
   const close = () => (dirty ? setPendingSwitch('close') : setEditing(null))
 
+  const send = (id: string | null, payload: never) => (id ? update(id, payload) : create(payload))
+  // The item being edited, to know whether it is on the website.
+  const current = editing?.id ? items?.find((item) => item.id === editing.id) : null
+  const maySave = editing ? access.canChange(isLive(current)) : false
+
   const save = useMutation({
     mutationFn: ({ id, payload }: { id: string | null; payload: FormValue }) =>
-      id ? update(id, payload as never) : create(payload as never),
+      send(id, (draftable && !access.publish ? { ...payload, isPublished: false } : payload) as never),
     onSuccess: () => {
       void refresh()
       setEditing(null)
@@ -129,7 +142,7 @@ export function ResourceManager<T extends Item>({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!editing) return
+    if (!editing || !maySave) return
     const result = validateForm(fields, editing.value, schema)
     setErrors(result.errors)
     if (Object.keys(result.errors).length > 0) {
@@ -146,7 +159,7 @@ export function ResourceManager<T extends Item>({
           {!isLoading && items ? `${items.length} total` : ''}
         </p>
         <div className='ms-auto flex gap-2'>
-          {reorder && (
+          {reorder && access.update && access.publish && (
             <ReorderButton
               config={reorder}
               queryKey={queryKey}
@@ -156,10 +169,12 @@ export function ResourceManager<T extends Item>({
               onSaved={() => void refresh()}
             />
           )}
-          <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
-            <Plus className='me-2 h-4 w-4' />
-            Add {noun}
-          </Button>
+          {access.create && (
+            <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
+              <Plus className='me-2 h-4 w-4' />
+              Add {noun}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -171,12 +186,14 @@ export function ResourceManager<T extends Item>({
         <div className='rounded-md border'>
           <EmptyState
             title='Nothing here yet'
-            description={`Add your first ${noun} to get started.`}
+            description={access.create ? `Add your first ${noun} to get started.` : ''}
           >
-            <Button size='sm' onClick={() => open(null)}>
-              <Plus className='me-2 h-4 w-4' />
-              Add {noun}
-            </Button>
+            {access.create && (
+              <Button size='sm' onClick={() => open(null)}>
+                <Plus className='me-2 h-4 w-4' />
+                Add {noun}
+              </Button>
+            )}
           </EmptyState>
         </div>
       ) : (
@@ -194,18 +211,22 @@ export function ResourceManager<T extends Item>({
                     <Badge variant={statusVariant(status)} className='me-1'>{publicationLabel[status]}</Badge>
                   )}
                   {itemActions?.(item)}
-                  <Button variant='ghost' size='icon' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
-                    <Pencil className='h-4 w-4' />
-                  </Button>
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    aria-label={`Delete ${itemTitle(item)}`}
-                    className='text-destructive hover:text-destructive'
-                    onClick={() => setDeleting(item)}
-                  >
-                    <Trash2 className='h-4 w-4' />
-                  </Button>
+                  {access.update && (
+                    <Button variant='ghost' size='icon' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
+                      <Pencil className='h-4 w-4' />
+                    </Button>
+                  )}
+                  {access.delete && access.canChange(isLive(item)) && (
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      aria-label={`Delete ${itemTitle(item)}`}
+                      className='text-destructive hover:text-destructive'
+                      onClick={() => setDeleting(item)}
+                    >
+                      <Trash2 className='h-4 w-4' />
+                    </Button>
+                  )}
                 </div>
               </li>
             )
@@ -231,7 +252,9 @@ export function ResourceManager<T extends Item>({
             <>
               <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
                 <form id={formId} onSubmit={submit} noValidate className='space-y-4' data-testid={`form-${queryKey}`}>
-                  <FieldsForm fields={fields} value={editing.value} errors={errors} onChange={(value) => setEditing({ ...editing, value })} />
+                  {!maySave && <PublishNote />}
+                  {maySave && draftable && !access.publish && <PublishNote kind='draft' />}
+                  <FieldsForm fields={shown} value={editing.value} errors={errors} onChange={(value) => setEditing({ ...editing, value })} />
                   <ErrorSummary fields={fields} errors={errors} />
                 </form>
               </div>
@@ -239,10 +262,12 @@ export function ResourceManager<T extends Item>({
                 <Button type='button' variant='outline' disabled={save.isPending} onClick={close}>
                   Cancel
                 </Button>
-                <Button type='submit' form={formId} disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
-                  {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-                  Save {noun}
-                </Button>
+                {maySave && (
+                  <Button type='submit' form={formId} disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
+                    {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                    Save {noun}
+                  </Button>
+                )}
               </DialogFooter>
             </>
           )}
@@ -295,9 +320,7 @@ function ReorderButton<T extends Item>({
   onSaved: () => void
 }) {
   const t = useT()
-  const allowed = useHasPermission(config.permission)
   const [open, setOpen] = useState(false)
-  if (!allowed) return null
   return (
     <>
       <Button variant='outline' data-testid={`reorder-${queryKey}`} disabled={disabled} onClick={() => setOpen(true)}>

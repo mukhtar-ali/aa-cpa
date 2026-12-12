@@ -71,6 +71,15 @@ aa-cpa/
    - **API**: `http://localhost:3001` (Swagger docs at `http://localhost:3001/api/swagger` in development; disabled in production unless `SWAGGER_ENABLED=true`)
    - **Admin Portal**: `http://localhost:3002`
 
+## Roles and permissions
+
+Every user has one role; roles are defined on the admin's **Roles** screen as ticks per area (View, Add, Edit, Delete,
+Publish, …). Super Admin always holds everything. The areas and actions are fixed in
+`packages/shared/src/constants/permission-areas.ts`; the server checks them on every request.
+
+Without **Publish** in an area, a user can write and change drafts, but cannot add, change, remove or reorder anything
+visitors see; page content can be previewed but not saved. Design notes: `specs/006-roles-permissions/`.
+
 ## Scripts
 
 ### Root (`package.json`)

@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
@@ -25,6 +26,7 @@ const CONSENT_TEXT_FIELDS = [
 ] as const
 
 export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 'tracking' | 'all' }) {
+  const canSave = useAreaAccess('page_seo').update
   const showDefaults = section !== 'tracking'
   const showTracking = section !== 'defaults'
   const { data, isLoading, isError, error, refetch } = useGlobalSeo()
@@ -284,10 +286,12 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
           </div>
         )}
 
-        <Button type='submit' disabled={updateGlobalSeo.isPending}>
-          {updateGlobalSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-          {updateGlobalSeo.isPending ? 'Saving...' : 'Save changes'}
-        </Button>
+        {canSave && (
+          <Button type='submit' disabled={updateGlobalSeo.isPending}>
+            {updateGlobalSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            {updateGlobalSeo.isPending ? 'Saving...' : 'Save changes'}
+          </Button>
+        )}
       </form>
     </Form>
   )

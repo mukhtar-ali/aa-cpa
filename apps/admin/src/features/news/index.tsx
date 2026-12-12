@@ -1,3 +1,4 @@
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { getRouteApi } from '@tanstack/react-router'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -23,6 +24,10 @@ import { publishedFromStatus, scheduledFromStatus } from '@/lib/table-filters'
 const route = getRouteApi('/_authenticated/news/')
 
 export function News() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const tab = search.tab ?? 'list'
@@ -55,8 +60,8 @@ export function News() {
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
           <TabsList>
             <TabsTrigger value='list'>Articles</TabsTrigger>
-            <TabsTrigger value='page'>Listing page</TabsTrigger>
-            <TabsTrigger value='seo'>SEO</TabsTrigger>
+            {showPageTab && <TabsTrigger value='page'>Listing page</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
           </TabsList>
 
           <TabsContent keepMounted value='list' className='mt-4'>
@@ -74,13 +79,17 @@ export function News() {
               )}
           </TabsContent>
 
-          <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
-            <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
-          </TabsContent>
+          {showPageTab && (
+            <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
+              <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
+            </TabsContent>
+          )}
 
-          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
-            <PageSeoForm pageKey={SeoPage.Articles} />
-          </TabsContent>
+          {showSeoTab && (
+            <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+              <PageSeoForm pageKey={SeoPage.Articles} />
+            </TabsContent>
+          )}
         </Tabs>
       </Main>
 
