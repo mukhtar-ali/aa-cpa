@@ -19,13 +19,13 @@ describe('AdminSectionController', () => {
     describe('getSection', () => {
         it('delegates to sectionService.getSection', async () => {
             sectionService.getSection.mockResolvedValue({ some: 'data' });
-            const res = await controller.getSection(SectionType.SpamSettings);
+            const res = await controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalSettingsNotifications] } });
             expect(res).toEqual({ some: 'data' });
             expect(sectionService.getSection).toHaveBeenCalledWith(SectionType.SpamSettings);
         });
 
         it.each(['email-settings', 'website-info', 'no-such-section'])('does not hand out %s, which it does not edit', async (type) => {
-            await expect(controller.getSection(type)).rejects.toThrow(NotFoundException);
+            await expect(controller.getSection(type, {})).rejects.toThrow(NotFoundException);
             expect(sectionService.getSection).not.toHaveBeenCalled();
         });
 

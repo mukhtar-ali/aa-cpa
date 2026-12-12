@@ -71,7 +71,10 @@ export function SectionForm({
   const queryClient = useQueryClient()
   const uploading = useUploading()
   const t = useT()
-  const canEditContent = useHasPermission(PermissionEnum.AdminPortalSiteContentUpdate)
+  // The same rule as saving a page: Site Content update, or the legacy Manage Content.
+  const hasUpdate = useHasPermission(PermissionEnum.AdminPortalSiteContentUpdate)
+  const hasManage = useHasPermission(PermissionEnum.AdminPortalManageContent)
+  const canEditContent = hasUpdate || hasManage
   const save = useMutation({
     mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
     onSuccess: (_, payload) => {

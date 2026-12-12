@@ -100,9 +100,7 @@ describe('Preview unsaved page content (E2E, real database)', () => {
     it('invalid content answers 422 with the same errors as saving, and stores nothing', async () => {
         const drafts = await prisma.previewDraft.count({ where: { createdById: editor.id } });
         const preview = await post({ sectionType: 'page-home', data: {} });
-        // The section routes ask for every section permission at once, so saving is compared as a user holding them all.
-        const admin = await makeUser(prisma, jwt, Object.values(PermissionEnum), 'Preview Admin');
-        const save = await request(app.getHttpServer()).put('/api/admin/sections/page-home').set('Authorization', admin.token).send({});
+        const save = await request(app.getHttpServer()).put('/api/admin/sections/page-home').set('Authorization', editor.token).send({});
         expect(preview.status).toBe(422);
         expect(save.status).toBe(400);
         expect(preview.body.errors).toEqual(save.body.errors);

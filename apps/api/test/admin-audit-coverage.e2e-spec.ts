@@ -260,17 +260,17 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
 
     // ---------- Redirects (through the API) ----------
     row('redirect.create', 'via the API', async () => {
-        const res = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/old-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
+        const res = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/audit-coverage-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
         await one('redirect.create', { targetType: 'redirect', targetId: res.body.id, targetLabel: res.body.fromPath });
     });
     row('redirect.update', 'via the API', async () => {
-        const created = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/old-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
+        const created = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/audit-coverage-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
         await mark();
         await http().put(`/api/admin/redirects/${created.body.id}`).set('Authorization', admin.token).send({ fromPath: created.body.fromPath, toPath: '/ar/newer', type: 'temporary' }).expect(200);
         await one('redirect.update', { targetId: created.body.id, changes: { toPath: { from: '/ar/new', to: '/ar/newer' }, type: { from: 'permanent', to: 'temporary' } } });
     });
     row('redirect.delete', 'via the API', async () => {
-        const created = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/old-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
+        const created = await http().post('/api/admin/redirects').set('Authorization', admin.token).send({ fromPath: `/audit-coverage-${++seq}`, toPath: '/ar/new', type: 'permanent' }).expect(201);
         await mark();
         expect((await http().delete(`/api/admin/redirects/${created.body.id}`).set('Authorization', admin.token)).status).toBeLessThan(300);
         await one('redirect.delete', { targetId: created.body.id });
