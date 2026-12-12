@@ -16,6 +16,7 @@ import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-n
 import { effectivePermissions, ROLE_GRANT_SELECT, type RoleGrant } from '@/roles/role-permissions';
 import { assertCovers } from '@/roles/covers';
 import { assertNotLastSuperAdmin } from '@/roles/last-super-admin';
+import { adminEmailLanguage } from '@/email/recipient-language';
 
 @Injectable()
 export class UsersService {
@@ -83,7 +84,9 @@ export class UsersService {
             return created;
         });
 
-        this.emailService.sendEmail(user.email, 'Welcome to the Admin Portal', 'new-user-to-admin-portal', {
+        const language = adminEmailLanguage(user.adminLanguage);
+        const subject = language === 'en' ? 'Welcome to the Admin Portal' : 'مرحبًا بك في لوحة الإدارة';
+        this.emailService.sendEmail(user.email, subject, `new-user-to-admin-portal.${language}`, {
             fullName: user.fullName, email: user.email, username: user.username,
             supportEmail: customEnv.SUPPORT_EMAIL,
             loginUrl: customEnv.ADMIN_PORTAL_URL + '/sign-in',
@@ -97,6 +100,12 @@ export class UsersService {
         if (!isPasswordValid) throw new BadRequestException('Old password is incorrect');
         if (data.newPassword !== data.passwordConfirmation) throw new BadRequestException('Password confirmation does not match');
         await this.prisma.user.update({ where: { id: userId }, data: { password: await bcrypt.hash(data.newPassword, 10) } });
+    }
+
+    /** A personal preference, not a change to the account: it is not audited. */
+    async updateLanguage(userId: string, adminLanguage: 'ar' | 'en') {
+        await this.getById(userId);
+        await this.prisma.user.update({ where: { id: userId }, data: { adminLanguage } });
     }
 
     async updateFullName(userId: string, fullName: string) {
@@ -231,7 +240,9 @@ export class UsersService {
             data: { userId: user.id, otp, expiresAt, type: 'forget_password', isUsed: false },
         });
 
-        this.emailService.sendEmail(user.email, 'Your Password Reset OTP', 'forget-password', {
+        const language = adminEmailLanguage(user.adminLanguage);
+        const subject = language === 'en' ? 'Your password reset code' : 'رمز إعادة تعيين كلمة المرور';
+        this.emailService.sendEmail(user.email, subject, `forget-password.${language}`, {
             fullName: user.fullName,
             resetOtp: otp,
             supportEmail: customEnv.SUPPORT_EMAIL,

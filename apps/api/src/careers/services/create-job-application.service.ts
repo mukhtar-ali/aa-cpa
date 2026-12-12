@@ -17,6 +17,7 @@ import { OutboxService } from '@/outbox/outbox.service';
 import { escapeCsvCell, normalizeSaudiMobile } from '@/leads/leads.service';
 import { validateResumeFile } from '../helpers/resume-validator';
 import { failedHumanCheck, minFillMs, passesHumanCheck, readSpamSettings } from '@/common/human-check';
+import { recipientLanguage } from '@/email/recipient-language';
 
 /** How long a CV link stays valid once an admin opened it (the open itself is audited). */
 export const RESUME_LINK_TTL_SECONDS = 5 * 60;
@@ -198,13 +199,17 @@ export class CreateJobApplicationService {
                 tx,
             );
 
+            const staffLanguage = await recipientLanguage(tx, careersInbox);
             await this.outboxService.enqueueEmail(
                 {
                     template: 'application-staff',
                     to: careersInbox,
-                    language: 'ar',
+                    language: staffLanguage,
                     payload: {
-                        subject: `طلب توظيف جديد: ${jobTitle} — ${created.fullName}`,
+                        subject:
+                            staffLanguage === 'en'
+                                ? `New job application: ${jobTitle} — ${created.fullName}`
+                                : `طلب توظيف جديد: ${jobTitle} — ${created.fullName}`,
                         applicationId: created.id,
                         jobTitle,
                         fullName: created.fullName,

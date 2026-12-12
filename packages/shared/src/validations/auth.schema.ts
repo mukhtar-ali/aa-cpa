@@ -51,6 +51,10 @@ export const ChangeUsernameSchema = z.object({
     password: passwordValidation,
 });
 
+export const UpdateLanguageSchema = z.object({
+    adminLanguage: z.enum(['ar', 'en']),
+});
+
 export const UpdateFullNameSchema = z.object({
     fullName: z
         .string()

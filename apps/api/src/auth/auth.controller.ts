@@ -10,6 +10,7 @@ import {
     ChangeUsernameModel, ChangeUsernameSchema, CurrentUserModel, endpoint,
     ForgetPasswordModel, ForgetPasswordSchema, LoginModel, LoginSchema,
     ResetPasswordModel, ResetPasswordSchema, UpdateFullNameModel, UpdateFullNameSchema,
+    UpdateLanguageModel, UpdateLanguageSchema,
 } from '@repo/shared';
 import { effectivePermissions } from '@/roles/role-permissions';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
@@ -107,6 +108,7 @@ export class AuthController {
             username: userById.username,
             premissions: effectivePermissions(userById.role),
             role,
+            adminLanguage: userById.adminLanguage,
         };
         return data;
     }
@@ -132,6 +134,18 @@ export class AuthController {
     ) {
         await this.usersService.updateFullName(user.id, data.fullName);
         return { message: 'Name updated successfully.' };
+    }
+
+    @UseGuards(AuthGuard)
+    @ApiBody({ type: getZodDto(UpdateLanguageSchema) })
+    @HttpCode(HttpStatus.OK)
+    @Post(endpoint.auth.updateLanguage)
+    async updateLanguage(
+        @CurrentUser() user: CurrentUserModel,
+        @Body(new CustomZodValidationPipe(UpdateLanguageSchema)) data: UpdateLanguageModel,
+    ) {
+        await this.usersService.updateLanguage(user.id, data.adminLanguage);
+        return { adminLanguage: data.adminLanguage };
     }
 
     @UseGuards(AuthGuard)

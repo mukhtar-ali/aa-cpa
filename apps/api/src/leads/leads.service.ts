@@ -24,6 +24,7 @@ import { OutboxService } from '@/outbox/outbox.service';
 import { AuditService } from '@/audit/audit.service';
 import { diffAllowed } from '@/audit/audit-redaction';
 import { LeadActivityService, type LeadActor } from './lead-activity.service';
+import { recipientLanguage } from '@/email/recipient-language';
 
 export interface RequestClientMeta {
     lang?: string;
@@ -158,13 +159,14 @@ export class LeadsService {
             );
 
             for (const recipient of recipients) {
+                const staffLanguage = await recipientLanguage(tx, recipient);
                 await this.outboxService.enqueueEmail(
                     {
                         template: 'lead-staff',
                         to: recipient,
-                        language: 'ar',
+                        language: staffLanguage,
                         payload: {
-                            subject: `طلب تواصل جديد من ${created.fullName}`,
+                            subject: staffLanguage === 'en' ? `New enquiry from ${created.fullName}` : `طلب تواصل جديد من ${created.fullName}`,
                             leadId: created.id,
                             fullName: created.fullName,
                             company: created.company,
@@ -250,13 +252,14 @@ export class LeadsService {
             const emailRange = formatEmailRange(data.range);
 
             for (const recipient of recipients) {
+                const staffLanguage = await recipientLanguage(tx, recipient);
                 await this.outboxService.enqueueEmail(
                     {
                         template: 'quote-staff',
                         to: recipient,
-                        language: 'ar',
+                        language: staffLanguage,
                         payload: {
-                            subject: `طلب عرض سعر جديد من الحاسبة التقديرية — ${created.fullName}`,
+                            subject: staffLanguage === 'en' ? `New estimator quote request from ${created.fullName}` : `طلب عرض سعر جديد من الحاسبة التقديرية — ${created.fullName}`,
                             leadId: created.id,
                             fullName: created.fullName,
                             company: created.company,
@@ -351,13 +354,14 @@ export class LeadsService {
             );
 
             for (const recipient of recipients) {
+                const staffLanguage = await recipientLanguage(tx, recipient);
                 await this.outboxService.enqueueEmail(
                     {
                         template: 'quote-request-staff',
                         to: recipient,
-                        language: 'ar',
+                        language: staffLanguage,
                         payload: {
-                            subject: `طلب عرض سعر جديد من ${created.fullName}`,
+                            subject: staffLanguage === 'en' ? `New quote request from ${created.fullName}` : `طلب عرض سعر جديد من ${created.fullName}`,
                             leadId: created.id,
                             fullName: created.fullName,
                             company: created.company,

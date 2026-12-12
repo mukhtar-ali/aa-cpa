@@ -123,6 +123,8 @@ model User {
   username            String    @unique @db.VarChar(100)
   password            String    @db.VarChar(255)
   isActive            Boolean   @default(true)
+  /// The language of the admin interface and of the emails sent to this person (feature 005).
+  adminLanguage       Language  @default(ar)
   /// Replaced by the role (feature 006). Read once by the conversion at start-up; a later release drops it.
   permissions         Json      @default("[]")
   roleId              String?
