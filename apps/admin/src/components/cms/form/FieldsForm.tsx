@@ -195,8 +195,8 @@ function Field({
           {help}
         </div>
       )
-    case 'image':
-      return (
+    case 'image': {
+      const input = (
         <ImageInput
           label={field.required ? `${field.label} *` : field.label}
           name={name}
@@ -205,6 +205,15 @@ function Field({
           onChange={onChange}
         />
       )
+      return help ? (
+        <div className='space-y-1'>
+          {input}
+          {help}
+        </div>
+      ) : (
+        input
+      )
+    }
     case 'group':
       return (
         <fieldset className='space-y-3 rounded-md border p-3' data-testid={`group-${name}`}>

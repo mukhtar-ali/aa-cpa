@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ContentSection } from '../components/content-section'
 import { SeoTrackingForm } from '../seo-tracking/seo-tracking-form'
-import { PageSeoForm } from './page-seo-form'
+import { PageSeoForm } from '@/components/page-seo-form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export function SettingsSeo() {

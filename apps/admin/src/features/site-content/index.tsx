@@ -5,11 +5,14 @@ import {
   LegalPageSectionSchema,
   OfficeFormSchema,
   PermissionEnum,
+  SeoPage,
   SiteChromeSectionSchema,
   TestimonialFormSchema,
 } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
+import { PageSeoForm } from '@/components/page-seo-form'
+import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   clientLogoFields,
@@ -25,9 +28,9 @@ import * as api from '@/lib/reference-api'
 import { useT } from '@/i18n/use-t'
 
 const LEGAL = [
-  { type: 'legal-privacy', label: 'Privacy' },
-  { type: 'legal-terms', label: 'Terms' },
-  { type: 'legal-accessibility', label: 'Accessibility' },
+  { type: 'legal-privacy', label: 'Privacy', seoKey: SeoPage.Privacy },
+  { type: 'legal-terms', label: 'Terms', seoKey: SeoPage.Terms },
+  { type: 'legal-accessibility', label: 'Accessibility', seoKey: SeoPage.Accessibility },
 ] as const
 
 const listFaqs = () => api.getAdminFaqs()
@@ -98,8 +101,13 @@ export function SiteContent() {
               ))}
             </TabsList>
             {LEGAL.map((page) => (
-              <TabsContent keepMounted key={page.type} value={page.type} className='mt-4'>
+              <TabsContent keepMounted key={page.type} value={page.type} className='mt-4 space-y-6'>
                 <SectionEditor type={page.type} fields={legalPageFields} schema={LegalPageSectionSchema} initial={{ version: '1.0' }} />
+                <Separator />
+                <div className='space-y-4'>
+                  <h3 className='text-sm font-medium'>SEO</h3>
+                  <PageSeoForm pageKey={page.seoKey} />
+                </div>
               </TabsContent>
             ))}
           </Tabs>

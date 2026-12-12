@@ -1,6 +1,7 @@
-import { PermissionEnum, SectorFormSchema, SectorsPageSectionSchema, type SectorAdmin } from '@repo/shared'
+import { PermissionEnum, SectorFormSchema, SectorsPageSectionSchema, SeoPage, type SectorAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
+import { PageSeoForm } from '@/components/page-seo-form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { sectorFields, sectorsPageFields } from '@/features/content/fields'
 import { PreviewButton } from '@/features/content/preview-button'
@@ -20,6 +21,7 @@ export function Sectors() {
         <TabsList>
           <TabsTrigger value='list'>Sectors</TabsTrigger>
           <TabsTrigger value='page'>Listing page</TabsTrigger>
+          <TabsTrigger value='seo'>SEO</TabsTrigger>
         </TabsList>
         <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
@@ -39,6 +41,9 @@ export function Sectors() {
         </TabsContent>
         <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
           <SectionEditor type='page-sectors' fields={sectorsPageFields} schema={SectorsPageSectionSchema} />
+        </TabsContent>
+        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+          <PageSeoForm pageKey={SeoPage.Sectors} />
         </TabsContent>
       </Tabs>
     </PageShell>
