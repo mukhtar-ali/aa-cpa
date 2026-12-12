@@ -10,6 +10,13 @@ export interface PutOptions {
     acl?: S3AclSetting;
 }
 
+/** How a signed link should be served. Left out, each driver keeps its usual behaviour. */
+export interface SignedReadOptions {
+    /** `inline` is shown by the browser (the admin's CV viewer); `attachment` is saved as a file. */
+    disposition?: 'inline' | 'attachment';
+    contentType?: string;
+}
+
 /**
  * Where uploaded files live. ResourceService owns everything that is the same for every backend (image compression,
  * the key layout, file-name sanitising); a driver only knows how to write, read back and address an object by key.
@@ -26,5 +33,5 @@ export interface StorageDriver {
     copy(fromKey: string, toKey: string): Promise<void>;
     delete(key: string): Promise<void>;
     /** A short-lived link for reading an object this driver stored. URLs that are not ours are returned unchanged. */
-    signedReadUrl(url: string, expiresInSeconds: number): Promise<string>;
+    signedReadUrl(url: string, expiresInSeconds: number, options?: SignedReadOptions): Promise<string>;
 }

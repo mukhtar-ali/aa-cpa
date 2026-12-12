@@ -20,7 +20,7 @@ function fakeResponse() {
         },
     });
     const done = new Promise<void>((resolve) => sink.on('finish', resolve));
-    return Object.assign(sink, { setHeader: (k: string, v: string) => void (headers[k] = v), headers, body: () => Buffer.concat(chunks).toString(), done });
+    return Object.assign(sink, { setHeader: (k: string, v: string) => void (headers[k] = v), removeHeader: (k: string) => void delete headers[k], headers, body: () => Buffer.concat(chunks).toString(), done });
 }
 
 describe('LocalFilesController', () => {
@@ -52,6 +52,37 @@ describe('LocalFilesController', () => {
         expect(res.headers['Content-Type']).toBe('application/pdf');
         expect(res.headers['Content-Disposition']).toBe("attachment; filename*=UTF-8''abc-cv.pdf");
         expect(res.headers['Cache-Control']).toBe('private, no-store');
+    });
+
+    const inlineLink = async (key = KEY) =>
+        Object.fromEntries(new URL(await storage.signedReadUrl(storage.urlForKey(key), 900, { disposition: 'inline' })).searchParams) as Record<string, string>;
+
+    it('an inline PDF link is shown in the browser and may be framed by the admin only', async () => {
+        customEnv.ADMIN_PORTAL_URL = 'https://admin.example.com/';
+        const res = fakeResponse();
+        res.headers['X-Frame-Options'] = 'DENY';
+        res.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'";
+        await controller.download(await inlineLink(), res as never);
+        await res.done;
+        expect(res.headers['Content-Disposition']).toBe("inline; filename*=UTF-8''abc-cv.pdf");
+        expect(res.headers['Content-Security-Policy']).toBe('frame-ancestors https://admin.example.com');
+        expect(res.headers).not.toHaveProperty('X-Frame-Options');
+    });
+
+    it('a download link keeps the framing headers and cannot be turned into an inline one', async () => {
+        const res = fakeResponse();
+        res.headers['X-Frame-Options'] = 'DENY';
+        const query = await signed();
+        await controller.download(query, res as never);
+        await res.done;
+        expect(res.headers['X-Frame-Options']).toBe('DENY');
+        await expect(controller.download({ ...query, disposition: 'inline' }, fakeResponse() as never)).rejects.toThrow(NotFoundException);
+    });
+
+    it('never shows anything but a PDF inline', async () => {
+        const word = `${PRIVATE_KEY_PREFIX}2026-11-12/abc-cv.docx`;
+        await storage.put(word, Buffer.from('PK'), { contentType: 'application/octet-stream', isPrivate: true });
+        await expect(controller.download(await inlineLink(word), fakeResponse() as never)).rejects.toThrow(NotFoundException);
     });
 
     it('answers 404 for a bad, tampered or missing token (the same answer every time)', async () => {

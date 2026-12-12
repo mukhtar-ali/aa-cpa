@@ -7,7 +7,7 @@ import type { S3AclSetting } from './s3-acl';
 import { LocalStorage } from './storage/local.storage';
 import { S3Storage } from './storage/s3.storage';
 import { resolveStorageDriverName } from './storage/storage-config';
-import type { StorageDriver } from './storage/storage-driver';
+import type { SignedReadOptions, StorageDriver } from './storage/storage-driver';
 import { PRIVATE_KEY_PREFIX, UPLOAD_KEY_PREFIX } from './storage/storage-keys';
 
 export { PRIVATE_KEY_PREFIX, UPLOAD_KEY_PREFIX };
@@ -172,8 +172,8 @@ export class ResourceService {
      * A short-lived link for reading an object this service stored (works for private and public objects).
      * URLs that are not ours are returned unchanged. Throws if the backend is not configured.
      */
-    signedReadUrl(url: string, expiresIn = SIGNED_URL_TTL_SECONDS): Promise<string> {
-        return this.driver.signedReadUrl(url, expiresIn);
+    signedReadUrl(url: string, expiresIn = SIGNED_URL_TTL_SECONDS, options?: SignedReadOptions): Promise<string> {
+        return this.driver.signedReadUrl(url, expiresIn, options);
     }
 
     /** signedReadUrl for list/detail responses: one bad or unsignable link must not fail the whole response. */

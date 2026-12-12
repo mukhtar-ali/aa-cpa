@@ -134,6 +134,7 @@ docker compose up -d                 # apply an edited .env
   required). `MAINTENANCE_MODE=true` still closes the site whatever the admin says, and works when the API is down; the
   admin switch does not (if the API cannot be asked, the website stays open).
 
+- **CV viewer (feature 005)**: the admin shows PDF CVs in a frame, so ADMIN_PORTAL_URL on the API must be the exact address the admin is served from, and a proxy in front of the API must not add its own X-Frame-Options. With S3 storage, open one CV in the viewer after deploying.
 - **Lead follow-up (feature 005)**: the lead history needs the new `lead_activities` table (applied with the other migrations).
   The WhatsApp and email greetings are edited under Settings > Notifications; until then built-in Arabic and English texts are used.
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is

@@ -63,6 +63,7 @@ route('get', '/api/admin/applications', APPLY_VIEW);
 route('get', '/api/admin/applications/:id', APPLY_VIEW);
 route('get', '/api/admin/applications/:id/resume', APPLY_VIEW);
 route('get', '/api/admin/applications/export.csv', P.AdminPortalApplicationsExport);
+route('post', '/api/admin/applications/bulk', P.AdminPortalApplicationsUpdate);
 route('patch', '/api/admin/applications/:id', P.AdminPortalApplicationsUpdate);
 route('post', '/api/admin/applications/:id/notes', P.AdminPortalApplicationsUpdate);
 route('get', '/api/job-applications', APPLY_VIEW);

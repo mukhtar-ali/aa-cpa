@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, FileText, Loader2, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, Download, FileText, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,28 +21,24 @@ import { AssigneeSelect } from '@/components/assignee-select'
 import { EmptyState } from '@/components/empty-state'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { useSingleFlight } from '@/hooks/use-single-flight'
-import { getJobApplicationResumeLink } from '@/lib/careers-api'
 import {
   useAddJobApplicationNote,
   useDeleteJobApplication,
   useJobApplication,
   useUpdateJobApplication,
 } from '../hooks/use-job-applications'
+import { ApplicationsBulkBar, type BulkOutcome } from './applications-bulk-bar'
+import { CvDialog, downloadResume } from './cv-dialog'
+import { APPLICATION_STATUS_OPTIONS } from './application-status'
 
 interface ApplicationsListProps {
   items: JobApplicationModel[]
   isLoading: boolean
+  /** The filters and page on screen: a selection belongs to one of these. */
+  view?: string
+  /** True while the rows of the previous filter are still shown: they cannot be chosen. */
+  isStale?: boolean
 }
-
-export const APPLICATION_STATUS_OPTIONS = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'reviewed', label: 'Reviewed' },
-  { value: 'shortlisted', label: 'Shortlisted' },
-  { value: 'interview', label: 'Interview' },
-  { value: 'offer', label: 'Offer' },
-  { value: 'hired', label: 'Hired' },
-  { value: 'rejected', label: 'Rejected' },
-] as const
 
 const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   pending: 'secondary',
@@ -52,34 +50,30 @@ const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructiv
   rejected: 'destructive',
 }
 
-// Opened through the API so each view is logged. The tab is opened first (inside the click) so pop-up blockers
-// allow it, then pointed at the short-lived link.
-async function openResume(id: string) {
-  const tab = window.open('about:blank', '_blank')
-  try {
-    const { url } = await getJobApplicationResumeLink(id)
-    if (tab) {
-      tab.opener = null
-      tab.location.href = url
-    } else {
-      window.location.assign(url)
-    }
-  } catch {
-    tab?.close()
-    toast.error('Could not open the CV. Please try again.')
-  }
-}
-
 const applicantName = (app: JobApplicationModel) => app.fullName || 'Applicant'
 const jobTitle = (app: JobApplicationModel) => app.job?.title?.en || app.job?.title?.ar || 'a job posting'
 
 /** One applicant: summary line, status and assignee, and on demand the full details (FR-041, ADM-09). */
-function ApplicationRow({ application, onDelete }: { application: JobApplicationModel; onDelete: (id: string) => void }) {
+function ApplicationRow({
+  application,
+  onDelete,
+  selected,
+  onSelect,
+  selectDisabled,
+}: {
+  application: JobApplicationModel
+  onDelete: (id: string) => void
+  selected: boolean
+  /** Absent for users who cannot change applications: no checkbox. */
+  onSelect?: (on: boolean) => void
+  selectDisabled?: boolean
+}) {
   const canUpdate = useHasPermission(PermissionEnum.AdminPortalApplicationsUpdate)
   const canErase = useHasPermission(PermissionEnum.AdminPortalApplicationsErase)
   const update = useUpdateJobApplication()
   const addNote = useAddJobApplicationNote()
   const [open, setOpen] = useState(false)
+  const [viewingCv, setViewingCv] = useState(false)
   const [note, setNote] = useState('')
   // A double-click used to add the same note twice (ADM-30); the mutation reports its own errors.
   const addNoteOnce = useSingleFlight(async (body: string) => {
@@ -91,18 +85,31 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
   const detail = useJobApplication(application.id, open)
   const name = applicantName(application)
   const full = detail.data
+  // Only a PDF can be shown in the browser; anything else is downloaded (FR-028).
+  const isPdf = /\.pdf$/i.test(application.resumeName ?? '')
 
   return (
     <Card className='space-y-3 p-4' data-testid={`application-row-${application.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
-        <div className='min-w-0'>
-          <p className='font-medium' dir='auto'>
-            {name}
-          </p>
-          <p className='text-xs text-muted-foreground'>
-            <bdi>{application.email}</bdi> · <bdi dir='ltr'>{application.mobile}</bdi> · applying for <bdi>{jobTitle(application)}</bdi> ·{' '}
-            {application.language} · {new Date(application.createdAt).toLocaleString()}
-          </p>
+        <div className='flex min-w-0 items-start gap-3'>
+          {onSelect && (
+            <Checkbox
+              className='mt-1'
+              aria-label={`Select ${name}`}
+              checked={selected}
+              disabled={selectDisabled}
+              onCheckedChange={(checked) => onSelect(checked === true)}
+            />
+          )}
+          <div className='min-w-0'>
+            <p className='font-medium' dir='auto'>
+              {name}
+            </p>
+            <p className='text-xs text-muted-foreground [overflow-wrap:anywhere]'>
+              <bdi>{application.email}</bdi> · <bdi dir='ltr'>{application.mobile}</bdi> · applying for <bdi>{jobTitle(application)}</bdi> ·{' '}
+              {application.language} · {new Date(application.createdAt).toLocaleString()}
+            </p>
+          </div>
         </div>
         <div className='flex flex-wrap items-center gap-2'>
           <Badge variant={STATUS_BADGE_VARIANT[application.status] ?? 'outline'} className='capitalize'>
@@ -135,11 +142,16 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
             disabled={!canUpdate || update.isPending}
             onChange={(assignedToId) => update.mutate({ id: application.id, data: { assignedToId } })}
           />
-          {application.resumeName && (
-            <Button variant='ghost' size='icon' title='View CV' aria-label={`View CV of ${name}`} onClick={() => void openResume(application.id)}>
-              <FileText className='h-4 w-4' />
-            </Button>
-          )}
+          {application.resumeName &&
+            (isPdf ? (
+              <Button variant='ghost' size='icon' title='View CV' aria-label={`View CV of ${name}`} onClick={() => setViewingCv(true)}>
+                <FileText className='h-4 w-4' />
+              </Button>
+            ) : (
+              <Button variant='ghost' size='icon' title='Download CV' aria-label={`Download CV of ${name}`} onClick={() => void downloadResume(application.id)}>
+                <Download className='h-4 w-4' />
+              </Button>
+            ))}
           {canErase && (
             <Button variant='ghost' size='icon' aria-label={`Delete the application of ${name}`} onClick={() => onDelete(application.id)}>
               <Trash2 className='h-4 w-4 text-destructive' />
@@ -217,13 +229,32 @@ function ApplicationRow({ application, onDelete }: { application: JobApplication
           )}
         </div>
       )}
+      {viewingCv && <CvDialog applicationId={application.id} name={name} onClose={() => setViewingCv(false)} />}
     </Card>
   )
 }
 
-export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
+export function ApplicationsList({ items, isLoading, view = '', isStale = false }: ApplicationsListProps) {
+  const canUpdate = useHasPermission(PermissionEnum.AdminPortalApplicationsUpdate)
   const deleteApplication = useDeleteJobApplication()
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+  const [selection, setSelection] = useState({ view, chosen: new Map<string, { name: string; status: string }>() })
+  const [outcome, setOutcome] = useState<BulkOutcome | null>(null)
+  // Another filter or page starts with nothing chosen.
+  if (selection.view !== view) {
+    setSelection({ view, chosen: new Map() })
+    setOutcome(null)
+  }
+  const chosen = selection.chosen
+  const choose = (list: JobApplicationModel[], on: boolean) => {
+    const next = new Map(chosen)
+    for (const application of list) {
+      if (on) next.set(application.id, { name: applicantName(application), status: application.status })
+      else next.delete(application.id)
+    }
+    setSelection({ view, chosen: next })
+    setOutcome(null)
+  }
 
   if (isLoading) {
     return (
@@ -235,16 +266,54 @@ export function ApplicationsList({ items, isLoading }: ApplicationsListProps) {
     )
   }
 
-  if (items.length === 0) {
-    return <EmptyState title='No applications found.' />
-  }
 
   const pendingDelete = items.find((i) => i.id === pendingDeleteId) ?? null
 
+  // A chosen row's status may have changed since it was ticked (someone's own menu): take the one on screen.
+  const current = new Map(
+    [...chosen].map(([id, entry]) => [id, { ...entry, status: items.find((i) => i.id === id)?.status ?? entry.status }]),
+  )
+
   return (
     <div className='space-y-2'>
+      {outcome && (
+        <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='application-bulk-result'>
+          <AlertDescription>
+            {outcome.updated} changed{outcome.failed.length ? `, ${outcome.failed.length} failed:` : '.'}
+            {outcome.failed.map((item) => (
+              <span key={item.id} className='block'>
+                <bdi>{item.name}</bdi>: {item.error}
+              </span>
+            ))}
+          </AlertDescription>
+        </Alert>
+      )}
+      {canUpdate && chosen.size > 0 && (
+        <ApplicationsBulkBar
+          selected={current}
+          onClear={() => setSelection({ view, chosen: new Map() })}
+          onDone={(result) => {
+            setSelection({ view, chosen: new Map() })
+            setOutcome(result)
+          }}
+        />
+      )}
+      {items.length === 0 && <EmptyState title='No applications found.' />}
+      {canUpdate && items.length > 0 && (
+        <label className='flex items-center gap-2 px-4 text-sm'>
+          <Checkbox disabled={isStale} checked={items.every((i) => chosen.has(i.id))} onCheckedChange={(checked) => choose(items, checked === true)} />
+          Select all on this page
+        </label>
+      )}
       {items.map((application) => (
-        <ApplicationRow key={application.id} application={application} onDelete={setPendingDeleteId} />
+        <ApplicationRow
+          key={application.id}
+          application={application}
+          onDelete={setPendingDeleteId}
+          selected={chosen.has(application.id)}
+          onSelect={canUpdate ? (on) => choose([application], on) : undefined}
+          selectDisabled={isStale}
+        />
       ))}
 
       {pendingDelete && (

@@ -334,12 +334,19 @@ export class CareersController {
     }
 
     @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsUpdate)
+    @Post(endpoint.adminApplications.bulk)
+    @HttpCode(HttpStatus.OK)
+    async bulkUpdateApplications(@Body() body: unknown) {
+        return this.updateApplicationStatusAction.bulk(body);
+    }
+
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsUpdate)
     @Patch('/api/admin/applications/:id')
     async patchAdminApplication(
         @Param('id') id: string,
         @Body() body: { status?: string; assignedToId?: string | null },
     ) {
-        return this.createApplicationAction.updateStatusAdmin(id, body);
+        return this.updateApplicationStatusAction.execute(id, { status: body?.status, assignedToId: body?.assignedToId });
     }
 
     @ProtectedWithPermissions(PermissionEnum.AdminPortalApplicationsUpdate)
@@ -358,9 +365,10 @@ export class CareersController {
     async downloadApplicationResume(
         @Param('id') id: string,
         @Query('format') format: string | undefined,
+        @Query('disposition') disposition: string | undefined,
         @Res() res: any,
     ) {
-        const signed = await this.createApplicationAction.issueSignedResumeUrl(id);
+        const signed = await this.createApplicationAction.issueSignedResumeUrl(id, { inline: disposition === 'inline' });
         // The admin app authenticates with a header, so it asks for JSON and opens the short-lived link itself.
         if (format === 'json') {
             return res.status(HttpStatus.OK).json(signed);

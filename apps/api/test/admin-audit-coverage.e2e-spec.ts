@@ -41,9 +41,6 @@ const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
     'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
-    'cv.view', // B6
-    'application.update', // B6
-    'application.bulk_update', // B6
     'media.delete', // B7
     'media.alt_update', // B7
     'revision.restore', // B8
@@ -356,6 +353,21 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
         await http().get(`/api/admin/applications/${application.id}/resume?format=json`).set('Authorization', admin.token).expect(200);
         const event = await one('cv.download', { targetType: 'application', targetId: application.id });
         expect(JSON.stringify(event)).not.toContain('Applicant');
+    });
+    row('cv.view', 'the inline viewer is recorded apart from a download', async () => {
+        const application = await seedApplication(`cvv-${++seq}@test.local`);
+        await http().get(`/api/admin/applications/${application.id}/resume?format=json&disposition=inline`).set('Authorization', admin.token).expect(200);
+        await one('cv.view', { targetType: 'application', targetId: application.id });
+    });
+    row('application.update', 'a status change, with before and after', async () => {
+        const application = await seedApplication(`au-${++seq}@test.local`);
+        await http().patch(`/api/admin/applications/${application.id}`).set('Authorization', admin.token).send({ status: 'reviewed' }).expect(200);
+        await one('application.update', { targetType: 'application', targetId: application.id, changes: { status: { from: 'pending', to: 'reviewed' } } });
+    });
+    row('application.bulk_update', 'one summary for the whole action', async () => {
+        const application = await seedApplication(`ab-${++seq}@test.local`);
+        await http().post('/api/admin/applications/bulk').set('Authorization', admin.token).send({ ids: [application.id], status: 'rejected' }).expect(200);
+        await one('application.bulk_update', { targetType: 'application', meta: { count: 1, ids: [application.id], status: 'rejected' } });
     });
     row('privacy.export', 'with the email hash and never the email', async () => {
         const email = `subject-${++seq}@test.local`;

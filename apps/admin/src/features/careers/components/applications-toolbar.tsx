@@ -15,7 +15,7 @@ import { useHasPermission } from '@/hooks/use-has-permission'
 import { apiErrorMessage } from '@/lib/api-error'
 import { exportAdminApplicationsCsv, getJobs, type ApplicationFilters } from '@/lib/careers-api'
 import { downloadFile } from '@/lib/download'
-import { APPLICATION_STATUS_OPTIONS } from './applications-list'
+import { APPLICATION_STATUS_OPTIONS } from './application-status'
 
 const ALL_VALUE = '__all__'
 

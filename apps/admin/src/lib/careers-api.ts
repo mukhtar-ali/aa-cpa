@@ -1,5 +1,7 @@
 import {
   endpoint,
+  type BulkApplicationUpdateModel,
+  type BulkResultModel,
   type JobApplicationModel,
   type JobApplicationQueryModel,
   type JobApplicationStatusModel,
@@ -64,9 +66,9 @@ export async function deleteJobApplication(id: string) {
  * A short-lived link to an applicant's CV. The API logs every call (cv.download audit event) before issuing it, so
  * this is the only way the admin opens a CV.
  */
-export async function getJobApplicationResumeLink(id: string) {
-  const res = await api.get<{ url: string; expiresAt: string }>(`/api/admin/applications/${encodeURIComponent(id)}/resume`, {
-    params: { format: 'json' },
+export async function getJobApplicationResumeLink(id: string, disposition?: 'inline') {
+  const res = await api.get<{ url: string; expiresAt: string; expiresIn: number }>(`/api/admin/applications/${encodeURIComponent(id)}/resume`, {
+    params: { format: 'json', ...(disposition ? { disposition } : {}) },
   })
   return res.data
 }
@@ -88,6 +90,11 @@ export async function getAdminApplicationById(id: string) {
 /** Status (allowed moves only) and/or assignee; needs applications.update. */
 export async function updateAdminApplication(id: string, data: { status?: string; assignedToId?: string | null }) {
   const res = await api.patch(endpoint.adminApplications.update(id), data)
+  return res.data
+}
+
+export async function bulkUpdateAdminApplications(data: BulkApplicationUpdateModel) {
+  const res = await api.post<BulkResultModel>(endpoint.adminApplications.bulk, data)
   return res.data
 }
 

@@ -29,7 +29,10 @@ describe('Admin Job Applications Management (E2E)', () => {
         },
     };
 
-    const mockPrisma = {
+    const mockPrisma: any = {
+        $queryRaw: jest.fn().mockResolvedValue([]),
+        $transaction: jest.fn().mockImplementation((work: any) => work(mockPrisma)),
+        auditEvent: { create: jest.fn().mockResolvedValue({ id: 'e1' }) },
         jobApplication: {
             findMany: jest.fn().mockResolvedValue([appRow]),
             count: jest.fn().mockResolvedValue(1),

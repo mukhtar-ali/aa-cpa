@@ -4,9 +4,9 @@ import {
     Injectable,
     Logger,
     NotFoundException,
+    UnsupportedMediaTypeException,
 } from '@nestjs/common';
-import { canMoveApplicationStatus, JobApplicationSchema, PermissionEnum } from '@repo/shared';
-import { assertAssignable } from '@/common/assignee';
+import { JobApplicationSchema } from '@repo/shared';
 import { applicationSearchWhere } from './get-all-job-applications.service';
 import { formatZodErrors } from '@/common/pipes/zod-validation.pipe';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -241,8 +241,11 @@ export class CreateJobApplicationService {
         return { ok: true, success: true, id: application.id };
     }
 
-    /** The audit event takes the actor from the request context. */
-    async issueSignedResumeUrl(applicationId: string) {
+    /**
+     * A short-lived link to a CV: a download, or (`inline`, PDF only) the admin's viewer. The audit event takes the
+     * actor from the request context.
+     */
+    async issueSignedResumeUrl(applicationId: string, options: { inline?: boolean } = {}) {
         const app = await this.prisma.jobApplication.findUnique({
             where: { id: applicationId },
         });
@@ -254,50 +257,31 @@ export class CreateJobApplicationService {
             throw new NotFoundException('This application has no CV');
         }
 
+        const inline = options.inline === true;
+        if (inline && !/\.pdf$/i.test(app.resumeName ?? '')) {
+            throw new UnsupportedMediaTypeException('Only a PDF CV can be shown here. Download it instead.');
+        }
+
         // Audit event (R9 / T064, moved to the audit trail in feature 005). Written BEFORE the link is issued and not
         // swallowed: no event, no CV. The label is the short application id, never the candidate's name.
         await this.audit.record({
-            action: 'cv.download',
+            action: inline ? 'cv.view' : 'cv.download',
             targetType: 'application',
             targetId: applicationId,
             targetLabel: applicationId.slice(0, 8),
         });
 
-        const url = await this.resourceService.signedReadUrl(app.resumeKey, RESUME_LINK_TTL_SECONDS);
+        const url = await this.resourceService.signedReadUrl(
+            app.resumeKey,
+            RESUME_LINK_TTL_SECONDS,
+            inline ? { disposition: 'inline', contentType: 'application/pdf' } : { disposition: 'attachment' },
+        );
         return {
             url,
             expiresAt: new Date(Date.now() + RESUME_LINK_TTL_SECONDS * 1000).toISOString(),
+            // The viewer counts from when it got the link, so a wrong clock on the admin's computer does not matter.
+            expiresIn: RESUME_LINK_TTL_SECONDS,
         };
-    }
-
-    async updateStatusAdmin(
-        id: string,
-        input: { status?: string; assignedToId?: string | null },
-    ) {
-        const app = await this.prisma.jobApplication.findUnique({ where: { id } });
-        if (!app) {
-            throw new NotFoundException(`Application not found: ${id}`);
-        }
-
-        await assertAssignable(this.prisma.user as never, input.assignedToId, PermissionEnum.AdminPortalApplicationsView);
-
-        if (input.status && input.status !== app.status) {
-            if (!canMoveApplicationStatus(app.status, input.status)) {
-                throw new BadRequestException(
-                    `Invalid status transition from '${app.status}' to '${input.status}'`,
-                );
-            }
-        }
-
-        return this.prisma.jobApplication.update({
-            where: { id },
-            data: {
-                ...(input.status ? { status: input.status as any } : {}),
-                ...(input.assignedToId !== undefined
-                    ? { assignedToId: input.assignedToId }
-                    : {}),
-            },
-        });
     }
 
     async addNoteAdmin(id: string, authorId: string, body: string) {

@@ -151,6 +151,8 @@ export function Careers() {
                   onStatus={filterApplications(setApplicationStatus)}
                 />
                 <ApplicationsList
+                  view={JSON.stringify([applicationFilters, applicationsPage, applicationsPageSize])}
+                  isStale={applicationsQuery.isPlaceholderData}
                   items={applicationsQuery.data?.items ?? []}
                   isLoading={applicationsQuery.isLoading}
                 />

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LeadStatusSchema } from './contact.schema';
+import { JobApplicationStatusEnum } from './job.schema';
 
 const ids = z
     .array(z.string().min(1))
@@ -21,7 +22,7 @@ export const BulkLeadUpdateSchema = z
 
 export const BulkApplicationUpdateSchema = z.object({
     ids,
-    status: z.string().min(1),
+    status: JobApplicationStatusEnum,
 });
 
 export const BulkResultSchema = z.object({
