@@ -39,10 +39,14 @@ export const ALL_SECTION_TYPES = Object.values(SectionType);
 export enum SeoPage {
     Home = 'home',
     About = 'about',
-    Contact = 'contact',
-    Projects = 'projects',
-    News = 'news',
+    Services = 'services',
+    Sectors = 'sectors',
+    Articles = 'articles',
     Careers = 'careers',
+    Contact = 'contact',
+    Privacy = 'privacy',
+    Terms = 'terms',
+    Accessibility = 'accessibility',
 }
 
 /** Listing pages whose hero is edited in the admin (stored as the `<page>-hero` section). */

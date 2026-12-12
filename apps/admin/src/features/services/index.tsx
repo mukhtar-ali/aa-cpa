@@ -1,6 +1,7 @@
-import { PermissionEnum, ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
+import { PermissionEnum, SeoPage, ServiceFormSchema, ServiceSharedSectionSchema, ServicesPageSectionSchema, type ServiceAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
+import { PageSeoForm } from '@/components/page-seo-form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { serviceFields, serviceSharedFields, servicesPageFields } from '@/features/content/fields'
 import { PreviewButton } from '@/features/content/preview-button'
@@ -21,6 +22,7 @@ export function Services() {
           <TabsTrigger value='list'>Services</TabsTrigger>
           <TabsTrigger value='page'>Listing page</TabsTrigger>
           <TabsTrigger value='shared'>Service page cards</TabsTrigger>
+          <TabsTrigger value='seo'>SEO</TabsTrigger>
         </TabsList>
         <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
@@ -43,6 +45,9 @@ export function Services() {
         </TabsContent>
         <TabsContent keepMounted value='shared' className='mt-4 max-w-3xl'>
           <SectionEditor type='service-shared' fields={serviceSharedFields} schema={ServiceSharedSectionSchema} />
+        </TabsContent>
+        <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+          <PageSeoForm pageKey={SeoPage.Services} />
         </TabsContent>
       </Tabs>
     </PageShell>

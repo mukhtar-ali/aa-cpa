@@ -69,7 +69,7 @@ export class NewsController {
     async getNewsPageWeb(@Query(new CustomZodValidationPipe(NewsQuerySchema)) query: NewsQueryModel) {
         const lang = langStorage.getStore() === 'en' ? 'en' : 'ar';
         const [seo, hero, items] = await Promise.all([
-            this.pageContent.getSeo(SeoPage.News),
+            this.pageContent.getSeo(SeoPage.Articles),
             this.pageContent.getSection(`${ListingHeroPage.News}-hero`),
             this.getAllNewsAction.execute({ ...query, pageSize: this.pageContent.clampPageSize(query.pageSize) }, true, lang),
         ]);

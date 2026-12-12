@@ -190,6 +190,7 @@ export const serviceFields = (sectors: Option[]): FieldDef[] => [
   list('methodology', 'Methodology steps', titledBlock()),
   list('deliverables', 'Deliverables', [title(), long('body', 'Text', { optional: true })]),
   ...seoFields,
+  image('ogImage', 'Social sharing image', { nullable: true, help: '1200×630. If empty, the automatic brand image is used.' }),
   order(),
   toggle('isPublished', 'Published'),
 ]

@@ -79,7 +79,7 @@ export function News() {
           </TabsContent>
 
           <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
-            <PageSeoForm pageKey={SeoPage.News} />
+            <PageSeoForm pageKey={SeoPage.Articles} />
           </TabsContent>
         </Tabs>
       </Main>
