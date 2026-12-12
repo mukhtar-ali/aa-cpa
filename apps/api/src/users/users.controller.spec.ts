@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { PermissionEnum, SetUserActiveSchema, UpdatePermissionsSchema } from '@repo/shared';
+import { PermissionEnum, SetUserActiveSchema, AssignRoleSchema, RoleFormSchema } from '@repo/shared';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { PERMISSIONS_KEY } from '@/auth/decorators/permissions.decorator';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
@@ -7,7 +7,7 @@ import { UsersController } from './users.controller';
 
 describe('UsersController (MUK-464)', () => {
     let usersService: {
-        updatePermissions: jest.Mock;
+        assignRole: jest.Mock;
         setActive: jest.Mock;
         deleteUser: jest.Mock;
         getUsers: jest.Mock;
@@ -20,7 +20,7 @@ describe('UsersController (MUK-464)', () => {
 
     beforeEach(() => {
         usersService = {
-            updatePermissions: jest.fn().mockResolvedValue(undefined),
+            assignRole: jest.fn().mockResolvedValue(undefined),
             setActive: jest.fn().mockResolvedValue({ message: 'User deactivated.' }),
             deleteUser: jest.fn().mockResolvedValue({ message: 'User deleted successfully.' }),
             getUsers: jest.fn(),
@@ -28,20 +28,17 @@ describe('UsersController (MUK-464)', () => {
         controller = new UsersController(usersService as never);
     });
 
-    describe('updatePermissions', () => {
+    describe('assignRole', () => {
         it("passes the CALLER's permissions to the service (not the target's)", async () => {
-            const data = { userId: 'user-2', permissions: [PermissionEnum.AdminPortalUsersView] };
-            await expect(controller.updatePermissions(caller, data)).resolves.toEqual({
-                message: 'Permissions updated successfully.',
-            });
-            expect(usersService.updatePermissions).toHaveBeenCalledWith(caller.permissions, 'user-2', data);
+            await expect(controller.assignRole(caller, 'user-2', { roleId: 'role-1' })).resolves.toEqual({ message: 'Role saved.' });
+            expect(usersService.assignRole).toHaveBeenCalledWith(caller.permissions, 'user-2', 'role-1');
         });
 
-        it('refuses to let a user edit their own permissions', async () => {
-            await expect(
-                controller.updatePermissions(caller, { userId: 'admin-1', permissions: [] }),
-            ).rejects.toThrow(new BadRequestException('You cannot update your own permissions.'));
-            expect(usersService.updatePermissions).not.toHaveBeenCalled();
+        it('refuses to let a user change their own role', async () => {
+            await expect(controller.assignRole(caller, 'admin-1', { roleId: 'role-1' })).rejects.toThrow(
+                new BadRequestException('You cannot change your own role.'),
+            );
+            expect(usersService.assignRole).not.toHaveBeenCalled();
         });
     });
 
@@ -101,13 +98,12 @@ describe('UsersController (MUK-464)', () => {
         });
     });
 
-    describe('permission payload validation (shared schema)', () => {
-        it('accepts real permissions and rejects unknown strings', () => {
-            expect(
-                UpdatePermissionsSchema.safeParse({ userId: 'u', permissions: [PermissionEnum.AdminPortalUsersView] }).success,
-            ).toBe(true);
-            expect(UpdatePermissionsSchema.safeParse({ userId: 'u', permissions: ['root', 'admin.*'] }).success).toBe(false);
-            expect(UpdatePermissionsSchema.safeParse({ userId: 'u', permissions: [] }).success).toBe(true);
+    describe('role payload validation (shared schemas)', () => {
+        it('accepts real permissions only, and needs a role to assign', () => {
+            const role = { nameAr: 'محرر', nameEn: 'Editor', permissions: [PermissionEnum.AdminPortalUsersView] };
+            expect(RoleFormSchema.safeParse(role).success).toBe(true);
+            expect(RoleFormSchema.safeParse({ ...role, permissions: ['root', 'admin.*'] }).success).toBe(false);
+            expect(AssignRoleSchema.safeParse({ roleId: '' }).success).toBe(false);
         });
     });
 });

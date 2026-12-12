@@ -22,9 +22,10 @@ export const endpoint = {
         /** Active staff who can see leads or applications: the people an item can be assigned to. */
         staff: '/api/users/admin/staff',
     },
-    users: {
-        updatePermissions: '/api/users/permissions/update',
-        getPermissionsByUserId: '/api/users/permissions',
+    /** Roles and who holds them (feature 006): `/:id/role` under `users` gives a user a role. */
+    roles: {
+        base: '/api/admin/roles',
+        users: '/api/admin/users',
     },
     upload: {
         image: '/api/upload/image',

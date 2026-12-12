@@ -13,7 +13,7 @@ description: "Tasks for feature 006: Roles and Permissions"
 
 - [x] T001 Change `packages/shared/src/enums/premissions.enum.ts` per data-model.md (add the new values, remove `manage_content`, `settings.notifications`, `permissions.update`, `media.manage`; update `PERMISSIONS_UI` and `ALL_PERMISSIONS`)
 - [x] T002 Create `packages/shared/src/constants/permission-areas.ts` (`PERMISSION_AREAS`: each area of the spec table with its actions and permission; `withRequiredViews(list)`; `CONTENT_EDIT_PERMISSIONS` for uploads), with unit test
-- [ ] T003 [P] Create `packages/shared/src/validations/role.schema.ts` (create, update with `version`, assign, list item) and add `roles` endpoints to `packages/shared/src/utils/endpoint.ts`
+- [x] T003 [P] Create `packages/shared/src/validations/role.schema.ts` (create, update with `version`, assign, list item) and add `roles` endpoints to `packages/shared/src/utils/endpoint.ts`
 - [x] T004 Add `Role` model and `User.roleId` to `apps/api/prisma/schema.prisma` with migration; add `role` audit target and `role.create|update|delete`, `user.role` actions in shared and admin dictionaries
 
 ## Phase 2: Conversion and enforcement (US3; blocks everything)
@@ -35,12 +35,12 @@ description: "Tasks for feature 006: Roles and Permissions"
 
 **Independent test**: quickstart Q2 and Q3.
 
-- [ ] T013 [US1] `apps/api/src/roles/` controller and service: list, get, create, update (version), delete; rules R6, R7; audit events in the same transaction
-- [ ] T014 [US2] `PUT /api/admin/users/:id/role` and `roleId` on create user, with R6 (last Super Admin, not oneself); remove update-permissions routes; guard deactivate and delete
-- [ ] T015 [P] [US1] API e2e `test/admin-roles.e2e-spec.ts`: every acceptance scenario of US1 and US2, and a role change enforced on the next request
-- [ ] T016 [US1] Admin `features/roles/` (list, editor grid from `PERMISSION_AREAS`, copy, delete), route `_authenticated/roles`, sidebar entry, client `lib/roles-api.ts`, en/ar strings
-- [ ] T017 [US2] Admin users: Role column and role choice in the add and row actions; remove the permissions dialog and bulk permission actions
-- [ ] T018 [P] [US1] Admin tests: ticking Add ticks View; ticks not held are disabled; Super Admin read-only; Arabic render
+- [x] T013 [US1] `apps/api/src/roles/` controller and service: list, get, create, update (version), delete; rules R6, R7; audit events in the same transaction
+- [x] T014 [US2] `PUT /api/admin/users/:id/role` and `roleId` on create user, with R6 (last Super Admin, not oneself); remove update-permissions routes; guard deactivate and delete
+- [x] T015 [P] [US1] API e2e `test/admin-roles.e2e-spec.ts`: every acceptance scenario of US1 and US2, and a role change enforced on the next request
+- [x] T016 [US1] Admin `features/roles/` (list, editor grid from `PERMISSION_AREAS`, copy, delete), route `_authenticated/roles`, sidebar entry, client `lib/roles-api.ts`, en/ar strings
+- [x] T017 [US2] Admin users: Role column and role choice in the add and row actions; remove the permissions dialog and bulk permission actions
+- [x] T018 [P] [US1] Admin tests: ticking Add ticks View; ticks not held are disabled; Super Admin read-only; Arabic render
 
 **Checkpoint**: R2 commit.
 

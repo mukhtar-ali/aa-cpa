@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { PermissionEnum } from '../enums';
 import { emailValidation } from './base.schema';
 
 export const fullNameValidation = z
@@ -10,12 +9,7 @@ export const fullNameValidation = z
 export const AddUserToAdminPortalSchema = z.object({
     fullName: fullNameValidation,
     email: emailValidation,
-});
-
-export const UpdatePermissionsSchema = z.object({
-    userId: z.string().min(1, 'Invalid user ID format'),
-    // Only real permission values are accepted (this used to be an open string[]).
-    permissions: z.array(z.nativeEnum(PermissionEnum)).max(Object.values(PermissionEnum).length),
+    roleId: z.string().min(1, 'Choose a role'),
 });
 
 export const SetUserActiveSchema = z.object({

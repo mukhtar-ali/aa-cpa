@@ -57,6 +57,7 @@ export default defineConfig(
     {
         files: [
             'src/features/audit/**/*.tsx',
+            'src/features/roles/**/*.tsx',
             'src/features/media/**/*.tsx',
             'src/features/settings/system/**/*.tsx',
             'src/i18n/**/*.tsx',

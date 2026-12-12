@@ -116,8 +116,13 @@ route('get', '/api/users/admin/list', P.AdminPortalUsersView);
 route('post', '/api/users/admin/create', P.AdminPortalUsersCreate);
 route('delete', '/api/users/admin/:id', P.AdminPortalUsersDelete);
 route('post', '/api/users/admin/active/:id', P.AdminPortalUsersActivate);
-route('get', '/api/users/permissions/:userId', P.AdminPortalRolesUpdate);
-route('post', '/api/users/permissions/update', P.AdminPortalRolesUpdate);
+route('put', '/api/admin/users/:id/role', P.AdminPortalUsersUpdate);
+
+route('get', '/api/admin/roles', { anyOf: [P.AdminPortalRolesView, P.AdminPortalUsersCreate, P.AdminPortalUsersUpdate] });
+route('get', '/api/admin/roles/:id', P.AdminPortalRolesView);
+route('post', '/api/admin/roles', P.AdminPortalRolesCreate);
+route('put', '/api/admin/roles/:id', P.AdminPortalRolesUpdate);
+route('delete', '/api/admin/roles/:id', P.AdminPortalRolesDelete);
 
 for (const kind of ['image', 'video', 'pdf']) route('post', `/api/upload/${kind}`, { anyOf: CONTENT_EDIT_PERMISSIONS });
 route('post', '/api/preview/token', {

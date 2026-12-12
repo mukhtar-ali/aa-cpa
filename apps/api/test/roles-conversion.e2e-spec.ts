@@ -98,7 +98,8 @@ describe('Converting users to roles (E2E, real database)', () => {
 
     it('gives whoever held everything Super Admin, shares a role between equal sets and records it', async () => {
         expect((await roleOf('everything')).isSuperAdmin).toBe(true);
-        expect((await roleOf('nothing')).nameEn).toBe('No access');
+        // Any empty role will do (other specs share the database); on a first start it is the one named "No access".
+        expect((await roleOf('nothing')).permissions).toEqual([]);
         expect((await roleOf('also nothing')).id).toBe((await roleOf('nothing')).id);
         expect((await roleOf('redirects')).nameEn).toMatch(/^Converted role \d+$/);
 

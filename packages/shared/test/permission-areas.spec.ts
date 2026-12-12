@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PERMISSIONS, CONTENT_EDIT_PERMISSIONS, PERMISSION_AREAS, PERMISSIONS_UI, PermissionEnum as P, withRequiredViews } from '../src';
+import { ALL_PERMISSIONS, CONTENT_EDIT_PERMISSIONS, PERMISSION_AREAS, PermissionEnum as P, withRequiredViews } from '../src';
 
 describe('permission areas', () => {
     it('puts every permission of the catalogue in exactly one area', () => {
         const listed = PERMISSION_AREAS.flatMap((area) => Object.values(area.actions) as P[]);
         expect([...listed].sort()).toEqual([...ALL_PERMISSIONS].sort());
-        expect(PERMISSIONS_UI.flatMap((group) => group.permissions)).toHaveLength(ALL_PERMISSIONS.length);
     });
 
     it('adds View to any other action of the same area only', () => {

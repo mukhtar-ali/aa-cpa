@@ -1,13 +1,13 @@
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { AddUserToAdminPortalModel, UpdatePermissionsModel } from '@repo/shared'
+import type { AddUserToAdminPortalModel } from '@repo/shared'
 import {
   getUsers,
   createUser,
   deleteUser,
-  getUserPermissions,
   setUserActive,
-  updatePermissions,
 } from '@/lib/users-api'
+import { getRoles, setUserRole } from '@/lib/roles-api'
+import { useT } from '@/i18n/use-t'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
 
@@ -51,30 +51,22 @@ export function useDeleteUser() {
   })
 }
 
-export function useUserPermissions(userId: string, enabled: boolean) {
-  return useQuery({
-    queryKey: ['user-permissions', userId],
-    queryFn: () => getUserPermissions(userId),
-    enabled,
-    // Always show what is stored now; never reuse a stale copy when the dialog reopens.
-    staleTime: 0,
-    gcTime: 0,
-  })
+export function useRoles(enabled: boolean) {
+  return useQuery({ queryKey: ['roles'], queryFn: getRoles, enabled })
 }
 
-export function useUpdatePermissions() {
+export function useSetUserRole() {
   const queryClient = useQueryClient()
+  const t = useT()
 
   return useMutation({
-    mutationFn: (data: UpdatePermissionsModel) => updatePermissions(data),
-    onSuccess: (_result, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['user-permissions', variables.userId] })
-      toast.success('Permissions updated')
+    mutationFn: ({ userId, roleId }: { userId: string; roleId: string }) => setUserRole(userId, roleId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['roles'] })
+      toast.success(t('users.roleSaved'))
     },
-    onError: (error) => {
-      const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
-      toast.error(message ?? 'Failed to update permissions')
-    },
+    onError: (error) => toast.error(apiErrorMessage(error, t('users.roleFailed'))),
   })
 }
 

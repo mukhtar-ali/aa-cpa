@@ -19,9 +19,12 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { AddUserToAdminPortalSchema, type AddUserToAdminPortalModel } from '@repo/shared'
+import { AddUserToAdminPortalSchema, PermissionEnum, type AddUserToAdminPortalModel } from '@repo/shared'
 import { Input } from '@/components/ui/input'
-import { useCreateUser } from '../hooks/use-users'
+import { useCreateUser, useRoles } from '../hooks/use-users'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { useT } from '@/i18n/use-t'
+import { RoleSelect } from './role-select'
 import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserActionDialogProps = {
@@ -31,10 +34,15 @@ type UserActionDialogProps = {
 
 export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps) {
   const createUser = useCreateUser()
+  const t = useT()
+  const { data: roles, isError } = useRoles(open)
+  // Without the right to edit users, only a role that grants nothing can be given.
+  const canGrant = useHasPermission(PermissionEnum.AdminPortalUsersUpdate)
+  const choices = (roles ?? []).filter((role) => role.assignable && (canGrant || role.permissions.length === 0))
 
   const form = useForm<AddUserToAdminPortalModel>({
     resolver: formResolver(AddUserToAdminPortalSchema),
-    defaultValues: { fullName: '', email: '' },
+    defaultValues: { fullName: '', email: '', roleId: '' },
   })
 
   const onSubmit = useSingleFlight(async (values: AddUserToAdminPortalModel) => {
@@ -111,6 +119,18 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                     <FormDescription>
                       The user&apos;s email address (used for login).
                     </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='roleId'
+                render={({ field }) => (
+                  <FormItem>
+                    <RoleSelect id='new-user-role' roles={choices} value={field.value} onChange={field.onChange} />
+                    <FormDescription>{t('users.roleHelp')}</FormDescription>
+                    {isError && <p role='alert' className='text-sm text-destructive'>{t('users.rolesLoadFailed')}</p>}
                     <FormMessage />
                   </FormItem>
                 )}

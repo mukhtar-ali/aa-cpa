@@ -157,7 +157,8 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
 describe('UsersService permissions management (MUK-464)', () => {
     let prisma: {
         user: { findUnique: jest.Mock; update: jest.Mock };
-        role: { findFirst: jest.Mock; findMany: jest.Mock; create: jest.Mock };
+        role: { findUnique: jest.Mock };
+        $queryRaw: jest.Mock;
         refreshToken: { updateMany: jest.Mock };
         $transaction: jest.Mock;
     };
@@ -177,7 +178,8 @@ describe('UsersService permissions management (MUK-464)', () => {
         audit = { record: jest.fn().mockResolvedValue(undefined) };
         prisma = {
             user: { findUnique: jest.fn().mockResolvedValue(newUser), update: jest.fn().mockReturnValue('user-update-op') },
-            role: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]), create: jest.fn().mockResolvedValue({ id: 'role-1' }) },
+            role: { findUnique: jest.fn() },
+            $queryRaw: jest.fn(),
             refreshToken: { updateMany: jest.fn().mockReturnValue('revoke-op') },
             $transaction: jest.fn(),
         };
@@ -185,72 +187,38 @@ describe('UsersService permissions management (MUK-464)', () => {
         service = new UsersService(prisma as never, { sendEmail: jest.fn() } as never, audit as never);
     });
 
-    describe('updatePermissions', () => {
-        it('grants permissions to a brand-new user who holds none (the original bug: it threw 400)', async () => {
-            await expect(
-                service.updatePermissions(caller, 'new-user', {
-                    userId: 'new-user',
-                    permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalPagesUpdate],
-                }),
-            ).resolves.toBeUndefined();
+    describe('assignRole', () => {
+        const role = (id: string, permissions: PermissionEnum[], isSuperAdmin = false) => ({ id, nameEn: id, isSuperAdmin, permissions });
 
-            expect(prisma.user.update).toHaveBeenCalledWith({
-                where: { id: 'new-user' },
-                data: { permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalPagesUpdate], roleId: 'role-1' },
-            });
+        it('gives a user who has no access a role the caller covers, and records it', async () => {
+            prisma.role.findUnique.mockResolvedValue(role('viewer', [PermissionEnum.AdminPortalUsersView]));
+            await service.assignRole(caller, 'new-user', 'viewer');
+            expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 'new-user' }, data: { roleId: 'viewer' } });
+            expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'user.role' }), prisma);
         });
 
-        it('de-duplicates the requested permissions', async () => {
-            await service.updatePermissions(caller, 'new-user', {
-                userId: 'new-user',
-                permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalUsersView],
-            });
-            expect(prisma.user.update.mock.calls[0][0].data.permissions).toEqual([PermissionEnum.AdminPortalUsersView]);
-        });
-
-        it('lets the caller clear all of a user\'s permissions', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...newUser, role: roleOf([PermissionEnum.AdminPortalUsersView]) });
-            await service.updatePermissions(caller, 'new-user', { userId: 'new-user', permissions: [] });
-            expect(prisma.user.update.mock.calls[0][0].data.permissions).toEqual([]);
-        });
-
-        it('refuses to grant a permission the caller does not hold (no second-account escalation)', async () => {
-            await expect(
-                service.updatePermissions(caller, 'new-user', {
-                    userId: 'new-user',
-                    permissions: [PermissionEnum.AdminPortalUsersDelete],
-                }),
-            ).rejects.toThrow(new ForbiddenException('You cannot grant permissions you do not hold.'));
+        it.each([
+            ['a permission the caller does not hold', role('deleter', [PermissionEnum.AdminPortalUsersDelete])],
+            ['Super Admin', role('super', [], true)],
+        ])('refuses a role with %s (no second-account escalation)', async (_label, found) => {
+            prisma.role.findUnique.mockResolvedValue(found);
+            await expect(service.assignRole(caller, 'new-user', found.id)).rejects.toThrow(ForbiddenException);
             expect(prisma.user.update).not.toHaveBeenCalled();
         });
 
-        it('refuses to edit a user who holds a permission the caller lacks (cannot demote a more powerful user)', async () => {
+        it('refuses to move a user who holds a permission the caller lacks', async () => {
             prisma.user.findUnique.mockResolvedValue({ ...newUser, role: roleOf([PermissionEnum.AdminPortalUsersDelete]) });
-            await expect(
-                service.updatePermissions(caller, 'new-user', { userId: 'new-user', permissions: [] }),
-            ).rejects.toThrow(ForbiddenException);
+            await expect(service.assignRole(caller, 'new-user', 'viewer')).rejects.toThrow(ForbiddenException);
             expect(prisma.user.update).not.toHaveBeenCalled();
         });
 
-        it('rejects unknown permission strings even if the controller pipe was bypassed', async () => {
-            await expect(
-                service.updatePermissions(caller, 'new-user', {
-                    userId: 'new-user',
-                    permissions: ['not.a.real.permission'] as never,
-                }),
-            ).rejects.toThrow(BadRequestException);
-            expect(prisma.user.update).not.toHaveBeenCalled();
-        });
-
-        it('treats a soft-deleted or missing user as not found', async () => {
+        it('refuses a role that no longer exists, and a deleted or unknown user', async () => {
+            prisma.role.findUnique.mockResolvedValue(null);
+            await expect(service.assignRole(caller, 'new-user', 'gone')).rejects.toThrow(BadRequestException);
             prisma.user.findUnique.mockResolvedValue({ ...newUser, isDeleted: true });
-            await expect(
-                service.updatePermissions(caller, 'new-user', { userId: 'new-user', permissions: [] }),
-            ).rejects.toThrow(NotFoundException);
+            await expect(service.assignRole(caller, 'new-user', 'viewer')).rejects.toThrow(NotFoundException);
             prisma.user.findUnique.mockResolvedValue(null);
-            await expect(
-                service.updatePermissions(caller, 'ghost', { userId: 'ghost', permissions: [] }),
-            ).rejects.toThrow(NotFoundException);
+            await expect(service.assignRole(caller, 'ghost', 'viewer')).rejects.toThrow(NotFoundException);
         });
     });
 

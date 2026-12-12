@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt';
 import request from 'supertest';
 import { AUDIT_ACTIONS, PermissionEnum } from '@repo/shared';
 import { PrismaService } from '@/prisma/prisma.service';
+import { roleForPermissions } from '@/roles/role-store';
 import { SectionService } from '@/section/section.service';
 import { CreateServiceService } from '@/service/services/create-service.service';
 import { UpdateServiceService } from '@/service/services/update-service.service';
@@ -39,10 +40,7 @@ import { asActor, bootAuditApp, makeUser } from './audit-e2e-helpers';
 const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
-    'user.role', // feature 006: written by the role conversion, checked in roles-conversion.e2e-spec.ts (roles API: R2)
-    'role.create', // 006 R2
-    'role.update', // 006 R2
-    'role.delete', // 006 R2
+    'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
     'system.maintenance_on', // B4
     'system.maintenance_off', // B4
     'system.refresh', // B4
@@ -287,14 +285,33 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
 
     // ---------- Users (through the API) ----------
     row('user.create', 'via the API, labelled with the name and never the email', async () => {
-        await http().post('/api/users/admin/create').set('Authorization', admin.token).send({ fullName: 'New Staff', email: `new-${++seq}@test.local` }).expect(201);
+        await http().post('/api/users/admin/create').set('Authorization', admin.token).send({ fullName: 'New Staff', email: `new-${++seq}@test.local`, roleId: (await roleForPermissions(prisma, [])).id }).expect(201);
         const event = await one('user.create', { targetType: 'user', targetLabel: 'New Staff' });
         expect(JSON.stringify(event)).not.toContain('@test.local');
     });
-    row('user.permissions', 'via the API, with from/to', async () => {
+    row('user.role', 'via the API, with from/to', async () => {
         const target = await makeUser(prisma, jwt, []);
-        await http().post('/api/users/permissions/update').set('Authorization', admin.token).send({ userId: target.id, permissions: [PermissionEnum.AdminPortalLeadsView] }).expect(201);
-        await one('user.permissions', { targetId: target.id, changes: { permissions: { from: [], to: [PermissionEnum.AdminPortalLeadsView] } } });
+        const viewer = await roleForPermissions(prisma, [PermissionEnum.AdminPortalLeadsView]);
+        await http().put(`/api/admin/users/${target.id}/role`).set('Authorization', admin.token).send({ roleId: viewer.id }).expect(200);
+        await one('user.role', { targetId: target.id, changes: { role: { from: (await roleForPermissions(prisma, [])).nameEn, to: viewer.nameEn } } });
+    });
+    const newRole = () => ({ nameAr: `دور ${Date.now()}-${++seq}`, nameEn: `Coverage role ${Date.now()}-${seq}`, permissions: [PermissionEnum.AdminPortalLeadsView] });
+    const createRole = async () => (await http().post('/api/admin/roles').set('Authorization', admin.token).send(newRole()).expect(201)).body.id as string;
+    row('role.create', 'via the API', async () => {
+        const id = await createRole();
+        await one('role.create', { targetType: 'role', targetId: id });
+    });
+    row('role.update', 'via the API, with the ticks before and after', async () => {
+        const id = await createRole();
+        await mark();
+        await http().put(`/api/admin/roles/${id}`).set('Authorization', admin.token).send({ ...newRole(), permissions: [], version: 1 }).expect(200);
+        await one('role.update', { targetId: id, changes: { permissions: { from: [PermissionEnum.AdminPortalLeadsView], to: [] } } });
+    });
+    row('role.delete', 'via the API', async () => {
+        const id = await createRole();
+        await mark();
+        await http().delete(`/api/admin/roles/${id}`).set('Authorization', admin.token).expect(200);
+        await one('role.delete', { targetId: id });
     });
     row('user.deactivate', 'via the API', async () => {
         const target = await makeUser(prisma, jwt, []);

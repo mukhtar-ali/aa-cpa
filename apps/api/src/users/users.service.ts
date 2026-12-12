@@ -1,9 +1,9 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
-    AddUserToAdminPortalModel, ALL_PERMISSIONS, CanResetPasswordModel,
+    AddUserToAdminPortalModel, CanResetPasswordModel,
     ChangeEmailModel, ChangePasswordModel, ChangeUsernameModel, createRandomOtp, createRandomPassword, createUsername,
     ForgetPasswordModel, PaginationParamsModel, PermissionEnum,
-    ResetPasswordModel, UpdatePermissionsModel,
+    ResetPasswordModel,
 } from '@repo/shared';
 import * as bcrypt from 'bcrypt';
 import { customEnv } from '@/config/custom-env';
@@ -14,7 +14,8 @@ import { diffAllowed } from '@/audit/audit-redaction';
 import { buildPaginationResult } from '@/common/pagination/pagination.util';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
 import { effectivePermissions, ROLE_GRANT_SELECT, type RoleGrant } from '@/roles/role-permissions';
-import { roleForPermissions, superAdminRole } from '@/roles/role-store';
+import { assertCovers } from '@/roles/covers';
+import { assertNotLastSuperAdmin } from '@/roles/last-super-admin';
 
 @Injectable()
 export class UsersService {
@@ -29,7 +30,7 @@ export class UsersService {
     /** One user event inside the change's transaction (feature 005): the label is the user's name, never their email. */
     private recordUser(
         tx: Parameters<AuditService['record']>[1],
-        action: 'user.create' | 'user.update' | 'user.deactivate' | 'user.delete' | 'user.permissions',
+        action: 'user.create' | 'user.update' | 'user.deactivate' | 'user.delete' | 'user.role',
         user: { id: string; fullName?: string | null; username?: string | null },
         before: Record<string, unknown> | null,
         after: Record<string, unknown> | null,
@@ -40,7 +41,22 @@ export class UsersService {
         );
     }
 
-    async addUserToAdminPortal(data: AddUserToAdminPortalModel) {
+    /** The role to be given, if the caller may give it. */
+    private async assignableRole(actorPermissions: PermissionEnum[], roleId: string) {
+        const role = await this.prisma.role.findUnique({ where: { id: roleId } });
+        if (!role) throw new BadRequestException('That role no longer exists.');
+        const permissions = effectivePermissions(role);
+        assertCovers(actorPermissions, permissions, 'You cannot give a role that holds permissions you do not have.');
+        return { role, permissions };
+    }
+
+    async addUserToAdminPortal(actorPermissions: PermissionEnum[], data: AddUserToAdminPortalModel) {
+        const { role, permissions } = await this.assignableRole(actorPermissions, data.roleId);
+        // Creating an account is one thing, handing it access another.
+        if (permissions.length > 0 && !actorPermissions.includes(PermissionEnum.AdminPortalUsersUpdate)) {
+            throw new ForbiddenException('Changing what a user may do needs permission to edit users.');
+        }
+
         // ADM-18: a deleted user's email can be used for a new account (the deleted record keeps a renamed address).
         if (await releaseNameFromDeleted(this.prisma.user as never, 'email', data.email, 100)) {
             throw duplicateNameConflict('email', 'A user with this email already exists');
@@ -54,18 +70,16 @@ export class UsersService {
 
         const password = await bcrypt.hash(createdPassword, 10);
         const user = await this.prisma.$transaction(async (tx) => {
-            const noAccess = await roleForPermissions(tx, []);
             const created = await tx.user.create({
                 data: {
-                    roleId: noAccess.id,
+                    roleId: role.id,
                     fullName: data.fullName,
                     email: data.email,
                     username,
                     password,
-                    permissions: [],
                 },
             });
-            await this.recordUser(tx, 'user.create', created, null, { fullName: created.fullName, username: created.username, isActive: created.isActive });
+            await this.recordUser(tx, 'user.create', created, null, { fullName: created.fullName, username: created.username, isActive: created.isActive, role: role.nameEn });
             return created;
         });
 
@@ -135,42 +149,26 @@ export class UsersService {
     }
 
     /**
-     * A caller may only manage (edit permissions of, activate/deactivate, delete) a user whose
-     * permissions are all ones the caller also holds. Without this, anyone with a single
-     * management permission could act on a super admin or hand a second account every permission.
+     * A caller may only manage (change the role of, activate or deactivate, delete) a user whose permissions are all
+     * ones the caller also holds. Without this, anyone with a single management permission could act on a Super Admin.
      */
     private assertCanManage(actorPermissions: PermissionEnum[], target: { role: RoleGrant | null }): void {
-        const actor = new Set(actorPermissions);
-        const targetPermissions = effectivePermissions(target.role);
-        if (targetPermissions.some((permission) => !actor.has(permission))) {
-            throw new ForbiddenException('You cannot manage a user who holds permissions you do not have.');
-        }
+        assertCovers(actorPermissions, effectivePermissions(target.role), 'You cannot manage a user who holds permissions you do not have.');
     }
 
-    /**
-     * Replaces a user's permissions. The caller is already authorized for PermissionsUpdate by the
-     * controller decorator, so (unlike before) the TARGET is not required to hold it: new users
-     * start with none, which made granting permissions to anyone impossible. Instead the caller
-     * must hold every permission they grant, and every permission the target currently has.
-     */
-    async updatePermissions(actorPermissions: PermissionEnum[], userId: string, data: UpdatePermissionsModel) {
+    /** Gives a user another role. It applies to their next action. */
+    async assignRole(actorPermissions: PermissionEnum[], userId: string, roleId: string) {
         const user = await this.getById(userId);
         if (user.isDeleted) throw new NotFoundException('User not found');
-
-        const requested = [...new Set(data.permissions)];
-        const unknown = requested.filter((permission) => !ALL_PERMISSIONS.includes(permission));
-        if (unknown.length > 0) throw new BadRequestException('Unknown permission value.');
-
         this.assertCanManage(actorPermissions, user);
-        const actor = new Set(actorPermissions);
-        if (requested.some((permission) => !actor.has(permission))) {
-            throw new ForbiddenException('You cannot grant permissions you do not hold.');
-        }
+        const { role } = await this.assignableRole(actorPermissions, roleId);
+        if (user.roleId === role.id) return;
 
         await this.prisma.$transaction(async (tx) => {
-            const role = await roleForPermissions(tx, requested);
-            await tx.user.update({ where: { id: userId }, data: { permissions: requested, roleId: role.id } });
-            await this.recordUser(tx, 'user.permissions', user, { permissions: effectivePermissions(user.role) }, { permissions: requested });
+            if (user.role?.isSuperAdmin && !role.isSuperAdmin) await assertNotLastSuperAdmin(tx, userId);
+            const previous = user.roleId ? await tx.role.findUnique({ where: { id: user.roleId }, select: { nameEn: true } }) : null;
+            await tx.user.update({ where: { id: userId }, data: { roleId: role.id } });
+            await this.recordUser(tx, 'user.role', user, { role: previous?.nameEn ?? null }, { role: role.nameEn });
         });
     }
 
@@ -181,6 +179,7 @@ export class UsersService {
         this.assertCanManage(actorPermissions, user);
 
         await this.prisma.$transaction(async (tx) => {
+            if (!isActive && user.role?.isSuperAdmin) await assertNotLastSuperAdmin(tx, userId);
             await tx.user.update({ where: { id: userId }, data: { isActive } });
             if (!isActive) {
                 await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
@@ -205,12 +204,6 @@ export class UsersService {
             .map((user) => ({ id: user.id, name: user.fullName || user.username }));
     }
 
-    async getPermissions(userId: string): Promise<PermissionEnum[]> {
-        const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: ROLE_GRANT_SELECT } });
-        if (!user) throw new NotFoundException('User not found');
-        return effectivePermissions(user.role);
-    }
-
     async deleteUser(actorPermissions: PermissionEnum[], id: string) {
         const target = await this.getById(id);
         this.assertCanManage(actorPermissions, target);
@@ -218,6 +211,7 @@ export class UsersService {
         // Deactivate as well as soft-delete, and revoke every refresh token, so the account cannot
         // refresh into a new access token (the AuthGuard also rejects it immediately).
         await this.prisma.$transaction(async (tx) => {
+            if (target.role?.isSuperAdmin) await assertNotLastSuperAdmin(tx, id);
             await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false, deletedAt: now } });
             await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } });
             await this.recordUser(tx, 'user.delete', target, null, null);
@@ -290,18 +284,13 @@ export class UsersService {
             this.prisma.user.findMany({
                 where, skip: (pageNumber - 1) * pageSize, take: pageSize,
                 orderBy: { createdAt: 'desc' },
-                select: { id: true, fullName: true, email: true, username: true, isActive: true },
+                select: {
+                    id: true, fullName: true, email: true, username: true, isActive: true,
+                    role: { select: { id: true, nameAr: true, nameEn: true, isSuperAdmin: true } },
+                },
             }),
             this.prisma.user.count({ where }),
         ]);
         return buildPaginationResult(items, total, pageNumber, pageSize);
-    }
-
-    async updateSuperAdminPermissions(email: string) {
-        const user = await this.prisma.user.findUnique({ where: { email } });
-        if (user) {
-            const role = await superAdminRole(this.prisma);
-            await this.prisma.user.update({ where: { id: user.id }, data: { permissions: ALL_PERMISSIONS, roleId: role.id } });
-        }
     }
 }

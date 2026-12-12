@@ -5,6 +5,7 @@ import { PermissionEnum } from '@repo/shared';
 import { AuditService } from '@/audit/audit.service';
 import { PrismaService } from '@/prisma/prisma.service';
 import { SectionService } from '@/section/section.service';
+import { roleForPermissions } from '@/roles/role-store';
 import { asActor, bootAuditApp, makeUser } from './audit-e2e-helpers';
 
 /**
@@ -83,10 +84,12 @@ describe('Audit fail-closed (E2E, real database)', () => {
         expect((await prisma.service.findUnique({ where: { id: service.id } }))?.isPublished).toBe(false);
     });
 
-    it('does not change permissions or delete a user', async () => {
+    it('does not change a role or delete a user', async () => {
         const target = await makeUser(prisma, jwt, []);
-        fails(await http().post('/api/users/permissions/update').set('Authorization', admin.token).send({ userId: target.id, permissions: [PermissionEnum.AdminPortalLeadsView] }));
+        const viewer = await roleForPermissions(prisma, [PermissionEnum.AdminPortalLeadsView]);
+        const before = await prisma.user.findUniqueOrThrow({ where: { id: target.id } });
+        fails(await http().put(`/api/admin/users/${target.id}/role`).set('Authorization', admin.token).send({ roleId: viewer.id }));
         fails(await http().delete(`/api/users/admin/${target.id}`).set('Authorization', admin.token));
-        expect(await prisma.user.findUnique({ where: { id: target.id } })).toMatchObject({ permissions: [], isDeleted: false, isActive: true });
+        expect(await prisma.user.findUnique({ where: { id: target.id } })).toMatchObject({ roleId: before.roleId, isDeleted: false, isActive: true });
     });
 });

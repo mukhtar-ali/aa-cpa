@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { DataTableRowActions } from './data-table-row-actions'
+import { UserRoleCell } from './user-role-cell'
 
 export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
@@ -68,6 +69,12 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
     cell: ({ row }) => (
       <div className='w-fit ps-2 text-nowrap'>{row.getValue('email')}</div>
     ),
+  },
+  {
+    id: 'role',
+    header: ({ column }) => <DataTableColumnHeader column={column} title='Role' />,
+    cell: ({ row }) => <UserRoleCell role={row.original.role} />,
+    enableSorting: false,
   },
   {
     id: 'status',

@@ -29,3 +29,4 @@ export * from './dashboard.schema';
 export * from './audit.schema';
 export * from './reorder.schema';
 export * from './preview.schema';
+export * from './role.schema';

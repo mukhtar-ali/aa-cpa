@@ -9,6 +9,7 @@ export interface JwtPayloadModel {
 export interface CurrentUserModel {
     id: string;
     permissions: PermissionEnum[];
+    roleId?: string | null;
 }
 
 export type LoginModel = z.infer<typeof LoginSchema>;

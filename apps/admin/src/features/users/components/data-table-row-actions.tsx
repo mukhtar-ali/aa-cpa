@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { PermissionEnum, type AdminViewUserModel } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
+import { useT } from '@/i18n/use-t'
 import { useUsers } from './users-provider'
 
 type DataTableRowActionsProps = {
@@ -18,19 +19,20 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
+  const t = useT()
   const { setOpen, setCurrentRow } = useUsers()
   const currentUser = useAuthStore((state) => state.auth.user)
   const permissions = currentUser?.permissions ?? []
   // These only decide what to SHOW; the API enforces the same rules (permission, not yourself,
   // and only users whose permissions are a subset of yours).
   const isSelf = currentUser?.id === row.original.id
-  const canEditPermissions = !isSelf && permissions.includes(PermissionEnum.AdminPortalRolesUpdate)
+  const canChangeRole = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersUpdate)
   const canToggleActive = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersActivate)
   const canDelete = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersDelete)
   const isActive = row.original.isActive !== false
 
   // Nothing to offer (your own row, or no permission): no menu at all rather than an empty or misleading one (ADM-40).
-  if (!canEditPermissions && !canToggleActive && !canDelete) return null
+  if (!canChangeRole && !canToggleActive && !canDelete) return null
 
   return (
     <DropdownMenu modal={false}>
@@ -45,14 +47,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-[200px]'>
-        {canEditPermissions && (
+        {canChangeRole && (
           <DropdownMenuItem
             onClick={() => {
               setCurrentRow(row.original)
-              setOpen('permissions')
+              setOpen('role')
             }}
           >
-            Edit permissions
+            {t('users.changeRole')}
             <DropdownMenuShortcut>
               <ShieldCheck size={16} />
             </DropdownMenuShortcut>

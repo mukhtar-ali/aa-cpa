@@ -28,6 +28,7 @@ import { Route as AuthenticatedSiteContentIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedServicesIndexRouteImport } from './routes/_authenticated/services/index'
 import { Route as AuthenticatedSectorsIndexRouteImport } from './routes/_authenticated/sectors/index'
+import { Route as AuthenticatedRolesIndexRouteImport } from './routes/_authenticated/roles/index'
 import { Route as AuthenticatedRedirectsIndexRouteImport } from './routes/_authenticated/redirects/index'
 import { Route as AuthenticatedNewsIndexRouteImport } from './routes/_authenticated/news/index'
 import { Route as AuthenticatedMonitoringIndexRouteImport } from './routes/_authenticated/monitoring/index'
@@ -153,6 +154,11 @@ const AuthenticatedSectorsIndexRoute =
     path: '/sectors/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRolesIndexRoute = AuthenticatedRolesIndexRouteImport.update({
+  id: '/roles/',
+  path: '/roles/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRedirectsIndexRoute =
   AuthenticatedRedirectsIndexRouteImport.update({
     id: '/redirects/',
@@ -338,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/monitoring/': typeof AuthenticatedMonitoringIndexRoute
   '/news/': typeof AuthenticatedNewsIndexRoute
   '/redirects/': typeof AuthenticatedRedirectsIndexRoute
+  '/roles/': typeof AuthenticatedRolesIndexRoute
   '/sectors/': typeof AuthenticatedSectorsIndexRoute
   '/services/': typeof AuthenticatedServicesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/monitoring': typeof AuthenticatedMonitoringIndexRoute
   '/news': typeof AuthenticatedNewsIndexRoute
   '/redirects': typeof AuthenticatedRedirectsIndexRoute
+  '/roles': typeof AuthenticatedRolesIndexRoute
   '/sectors': typeof AuthenticatedSectorsIndexRoute
   '/services': typeof AuthenticatedServicesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -428,6 +436,7 @@ export interface FileRoutesById {
   '/_authenticated/monitoring/': typeof AuthenticatedMonitoringIndexRoute
   '/_authenticated/news/': typeof AuthenticatedNewsIndexRoute
   '/_authenticated/redirects/': typeof AuthenticatedRedirectsIndexRoute
+  '/_authenticated/roles/': typeof AuthenticatedRolesIndexRoute
   '/_authenticated/sectors/': typeof AuthenticatedSectorsIndexRoute
   '/_authenticated/services/': typeof AuthenticatedServicesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -475,6 +484,7 @@ export interface FileRouteTypes {
     | '/monitoring/'
     | '/news/'
     | '/redirects/'
+    | '/roles/'
     | '/sectors/'
     | '/services/'
     | '/settings/'
@@ -518,6 +528,7 @@ export interface FileRouteTypes {
     | '/monitoring'
     | '/news'
     | '/redirects'
+    | '/roles'
     | '/sectors'
     | '/services'
     | '/settings'
@@ -564,6 +575,7 @@ export interface FileRouteTypes {
     | '/_authenticated/monitoring/'
     | '/_authenticated/news/'
     | '/_authenticated/redirects/'
+    | '/_authenticated/roles/'
     | '/_authenticated/sectors/'
     | '/_authenticated/services/'
     | '/_authenticated/settings/'
@@ -718,6 +730,13 @@ declare module '@tanstack/react-router' {
       path: '/sectors'
       fullPath: '/sectors/'
       preLoaderRoute: typeof AuthenticatedSectorsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/roles/': {
+      id: '/_authenticated/roles/'
+      path: '/roles'
+      fullPath: '/roles/'
+      preLoaderRoute: typeof AuthenticatedRolesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/redirects/': {
@@ -967,6 +986,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMonitoringIndexRoute: typeof AuthenticatedMonitoringIndexRoute
   AuthenticatedNewsIndexRoute: typeof AuthenticatedNewsIndexRoute
   AuthenticatedRedirectsIndexRoute: typeof AuthenticatedRedirectsIndexRoute
+  AuthenticatedRolesIndexRoute: typeof AuthenticatedRolesIndexRoute
   AuthenticatedSectorsIndexRoute: typeof AuthenticatedSectorsIndexRoute
   AuthenticatedServicesIndexRoute: typeof AuthenticatedServicesIndexRoute
   AuthenticatedSiteContentIndexRoute: typeof AuthenticatedSiteContentIndexRoute
@@ -995,6 +1015,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMonitoringIndexRoute: AuthenticatedMonitoringIndexRoute,
   AuthenticatedNewsIndexRoute: AuthenticatedNewsIndexRoute,
   AuthenticatedRedirectsIndexRoute: AuthenticatedRedirectsIndexRoute,
+  AuthenticatedRolesIndexRoute: AuthenticatedRolesIndexRoute,
   AuthenticatedSectorsIndexRoute: AuthenticatedSectorsIndexRoute,
   AuthenticatedServicesIndexRoute: AuthenticatedServicesIndexRoute,
   AuthenticatedSiteContentIndexRoute: AuthenticatedSiteContentIndexRoute,

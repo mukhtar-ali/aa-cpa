@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import type { AdminViewUserModel } from '@repo/shared'
 import useDialogState from '@/hooks/use-dialog-state'
 
-type UsersDialogType = 'add' | 'delete' | 'permissions' | 'status'
+type UsersDialogType = 'add' | 'delete' | 'role' | 'status'
 
 type UsersContextType = {
   open: UsersDialogType | null

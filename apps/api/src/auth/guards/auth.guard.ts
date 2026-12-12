@@ -36,7 +36,7 @@ export class AuthGuard implements CanActivate {
             // here on every request, not only when it next logs in or refreshes.
             if (!user.isActive || user.isDeleted) throw new UnauthorizedException();
             // The role is read on every request, so a change to it applies to the very next action.
-            request.user = { id: payload.id, permissions: effectivePermissions(user.role), fullName: user.fullName };
+            request.user = { id: payload.id, permissions: effectivePermissions(user.role), fullName: user.fullName, roleId: user.roleId };
         } catch {
             throw new UnauthorizedException();
         }

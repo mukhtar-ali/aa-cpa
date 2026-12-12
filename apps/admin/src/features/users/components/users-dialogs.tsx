@@ -1,6 +1,6 @@
 import { UsersActionDialog } from './users-action-dialog'
 import { UsersDeleteDialog } from './users-delete-dialog'
-import { UsersPermissionsDialog } from './users-permissions-dialog'
+import { UsersRoleDialog } from './users-role-dialog'
 import { UsersStatusDialog } from './users-status-dialog'
 import { useUsers } from './users-provider'
 
@@ -29,11 +29,11 @@ export function UsersDialogs() {
       )}
 
       {currentRow && (
-        <UsersPermissionsDialog
-          key={`user-permissions-${currentRow.id}`}
-          open={open === 'permissions'}
+        <UsersRoleDialog
+          key={`user-role-${currentRow.id}`}
+          open={open === 'role'}
           onOpenChange={() => {
-            setOpen('permissions')
+            setOpen('role')
             setTimeout(() => {
               setCurrentRow(null)
             }, 500)

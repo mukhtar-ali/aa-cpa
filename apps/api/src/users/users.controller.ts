@@ -1,11 +1,11 @@
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import { Protected, ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBody, ApiQuery } from '@nestjs/swagger';
 import {
     AddUserToAdminPortalModel, AddUserToAdminPortalSchema, AdminViewUserModel,
     CurrentUserModel, endpoint, PaginationParamsModel, PaginationParamsSchema,
-    PermissionEnum, SetUserActiveModel, SetUserActiveSchema, UpdatePermissionsModel, UpdatePermissionsSchema,
+    PermissionEnum, SetUserActiveModel, SetUserActiveSchema, AssignRoleModel, AssignRoleSchema,
 } from '@repo/shared';
 import { getZodDto } from '@/common/swagger/zod-dto';
 import { UsersService } from './users.service';
@@ -20,22 +20,24 @@ export class UsersController {
     @ProtectedWithPermissions(PermissionEnum.AdminPortalUsersCreate)
     @Post(endpoint.admin.createUser)
     async addUserToAdminPortal(
+        @CurrentUser() currentUser: CurrentUserModel,
         @Body(new CustomZodValidationPipe(AddUserToAdminPortalSchema)) data: AddUserToAdminPortalModel,
     ) {
-        await this.usersService.addUserToAdminPortal(data);
+        await this.usersService.addUserToAdminPortal(currentUser.permissions, data);
         return { message: 'User has been successfully added to the admin portal.' };
     }
 
-    @ApiBody({ type: getZodDto(UpdatePermissionsSchema) })
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalRolesUpdate)
-    @Post(endpoint.users.updatePermissions)
-    async updatePermissions(
+    @ApiBody({ type: getZodDto(AssignRoleSchema) })
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalUsersUpdate)
+    @Put(endpoint.roles.users + '/:id/role')
+    async assignRole(
         @CurrentUser() currentUser: CurrentUserModel,
-        @Body(new CustomZodValidationPipe(UpdatePermissionsSchema)) data: UpdatePermissionsModel,
+        @Param('id') id: string,
+        @Body(new CustomZodValidationPipe(AssignRoleSchema)) data: AssignRoleModel,
     ) {
-        if (currentUser.id === data.userId) throw new BadRequestException('You cannot update your own permissions.');
-        await this.usersService.updatePermissions(currentUser.permissions, data.userId, data);
-        return { message: 'Permissions updated successfully.' };
+        if (currentUser.id === id) throw new BadRequestException('You cannot change your own role.');
+        await this.usersService.assignRole(currentUser.permissions, id, data.roleId);
+        return { message: 'Role saved.' };
     }
 
     /**
@@ -66,7 +68,7 @@ export class UsersController {
     async getUsers(@Query(new CustomZodValidationPipe(PaginationParamsSchema)) query: PaginationParamsModel) {
         const data = await this.usersService.getUsers(query);
         const users: AdminViewUserModel[] = data.items.map((item) => ({
-            id: item.id, fullName: item.fullName, email: item.email, username: item.username, isActive: item.isActive,
+            id: item.id, fullName: item.fullName, email: item.email, username: item.username, isActive: item.isActive, role: item.role,
         }));
         return { items: users, totalCount: data.totalCount, pageNumber: data.pageNumber, pageSize: data.pageSize, totalPages: data.totalPages };
     }
@@ -88,12 +90,5 @@ export class UsersController {
     ) {
         if (currentUser.id === id) throw new BadRequestException('You cannot change your own active status.');
         return await this.usersService.setActive(currentUser.permissions, id, data.isActive);
-    }
-
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalRolesUpdate)
-    @Get(endpoint.users.getPermissionsByUserId + '/:userId')
-    async getPermissionsByUserId(@Param('userId') userId: string) {
-        const permissions = await this.usersService.getPermissions(userId);
-        return { permissions };
     }
 }
