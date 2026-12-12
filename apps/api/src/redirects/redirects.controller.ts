@@ -50,7 +50,7 @@ export class RedirectsController {
      * Admin export redirects as CSV.
      */
     @Get('/api/admin/redirects/export.csv')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsView)
     async exportCsv(@Res() res: any) {
         const csv = await this.redirectsService.exportCsvAdmin();
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -62,7 +62,7 @@ export class RedirectsController {
      * Admin list redirects.
      */
     @Get('/api/admin/redirects')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsView)
     async listAdmin(@Query() query: Record<string, any>) {
         return this.redirectsService.listAdmin(query as any);
     }
@@ -71,7 +71,7 @@ export class RedirectsController {
      * Admin get redirect by ID.
      */
     @Get('/api/admin/redirects/:id')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoView)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsView)
     async getByIdAdmin(@Param('id') id: string) {
         return this.redirectsService.getByIdAdmin(id);
     }
@@ -80,7 +80,7 @@ export class RedirectsController {
      * Admin create redirect.
      */
     @Post('/api/admin/redirects')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsCreate)
     @HttpCode(HttpStatus.CREATED)
     async createAdmin(@Body() body: unknown, @Req() req: any) {
         const userId = req.user?.id;
@@ -91,7 +91,7 @@ export class RedirectsController {
      * Admin update redirect.
      */
     @Put('/api/admin/redirects/:id')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsUpdate)
     async updateAdmin(
         @Param('id') id: string,
         @Body() body: unknown,
@@ -105,7 +105,7 @@ export class RedirectsController {
      * Admin delete redirect.
      */
     @Delete('/api/admin/redirects/:id')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsDelete)
     @HttpCode(HttpStatus.NO_CONTENT)
     async deleteAdmin(@Param('id') id: string) {
         await this.redirectsService.deleteAdmin(id);
@@ -116,7 +116,7 @@ export class RedirectsController {
      * Supports both multipart file upload and JSON/text payload.
      */
     @Post('/api/admin/redirects/import')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSeoUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRedirectsCreate)
     @UseInterceptors(FileInterceptor('file'))
     async importCsv(
         @UploadedFile() file: any,

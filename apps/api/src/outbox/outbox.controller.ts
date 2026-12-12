@@ -8,13 +8,13 @@ export class OutboxController {
     constructor(private readonly outboxService: OutboxService) {}
 
     @Get()
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSettingsNotifications)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalEmailDeliveryView)
     async list(@Query('status') status?: string) {
         return this.outboxService.listAdmin(status);
     }
 
     @Post(':id/retry')
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSettingsNotifications)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalEmailDeliveryUpdate)
     async retry(@Param('id') id: string) {
         return this.outboxService.retry(id);
     }

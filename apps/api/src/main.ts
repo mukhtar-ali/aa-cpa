@@ -12,6 +12,7 @@ import { parseTrustProxy } from './config/trust-proxy';
 import { assertProductionEnv } from './config/validate-env';
 import { csrfProtection } from './common/csrf.middleware';
 import { securityHeaders } from './common/security-headers.middleware';
+import { RoleConversionService } from './roles/role-conversion.service';
 import { LOCAL_PUBLIC_URL_PATH, LocalStorage } from './resource/storage/local.storage';
 import { resolveStorageDriverName } from './resource/storage/storage-config';
 
@@ -103,6 +104,9 @@ async function bootstrap() {
             'WEB_SERVER_API_KEY is not set: the website server shares one rate limit for all its visitors. Set the same value on the api and web services.',
         );
     }
+
+    // Every user needs a role before the first request (feature 006); does nothing once they all have one.
+    await app.get(RoleConversionService).convert();
 
     await app.listen(customEnv.APP_PORT, '0.0.0.0');
     app.get(Logger).log(`API running on http://localhost:${customEnv.APP_PORT}`);

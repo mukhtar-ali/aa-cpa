@@ -3,6 +3,8 @@ import { PermissionEnum } from '@repo/shared';
 import { UsersService } from './users.service';
 
 const ALL = Object.values(PermissionEnum);
+/** A user record as the service reads it: what they may do comes from their role. */
+const roleOf = (permissions: PermissionEnum[]) => ({ isSuperAdmin: false, permissions });
 
 describe('UsersService deleted-account handling (MUK-465)', () => {
     let prisma: {
@@ -136,7 +138,7 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
 
     describe('deleteUser hierarchy (MUK-464)', () => {
         it('refuses to delete a user who holds permissions the caller lacks (e.g. a super admin)', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...activeUser, permissions: ALL });
+            prisma.user.findUnique.mockResolvedValue({ ...activeUser, role: { isSuperAdmin: true, permissions: [] } });
             await expect(service.deleteUser([PermissionEnum.AdminPortalUsersDelete], 'super')).rejects.toThrow(
                 ForbiddenException,
             );
@@ -144,7 +146,7 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
         });
 
         it('allows deleting a user whose permissions are a subset of the caller\'s', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...activeUser, permissions: [PermissionEnum.AdminPortalUsersView] });
+            prisma.user.findUnique.mockResolvedValue({ ...activeUser, role: roleOf([PermissionEnum.AdminPortalUsersView]) });
             await expect(
                 service.deleteUser([PermissionEnum.AdminPortalUsersDelete, PermissionEnum.AdminPortalUsersView], 'user-1'),
             ).resolves.toEqual({ message: 'User deleted successfully.' });
@@ -155,6 +157,7 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
 describe('UsersService permissions management (MUK-464)', () => {
     let prisma: {
         user: { findUnique: jest.Mock; update: jest.Mock };
+        role: { findFirst: jest.Mock; findMany: jest.Mock; create: jest.Mock };
         refreshToken: { updateMany: jest.Mock };
         $transaction: jest.Mock;
     };
@@ -162,18 +165,19 @@ describe('UsersService permissions management (MUK-464)', () => {
     let audit: { record: jest.Mock };
 
     const caller = [
-        PermissionEnum.PermissionsUpdate,
+        PermissionEnum.AdminPortalRolesUpdate,
         PermissionEnum.AdminPortalUsersView,
-        PermissionEnum.AdminPortalManageContent,
+        PermissionEnum.AdminPortalPagesUpdate,
         PermissionEnum.AdminPortalUsersActivate,
     ];
     // A brand-new user: starts with NO permissions (this is what made the old code fail).
-    const newUser = { id: 'new-user', isDeleted: false, isActive: true, permissions: [] as PermissionEnum[] };
+    const newUser = { id: 'new-user', isDeleted: false, isActive: true, role: roleOf([]) };
 
     beforeEach(() => {
         audit = { record: jest.fn().mockResolvedValue(undefined) };
         prisma = {
             user: { findUnique: jest.fn().mockResolvedValue(newUser), update: jest.fn().mockReturnValue('user-update-op') },
+            role: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]), create: jest.fn().mockResolvedValue({ id: 'role-1' }) },
             refreshToken: { updateMany: jest.fn().mockReturnValue('revoke-op') },
             $transaction: jest.fn(),
         };
@@ -186,13 +190,13 @@ describe('UsersService permissions management (MUK-464)', () => {
             await expect(
                 service.updatePermissions(caller, 'new-user', {
                     userId: 'new-user',
-                    permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalManageContent],
+                    permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalPagesUpdate],
                 }),
             ).resolves.toBeUndefined();
 
             expect(prisma.user.update).toHaveBeenCalledWith({
                 where: { id: 'new-user' },
-                data: { permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalManageContent] },
+                data: { permissions: [PermissionEnum.AdminPortalUsersView, PermissionEnum.AdminPortalPagesUpdate], roleId: 'role-1' },
             });
         });
 
@@ -205,7 +209,7 @@ describe('UsersService permissions management (MUK-464)', () => {
         });
 
         it('lets the caller clear all of a user\'s permissions', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...newUser, permissions: [PermissionEnum.AdminPortalUsersView] });
+            prisma.user.findUnique.mockResolvedValue({ ...newUser, role: roleOf([PermissionEnum.AdminPortalUsersView]) });
             await service.updatePermissions(caller, 'new-user', { userId: 'new-user', permissions: [] });
             expect(prisma.user.update.mock.calls[0][0].data.permissions).toEqual([]);
         });
@@ -221,7 +225,7 @@ describe('UsersService permissions management (MUK-464)', () => {
         });
 
         it('refuses to edit a user who holds a permission the caller lacks (cannot demote a more powerful user)', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...newUser, permissions: [PermissionEnum.AdminPortalUsersDelete] });
+            prisma.user.findUnique.mockResolvedValue({ ...newUser, role: roleOf([PermissionEnum.AdminPortalUsersDelete]) });
             await expect(
                 service.updatePermissions(caller, 'new-user', { userId: 'new-user', permissions: [] }),
             ).rejects.toThrow(ForbiddenException);
@@ -270,7 +274,7 @@ describe('UsersService permissions management (MUK-464)', () => {
         });
 
         it('refuses to change a user who holds permissions the caller lacks', async () => {
-            prisma.user.findUnique.mockResolvedValue({ ...newUser, permissions: ALL });
+            prisma.user.findUnique.mockResolvedValue({ ...newUser, role: { isSuperAdmin: true, permissions: [] } });
             await expect(service.setActive(caller, 'super', false)).rejects.toThrow(ForbiddenException);
             expect(prisma.$transaction).not.toHaveBeenCalled();
         });

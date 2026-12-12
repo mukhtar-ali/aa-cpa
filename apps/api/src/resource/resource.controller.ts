@@ -9,8 +9,8 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { endpoint, PermissionEnum } from '@repo/shared';
-import { ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
+import { CONTENT_EDIT_PERMISSIONS, endpoint } from '@repo/shared';
+import { ProtectedWithAnyPermission } from '@/auth/decorators/auth.decorator';
 import { SizeValidator } from './size.validator';
 import { MAX_IMAGE_BYTES, MAX_PDF_BYTES, MAX_VIDEO_BYTES } from './upload-limits';
 import { ResourceService } from './resource.service';
@@ -22,7 +22,7 @@ import { ResourceService } from './resource.service';
 export class ResourceController {
     constructor(private readonly resourceService: ResourceService) {}
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithAnyPermission(...CONTENT_EDIT_PERMISSIONS)
     @Post(endpoint.upload.image)
     @UseInterceptors(
         FileInterceptor('image', {
@@ -41,7 +41,7 @@ export class ResourceController {
         return { data: result.url, url: result.url, width: result.width, height: result.height };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithAnyPermission(...CONTENT_EDIT_PERMISSIONS)
     @Post(endpoint.upload.video)
     @UseInterceptors(FileInterceptor('video', { limits: { fileSize: MAX_VIDEO_BYTES, files: 1 } }))
     async uploadVideo(
@@ -61,7 +61,7 @@ export class ResourceController {
         return { data: await this.resourceService.uploadFile(video) };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithAnyPermission(...CONTENT_EDIT_PERMISSIONS)
     @Post(endpoint.upload.pdf)
     @UseInterceptors(FileInterceptor('pdf', { limits: { fileSize: MAX_PDF_BYTES, files: 1 } }))
     async uploadPdf(

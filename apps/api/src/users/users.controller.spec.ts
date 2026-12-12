@@ -15,7 +15,7 @@ describe('UsersController (MUK-464)', () => {
     let controller: UsersController;
     const caller = {
         id: 'admin-1',
-        permissions: [PermissionEnum.PermissionsUpdate, PermissionEnum.AdminPortalUsersActivate],
+        permissions: [PermissionEnum.AdminPortalRolesUpdate, PermissionEnum.AdminPortalUsersActivate],
     };
 
     beforeEach(() => {

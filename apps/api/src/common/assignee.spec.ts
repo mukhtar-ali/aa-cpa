@@ -7,15 +7,15 @@ describe('assertAssignable (ADM-09, ADM-10)', () => {
     const view = PermissionEnum.AdminPortalLeadsView;
 
     it('accepts an active user who can see the item, and unassigning', async () => {
-        await expect(assertAssignable(users({ id: 'u', isActive: true, isDeleted: false, permissions: [view] }), 'u', view)).resolves.toBeUndefined();
+        await expect(assertAssignable(users({ id: 'u', isActive: true, isDeleted: false, role: { isSuperAdmin: false, permissions: [view] } }), 'u', view)).resolves.toBeUndefined();
         await expect(assertAssignable(users(null), null, view)).resolves.toBeUndefined();
     });
 
     it.each([
         ['unknown', null],
-        ['inactive', { id: 'u', isActive: false, isDeleted: false, permissions: [view] }],
-        ['deleted', { id: 'u', isActive: true, isDeleted: true, permissions: [view] }],
-        ['without access', { id: 'u', isActive: true, isDeleted: false, permissions: [] }],
+        ['inactive', { id: 'u', isActive: false, isDeleted: false, role: { isSuperAdmin: false, permissions: [view] } }],
+        ['deleted', { id: 'u', isActive: true, isDeleted: true, role: { isSuperAdmin: false, permissions: [view] } }],
+        ['without access', { id: 'u', isActive: true, isDeleted: false, role: null }],
     ])('refuses a user who is %s', async (_label, user) => {
         await expect(assertAssignable(users(user), 'u', view)).rejects.toThrow(BadRequestException);
     });

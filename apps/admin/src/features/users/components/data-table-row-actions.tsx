@@ -24,7 +24,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   // These only decide what to SHOW; the API enforces the same rules (permission, not yourself,
   // and only users whose permissions are a subset of yours).
   const isSelf = currentUser?.id === row.original.id
-  const canEditPermissions = !isSelf && permissions.includes(PermissionEnum.PermissionsUpdate)
+  const canEditPermissions = !isSelf && permissions.includes(PermissionEnum.AdminPortalRolesUpdate)
   const canToggleActive = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersActivate)
   const canDelete = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersDelete)
   const isActive = row.original.isActive !== false

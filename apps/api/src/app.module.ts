@@ -15,6 +15,7 @@ import { requestLogRedaction } from './common/request-logging';
 import { WebServerMiddleware } from './common/web-server.middleware';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+import { RolesModule } from './roles/roles.module';
 import { EmailModule } from './email/email.module';
 import { UsersModule } from './users/users.module';
 import { ResourceModule } from './resource/resource.module';
@@ -69,6 +70,7 @@ import { AuditContextMiddleware } from './audit/request-context';
         PrismaModule,
         AuditModule,
         AuthModule,
+        RolesModule,
         EmailModule,
         UsersModule,
         ResourceModule,

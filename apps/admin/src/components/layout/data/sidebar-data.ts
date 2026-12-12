@@ -30,7 +30,7 @@ import {
     History,
 } from 'lucide-react'
 import { PermissionEnum } from '@repo/shared'
-import { PAGE_EDITOR_PERMISSIONS } from '@/lib/page-permissions'
+import { PAGE_EDITOR_PERMISSIONS, SETTINGS_PAGES, SETTINGS_PERMISSIONS } from '@/lib/page-permissions'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
@@ -136,13 +136,13 @@ export const sidebarData: SidebarData = {
                     title: 'Site content & references',
                     url: '/site-content',
                     icon: Layers,
-                    permission: PermissionEnum.AdminPortalSiteContentView,
+                    permission: [PermissionEnum.AdminPortalSiteContentView, PermissionEnum.AdminPortalPagesView],
                 },
                 {
                     title: 'Fee estimator',
                     url: '/estimator',
                     icon: Calculator,
-                    permission: PermissionEnum.AdminPortalEstimatorUpdate,
+                    permission: [PermissionEnum.AdminPortalEstimatorView, PermissionEnum.AdminPortalEstimatorUpdate],
                 },
                 {
                     title: 'Home page',
@@ -166,7 +166,7 @@ export const sidebarData: SidebarData = {
                     title: 'Redirects',
                     url: '/redirects',
                     icon: ArrowRightLeft,
-                    permission: PermissionEnum.AdminPortalSeoView,
+                    permission: PermissionEnum.AdminPortalRedirectsView,
                 },
             ],
         },
@@ -197,32 +197,36 @@ export const sidebarData: SidebarData = {
                 {
                     title: 'System settings',
                     icon: Settings,
-                    permission: PermissionEnum.AdminPortalManageContent,
+                    permission: SETTINGS_PERMISSIONS,
                     items: [
                         {
                             title: 'SEO settings',
                             url: '/settings/seo',
+                            permission: SETTINGS_PAGES['/settings/seo'],
                             icon: Search,
                         },
                         {
                             title: 'Email settings',
                             url: '/settings/email',
+                            permission: SETTINGS_PAGES['/settings/email'],
                             icon: Send,
                         },
                         {
                             title: 'Notifications & retention',
                             url: '/settings/notifications',
+                            permission: SETTINGS_PAGES['/settings/notifications'],
                             icon: Bell,
                         },
                         {
                             title: 'Email delivery',
                             url: '/settings/email-delivery',
+                            permission: SETTINGS_PAGES['/settings/email-delivery'],
                             icon: MailWarning,
-                            permission: PermissionEnum.AdminPortalSettingsNotifications,
                         },
                         {
                             title: 'Spam & bot protection',
                             url: '/settings/spam',
+                            permission: SETTINGS_PAGES['/settings/spam'],
                             icon: Shield,
                         },
                     ],

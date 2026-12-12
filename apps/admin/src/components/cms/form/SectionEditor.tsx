@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { isPreviewableSection, PermissionEnum } from '@repo/shared'
+import { isPreviewableSection } from '@repo/shared'
 import { useUploading } from '@/components/upload/upload-tracker'
 import { LoadError } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiErrorMessage } from '@/lib/api-error'
+import { sectionEditPermission } from '@/lib/page-permissions'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { useT } from '@/i18n/use-t'
 import { createPreviewDraft } from '@/lib/preview-api'
@@ -71,10 +72,7 @@ export function SectionForm({
   const queryClient = useQueryClient()
   const uploading = useUploading()
   const t = useT()
-  // The same rule as saving a page: Site Content update, or the legacy Manage Content.
-  const hasUpdate = useHasPermission(PermissionEnum.AdminPortalSiteContentUpdate)
-  const hasManage = useHasPermission(PermissionEnum.AdminPortalManageContent)
-  const canEditContent = hasUpdate || hasManage
+  const canEdit = useHasPermission(sectionEditPermission(type))
   const save = useMutation({
     mutationFn: (payload: FormValue) => updateAdminSection(type, payload),
     onSuccess: (_, payload) => {
@@ -130,13 +128,13 @@ export function SectionForm({
       <FieldsForm fields={current} value={value} onChange={setValue} errors={errors} />
       <ErrorSummary fields={current} errors={errors} />
       {/* A viewer may read the pages (and the legal ones) but not save them. */}
-      {(!isPreviewableSection(type) || canEditContent) && (
+      {canEdit && (
         <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
           {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
           Save
         </Button>
       )}
-      {canEditContent && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}
+      {canEdit && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}
     </form>
   )
 }

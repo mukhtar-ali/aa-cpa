@@ -30,7 +30,7 @@ describe('Section permissions (E2E, real database)', () => {
     };
 
     it('a content editor reads and saves pages, and nothing else', async () => {
-        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate], 'Content Editor');
+        const editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesUpdate], 'Content Editor');
         expect(await status('put', 'legal-accessibility', editor.token)).toBe(200);
         expect(await status('get', 'legal-accessibility', editor.token)).toBe(200);
         for (const type of ['estimator-config', 'spam-settings', 'notification-settings']) {
@@ -40,7 +40,7 @@ describe('Section permissions (E2E, real database)', () => {
     });
 
     it('a viewer reads pages and cannot save them; an estimator manager reaches only the estimator', async () => {
-        const viewer = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentView], 'Content Viewer');
+        const viewer = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesView], 'Content Viewer');
         expect(await status('get', 'legal-accessibility', viewer.token)).toBe(200);
         expect(await status('put', 'legal-accessibility', viewer.token)).toBe(403);
         const estimator = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalEstimatorUpdate], 'Estimator');

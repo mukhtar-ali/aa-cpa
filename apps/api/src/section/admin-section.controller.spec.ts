@@ -19,7 +19,7 @@ describe('AdminSectionController', () => {
     describe('getSection', () => {
         it('delegates to sectionService.getSection', async () => {
             sectionService.getSection.mockResolvedValue({ some: 'data' });
-            const res = await controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalSettingsNotifications] } });
+            const res = await controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalNotificationSettingsUpdate] } });
             expect(res).toEqual({ some: 'data' });
             expect(sectionService.getSection).toHaveBeenCalledWith(SectionType.SpamSettings);
         });
@@ -30,19 +30,19 @@ describe('AdminSectionController', () => {
         });
 
         it('keeps the notification and bot check settings from someone who may only view content', async () => {
-            const viewer = { user: { permissions: [PermissionEnum.AdminPortalSiteContentView] } };
+            const viewer = { user: { permissions: [PermissionEnum.AdminPortalPagesView] } };
             for (const type of [SectionType.NotificationSettings, SectionType.SpamSettings]) {
                 await expect(controller.getSection(type, viewer)).rejects.toThrow(ForbiddenException);
             }
             sectionService.getSection.mockResolvedValue({});
             await expect(controller.getSection(SectionType.SiteChrome, viewer)).resolves.toBeDefined();
-            await expect(controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalManageContent] } })).resolves.toBeDefined();
+            await expect(controller.getSection(SectionType.SpamSettings, { user: { permissions: [PermissionEnum.AdminPortalNotificationSettingsView] } })).resolves.toBeDefined();
         });
     });
 
     describe('updateSection', () => {
         it('throws ForbiddenException if user lacks permission for the type', async () => {
-            const req = { user: { permissions: [PermissionEnum.AdminPortalSiteContentView] } };
+            const req = { user: { permissions: [PermissionEnum.AdminPortalPagesView] } };
             await expect(
                 controller.updateSection(SectionType.SpamSettings, {}, req),
             ).rejects.toThrow(ForbiddenException);
@@ -50,7 +50,7 @@ describe('AdminSectionController', () => {
 
         it('throws BadRequestException if body fails Zod schema validation', async () => {
             const req = {
-                user: { permissions: [PermissionEnum.AdminPortalSettingsNotifications] },
+                user: { permissions: [PermissionEnum.AdminPortalNotificationSettingsUpdate] },
             };
             const invalidBody = { turnstileEnabled: 'invalid' };
             await expect(
@@ -60,7 +60,7 @@ describe('AdminSectionController', () => {
 
         it('validates and updates section when payload and permissions are valid', async () => {
             const req = {
-                user: { permissions: [PermissionEnum.AdminPortalSettingsNotifications] },
+                user: { permissions: [PermissionEnum.AdminPortalNotificationSettingsUpdate] },
             };
             const validBody = {
                 turnstileEnabled: true,

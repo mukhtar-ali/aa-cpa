@@ -39,6 +39,10 @@ import { asActor, bootAuditApp, makeUser } from './audit-e2e-helpers';
 const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
+    'user.role', // feature 006: written by the role conversion, checked in roles-conversion.e2e-spec.ts (roles API: R2)
+    'role.create', // 006 R2
+    'role.update', // 006 R2
+    'role.delete', // 006 R2
     'system.maintenance_on', // B4
     'system.maintenance_off', // B4
     'system.refresh', // B4

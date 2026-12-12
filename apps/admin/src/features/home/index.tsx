@@ -7,8 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { homePageFields } from '@/features/content/fields'
 
 export function Home() {
-  // The SEO routes take Manage Content; without it the tab would only show an error.
-  const canEditSeo = useHasPermission(PermissionEnum.AdminPortalManageContent)
+  // Page SEO is its own permission; without it the tab would only show an error.
+  const canEditSeo = useHasPermission(PermissionEnum.AdminPortalPageSeoUpdate)
   return (
     <PageShell title='Home page' description='Manage the content shown on this public page.'>
       <Tabs defaultValue='content'>

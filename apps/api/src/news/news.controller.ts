@@ -105,7 +105,7 @@ export class NewsController {
         return { news };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalNewsUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalNewsPublish)
     @Put([endpoint.news.update + '/:newsId/publish', '/api/admin/news/:newsId/publish'])
     async publishNews(
         @Param('newsId') newsId: string,

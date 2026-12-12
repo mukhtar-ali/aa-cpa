@@ -11,25 +11,25 @@ description: "Tasks for feature 006: Roles and Permissions"
 
 ## Phase 1: Setup (catalogue and data)
 
-- [ ] T001 Change `packages/shared/src/enums/premissions.enum.ts` per data-model.md (add the new values, remove `manage_content`, `settings.notifications`, `permissions.update`, `media.manage`; update `PERMISSIONS_UI` and `ALL_PERMISSIONS`)
-- [ ] T002 Create `packages/shared/src/constants/permission-areas.ts` (`PERMISSION_AREAS`: each area of the spec table with its actions and permission; `withRequiredViews(list)`; `CONTENT_EDIT_PERMISSIONS` for uploads), with unit test
+- [x] T001 Change `packages/shared/src/enums/premissions.enum.ts` per data-model.md (add the new values, remove `manage_content`, `settings.notifications`, `permissions.update`, `media.manage`; update `PERMISSIONS_UI` and `ALL_PERMISSIONS`)
+- [x] T002 Create `packages/shared/src/constants/permission-areas.ts` (`PERMISSION_AREAS`: each area of the spec table with its actions and permission; `withRequiredViews(list)`; `CONTENT_EDIT_PERMISSIONS` for uploads), with unit test
 - [ ] T003 [P] Create `packages/shared/src/validations/role.schema.ts` (create, update with `version`, assign, list item) and add `roles` endpoints to `packages/shared/src/utils/endpoint.ts`
-- [ ] T004 Add `Role` model and `User.roleId` to `apps/api/prisma/schema.prisma` with migration; add `role` audit target and `role.create|update|delete`, `user.role` actions in shared and admin dictionaries
+- [x] T004 Add `Role` model and `User.roleId` to `apps/api/prisma/schema.prisma` with migration; add `role` audit target and `role.create|update|delete`, `user.role` actions in shared and admin dictionaries
 
 ## Phase 2: Conversion and enforcement (US3; blocks everything)
 
 **Goal**: everyone keeps exactly their access, now through roles. **Independent test**: quickstart Q1.
 
-- [ ] T005 [US3] `apps/api/src/roles/role-conversion.ts`: mapping of research R4 and grouping of R3, idempotent, run on application bootstrap, audited as system; unit tests for every row of the mapping
-- [ ] T006 [US3] `apps/api/src/auth/guards/auth.guard.ts` reads the role and sets `request.user.permissions` (Super Admin: all; no role: none); `permissions.guard.ts` gains "any of" (`ProtectedWithAnyPermission`)
-- [ ] T007 [US3] Read permissions through the role everywhere else: `users.service.ts` (`listStaffWith`, `assertCanManage`, `getPermissions`), `common/assignee.ts`, `auth.service.ts` profile (`premissions`, `role`), privacy checks
-- [ ] T008 [US3] Map every route per contracts/api.md: `resource`, `seo`, `section` (legacy and email settings), `page-hero`, `preview`, `outbox`, `careers` page settings, `redirects`, reference controllers, `section/section-permissions.ts`
-- [ ] T009 [US3] Seed: create Super Admin and "No access" roles, give the seeded admin Super Admin; delete both `strip-legacy-permissions.ts` files and their spec
-- [ ] T010 [US3] Admin: replace `manage_content`, `settings.notifications`, `permissions.update` in sidebar, route guards and components with the new values
-- [ ] T011 [US3] e2e helpers and existing specs: create users with a role (`makeUser` in `audit-e2e-helpers.ts`; mocked specs return a role)
-- [ ] T012 [US3] API e2e `test/roles-conversion.e2e-spec.ts` (Q1: before and after allowed routes are equal for each sample user; second run changes nothing) and `test/route-permissions.e2e-spec.ts` (every protected route allowed with its tick, refused without it, SC-003)
+- [x] T005 [US3] `apps/api/src/roles/role-conversion.ts`: mapping of research R4 and grouping of R3, idempotent, run on application bootstrap, audited as system; unit tests for every row of the mapping
+- [x] T006 [US3] `apps/api/src/auth/guards/auth.guard.ts` reads the role and sets `request.user.permissions` (Super Admin: all; no role: none); `permissions.guard.ts` gains "any of" (`ProtectedWithAnyPermission`)
+- [x] T007 [US3] Read permissions through the role everywhere else: `users.service.ts` (`listStaffWith`, `assertCanManage`, `getPermissions`), `common/assignee.ts`, `auth.service.ts` profile (`premissions`, `role`), privacy checks
+- [x] T008 [US3] Map every route per contracts/api.md: `resource`, `seo`, `section` (legacy and email settings), `page-hero`, `preview`, `outbox`, `careers` page settings, `redirects`, reference controllers, `section/section-permissions.ts`
+- [x] T009 [US3] Seed: create Super Admin and "No access" roles, give the seeded admin Super Admin; delete both `strip-legacy-permissions.ts` files and their spec
+- [x] T010 [US3] Admin: replace `manage_content`, `settings.notifications`, `permissions.update` in sidebar, route guards and components with the new values
+- [x] T011 [US3] e2e helpers and existing specs: create users with a role (`makeUser` in `audit-e2e-helpers.ts`; mocked specs return a role)
+- [x] T012 [US3] API e2e `test/roles-conversion.e2e-spec.ts` (Q1: before and after allowed routes are equal for each sample user; second run changes nothing) and `test/route-permissions.e2e-spec.ts` (every protected route allowed with its tick, refused without it, SC-003)
 
-**Checkpoint**: R1 commit.
+**Checkpoint**: R1 commit. (T003 is built with its first users in R2.)
 
 ## Phase 3: Roles screen and assignment (US1, US2; P1)
 

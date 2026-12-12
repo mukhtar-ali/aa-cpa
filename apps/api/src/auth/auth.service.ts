@@ -253,6 +253,11 @@ export class AuthService {
         });
     }
 
+    async getRoleSummary(roleId: string | null) {
+        if (!roleId) return null;
+        return this.prisma.role.findUnique({ where: { id: roleId }, select: { id: true, nameAr: true, nameEn: true } });
+    }
+
     async getUserViewModel(userId: string) {
         return await this.usersService.getById(userId);
     }

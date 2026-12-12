@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { ALL_PERMISSIONS, passwordValidation } from '@repo/shared';
 import { assertSeedPasswordIsNotPlaceholder } from '../src/config/seed-password';
+import { superAdminRole } from '../src/roles/role-store';
 
 import { seedServices } from './seed-content/services';
 import { seedSectors } from './seed-content/sectors';
@@ -442,23 +443,17 @@ async function main() {
                 password: await bcrypt.hash(SUPER_ADMIN_PASSWORD, 10),
                 isActive: true,
                 permissions: ALL_PERMISSIONS,
+                roleId: (await superAdminRole(prisma)).id,
             },
         });
         console.log(`Created super admin: ${SUPER_ADMIN_EMAIL}`);
     } else {
-        const existingPermissions = new Set(
-            Array.isArray(existingAdmin.permissions) ? (existingAdmin.permissions as string[]) : [],
-        );
-        const missingPermissions = ALL_PERMISSIONS.filter((p) => !existingPermissions.has(p));
-        if (missingPermissions.length > 0) {
-            await prisma.user.update({
-                where: { id: existingAdmin.id },
-                data: { permissions: ALL_PERMISSIONS },
-            });
-            console.log(`Super admin already exists — topped up ${missingPermissions.length} missing permission(s).`);
-        } else {
-            console.log('Super admin already exists, permissions already up to date.');
-        }
+        // Running the seed again restores the seeded account to Super Admin (feature 006).
+        await prisma.user.update({
+            where: { id: existingAdmin.id },
+            data: { permissions: ALL_PERMISSIONS, roleId: (await superAdminRole(prisma)).id },
+        });
+        console.log('Super admin already exists — role set to Super Admin.');
     }
 
     // Default sections

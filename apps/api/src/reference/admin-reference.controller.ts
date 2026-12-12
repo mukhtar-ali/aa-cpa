@@ -47,7 +47,7 @@ export class AdminReferenceController {
         return this.officesService.getByIdAdmin(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentCreate)
     @Post('offices')
     async createOffice(@Body(new CustomZodValidationPipe(OfficeFormSchema)) data: OfficeForm) {
         return this.officesService.create(data);
@@ -68,7 +68,7 @@ export class AdminReferenceController {
         return this.officesService.update(id, data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentDelete)
     @Delete('offices/:id')
     async deleteOffice(@Param('id') id: string) {
         return this.officesService.delete(id);
@@ -89,7 +89,7 @@ export class AdminReferenceController {
         return this.testimonialsService.getByIdAdmin(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentCreate)
     @Post('testimonials')
     async createTestimonial(@Body(new CustomZodValidationPipe(TestimonialFormSchema)) data: TestimonialForm) {
         return this.testimonialsService.create(data);
@@ -110,7 +110,7 @@ export class AdminReferenceController {
         return this.testimonialsService.update(id, data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentDelete)
     @Delete('testimonials/:id')
     async deleteTestimonial(@Param('id') id: string) {
         return this.testimonialsService.delete(id);
@@ -131,7 +131,7 @@ export class AdminReferenceController {
         return this.clientLogosService.getByIdAdmin(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentCreate)
     @Post('client-logos')
     async createClientLogo(@Body(new CustomZodValidationPipe(ClientLogoFormSchema)) data: ClientLogoForm) {
         return this.clientLogosService.create(data);
@@ -152,7 +152,7 @@ export class AdminReferenceController {
         return this.clientLogosService.update(id, data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentDelete)
     @Delete('client-logos/:id')
     async deleteClientLogo(@Param('id') id: string) {
         return this.clientLogosService.delete(id);
@@ -173,7 +173,7 @@ export class AdminReferenceController {
         return this.credentialsService.getByIdAdmin(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentCreate)
     @Post('credentials')
     async createCredential(@Body(new CustomZodValidationPipe(CredentialFormSchema)) data: CredentialForm) {
         return this.credentialsService.create(data);
@@ -194,7 +194,7 @@ export class AdminReferenceController {
         return this.credentialsService.update(id, data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentDelete)
     @Delete('credentials/:id')
     async deleteCredential(@Param('id') id: string) {
         return this.credentialsService.delete(id);
@@ -218,7 +218,7 @@ export class AdminReferenceController {
         return this.faqsService.getByIdAdmin(id);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentCreate)
     @Post('faqs')
     async createFaq(@Body(new CustomZodValidationPipe(FaqItemFormSchema)) data: FaqItemForm) {
         return this.faqsService.create(data);
@@ -239,7 +239,7 @@ export class AdminReferenceController {
         return this.faqsService.update(id, data);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSiteContentDelete)
     @Delete('faqs/:id')
     async deleteFaq(@Param('id') id: string) {
         return this.faqsService.delete(id);

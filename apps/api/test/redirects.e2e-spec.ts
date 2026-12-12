@@ -99,8 +99,10 @@ describe('Redirects Feature (E2E)', () => {
                     req.user = {
                         id: 'admin-1',
                         permissions: [
-                            PermissionEnum.AdminPortalSeoView,
-                            PermissionEnum.AdminPortalSeoUpdate,
+                            PermissionEnum.AdminPortalRedirectsView,
+                            PermissionEnum.AdminPortalRedirectsCreate,
+                            PermissionEnum.AdminPortalRedirectsUpdate,
+                            PermissionEnum.AdminPortalRedirectsDelete,
                         ],
                     };
                     return true;

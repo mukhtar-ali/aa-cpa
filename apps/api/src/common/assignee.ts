@@ -1,11 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
 import type { PermissionEnum } from '@repo/shared';
+import { effectivePermissions, ROLE_GRANT_SELECT, type RoleGrant } from '@/roles/role-permissions';
 
 interface UserFinder {
     findUnique(args: {
         where: { id: string };
-        select: { id: true; isActive: true; isDeleted: true; permissions: true };
-    }): Promise<{ id: string; isActive: boolean; isDeleted: boolean; permissions: unknown } | null>;
+        select: { id: true; isActive: true; isDeleted: true; role: typeof ROLE_GRANT_SELECT };
+    }): Promise<{ id: string; isActive: boolean; isDeleted: boolean; role: RoleGrant | null } | null>;
 }
 
 /**
@@ -16,9 +17,9 @@ export async function assertAssignable(users: UserFinder, assignedToId: string |
     if (assignedToId === undefined || assignedToId === null) return;
     const user = await users.findUnique({
         where: { id: assignedToId },
-        select: { id: true, isActive: true, isDeleted: true, permissions: true },
+        select: { id: true, isActive: true, isDeleted: true, role: ROLE_GRANT_SELECT },
     });
-    const canView = ((user?.permissions as string[] | null) ?? []).includes(viewPermission);
+    const canView = effectivePermissions(user?.role).includes(viewPermission);
     if (!user || user.isDeleted || !user.isActive || !canView) {
         throw new BadRequestException({
             statusCode: 400,

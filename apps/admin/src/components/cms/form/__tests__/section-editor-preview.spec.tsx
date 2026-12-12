@@ -12,7 +12,7 @@ vi.mock('@/hooks/use-unsaved-changes', () => ({ useUnsavedChanges: () => undefin
 
 const pass = { safeParse: (data: unknown) => ({ success: true, data }) } as never
 
-async function renderForm(type: string, permissions: PermissionEnum[] = [PermissionEnum.AdminPortalSiteContentUpdate]) {
+async function renderForm(type: string, permissions: PermissionEnum[] = [PermissionEnum.AdminPortalPagesUpdate]) {
   useAuthStore.getState().auth.setUser({ id: 'me', email: 'me@firm.sa', fullName: 'Me', permissions } as never)
   const { createRoot } = await import('react-dom/client')
   const { act } = await import('react')
@@ -44,17 +44,12 @@ describe('SectionEditor preview', () => {
   })
 
   it.each(['estimator-config', 'spam-settings', 'notification-settings'])('has no preview for %s', async (type) => {
-    expect((await renderForm(type)).button('ar')).toBeNull()
+    expect((await renderForm(type, Object.values(PermissionEnum))).button('ar')).toBeNull()
   })
 
   it('has no preview and no Save without the permission to edit site content', async () => {
-    expect((await renderForm('page-home', [PermissionEnum.AdminPortalSiteContentView])).button('ar')).toBeNull()
+    expect((await renderForm('page-home', [PermissionEnum.AdminPortalPagesView])).button('ar')).toBeNull()
     expect(document.querySelector('[data-testid="section-save-page-home"]')).toBeNull()
-  })
-
-  it('offers Save and preview to a holder of the legacy Manage Content permission', async () => {
-    expect((await renderForm('page-home', [PermissionEnum.AdminPortalManageContent])).button('ar')).not.toBeNull()
-    expect(document.querySelector('[data-testid="section-save-page-home"]')).not.toBeNull()
   })
 
   it('posts the unsaved values in the chosen language and sends the new tab to the link', async () => {

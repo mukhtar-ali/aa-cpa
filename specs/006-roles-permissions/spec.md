@@ -134,17 +134,21 @@ Menus, screens, tabs and buttons a role does not allow are not shown, and openin
 | Area | Actions |
 | --- | --- |
 | Services; Sectors; Articles (with authors and categories); Careers (jobs and departments) | View, Add, Edit, Delete, Publish |
-| Site content (page sections, header and footer, legal pages, offices, questions, testimonials, client logos, credentials) | View, Add, Edit, Delete, Publish |
-| SEO and redirects | View, Add, Edit, Delete |
+| Page content (page sections, header and footer, legal pages) | View, Edit, Publish |
+| Reference lists (offices, questions, testimonials, client logos, credentials) | View, Add, Edit, Delete, Publish |
+| Page SEO (per page and site-wide) | View, Edit |
+| Redirects | View, Add, Edit, Delete |
 | Leads; Job applications | View, Edit, Export, Erase |
-| Estimator pricing | View, Edit |
-| Settings (notifications and spam, email, website details) | View, Edit |
+| Fee estimator | View, Edit |
+| Notification and spam settings; Email delivery; Email and website settings | View, Edit |
 | Media library (005, Story 8) | View, Edit, Delete |
 | Users | View, Add, Edit, Delete, Activate |
 | Roles | View, Add, Edit, Delete |
 | Audit log | View, Export |
 | System monitoring | View |
 | Maintenance mode and site refresh | Control |
+
+Areas are split wherever people could already hold one part without the other, so that converting them adds nothing.
 
 ### Functional Requirements
 

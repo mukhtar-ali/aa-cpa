@@ -17,11 +17,11 @@
 - `permissions` stays in the table, no longer read or written (dropped in a later release).
 
 ## Permission catalogue (`PermissionEnum`)
-Grid: areas × actions. Added: `services|sectors|news|careers.publish`; `site_content.create|delete|publish`;
-`seo.create|delete`; `estimator.view`; `settings.view|update`; `media.view|update|delete`;
-`roles.view|create|update|delete`. Removed: `manage_content`, `settings.notifications`, `permissions.update`,
-`media.manage`. `PERMISSION_AREAS` (shared) lists each area with its actions and their permission; it drives the grid,
-the "needs View" rule and validation.
+Grid: areas × actions, listed in `packages/shared/src/constants/permission-areas.ts` (`PERMISSION_AREAS`), which drives
+the grid, the "needs View" rule and validation. New areas in the catalogue: `pages`, `page_seo`,
+`notification_settings`, `email_delivery`, `system_settings`, `roles`; new actions: `publish` on content,
+`create|delete` on reference lists and redirects, `estimator.view`, `media.view|update|delete`. Redirects keep the
+`admin_portal.seo.*` values.
 
 ## Audit (changed)
 Actions `role.create`, `role.update` (changes: added and removed ticks), `role.delete`, `user.role` (from, to); target

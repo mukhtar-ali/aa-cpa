@@ -48,7 +48,7 @@ export class AdminServiceController {
         return { success: true };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesPublish)
     @Put(':id/publish')
     async publish(
         @Param('id') id: string,
@@ -58,7 +58,7 @@ export class AdminServiceController {
         return { service };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalServicesPublish)
     @Patch(':id/publish')
     async publishPatch(
         @Param('id') id: string,

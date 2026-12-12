@@ -27,7 +27,7 @@ export class UsersController {
     }
 
     @ApiBody({ type: getZodDto(UpdatePermissionsSchema) })
-    @ProtectedWithPermissions(PermissionEnum.PermissionsUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRolesUpdate)
     @Post(endpoint.users.updatePermissions)
     async updatePermissions(
         @CurrentUser() currentUser: CurrentUserModel,
@@ -90,7 +90,7 @@ export class UsersController {
         return await this.usersService.setActive(currentUser.permissions, id, data.isActive);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.PermissionsUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalRolesUpdate)
     @Get(endpoint.users.getPermissionsByUserId + '/:userId')
     async getPermissionsByUserId(@Param('userId') userId: string) {
         const permissions = await this.usersService.getPermissions(userId);

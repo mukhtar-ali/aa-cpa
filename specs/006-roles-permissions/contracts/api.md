@@ -30,16 +30,16 @@ Copy is done by the admin screen (create pre-filled from a role).
 | reorder | `.update` + `.publish` |
 | authors, categories (news); departments (careers) | as their area; edit/delete + `.publish` |
 | offices, testimonials, logos, credentials, FAQs | `site_content.view/create/update/delete` (+ `publish` as above) |
-| GET section | pages: `site_content.view`; estimator: `estimator.view`; notification/spam: `settings.view` |
-| PUT section, preview draft | pages: `site_content.update` + `publish` (preview: `update` only); estimator: `estimator.update`; settings: `settings.update` |
-| legacy about/home/contact/page-hero | `site_content.view` / `update`+`publish` |
+| GET section | pages: `pages.view`; estimator: `estimator.view`; notification/spam: `notification_settings.view` |
+| PUT section, preview draft | pages: `pages.update` + `publish` (preview: `update` only); others: their `update` |
+| legacy about/home/contact/page-hero | `pages.view` / `update`+`publish` |
 | legacy careers page settings | `careers.view` / `update`+`publish` |
-| SEO by page, global SEO | `seo.view` / `seo.update` |
+| SEO by page, global SEO | `page_seo.view` / `page_seo.update` |
 | redirects | `seo.view`; create/import `seo.create`; update `seo.update`; delete `seo.delete` |
-| email settings and test, website info | `settings.view` / `settings.update` |
-| outbox list / retry | `settings.view` / `settings.update` |
-| upload image, video, PDF | any of `create`/`update` in services, sectors, news, careers, site content |
-| preview token | `update` of the kind's area (page: site content) |
+| email settings and test, website info | `system_settings.view` / `system_settings.update` |
+| outbox list / retry | `email_delivery.view` / `email_delivery.update` |
+| upload image, video, PDF | any of `create`/`update` in services, sectors, news, careers, pages, reference lists |
+| preview token | `update` of the kind's area (page: `pages`) |
 | leads, applications, audit, monitoring, users, privacy | unchanged |
 
 "Any of" routes use one new guard option; every other route keeps "all of".

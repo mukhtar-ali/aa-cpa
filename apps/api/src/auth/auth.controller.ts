@@ -11,6 +11,7 @@ import {
     ForgetPasswordModel, ForgetPasswordSchema, LoginModel, LoginSchema,
     ResetPasswordModel, ResetPasswordSchema, UpdateFullNameModel, UpdateFullNameSchema,
 } from '@repo/shared';
+import { effectivePermissions } from '@/roles/role-permissions';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
 import { getZodDto } from '@/common/swagger/zod-dto';
 import { issueCsrfToken } from '@/common/csrf.middleware';
@@ -98,12 +99,14 @@ export class AuthController {
     @Get(endpoint.auth.me)
     async getProfile(@CurrentUser() user: CurrentUserModel) {
         const userById = await this.authService.getUserViewModel(user.id);
+        const role = await this.authService.getRoleSummary(userById.roleId);
         const data: AdminAuthUserModel = {
             id: userById.id,
             email: userById.email,
             fullName: userById.fullName,
             username: userById.username,
-            premissions: userById.permissions as any,
+            premissions: effectivePermissions(userById.role),
+            role,
         };
         return data;
     }

@@ -6,6 +6,7 @@ import { AppModule } from '@/app.module';
 import { databaseTarget } from '@/config/test-database';
 import { PrismaService } from '@/prisma/prisma.service';
 import { runWithAuditContext } from '@/audit/request-context';
+import { roleForPermissions } from '@/roles/role-store';
 
 /**
  * Feature 005 audit e2e: the whole app on the REAL test database (the other e2e specs mock Prisma), with the real
@@ -34,8 +35,9 @@ let counter = 0;
 export async function makeUser(prisma: PrismaService, jwt: JwtService, permissions: PermissionEnum[], fullName = 'Audit Tester') {
     counter += 1;
     const tag = `${Date.now().toString(36)}${counter}`;
+    const role = await roleForPermissions(prisma, permissions);
     const user = await prisma.user.create({
-        data: { fullName, email: `audit-${tag}@test.local`, username: `audit_${tag}`, password: 'x', permissions },
+        data: { fullName, email: `audit-${tag}@test.local`, username: `audit_${tag}`, password: 'x', permissions, roleId: role.id },
     });
     return { id: user.id, fullName, email: user.email, token: `Bearer ${jwt.sign({ id: user.id })}` };
 }

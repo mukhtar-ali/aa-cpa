@@ -48,7 +48,7 @@ export class AdminSectorController {
         return { success: true };
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalSectorsUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalSectorsPublish)
     @Put(':id/publish')
     async publish(
         @Param('id') id: string,

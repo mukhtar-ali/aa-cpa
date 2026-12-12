@@ -13,6 +13,8 @@ import { AuditService } from '@/audit/audit.service';
 import { diffAllowed } from '@/audit/audit-redaction';
 import { buildPaginationResult } from '@/common/pagination/pagination.util';
 import { duplicateNameConflict, releaseNameFromDeleted } from '@/common/unique-names';
+import { effectivePermissions, ROLE_GRANT_SELECT, type RoleGrant } from '@/roles/role-permissions';
+import { roleForPermissions, superAdminRole } from '@/roles/role-store';
 
 @Injectable()
 export class UsersService {
@@ -52,8 +54,10 @@ export class UsersService {
 
         const password = await bcrypt.hash(createdPassword, 10);
         const user = await this.prisma.$transaction(async (tx) => {
+            const noAccess = await roleForPermissions(tx, []);
             const created = await tx.user.create({
                 data: {
+                    roleId: noAccess.id,
                     fullName: data.fullName,
                     email: data.email,
                     username,
@@ -119,7 +123,7 @@ export class UsersService {
     }
 
     async getById(id: string, withException = true) {
-        const user = await this.prisma.user.findUnique({ where: { id } });
+        const user = await this.prisma.user.findUnique({ where: { id }, include: { role: ROLE_GRANT_SELECT } });
         if (!user && withException) throw new NotFoundException('User not found');
         return user;
     }
@@ -135,9 +139,9 @@ export class UsersService {
      * permissions are all ones the caller also holds. Without this, anyone with a single
      * management permission could act on a super admin or hand a second account every permission.
      */
-    private assertCanManage(actorPermissions: PermissionEnum[], target: { permissions: unknown }): void {
+    private assertCanManage(actorPermissions: PermissionEnum[], target: { role: RoleGrant | null }): void {
         const actor = new Set(actorPermissions);
-        const targetPermissions = (target.permissions as PermissionEnum[] | null) ?? [];
+        const targetPermissions = effectivePermissions(target.role);
         if (targetPermissions.some((permission) => !actor.has(permission))) {
             throw new ForbiddenException('You cannot manage a user who holds permissions you do not have.');
         }
@@ -164,8 +168,9 @@ export class UsersService {
         }
 
         await this.prisma.$transaction(async (tx) => {
-            await tx.user.update({ where: { id: userId }, data: { permissions: requested } });
-            await this.recordUser(tx, 'user.permissions', user, { permissions: user.permissions }, { permissions: requested });
+            const role = await roleForPermissions(tx, requested);
+            await tx.user.update({ where: { id: userId }, data: { permissions: requested, roleId: role.id } });
+            await this.recordUser(tx, 'user.permissions', user, { permissions: effectivePermissions(user.role) }, { permissions: requested });
         });
     }
 
@@ -192,18 +197,18 @@ export class UsersService {
     async listStaffWith(viewPermission: PermissionEnum): Promise<{ id: string; name: string }[]> {
         const users = await this.prisma.user.findMany({
             where: { isDeleted: false, isActive: true },
-            select: { id: true, fullName: true, username: true, permissions: true },
+            select: { id: true, fullName: true, username: true, role: ROLE_GRANT_SELECT },
             orderBy: { fullName: 'asc' },
         });
         return users
-            .filter((user) => ((user.permissions as string[] | null) ?? []).includes(viewPermission))
+            .filter((user) => effectivePermissions(user.role).includes(viewPermission))
             .map((user) => ({ id: user.id, name: user.fullName || user.username }));
     }
 
     async getPermissions(userId: string): Promise<PermissionEnum[]> {
-        const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { permissions: true } });
+        const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: ROLE_GRANT_SELECT } });
         if (!user) throw new NotFoundException('User not found');
-        return user.permissions as PermissionEnum[];
+        return effectivePermissions(user.role);
     }
 
     async deleteUser(actorPermissions: PermissionEnum[], id: string) {
@@ -295,7 +300,8 @@ export class UsersService {
     async updateSuperAdminPermissions(email: string) {
         const user = await this.prisma.user.findUnique({ where: { email } });
         if (user) {
-            await this.prisma.user.update({ where: { id: user.id }, data: { permissions: ALL_PERMISSIONS } });
+            const role = await superAdminRole(this.prisma);
+            await this.prisma.user.update({ where: { id: user.id }, data: { permissions: ALL_PERMISSIONS, roleId: role.id } });
         }
     }
 }

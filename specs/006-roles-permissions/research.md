@@ -13,8 +13,10 @@ token (change would wait for the token to expire).
 held at once (spec edge case). The role cannot be edited, renamed, copied over or deleted.
 
 ## R3. Conversion runs by itself at API start
-**Decision**: on application bootstrap, before requests are served, every user without a role is given one
-(idempotent): holders of every catalogue permission (after mapping, R4) get Super Admin; empty sets get "No access";
+**Decision**: `main.ts` runs it before the API listens (not a module hook: tests that replace the database would run
+it). Every user without a role is given one
+(idempotent): holders of everything that existed before this release get Super Admin (the four permissions of 005
+are not required: the seed may not have run yet); empty sets get "No access";
 identical sets share a role named "Converted role N" / "دور محوّل N". It logs the roles and holders and writes audit
 events as `system`.
 **Rationale**: a manual script would leave a window in which staff have no role and are locked out.
@@ -22,25 +24,27 @@ events as `system`.
 
 ## R4. Mapping old permissions to new (conversion only)
 
-| Held before | Holds after (in addition) |
+| Held before | Holds after |
 | --- | --- |
-| `services.update` (and sectors, news, careers) | the area's `publish` |
-| `site_content.update` | `site_content.create`, `.delete`, `.publish` |
-| `seo.update` | `seo.create`, `seo.delete` |
-| `settings.notifications` | `settings.view`, `settings.update` |
-| `estimator.update` | `estimator.view` |
-| `media.manage` | `media.view`, `media.update`, `media.delete` |
+| `services|sectors|news|careers.update` | the same, plus that area's `publish` |
+| `site_content.view` | `site_content.view`, `pages.view` |
+| `site_content.update` | `site_content.create/update/delete/publish`, `pages.update/publish` |
+| `seo.view`, `seo.update` (redirects only) | redirects: `seo.view`; `seo.create/update/delete` |
+| `estimator.update` | `estimator.view/update` |
+| `settings.notifications` | `notification_settings.view/update`, `email_delivery.view/update` |
+| `media.manage` | `media.view/update/delete` |
 | `permissions.update` | `roles.view/create/update/delete`, `users.update` |
-| `users.update` **without** `permissions.update` | nothing: it is dropped (no route used it; keeping it would now let them assign roles) |
-| `manage_content` | `site_content.*`, `seo.view/update`, `settings.view/update`, `estimator.view/update` |
+| `users.update` without it | nothing (no route used it; it now allows assigning roles) |
+| `manage_content` | `pages.view/update/publish`, `page_seo.view/update`, `notification_settings.view/update`, `system_settings.view/update`, `estimator.view/update` |
 
-`manage_content`, `settings.notifications`, `permissions.update` and `media.manage` leave the catalogue. Any other
-value is kept if it is still in the catalogue and dropped otherwise. One accepted difference: `manage_content` alone
-let someone request a draft preview link for a service, sector, article or job; this now needs View of that area (they
-had no screen to request it from without View).
+Anything else is kept while the catalogue has it. The code is `apps/api/src/roles/role-mapping.ts`.
 
-The old `prisma/strip-legacy-permissions.ts` and `src/common/strip-legacy-permissions.ts` are deleted: nothing runs
-them, and their `admin_portal.media.` prefix would strip the media permissions.
+**Accepted differences**, all from the spec: uploading is open to anyone who adds or edits content (FR-008); a preview
+link needs the right to edit that kind of content, so content editors gain it, and someone who held only
+`manage_content` can no longer request one for a service, sector, article or job.
+
+`manage_content`, `settings.notifications`, `permissions.update` and `media.manage` left the catalogue. The old
+`strip-legacy-permissions` script and helper are deleted.
 
 ## R5. Where the Publish rule is enforced
 **Decision**: one rule, `assertMayChangeLive(area)`, reading the actor from the request context:

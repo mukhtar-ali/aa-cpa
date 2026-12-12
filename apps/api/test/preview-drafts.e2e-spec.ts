@@ -41,7 +41,7 @@ describe('Preview unsaved page content (E2E, real database)', () => {
 
     beforeAll(async () => {
         ({ app, prisma, jwt } = await bootAuditApp());
-        editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentUpdate], 'Preview Editor');
+        editor = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesUpdate], 'Preview Editor');
     });
     afterAll(async () => {
         if (app) await app.close();
@@ -109,7 +109,7 @@ describe('Preview unsaved page content (E2E, real database)', () => {
 
     it('refuses sections without a page, and users who may not edit site content', async () => {
         expect((await post({ sectionType: 'estimator-config', data: {} })).status).toBe(400);
-        const viewer = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalSiteContentView], 'Preview Viewer');
+        const viewer = await makeUser(prisma, jwt, [PermissionEnum.AdminPortalPagesView], 'Preview Viewer');
         expect((await post({ sectionType: 'page-home', data: seeded('page-home') }, viewer.token)).status).toBe(403);
     });
 

@@ -46,7 +46,7 @@ describe('Admin Outbox Health & Retry (E2E)', () => {
                     const req = ctx.switchToHttp().getRequest();
                     req.user = {
                         id: 'admin-1',
-                        permissions: [PermissionEnum.AdminPortalSettingsNotifications],
+                        permissions: [PermissionEnum.AdminPortalEmailDeliveryView, PermissionEnum.AdminPortalEmailDeliveryUpdate],
                     };
                     return true;
                 },

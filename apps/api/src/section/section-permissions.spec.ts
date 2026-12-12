@@ -14,15 +14,15 @@ const reach = (...permissions: PermissionEnum[]) => ({
 
 describe('section permissions', () => {
     it('lets each kind of section through with its own permission only', () => {
-        expect(reach(P.AdminPortalSiteContentView)).toEqual({ read: PAGES, write: [] });
-        expect(reach(P.AdminPortalSiteContentUpdate)).toEqual({ read: PAGES, write: PAGES });
+        expect(reach(P.AdminPortalPagesView)).toEqual({ read: PAGES, write: [] });
+        expect(reach(P.AdminPortalPagesUpdate)).toEqual({ read: PAGES, write: PAGES });
+        expect(reach(P.AdminPortalEstimatorView)).toEqual({ read: [SectionType.EstimatorConfig], write: [] });
         expect(reach(P.AdminPortalEstimatorUpdate)).toEqual({ read: [SectionType.EstimatorConfig], write: [SectionType.EstimatorConfig] });
-        expect(reach(P.AdminPortalSettingsNotifications)).toEqual({ read: SETTINGS, write: SETTINGS });
+        expect(reach(P.AdminPortalNotificationSettingsUpdate)).toEqual({ read: SETTINGS, write: SETTINGS });
     });
 
-    it('keeps Manage Content covering everything, and nothing else covering anything', () => {
-        expect(reach(P.AdminPortalManageContent)).toEqual({ read: ALL, write: ALL });
-        expect(reach(P.AdminPortalServicesUpdate, P.AdminPortalNewsUpdate)).toEqual({ read: [], write: [] });
+    it('lets nothing else cover a section', () => {
+        expect(reach(P.AdminPortalServicesUpdate, P.AdminPortalNewsUpdate, P.AdminPortalSiteContentUpdate)).toEqual({ read: [], write: [] });
         expect(reach()).toEqual({ read: [], write: [] });
     });
 });

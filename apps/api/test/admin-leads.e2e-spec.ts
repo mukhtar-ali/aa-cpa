@@ -45,7 +45,7 @@ describe('Admin Leads Management (E2E)', () => {
             findUnique: jest.fn().mockImplementation(({ where }: any) =>
                 Promise.resolve(
                     where.id === 'user-2'
-                        ? { id: 'user-2', isActive: true, isDeleted: false, permissions: [PermissionEnum.AdminPortalLeadsView] }
+                        ? { id: 'user-2', isActive: true, isDeleted: false, role: { isSuperAdmin: false, permissions: [PermissionEnum.AdminPortalLeadsView] } }
                         : null,
                 ),
             ),

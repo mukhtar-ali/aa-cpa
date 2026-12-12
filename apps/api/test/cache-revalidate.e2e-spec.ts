@@ -62,7 +62,8 @@ describe('Cache Headers & Revalidation Outbox (E2E)', () => {
                         id: 'admin-1',
                         permissions: [
                             PermissionEnum.AdminPortalServicesUpdate,
-                            PermissionEnum.AdminPortalManageContent,
+                            PermissionEnum.AdminPortalPagesUpdate,
+                            PermissionEnum.AdminPortalServicesPublish,
                         ],
                     };
                     return true;

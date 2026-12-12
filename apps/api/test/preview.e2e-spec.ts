@@ -108,7 +108,7 @@ describe('Preview Token & Draft Access (E2E)', () => {
         }
     });
 
-    it('POST /api/preview/token refuses without manage_content permission', async () => {
+    it('POST /api/preview/token refuses without the right to edit that content', async () => {
         currentUserPermissions = [];
         await request(app.getHttpServer())
             .post('/api/preview/token')
@@ -116,8 +116,8 @@ describe('Preview Token & Draft Access (E2E)', () => {
             .expect(403);
     });
 
-    it('POST /api/preview/token issues token when user has manage_content permission', async () => {
-        currentUserPermissions = [PermissionEnum.AdminPortalManageContent];
+    it('POST /api/preview/token issues token to someone who may edit that content', async () => {
+        currentUserPermissions = [PermissionEnum.AdminPortalServicesUpdate];
         const res = await request(app.getHttpServer())
             .post('/api/preview/token')
             .send({ kind: 'service', key: 'draft-audit' })

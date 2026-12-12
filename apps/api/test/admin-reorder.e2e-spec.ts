@@ -103,7 +103,7 @@ describe('Reorder every ordered collection (E2E, real database)', () => {
             const draft = await collection.make(prisma, 900_002, false, scope);
             const startedAt = new Date(Date.now() - 1000);
 
-            let res: request.Response | undefined;
+            let res: Awaited<ReturnType<typeof put>> | undefined;
             for (let attempt = 0; attempt < 5; attempt += 1) {
                 res = await put({ items: [{ id: draft.id, order: 900_001 }, { id: published.id, order: 900_002 }], expected: await currentIds() });
                 if (res.status !== 409) break;

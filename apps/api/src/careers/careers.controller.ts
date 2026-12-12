@@ -206,7 +206,7 @@ export class CareersController {
         return this.reorderJobsAction.execute(body.items);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersUpdate)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalCareersPublish)
     @Put('/api/admin/jobs/:jobId/publish')
     async publishJob(
         @Param('jobId') jobId: string,

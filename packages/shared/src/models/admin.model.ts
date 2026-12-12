@@ -15,4 +15,5 @@ export interface AdminViewUserModel {
 
 export interface AdminAuthUserModel extends AdminViewUserModel {
     premissions: PermissionEnum[];
+    role?: { id: string; nameAr: string; nameEn: string } | null;
 }

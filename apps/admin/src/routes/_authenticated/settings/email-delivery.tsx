@@ -4,6 +4,6 @@ import { EmailDeliveryFeature } from '@/features/settings/email-delivery'
 import { requirePermission } from '@/lib/require-permission'
 
 export const Route = createFileRoute('/_authenticated/settings/email-delivery')({
-  beforeLoad: requirePermission(PermissionEnum.AdminPortalSettingsNotifications),
+  beforeLoad: requirePermission(PermissionEnum.AdminPortalEmailDeliveryView),
   component: EmailDeliveryFeature,
 })

@@ -17,13 +17,13 @@ export class SeoController {
         return this.seoService.getByPageKey(pageKey);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPageSeoView)
     @Get(endpoint.seo.getByPageKey)
     async getSeo(@Query('pageKey') pageKey: string) {
         return this.seoService.getByPageKey(pageKey);
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPageSeoUpdate)
     @Put(endpoint.seo.update)
     async updateSeo(@Body(new CustomZodValidationPipe(SeoSchema)) data: SeoModel) {
         return this.seoService.update(data);

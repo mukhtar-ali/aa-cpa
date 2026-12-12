@@ -1,23 +1,23 @@
-import { PermissionEnum, SectionType } from '@repo/shared';
+import { PermissionEnum as P, SectionType } from '@repo/shared';
 
 /**
- * Who may read and save each section (the permissions guard asks for every permission listed on a route, so the section
- * routes check here instead: one route serves many kinds of section). The legacy "Manage Content" permission covers all.
+ * Who may read and save each section. One route serves many kinds of section, so the section routes check here instead of
+ * through the permissions guard.
  */
-function allowed(userPermissions: readonly string[], ...anyOf: PermissionEnum[]) {
-    return [PermissionEnum.AdminPortalManageContent, ...anyOf].some((permission) => userPermissions.includes(permission));
+function permissionsFor(type: string) {
+    if (type === SectionType.EstimatorConfig) return { read: P.AdminPortalEstimatorView, write: P.AdminPortalEstimatorUpdate };
+    if (type === SectionType.NotificationSettings || type === SectionType.SpamSettings) {
+        return { read: P.AdminPortalNotificationSettingsView, write: P.AdminPortalNotificationSettingsUpdate };
+    }
+    return { read: P.AdminPortalPagesView, write: P.AdminPortalPagesUpdate };
 }
 
-const SETTINGS_TYPES: string[] = [SectionType.NotificationSettings, SectionType.SpamSettings];
-
+/** Someone who may save a section may also read it. */
 export function canReadSection(type: string, userPermissions: readonly string[]) {
-    if (type === SectionType.EstimatorConfig) return allowed(userPermissions, PermissionEnum.AdminPortalEstimatorUpdate);
-    if (SETTINGS_TYPES.includes(type)) return allowed(userPermissions, PermissionEnum.AdminPortalSettingsNotifications);
-    return allowed(userPermissions, PermissionEnum.AdminPortalSiteContentView, PermissionEnum.AdminPortalSiteContentUpdate);
+    const { read, write } = permissionsFor(type);
+    return userPermissions.includes(read) || userPermissions.includes(write);
 }
 
 export function canWriteSection(type: string, userPermissions: readonly string[]) {
-    if (type === SectionType.EstimatorConfig) return allowed(userPermissions, PermissionEnum.AdminPortalEstimatorUpdate);
-    if (SETTINGS_TYPES.includes(type)) return allowed(userPermissions, PermissionEnum.AdminPortalSettingsNotifications);
-    return allowed(userPermissions, PermissionEnum.AdminPortalSiteContentUpdate);
+    return userPermissions.includes(permissionsFor(type).write);
 }

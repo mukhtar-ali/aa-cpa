@@ -1,3 +1,4 @@
+import { PermissionEnum } from '@repo/shared';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -541,7 +542,7 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
             jwtService.verifyAsync.mockResolvedValue({ id: 'user-789' });
             usersService.getById.mockResolvedValue({
                 id: 'user-789',
-                permissions: ['AdminPortalCareersView'],
+                role: { isSuperAdmin: false, permissions: [PermissionEnum.AdminPortalCareersView] },
                 isActive: true,
                 isDeleted: false,
             });
@@ -552,7 +553,7 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
             const req = ctx.switchToHttp().getRequest() as { user: unknown };
             expect(req.user).toEqual({
                 id: 'user-789',
-                permissions: ['AdminPortalCareersView'],
+                permissions: [PermissionEnum.AdminPortalCareersView],
             });
         });
 
