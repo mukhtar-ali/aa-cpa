@@ -69,6 +69,8 @@ export class PublicCacheInterceptor implements NestInterceptor {
         if (method !== 'GET') return false;
         const cleanPath = path.split('?')[0];
         if (cleanPath.startsWith('/api/admin/')) return false;
+        // Asked on every visit and never cached on the way, or switching maintenance on would take minutes to show.
+        if (cleanPath === '/api/site/maintenance') return false;
         return (
             cleanPath.startsWith('/api/site/') ||
             cleanPath.startsWith('/api/pages/') ||

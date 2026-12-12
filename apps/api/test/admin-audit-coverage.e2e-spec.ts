@@ -41,9 +41,6 @@ const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
     'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
-    'system.maintenance_on', // B4
-    'system.maintenance_off', // B4
-    'system.refresh', // B4
     'lead.update', // B5
     'lead.bulk_update', // B5
     'cv.view', // B6
@@ -377,6 +374,22 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
     row('audit.export', 'the export records itself', async () => {
         await http().get('/api/admin/audit/export.csv').set('Authorization', admin.token).expect(200);
         await one('audit.export', { targetType: 'audit' });
+    });
+
+    const system = (body: object) =>
+        http().put('/api/admin/system/maintenance').set('Authorization', admin.token).send(body).expect(200);
+
+    row('system.maintenance_on', 'maintenance switched on', async () => {
+        await system({ enabled: true });
+        await one('system.maintenance_on', { targetType: 'system' });
+    });
+    row('system.maintenance_off', 'maintenance switched off', async () => {
+        await system({ enabled: false });
+        await one('system.maintenance_off', { targetType: 'system' });
+    });
+    row('system.refresh', 'public site refreshed', async () => {
+        await http().post('/api/admin/system/refresh').set('Authorization', admin.token).expect(200);
+        await one('system.refresh', { targetType: 'system' });
     });
 
     it('covers every audit action or lists it under a later batch', () => {

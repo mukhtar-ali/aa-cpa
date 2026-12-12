@@ -55,7 +55,7 @@ async function getGlobalSeo(lang: string): Promise<GlobalSeoSettingsModelWeb | n
     try {
         const res = await fetch(`${BASE_URL}${endpoint.common.seoGlobalWeb}?lang=${lang}`, {
             headers: { 'Accept-Language': lang, ...webServerHeaders() },
-            next: { revalidate: 3600, tags: ['seo'] },
+            next: { revalidate: 3600, tags: ['site', 'seo'] },
         });
         if (!res.ok) return null;
         return (await res.json()) as GlobalSeoSettingsModelWeb;

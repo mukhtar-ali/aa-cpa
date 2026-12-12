@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { proxy } from './proxy';
 import { resetRedirectCache } from './src/lib/redirects';
+import { resetMaintenanceCache } from './src/lib/maintenance';
+import crypto from 'node:crypto';
 import { fromAcceptLanguage, negotiateLocale } from './src/lib/i18n/negotiate';
 
 const req = (path: string, headers: Record<string, string> = {}) => new NextRequest(`http://localhost${path}`, { headers });
@@ -10,7 +12,20 @@ afterEach(() => {
     delete process.env.MAINTENANCE_MODE;
     vi.unstubAllGlobals();
     resetRedirectCache();
+    resetMaintenanceCache();
+    delete process.env.PREVIEW_SECRET;
 });
+
+/** The API answering: the maintenance setting and the redirect map, each with its own body. */
+const api = (map: unknown, maintenance: unknown = { enabled: false, message: '', endsAt: null }) =>
+    vi.fn(async (url: unknown, _init?: RequestInit) => new Response(JSON.stringify(String(url).includes('/api/site/maintenance') ? maintenance : map)));
+
+const SECRET = 'preview-secret';
+const previewToken = (secret = SECRET, expiresIn = 600) => {
+    const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const body = `${part({ alg: 'HS256' })}.${part({ kind: 'page', key: 'about', exp: Math.floor(Date.now() / 1000) + expiresIn })}`;
+    return `${body}.${crypto.createHmac('sha256', secret).update(body).digest('base64url')}`;
+};
 
 // The proxy asks the API for the redirect map; unless a test says otherwise the API is "down" (fails open, no redirects).
 beforeEach(() => {
@@ -70,6 +85,41 @@ describe('proxy', () => {
         expect(await res.text()).toContain('Down for maintenance');
     });
 
+    it('closes the site when the admin has switched maintenance on, with their message', async () => {
+        vi.stubGlobal('fetch', api({}, { enabled: true, message: 'Back <b>on</b> Sunday', endsAt: null }));
+        const res = await proxy(req('/en/about'));
+        expect(res.status).toBe(503);
+        expect(await res.text()).toContain('Back &#60;b&#62;on&#60;/b&#62; Sunday');
+        expect((await proxy(req('/robots.txt'))).status).toBe(200);
+    });
+
+    it('opens again once the end time passes, even while the answer is cached', async () => {
+        vi.useFakeTimers();
+        try {
+            const endsAt = new Date(Date.now() + 5_000).toISOString();
+            vi.stubGlobal('fetch', api({}, { enabled: true, message: '', endsAt }));
+            expect((await proxy(req('/en/about'))).status).toBe(503);
+            vi.advanceTimersByTime(6_000);
+            expect((await proxy(req('/en/about'))).status).toBe(200);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('lets only a signed, unexpired preview link through maintenance', async () => {
+        process.env.PREVIEW_SECRET = SECRET;
+        vi.stubGlobal('fetch', api({}, { enabled: true, message: '', endsAt: null }));
+        const status = async (cookie: string) => (await proxy(req('/en/about', { cookie }))).status;
+
+        expect(await status('cpa_preview=1')).toBe(503);
+        expect(await status(`cpa_preview_token=${previewToken('another-secret')}`)).toBe(503);
+        expect(await status(`cpa_preview_token=${previewToken(SECRET, -10)}`)).toBe(503);
+
+        const res = await proxy(req('/en/about', { cookie: `cpa_preview_token=${previewToken()}` }));
+        expect(res.status).toBe(200);
+        expect(res.headers.get('cache-control')).toBe('private, no-store');
+    });
+
     it('marks preview requests noindex and uncached', async () => {
         const res = await proxy(req('/ar/services', { cookie: 'cpa_preview=1' }));
         expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
@@ -78,14 +128,14 @@ describe('proxy', () => {
     });
 
     it('sends a legacy URL to its new path with 308, keeping the query string', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ '/old-services/audit': { to: '/ar/services/audit', type: 'permanent' } }))));
+        vi.stubGlobal('fetch', api({ '/old-services/audit': { to: '/ar/services/audit', type: 'permanent' } }));
         const res = await proxy(req('/Old-Services/audit/?utm=x'));
         expect(res.status).toBe(308);
         expect(res.headers.get('location')).toBe('http://localhost/ar/services/audit?utm=x');
     });
 
     it('redirects old addresses that end in an extension', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ '/old-services.html': { to: '/en/services', type: 'permanent' } }))));
+        vi.stubGlobal('fetch', api({ '/old-services.html': { to: '/en/services', type: 'permanent' } }));
         const res = await proxy(req('/Old-Services.html'));
         expect(res.status).toBe(308);
         expect(res.headers.get('location')).toBe('http://localhost/en/services');
@@ -109,14 +159,14 @@ describe('proxy', () => {
     });
 
     it('uses 307 for temporary redirects and passes absolute targets through', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ '/promo': { to: 'https://example.org/p', type: 'temporary' } }))));
+        vi.stubGlobal('fetch', api({ '/promo': { to: 'https://example.org/p', type: 'temporary' } }));
         const res = await proxy(req('/promo'));
         expect(res.status).toBe(307);
         expect(res.headers.get('location')).toBe('https://example.org/p');
     });
 
     it('ignores an invalid map and keeps serving pages', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ '/x': 'nope' }))));
+        vi.stubGlobal('fetch', api({ '/x': 'nope' }));
         const res = await proxy(req('/ar/about'));
         expect(res.status).toBe(200);
     });
@@ -141,10 +191,7 @@ describe('proxy', () => {
     });
 
     it('reports a served redirect to the API under the stored key, without waiting for it', async () => {
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValueOnce(new Response(JSON.stringify({ '/services/old': { to: '/services/new', type: 'permanent' } })))
-            .mockResolvedValue(new Response(null, { status: 204 }));
+        const fetchMock = api({ '/services/old': { to: '/services/new', type: 'permanent' } });
         vi.stubGlobal('fetch', fetchMock);
         const res = await proxy(req('/en/services/old'));
         expect(res.headers.get('location')).toBe('http://localhost/en/services/new');

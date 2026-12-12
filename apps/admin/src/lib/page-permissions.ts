@@ -25,6 +25,7 @@ export const SETTINGS_PAGES = {
   '/settings/notifications': PermissionEnum.AdminPortalNotificationSettingsView,
   '/settings/email-delivery': PermissionEnum.AdminPortalEmailDeliveryView,
   '/settings/spam': PermissionEnum.AdminPortalNotificationSettingsView,
+  '/settings/system': PermissionEnum.AdminPortalSystemControl,
 } as const
 
 export const SETTINGS_PERMISSIONS: PermissionEnum[] = [...new Set(Object.values(SETTINGS_PAGES))]

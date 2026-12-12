@@ -41,6 +41,7 @@ enum SectionType {
   estimator_config      @map("estimator-config")
   notification_settings @map("notification-settings")
   spam_settings         @map("spam-settings")
+  system_settings       @map("system-settings")
 }
 
 enum EmploymentType {

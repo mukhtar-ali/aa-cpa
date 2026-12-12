@@ -15,7 +15,8 @@ describe('apiGet', () => {
         expect(url).toContain('/api/x?lang=en&page=2');
         expect(url).not.toContain('q=');
         expect((init.headers as Record<string, string>)['Accept-Language']).toBe('en');
-        expect(init.next?.tags).toEqual(['x']);
+        // `site` lets "Refresh public site" drop every cached page at once.
+        expect(init.next?.tags).toEqual(['site', 'x']);
     });
 
     it('preview mode sends the token and disables caching', async () => {

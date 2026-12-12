@@ -24,7 +24,7 @@ export async function getRedirectMap(): Promise<RedirectMapWeb> {
         const res = await fetch(`${base}${endpoint.redirects.map}`, {
             headers: webServerHeaders(),
             signal: AbortSignal.timeout(2000),
-            next: { revalidate: 60, tags: [REDIRECTS_TAG] },
+            next: { revalidate: 60, tags: ['site', REDIRECTS_TAG] },
         } as RequestInit);
         if (!res.ok) throw new Error(`status ${res.status}`);
         const parsed = RedirectMapWebSchema.safeParse(await res.json());

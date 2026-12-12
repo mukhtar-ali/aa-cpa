@@ -34,6 +34,7 @@ import { PagesModule } from './pages/pages.module';
 import { PreviewModule } from './preview/preview.module';
 import { PublicCacheInterceptor } from './preview/public-cache.interceptor';
 import { OutboxModule } from './outbox/outbox.module';
+import { SystemModule } from './system/system.module';
 import { PrivacyModule } from './privacy/privacy.module';
 import { LeadsModule } from './leads/leads.module';
 import { EstimatorModule } from './estimator/estimator.module';
@@ -88,6 +89,7 @@ import { AuditContextMiddleware } from './audit/request-context';
         PagesModule,
         PreviewModule,
         OutboxModule,
+        SystemModule,
         PrivacyModule,
         LeadsModule,
         EstimatorModule,

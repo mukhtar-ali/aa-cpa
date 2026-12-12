@@ -32,6 +32,9 @@ export interface ApiGetOptions<T> {
     timeoutMs?: number;
 }
 
+/** On every cached fetch, so "Refresh public site" in the admin can drop them all at once (feature 005). */
+export const SITE_TAG = 'site';
+
 const baseUrl = () => process.env.BASE_URL ?? 'http://localhost:3001';
 
 function withQuery(path: string, lang: string, query: ApiGetOptions<unknown>['query']) {
@@ -80,7 +83,7 @@ export async function apiGet<T>(path: string, options: ApiGetOptions<T>): Promis
             headers,
             ...(options.preview
                 ? { cache: 'no-store' as const }
-                : { next: { tags: options.tags ?? [], revalidate: options.revalidate ?? 3600 } }),
+                : { next: { tags: [SITE_TAG, ...(options.tags ?? [])], revalidate: options.revalidate ?? 3600 } }),
         },
         options.timeoutMs ?? 8000,
     );

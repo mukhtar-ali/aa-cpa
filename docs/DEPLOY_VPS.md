@@ -127,8 +127,12 @@ docker compose up -d                 # apply an edited .env
   records and PDPL erasure logs into the audit trail: `docker compose run --rm api pnpm audit:migrate-history`. It is safe to run again (rows
   already copied are skipped) and never changes or deletes the source rows. Nothing in the app or the deploy scripts deletes monitoring
   events, so the source rows stay available until this has run.
-- **New permissions (feature 005: audit view/export, system control, media)**: the super-admin gets them from
-  `docker compose run --rm api pnpm seed` (it only adds what is missing); grant them to other users on the Users screen.
+- **New permissions (feature 005: audit view/export, system control, media)**: Super Admin holds every permission; give them to
+  other people by ticking them on their role (Roles screen).
+- **Maintenance mode and "Refresh public site" (feature 005)**: under Settings > Maintenance & refresh, no server change needed.
+  Editors pass the maintenance page with a preview link, which needs the same `PREVIEW_SECRET` in `api` and `web` (already
+  required). `MAINTENANCE_MODE=true` still closes the site whatever the admin says, and works when the API is down; the
+  admin switch does not (if the API cannot be asked, the website stays open).
 
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is
   needed, but check the result:

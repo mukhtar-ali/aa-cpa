@@ -237,6 +237,13 @@ export const sidebarData: SidebarData = {
                             permission: SETTINGS_PAGES['/settings/spam'],
                             icon: Shield,
                         },
+                        {
+                            title: 'Maintenance & refresh',
+                            titleKey: 'nav.system',
+                            url: '/settings/system',
+                            permission: SETTINGS_PAGES['/settings/system'],
+                            icon: Wrench,
+                        },
                     ],
                 },
             ],

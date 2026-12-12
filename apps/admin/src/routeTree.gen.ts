@@ -45,6 +45,7 @@ import { Route as AuthenticatedArticleCategoriesIndexRouteImport } from './route
 import { Route as AuthenticatedAboutPageIndexRouteImport } from './routes/_authenticated/about-page/index'
 import { Route as AuthenticatedUserAppearanceRouteImport } from './routes/_authenticated/user/appearance'
 import { Route as AuthenticatedUserAccountRouteImport } from './routes/_authenticated/user/account'
+import { Route as AuthenticatedSettingsSystemRouteImport } from './routes/_authenticated/settings/system'
 import { Route as AuthenticatedSettingsSpamRouteImport } from './routes/_authenticated/settings/spam'
 import { Route as AuthenticatedSettingsSocialRouteImport } from './routes/_authenticated/settings/social'
 import { Route as AuthenticatedSettingsSeoTrackingRouteImport } from './routes/_authenticated/settings/seo-tracking'
@@ -251,6 +252,12 @@ const AuthenticatedUserAccountRoute =
     path: '/account',
     getParentRoute: () => AuthenticatedUserRouteRoute,
   } as any)
+const AuthenticatedSettingsSystemRoute =
+  AuthenticatedSettingsSystemRouteImport.update({
+    id: '/system',
+    path: '/system',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
 const AuthenticatedSettingsSpamRoute =
   AuthenticatedSettingsSpamRouteImport.update({
     id: '/spam',
@@ -328,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
   '/settings/social': typeof AuthenticatedSettingsSocialRoute
   '/settings/spam': typeof AuthenticatedSettingsSpamRoute
+  '/settings/system': typeof AuthenticatedSettingsSystemRoute
   '/user/account': typeof AuthenticatedUserAccountRoute
   '/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/about-page/': typeof AuthenticatedAboutPageIndexRoute
@@ -372,6 +380,7 @@ export interface FileRoutesByTo {
   '/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
   '/settings/social': typeof AuthenticatedSettingsSocialRoute
   '/settings/spam': typeof AuthenticatedSettingsSpamRoute
+  '/settings/system': typeof AuthenticatedSettingsSystemRoute
   '/user/account': typeof AuthenticatedUserAccountRoute
   '/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/about-page': typeof AuthenticatedAboutPageIndexRoute
@@ -420,6 +429,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/seo-tracking': typeof AuthenticatedSettingsSeoTrackingRoute
   '/_authenticated/settings/social': typeof AuthenticatedSettingsSocialRoute
   '/_authenticated/settings/spam': typeof AuthenticatedSettingsSpamRoute
+  '/_authenticated/settings/system': typeof AuthenticatedSettingsSystemRoute
   '/_authenticated/user/account': typeof AuthenticatedUserAccountRoute
   '/_authenticated/user/appearance': typeof AuthenticatedUserAppearanceRoute
   '/_authenticated/about-page/': typeof AuthenticatedAboutPageIndexRoute
@@ -468,6 +478,7 @@ export interface FileRouteTypes {
     | '/settings/seo-tracking'
     | '/settings/social'
     | '/settings/spam'
+    | '/settings/system'
     | '/user/account'
     | '/user/appearance'
     | '/about-page/'
@@ -512,6 +523,7 @@ export interface FileRouteTypes {
     | '/settings/seo-tracking'
     | '/settings/social'
     | '/settings/spam'
+    | '/settings/system'
     | '/user/account'
     | '/user/appearance'
     | '/about-page'
@@ -559,6 +571,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/seo-tracking'
     | '/_authenticated/settings/social'
     | '/_authenticated/settings/spam'
+    | '/_authenticated/settings/system'
     | '/_authenticated/user/account'
     | '/_authenticated/user/appearance'
     | '/_authenticated/about-page/'
@@ -851,6 +864,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUserAccountRouteImport
       parentRoute: typeof AuthenticatedUserRouteRoute
     }
+    '/_authenticated/settings/system': {
+      id: '/_authenticated/settings/system'
+      path: '/system'
+      fullPath: '/settings/system'
+      preLoaderRoute: typeof AuthenticatedSettingsSystemRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
     '/_authenticated/settings/spam': {
       id: '/_authenticated/settings/spam'
       path: '/spam'
@@ -925,6 +945,7 @@ interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsSeoTrackingRoute: typeof AuthenticatedSettingsSeoTrackingRoute
   AuthenticatedSettingsSocialRoute: typeof AuthenticatedSettingsSocialRoute
   AuthenticatedSettingsSpamRoute: typeof AuthenticatedSettingsSpamRoute
+  AuthenticatedSettingsSystemRoute: typeof AuthenticatedSettingsSystemRoute
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
 }
 
@@ -940,6 +961,7 @@ const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteCh
       AuthenticatedSettingsSeoTrackingRoute,
     AuthenticatedSettingsSocialRoute: AuthenticatedSettingsSocialRoute,
     AuthenticatedSettingsSpamRoute: AuthenticatedSettingsSpamRoute,
+    AuthenticatedSettingsSystemRoute: AuthenticatedSettingsSystemRoute,
     AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
   }
 

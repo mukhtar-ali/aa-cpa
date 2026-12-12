@@ -29,6 +29,9 @@ function collection(path: string, idName: string, view: P, create: P, update: P,
 }
 
 collection('/api/admin/services', 'id', P.AdminPortalServicesView, P.AdminPortalServicesCreate, P.AdminPortalServicesUpdate, P.AdminPortalServicesDelete);
+route('get', '/api/admin/system/settings', P.AdminPortalSystemControl);
+route('put', '/api/admin/system/maintenance', P.AdminPortalSystemControl);
+route('post', '/api/admin/system/refresh', P.AdminPortalSystemControl);
 route('put', '/api/admin/services/reorder', [P.AdminPortalServicesUpdate, P.AdminPortalServicesPublish]);
 route('put', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
 route('patch', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
