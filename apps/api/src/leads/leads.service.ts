@@ -1,10 +1,14 @@
 import {
     BadRequestException,
     Injectable,
+    Logger,
     NotFoundException,
 } from '@nestjs/common';
 import {
+    BulkLeadUpdateSchema,
+    type BulkResultModel,
     ContactRequestSchema,
+    LeadFollowUpSchema,
     LeadQuerySchema,
     LeadUpdateSchema,
     normalizeMobile,
@@ -17,6 +21,9 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { assertAssignable, noteAuthorNames } from '@/common/assignee';
 import { ConsentService } from '@/privacy/consent.service';
 import { OutboxService } from '@/outbox/outbox.service';
+import { AuditService } from '@/audit/audit.service';
+import { diffAllowed } from '@/audit/audit-redaction';
+import { LeadActivityService, type LeadActor } from './lead-activity.service';
 
 export interface RequestClientMeta {
     lang?: string;
@@ -59,10 +66,14 @@ export function escapeCsvCell(value: unknown): string {
 
 @Injectable()
 export class LeadsService {
+    private readonly logger = new Logger(LeadsService.name);
+
     constructor(
         private readonly prisma: PrismaService,
         private readonly consentService: ConsentService,
         private readonly outboxService: OutboxService,
+        private readonly audit: AuditService,
+        private readonly activity: LeadActivityService,
     ) {}
 
     private async getRecipientsForService(
@@ -506,7 +517,7 @@ export class LeadsService {
         };
     }
 
-    async updateAdmin(id: string, rawBody: unknown) {
+    async updateAdmin(id: string, rawBody: unknown, userId?: string) {
         const parsed = LeadUpdateSchema.safeParse(rawBody);
         if (!parsed.success) {
             throw new BadRequestException({
@@ -521,21 +532,112 @@ export class LeadsService {
         }
         await assertAssignable(this.prisma.user as never, parsed.data.assignedToId, PermissionEnum.AdminPortalLeadsView);
 
-        return this.prisma.contact.update({
-            where: { id },
-            data: {
-                ...(parsed.data.status !== undefined ? { status: parsed.data.status as any } : {}),
-                ...(parsed.data.assignedToId !== undefined
-                    ? { assignedToId: parsed.data.assignedToId }
-                    : {}),
+        const actor = await this.activity.actorFor(userId);
+        return this.applyChange(id, parsed.data, actor);
+    }
+
+    /** One lead's status and/or assignee, its history and its audit event, all or nothing. */
+    private async applyChange(id: string, change: { status?: string; assignedToId?: string | null }, actor: LeadActor) {
+        return this.prisma.$transaction(async (tx: any) => {
+            await tx.$queryRaw`SELECT id FROM contacts WHERE id = ${id} FOR UPDATE`;
+            const before = await tx.contact.findUnique({ where: { id } });
+            if (!before || before.isDeleted) {
+                throw new NotFoundException(`Lead not found: ${id}`);
+            }
+            // The row is read before the update: some test doubles change it in place.
+            const from = { status: before.status, assignedToId: before.assignedToId };
+
+            const updated = await tx.contact.update({
+                where: { id },
+                data: {
+                    ...(change.status !== undefined ? { status: change.status as any } : {}),
+                    ...(change.assignedToId !== undefined ? { assignedToId: change.assignedToId } : {}),
+                },
+            });
+
+            const to = { status: updated.status, assignedToId: updated.assignedToId };
+            if (from.status !== to.status) {
+                await this.activity.log(actor, { leadId: id, type: 'status', from: from.status, to: to.status }, tx);
+            }
+            if (from.assignedToId !== to.assignedToId) {
+                await this.activity.log(actor, { leadId: id, type: 'assignment', from: from.assignedToId, to: to.assignedToId }, tx);
+            }
+            await this.audit.record(
+                { action: 'lead.update', targetType: 'lead', targetId: id, changes: diffAllowed('lead', from, to) },
+                tx,
+            );
+            return updated;
+        });
+    }
+
+    /** Status and/or assignee for several leads. Each succeeds or fails on its own (feature 005, FR-024). */
+    async bulkUpdateAdmin(rawBody: unknown, userId?: string): Promise<BulkResultModel> {
+        const parsed = BulkLeadUpdateSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'Validation failed',
+                errors: formatZodErrors(parsed.error.issues),
+            });
+        }
+        const { ids, status, assignedToId } = parsed.data;
+        await assertAssignable(this.prisma.user as never, assignedToId, PermissionEnum.AdminPortalLeadsView);
+        const actor = await this.activity.actorFor(userId);
+
+        const results: BulkResultModel['results'] = [];
+        for (const id of ids) {
+            try {
+                await this.applyChange(id, { status, assignedToId }, actor);
+                results.push({ id, ok: true });
+            } catch (err) {
+                const gone = err instanceof NotFoundException;
+                if (!gone) this.logger.error(`Bulk update of lead ${id} failed: ${(err as Error).message}`);
+                results.push({ id, ok: false, error: gone ? 'It no longer exists' : 'It could not be updated' });
+            }
+        }
+
+        const updated = results.filter((r) => r.ok).map((r) => r.id);
+        await this.audit.record({
+            action: 'lead.bulk_update',
+            targetType: 'lead',
+            targetId: null,
+            meta: {
+                count: updated.length,
+                ids: updated,
+                ...(status !== undefined ? { status } : {}),
+                ...(assignedToId !== undefined ? { assignedToId } : {}),
             },
         });
+        return { results };
+    }
+
+    listActivityAdmin(id: string) {
+        return this.activity.listForLead(id);
+    }
+
+    /** The admin's own WhatsApp or email program sends the message: only the fact that it was opened is kept (FR-027). */
+    async logFollowUp(id: string, rawBody: unknown, userId?: string): Promise<void> {
+        const parsed = LeadFollowUpSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'Validation failed',
+                errors: formatZodErrors(parsed.error.issues),
+            });
+        }
+        const lead = await this.prisma.contact.findUnique({ where: { id }, select: { isDeleted: true } });
+        if (!lead || lead.isDeleted) {
+            throw new NotFoundException(`Lead not found: ${id}`);
+        }
+        const actor = await this.activity.actorFor(userId);
+        await this.activity.log(actor, { leadId: id, type: 'follow_up', to: parsed.data.channel });
     }
 
     async addNoteAdmin(id: string, authorId: string, body: string) {
         if (!body || !body.trim()) {
             throw new BadRequestException('Note body cannot be empty');
         }
+        const actor = await this.activity.actorFor(authorId);
 
         return this.prisma.$transaction(async (tx: any) => {
             await tx.$queryRaw`SELECT id FROM contacts WHERE id = ${id} FOR UPDATE`;
@@ -546,19 +648,22 @@ export class LeadsService {
             }
 
             const currentNotes = Array.isArray(existing.notes) ? [...(existing.notes as any[])] : [];
-            const newNote = {
+            const at = new Date();
+            currentNotes.push({
                 authorId,
                 body: body.trim(),
-                at: new Date().toISOString(),
-            };
-            currentNotes.push(newNote);
+                at: at.toISOString(),
+            });
 
-            return tx.contact.update({
+            const updated = await tx.contact.update({
                 where: { id },
                 data: {
                     notes: currentNotes as any,
                 },
             });
+            await this.activity.log(actor, { leadId: id, type: 'note', at }, tx);
+            await this.audit.record({ action: 'lead.update', targetType: 'lead', targetId: id, meta: { note: true } }, tx);
+            return updated;
         });
     }
 

@@ -23,15 +23,27 @@ export const MaintenancePublicSchema = z.object({
     endsAt: z.string().nullable(),
 });
 
+const template = (max: number) => z.string().trim().min(1, 'This text is required').max(max);
+
 /** Greetings for lead follow-up (Story 6). `{name}` and `{service}` are filled in by the leads screen. */
 export const FollowUpTemplatesSchema = z.object({
-    whatsappAr: z.string().trim().max(1000),
-    whatsappEn: z.string().trim().max(1000),
-    emailSubjectAr: z.string().trim().max(200),
-    emailSubjectEn: z.string().trim().max(200),
-    emailBodyAr: z.string().trim().max(2000),
-    emailBodyEn: z.string().trim().max(2000),
+    whatsappAr: template(1000),
+    whatsappEn: template(1000),
+    emailSubjectAr: template(200),
+    emailSubjectEn: template(200),
+    emailBodyAr: template(2000),
+    emailBodyEn: template(2000),
 });
+
+/** Used until someone saves their own. */
+export const DEFAULT_FOLLOW_UP_TEMPLATES: z.infer<typeof FollowUpTemplatesSchema> = {
+    whatsappAr: 'مرحباً {name}، معك فريق عبدالرحمن الشبيبشيري للاستشارات المهنية بخصوص طلبكم حول {service}.',
+    whatsappEn: 'Hello {name}, this is Abdulrahman AlShubayshiri Professional Consulting, following up on your request about {service}.',
+    emailSubjectAr: 'بخصوص طلبكم حول {service}',
+    emailSubjectEn: 'Your request about {service}',
+    emailBodyAr: 'مرحباً {name}،\n\nشكراً لتواصلكم معنا بخصوص {service}. يسعدنا تحديد موعد مناسب لمناقشة التفاصيل.\n\nمع خالص التحية،',
+    emailBodyEn: 'Hello {name},\n\nThank you for contacting us about {service}. We would be glad to arrange a time to discuss the details.\n\nKind regards,',
+};
 
 export const RefreshResultSchema = z.object({
     ok: z.boolean(),

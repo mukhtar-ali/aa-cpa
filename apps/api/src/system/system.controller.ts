@@ -1,11 +1,18 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Put, Query, Req } from '@nestjs/common';
-import { endpoint, MaintenanceSettingsSchema, PermissionEnum, type MaintenanceSettingsModel } from '@repo/shared';
-import { ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
+import {
+    endpoint,
+    FollowUpTemplatesSchema,
+    MaintenanceSettingsSchema,
+    PermissionEnum,
+    type FollowUpTemplatesModel,
+    type MaintenanceSettingsModel,
+} from '@repo/shared';
+import { ProtectedWithAnyPermission, ProtectedWithPermissions } from '@/auth/decorators/auth.decorator';
 import { Public } from '@/auth/decorators/public.decorator';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
 import { SystemService } from './system.service';
 
-/** Maintenance mode and "Refresh public site" (feature 005, Story 4). */
+/** Maintenance mode, "Refresh public site" (feature 005, Story 4) and the lead follow-up greetings (Story 6). */
 @Controller()
 export class SystemController {
     constructor(private readonly system: SystemService) {}
@@ -30,6 +37,19 @@ export class SystemController {
     @HttpCode(200)
     refresh() {
         return this.system.refreshSite();
+    }
+
+    /** The leads screen fills greetings from these, so whoever can see leads may read them. */
+    @ProtectedWithAnyPermission(PermissionEnum.AdminPortalLeadsView, PermissionEnum.AdminPortalNotificationSettingsView)
+    @Get(endpoint.adminSystem.followUpTemplates)
+    getFollowUpTemplates() {
+        return this.system.getFollowUpTemplates();
+    }
+
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalNotificationSettingsUpdate)
+    @Put(endpoint.adminSystem.followUpTemplates)
+    updateFollowUpTemplates(@Body(new CustomZodValidationPipe(FollowUpTemplatesSchema)) body: FollowUpTemplatesModel) {
+        return this.system.updateFollowUpTemplates(body);
     }
 
     /** Asked by the website on every visit (cached there for half a minute), so it must never be cached on the way. */

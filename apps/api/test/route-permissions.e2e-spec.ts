@@ -32,6 +32,8 @@ collection('/api/admin/services', 'id', P.AdminPortalServicesView, P.AdminPortal
 route('get', '/api/admin/system/settings', P.AdminPortalSystemControl);
 route('put', '/api/admin/system/maintenance', P.AdminPortalSystemControl);
 route('post', '/api/admin/system/refresh', P.AdminPortalSystemControl);
+route('get', '/api/admin/system/follow-up-templates', { anyOf: [P.AdminPortalLeadsView, P.AdminPortalNotificationSettingsView] });
+route('put', '/api/admin/system/follow-up-templates', P.AdminPortalNotificationSettingsUpdate);
 route('put', '/api/admin/services/reorder', [P.AdminPortalServicesUpdate, P.AdminPortalServicesPublish]);
 route('put', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
 route('patch', '/api/admin/services/:id/publish', P.AdminPortalServicesPublish);
@@ -74,6 +76,9 @@ route('get', '/api/admin/leads/:id', P.AdminPortalLeadsView);
 route('get', '/api/admin/leads/export.csv', P.AdminPortalLeadsExport);
 route('patch', '/api/admin/leads/:id', P.AdminPortalLeadsUpdate);
 route('post', '/api/admin/leads/:id/notes', P.AdminPortalLeadsUpdate);
+route('post', '/api/admin/leads/bulk', P.AdminPortalLeadsUpdate);
+route('get', '/api/admin/leads/:id/activity', P.AdminPortalLeadsView);
+route('post', '/api/admin/leads/:id/follow-up', P.AdminPortalLeadsUpdate);
 route('get', '/api/dashboard/lead-stats', P.AdminPortalLeadsView);
 route('post', '/api/admin/privacy/erase', [P.AdminPortalLeadsErase, P.AdminPortalApplicationsErase]);
 

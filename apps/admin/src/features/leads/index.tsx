@@ -5,7 +5,9 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -20,9 +22,12 @@ import { EmptyState } from '@/components/empty-state'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
 import { apiErrorMessage } from '@/lib/api-error'
+import { DEFAULT_FOLLOW_UP_TEMPLATES } from '@repo/shared'
 import { downloadFile } from '@/lib/download'
 import { exportAdminLeadsCsv, getAdminLeads } from '@/lib/leads-api'
 import { getAdminServices } from '@/lib/services-api'
+import { getFollowUpTemplates } from '@/lib/system-api'
+import { BulkBar, type BulkOutcome } from './components/bulk-bar'
 import { LEAD_STATUSES, LeadRow, SOURCE_LABELS } from './components/lead-row'
 import { PrivacyCard } from './components/privacy-card'
 
@@ -30,7 +35,9 @@ const SOURCES = ['quote', 'contact', 'estimator', 'service_page']
 const ALL_VALUE = '__all__'
 
 export function Leads() {
-  const canExport = useAreaAccess('leads').export
+  const access = useAreaAccess('leads')
+  const canExport = access.export
+  const templates = useQuery({ queryKey: ['follow-up-templates'], queryFn: getFollowUpTemplates, staleTime: 60_000 })
   const [status, setStatus] = useState('')
   const [source, setSource] = useState('')
   const [search, setSearch] = useState('')
@@ -63,6 +70,24 @@ export function Leads() {
     onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not export the inquiries')),
   })
   const items = leads.data?.items ?? []
+  // The chosen leads belong to one view of the list: another filter or page starts with none.
+  const view = JSON.stringify(params)
+  const [selection, setSelection] = useState({ view, chosen: new Map<string, string>() })
+  const [outcome, setOutcome] = useState<BulkOutcome | null>(null)
+  if (selection.view !== view) {
+    setSelection({ view, chosen: new Map() })
+    setOutcome(null)
+  }
+  const chosen = selection.chosen
+  const choose = (list: { id: string; fullName: string }[], on: boolean) => {
+    const next = new Map(chosen)
+    for (const lead of list) {
+      if (on) next.set(lead.id, lead.fullName)
+      else next.delete(lead.id)
+    }
+    setSelection({ view, chosen: next })
+    setOutcome(null)
+  }
   const total = leads.data?.totalCount ?? leads.data?.total ?? leads.data?.meta?.total ?? items.length
   const pages = Math.max(1, leads.data?.totalPages ?? leads.data?.meta?.totalPages ?? 1)
   const filter = (set: (value: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -136,6 +161,29 @@ export function Leads() {
           )}
         </div>
 
+        {outcome && (
+          <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='lead-bulk-result'>
+            <AlertDescription>
+              {outcome.updated} changed{outcome.failed.length ? `, ${outcome.failed.length} failed:` : '.'}
+              {outcome.failed.map((item) => (
+                <span key={item.id} className='block'>
+                  <bdi>{item.name}</bdi>: {item.error}
+                </span>
+              ))}
+            </AlertDescription>
+          </Alert>
+        )}
+        {access.update && chosen.size > 0 && (
+          <BulkBar
+            selected={chosen}
+            onClear={() => setSelection({ view, chosen: new Map() })}
+            onDone={(result) => {
+              setSelection({ view, chosen: new Map() })
+              setOutcome(result)
+            }}
+          />
+        )}
+
         {leads.isLoading ? (
           <Skeleton className='h-48 w-full' />
         ) : leads.error ? (
@@ -143,10 +191,24 @@ export function Leads() {
         ) : items.length === 0 ? (
           <EmptyState title='No inquiries found.' />
         ) : (
-          <Card className='py-0'>
+          <Card className='gap-0 py-0'>
+            {access.update && (
+              <label className='flex items-center gap-2 border-b px-4 py-2 text-sm'>
+                <Checkbox disabled={leads.isPlaceholderData} checked={items.every((lead) => chosen.has(lead.id))} onCheckedChange={(checked) => choose(items, checked === true)} />
+                Select all on this page
+              </label>
+            )}
             <ul className='divide-y'>
               {items.map((lead) => (
-                <LeadRow key={lead.id} lead={lead} />
+                <LeadRow
+                  key={lead.id}
+                  lead={lead}
+                  templates={templates.data ?? DEFAULT_FOLLOW_UP_TEMPLATES}
+                  selected={chosen.has(lead.id)}
+                  onSelect={access.update ? (on) => choose([lead], on) : undefined}
+                  // The rows of the previous filter stay on screen while the next ones load: they cannot be chosen.
+                  selectDisabled={leads.isPlaceholderData}
+                />
               ))}
             </ul>
           </Card>

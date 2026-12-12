@@ -40,6 +40,9 @@ describe('Admin Leads Management (E2E)', () => {
                 return Promise.resolve(leadRow);
             }),
         },
+        // The history and the audit trail are covered against the real database (admin-lead-workflow.e2e-spec.ts).
+        leadActivity: { create: jest.fn().mockResolvedValue({}), findMany: jest.fn().mockResolvedValue([]) },
+        auditEvent: { create: jest.fn().mockResolvedValue({}) },
         // Assignees are checked (ADM-10): only user-2 is an active user who can see enquiries.
         user: {
             findUnique: jest.fn().mockImplementation(({ where }: any) =>

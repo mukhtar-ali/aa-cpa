@@ -6,7 +6,7 @@ describe('LeadsService admin list filters', () => {
         const prisma: any = {
             contact: { findMany: jest.fn().mockResolvedValue([]), count: jest.fn().mockResolvedValue(0) },
         };
-        return { prisma, service: new LeadsService(prisma, {} as never, {} as never) };
+        return { prisma, service: new LeadsService(prisma, {} as never, {} as never, {} as never, {} as never) };
     };
 
     it('a "to" date includes that whole day', async () => {

@@ -53,6 +53,29 @@ export const LeadUpdateSchema = z.object({
     assignedToId: z.string().optional().nullable(),
 });
 
+export const LeadActivityTypeSchema = z.enum(['status', 'assignment', 'note', 'follow_up']);
+
+/** One entry of a lead's history. For `assignment`, `from`/`to` are user ids and the names come alongside. */
+export const LeadActivitySchema = z.object({
+    id: z.string(),
+    type: LeadActivityTypeSchema,
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+    fromName: z.string().optional(),
+    toName: z.string().optional(),
+    /** The text of a note. */
+    body: z.string().optional(),
+    actorName: z.string(),
+    at: z.union([z.string(), z.date()]),
+});
+
+export const LeadFollowUpSchema = z.object({
+    channel: z.enum(['whatsapp', 'email']),
+});
+
+export type LeadActivityModel = z.infer<typeof LeadActivitySchema>;
+export type LeadFollowUpChannel = z.infer<typeof LeadFollowUpSchema>['channel'];
+
 export const ConsentRecordSummarySchema = z.object({
     ipHash: z.string(),
     policyVersion: z.string(),

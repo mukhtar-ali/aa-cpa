@@ -41,8 +41,6 @@ const LATER_BATCHES = new Set<string>([
     'admin.write', // generic fallback, covered by the interceptor unit test
     'audit.prune', // scheduled job, covered by audit-prune.cron.spec.ts
     'user.permissions', // no longer written (feature 006: roles replaced per-user permissions); kept for past events
-    'lead.update', // B5
-    'lead.bulk_update', // B5
     'cv.view', // B6
     'application.update', // B6
     'application.bulk_update', // B6
@@ -390,6 +388,20 @@ describe('Audit coverage: one event per action (E2E, real database)', () => {
     row('system.refresh', 'public site refreshed', async () => {
         await http().post('/api/admin/system/refresh').set('Authorization', admin.token).expect(200);
         await one('system.refresh', { targetType: 'system' });
+    });
+
+    const seedLead = () =>
+        prisma.contact.create({ data: { fullName: 'Audited Lead', email: `lead-${++seq}@test.local`, mobile: '+966500000000' } });
+
+    row('lead.update', 'a status change, with before and after', async () => {
+        const lead = await seedLead();
+        await http().patch(`/api/admin/leads/${lead.id}`).set('Authorization', admin.token).send({ status: 'contacted' }).expect(200);
+        await one('lead.update', { targetType: 'lead', targetId: lead.id, changes: { status: { from: 'new', to: 'contacted' } } });
+    });
+    row('lead.bulk_update', 'one summary for the whole action', async () => {
+        const lead = await seedLead();
+        await http().post('/api/admin/leads/bulk').set('Authorization', admin.token).send({ ids: [lead.id], status: 'qualified' }).expect(200);
+        await one('lead.bulk_update', { targetType: 'lead', meta: { count: 1, ids: [lead.id], status: 'qualified' } });
     });
 
     it('covers every audit action or lists it under a later batch', () => {

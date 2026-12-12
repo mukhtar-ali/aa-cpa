@@ -1,6 +1,10 @@
 import {
   endpoint,
+  type BulkLeadUpdateModel,
+  type BulkResultModel,
   type ContactAdmin,
+  type LeadActivityModel,
+  type LeadFollowUpChannel,
   type ContactQueryModel,
 } from '@repo/shared'
 import { api } from './api'
@@ -36,6 +40,20 @@ export async function updateAdminLead(id: string, data: { status?: string; assig
 export async function addAdminLeadNote(id: string, body: string) {
   const res = await api.post<ContactAdmin>(endpoint.adminLeads.addNote(id), { body })
   return res.data
+}
+
+export async function bulkUpdateAdminLeads(data: BulkLeadUpdateModel) {
+  const res = await api.post<BulkResultModel>(endpoint.adminLeads.bulk, data)
+  return res.data
+}
+
+export async function getAdminLeadActivity(id: string) {
+  const res = await api.get<LeadActivityModel[]>(endpoint.adminLeads.activity(id))
+  return res.data
+}
+
+export async function logAdminLeadFollowUp(id: string, channel: LeadFollowUpChannel) {
+  await api.post(endpoint.adminLeads.followUp(id), { channel })
 }
 
 export async function exportAdminLeadsCsv(params?: { source?: string; status?: string; q?: string }) {

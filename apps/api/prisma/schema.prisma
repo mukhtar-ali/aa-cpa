@@ -139,6 +139,7 @@ model User {
   loginAttempts        LoginAttempt[]
   refreshTokens        RefreshToken[]
   assignedContacts     Contact[]        @relation("AssignedContacts")
+  leadActivities       LeadActivity[]   @relation("LeadActivityActor")
   assignedApplications JobApplication[] @relation("AssignedApplications")
   createdRedirects     Redirect[]       @relation("UserRedirects")
 
@@ -663,11 +664,37 @@ model Contact {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
   deletedAt        DateTime?
+  activities       LeadActivity[]
 
   @@index([status, isDeleted])
   @@index([createdAt])
   @@index([assignedToId])
   @@map("contacts")
+}
+
+enum LeadActivityType {
+  status
+  assignment
+  note
+  follow_up
+}
+
+/// One entry of a lead's history (feature 005, Story 6). A note's text stays in `Contact.notes`.
+model LeadActivity {
+  id        String           @id @default(uuid())
+  leadId    String
+  lead      Contact          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      LeadActivityType
+  from      String?          @db.VarChar(100)
+  to        String?          @db.VarChar(100)
+  actorId   String?
+  actor     User?            @relation("LeadActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+  /// Kept as written, so the history stays readable after the account is removed.
+  actorName String           @db.VarChar(100)
+  at        DateTime         @default(now())
+
+  @@index([leadId, at])
+  @@map("lead_activities")
 }
 
 // ============================================================

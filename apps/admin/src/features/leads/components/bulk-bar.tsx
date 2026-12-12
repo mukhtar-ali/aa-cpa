@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import type { BulkResultModel, LeadStatus } from '@repo/shared'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { apiErrorMessage } from '@/lib/api-error'
+import { bulkUpdateAdminLeads } from '@/lib/leads-api'
+import { getAssignableStaff } from '@/lib/staff-api'
+import { LEAD_STATUSES } from './lead-row'
+
+const KEEP = '__keep__'
+const UNASSIGNED = '__unassigned__'
+
+export type BulkOutcome = { updated: number; failed: { id: string; name: string; error: string }[] }
+
+type Props = {
+  /** Chosen leads: id to name, so a lead that has since disappeared can still be named. */
+  selected: Map<string, string>
+  onClear: () => void
+  onDone: (outcome: BulkOutcome) => void
+}
+
+/** Changes the status or assignee of every chosen lead at once (feature 005, FR-024). */
+export function BulkBar({ selected, onClear, onDone }: Props) {
+  const queryClient = useQueryClient()
+  const [status, setStatus] = useState(KEEP)
+  const [assignee, setAssignee] = useState(KEEP)
+  const [confirming, setConfirming] = useState(false)
+  const staff = useQuery({ queryKey: ['assignable-staff', 'leads'], queryFn: () => getAssignableStaff('leads'), staleTime: 60_000 })
+  const count = selected.size
+  const changes = [
+    status !== KEEP && `status "${status}"`,
+    assignee === UNASSIGNED ? 'no assignee' : assignee !== KEEP && `assignee ${staff.data?.find((s) => s.id === assignee)?.name ?? ''}`,
+  ].filter(Boolean)
+
+  const apply = useMutation({
+    mutationFn: () =>
+      bulkUpdateAdminLeads({
+        ids: [...selected.keys()],
+        ...(status !== KEEP ? { status: status as LeadStatus } : {}),
+        ...(assignee !== KEEP ? { assignedToId: assignee === UNASSIGNED ? null : assignee } : {}),
+      }),
+    onSuccess: ({ results }: BulkResultModel) => {
+      const failed = results.filter((r) => !r.ok).map((r) => ({ id: r.id, name: selected.get(r.id) ?? r.id, error: r.error ?? 'Failed' }))
+      for (const key of ['admin-leads', 'admin-lead', 'admin-lead-activity', 'dashboard']) void queryClient.invalidateQueries({ queryKey: [key] })
+      onDone({ updated: results.length - failed.length, failed })
+    },
+    onError: (err: unknown) => {
+      setConfirming(false)
+      toast.error(apiErrorMessage(err, 'Could not change the inquiries'))
+    },
+  })
+
+  return (
+    <div className='flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm' data-testid='lead-bulk-bar'>
+      <span className='font-medium' role='status'>
+        {count} selected
+      </span>
+      <Select value={status} onValueChange={setStatus}>
+        <SelectTrigger size='sm' aria-label='New status'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={KEEP}>Keep status</SelectItem>
+          {LEAD_STATUSES.map((value) => (
+            <SelectItem key={value} value={value}>
+              {value}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={assignee} onValueChange={setAssignee}>
+        <SelectTrigger size='sm' aria-label='New assignee' className='max-w-44'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={KEEP}>Keep assignee</SelectItem>
+          <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
+          {(staff.data ?? []).map((s) => (
+            <SelectItem key={s.id} value={s.id}>
+              {s.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button size='sm' disabled={changes.length === 0 || count > 200} onClick={() => setConfirming(true)}>
+        Apply
+      </Button>
+      <Button size='sm' variant='ghost' onClick={onClear}>
+        Clear selection
+      </Button>
+      {count > 200 && <span className='text-destructive'>Choose at most 200 at a time.</span>}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={count === 1 ? 'Change 1 inquiry?' : `Change ${count} inquiries?`}
+        desc={`They will get ${changes.join(' and ')}.`}
+        confirmText='Change'
+        isLoading={apply.isPending}
+        handleConfirm={() => apply.mutate()}
+      />
+    </div>
+  )
+}

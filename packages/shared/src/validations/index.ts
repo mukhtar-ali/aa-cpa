@@ -31,3 +31,4 @@ export * from './reorder.schema';
 export * from './preview.schema';
 export * from './role.schema';
 export * from './system.schema';
+export * from './bulk.schema';

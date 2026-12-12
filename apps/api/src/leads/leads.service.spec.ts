@@ -74,7 +74,13 @@ describe('LeadsService', () => {
 
         consentService = new ConsentService(prisma);
         outboxService = new OutboxService(prisma);
-        service = new LeadsService(prisma, consentService, outboxService);
+        service = new LeadsService(
+            prisma,
+            consentService,
+            outboxService,
+            { record: jest.fn() } as never,
+            { actorFor: jest.fn().mockResolvedValue({ id: 'admin-1', name: 'Admin' }), log: jest.fn() } as never,
+        );
     });
 
     it('creates a contact lead, consent record, and outbox emails in one transaction and normalizes Saudi mobile', async () => {

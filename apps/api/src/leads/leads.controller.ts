@@ -72,8 +72,28 @@ export class LeadsController {
 
     @Patch('/api/admin/leads/:id')
     @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsUpdate)
-    async updateAdmin(@Param('id') id: string, @Body() body: unknown) {
-        return this.leadsService.updateAdmin(id, body);
+    async updateAdmin(@Param('id') id: string, @Body() body: unknown, @Req() req: any) {
+        return this.leadsService.updateAdmin(id, body, req?.user?.id);
+    }
+
+    @Post('/api/admin/leads/bulk')
+    @HttpCode(HttpStatus.OK)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsUpdate)
+    async bulkUpdateAdmin(@Body() body: unknown, @Req() req: any) {
+        return this.leadsService.bulkUpdateAdmin(body, req?.user?.id);
+    }
+
+    @Get('/api/admin/leads/:id/activity')
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsView)
+    async listActivityAdmin(@Param('id') id: string) {
+        return this.leadsService.listActivityAdmin(id);
+    }
+
+    @Post('/api/admin/leads/:id/follow-up')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalLeadsUpdate)
+    async logFollowUp(@Param('id') id: string, @Body() body: unknown, @Req() req: any) {
+        await this.leadsService.logFollowUp(id, body, req?.user?.id);
     }
 
     @Post('/api/admin/leads/:id/notes')

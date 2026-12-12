@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { notificationFields } from '@/features/content/fields'
 import { useServiceChoices } from '@/features/content/use-options'
 import { ContentSection } from '../components/content-section'
+import { FollowUpTemplatesForm } from './follow-up-templates'
 import { NOTIFICATION_DEFAULTS, recipientsByServiceId } from './recipients'
 
 export function NotificationSettingsFeature() {
@@ -33,6 +34,7 @@ export function NotificationSettingsFeature() {
         ) : (
           <Skeleton className='h-64 w-full' />
         )}
+        <FollowUpTemplatesForm />
       </div>
     </ContentSection>
   )

@@ -134,6 +134,8 @@ docker compose up -d                 # apply an edited .env
   required). `MAINTENANCE_MODE=true` still closes the site whatever the admin says, and works when the API is down; the
   admin switch does not (if the API cannot be asked, the website stays open).
 
+- **Lead follow-up (feature 005)**: the lead history needs the new `lead_activities` table (applied with the other migrations).
+  The WhatsApp and email greetings are edited under Settings > Notifications; until then built-in Arabic and English texts are used.
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is
   needed, but check the result:
   - Someone who held every permission gets **Super Admin**; someone with none gets **No access**; users with the same

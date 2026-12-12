@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Mail, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { PermissionEnum, type LeadAdmin, type LeadStatus } from '@repo/shared'
+import { PermissionEnum, type FollowUpTemplatesModel, type LeadAdmin, type LeadFollowUpChannel, type LeadStatus } from '@repo/shared'
 import { AssigneeSelect } from '@/components/assignee-select'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { useSingleFlight } from '@/hooks/use-single-flight'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -17,7 +18,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
-import { addAdminLeadNote, getAdminLeadById, updateAdminLead } from '@/lib/leads-api'
+import { addAdminLeadNote, getAdminLeadActivity, getAdminLeadById, logAdminLeadFollowUp, updateAdminLead } from '@/lib/leads-api'
+import { mailtoUrl, whatsappUrl } from '../lib/follow-up'
+import { LeadTimeline } from './lead-timeline'
 
 export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'closed', 'spam']
 
@@ -29,16 +32,27 @@ export const SOURCE_LABELS: Record<string, string> = {
   service_page: 'Service page',
 }
 
-export function LeadRow({ lead }: { lead: LeadAdmin }) {
+type Props = {
+  lead: LeadAdmin
+  templates: FollowUpTemplatesModel
+  selected?: boolean
+  /** Given only to users who may change leads. */
+  onSelect?: (selected: boolean) => void
+  selectDisabled?: boolean
+}
+
+export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }: Props) {
   const queryClient = useQueryClient()
   const service = lead.service ? lead.service.title.en || lead.service.title.ar : ''
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
-  // Notes and the consent record come with the single lead.
+  // The consent record comes with the single lead.
   const detail = useQuery({ queryKey: ['admin-lead', lead.id], queryFn: () => getAdminLeadById(lead.id), enabled: open })
+  const history = useQuery({ queryKey: ['admin-lead-activity', lead.id], queryFn: () => getAdminLeadActivity(lead.id), enabled: open })
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['admin-leads'] })
     void queryClient.invalidateQueries({ queryKey: ['admin-lead', lead.id] })
+    void queryClient.invalidateQueries({ queryKey: ['admin-lead-activity', lead.id] })
     void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
   }
 
@@ -74,10 +88,22 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
     await addNote.mutateAsync(body).catch(() => undefined)
   })
 
+  // The link itself opens WhatsApp or the email program: opening it after the request would be blocked as a popup.
+  const followUp = useMutation({
+    mutationFn: (channel: LeadFollowUpChannel) => logAdminLeadFollowUp(lead.id, channel),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['admin-lead-activity', lead.id] }),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not add the follow-up to the history')),
+  })
+  const whatsapp = canUpdate ? whatsappUrl(lead, templates) : null
+  const email = canUpdate ? mailtoUrl(lead, templates) : null
+
   return (
     <li className='space-y-3 p-4 [overflow-wrap:anywhere]' data-testid={`lead-row-${lead.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
-        <div className='min-w-0'>
+        {onSelect && (
+          <Checkbox className='mt-1' disabled={selectDisabled} checked={selected} onCheckedChange={(checked) => onSelect(checked === true)} aria-label={`Select ${lead.fullName}`} />
+        )}
+        <div className='min-w-0 flex-1 basis-60'>
           <p className='font-semibold' dir='auto'>
             {lead.fullName}
             {lead.company ? ` · ${lead.company}` : ''}
@@ -87,7 +113,7 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
             {new Date(lead.createdAt).toLocaleString()}
           </p>
         </div>
-        <div className='flex items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2'>
           <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{lead.status}</Badge>
           {canUpdate && (
             <Select
@@ -135,6 +161,24 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
           {lead.message}
         </p>
       )}
+      {(whatsapp || email) && (
+        <div className='flex flex-wrap gap-2'>
+          {whatsapp && (
+            <Button asChild variant='outline' size='sm'>
+              <a href={whatsapp} target='_blank' rel='noopener noreferrer' aria-label={`WhatsApp ${lead.fullName}`} onClick={() => followUp.mutate('whatsapp')}>
+                <MessageCircle className='h-4 w-4' /> WhatsApp
+              </a>
+            </Button>
+          )}
+          {email && (
+            <Button asChild variant='outline' size='sm'>
+              <a href={email} aria-label={`Email ${lead.fullName}`} onClick={() => followUp.mutate('email')}>
+                <Mail className='h-4 w-4' /> Email
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
       {open && (
         <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
           {lead.estimatedRange && (
@@ -159,13 +203,11 @@ export function LeadRow({ lead }: { lead: LeadAdmin }) {
               {new Date(detail.data.consentRecord.consentedAt).toLocaleString()}
             </p>
           )}
-          <ul className='space-y-1'>
-            {(detail.data?.notes ?? []).map((entry) => (
-              <li key={String(entry.at)} dir='auto'>
-                {new Date(entry.at).toLocaleString()} · {entry.authorName ?? 'Staff'}: {entry.body}
-              </li>
-            ))}
-          </ul>
+          {history.error ? (
+            <p className='text-destructive'>{apiErrorMessage(history.error, 'Could not load the history')}</p>
+          ) : (
+            history.data && <LeadTimeline entries={history.data} />
+          )}
           {canUpdate && (
             <form
               className='flex gap-2'

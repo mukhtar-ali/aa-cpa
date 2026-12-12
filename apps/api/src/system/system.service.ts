@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { MaintenancePublicModel, MaintenanceSettingsModel, RefreshResultModel, SystemSettingsViewModel } from '@repo/shared';
+import { DEFAULT_FOLLOW_UP_TEMPLATES, type FollowUpTemplatesModel, type MaintenancePublicModel, MaintenanceSettingsModel, RefreshResultModel, SystemSettingsViewModel } from '@repo/shared';
 import { AuditService } from '@/audit/audit.service';
 import { customEnv } from '@/config/custom-env';
 import { OutboxWorker } from '@/outbox/outbox.worker';
@@ -31,7 +31,7 @@ export class SystemService {
         private readonly audit: AuditService,
     ) {}
 
-    private async stored(): Promise<{ maintenance?: StoredMaintenance; followUp?: unknown }> {
+    private async stored(): Promise<{ maintenance?: StoredMaintenance; followUp?: Partial<FollowUpTemplatesModel> }> {
         const section = await this.prisma.section.findUnique({ where: { type: SYSTEM_SECTION } });
         return (section?.data as { maintenance?: StoredMaintenance } | null) ?? {};
     }
@@ -81,6 +81,16 @@ export class SystemService {
             message: enabled ? ((lang === 'en' ? maintenance.messageEn : maintenance.messageAr) ?? '') : '',
             endsAt: enabled ? (maintenance.endsAt ?? null) : null,
         };
+    }
+
+    async getFollowUpTemplates(): Promise<FollowUpTemplatesModel> {
+        return { ...DEFAULT_FOLLOW_UP_TEMPLATES, ...(await this.stored()).followUp };
+    }
+
+    async updateFollowUpTemplates(input: FollowUpTemplatesModel) {
+        const current = await this.stored();
+        await this.sections.updateSection(SYSTEM_SECTION, { ...current, followUp: input }, { auditAction: 'settings.update' });
+        return { message: 'Follow-up templates saved.' };
     }
 
     /** Marks every cached page of the website stale and reports whether the website took it. */
