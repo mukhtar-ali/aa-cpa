@@ -4,6 +4,21 @@ export const createUniqueFilename = (filename: string): string => {
     return `${uuidv4()}-${filename}`;
 };
 
+/**
+ * A uniformly random integer in [0, max) from the platform's cryptographic generator. Passwords and one-time codes must not
+ * come from Math.random(), whose output can be predicted once enough of it has been seen. Rejection sampling avoids modulo bias.
+ */
+export const secureRandomInt = (max: number): number => {
+    if (!Number.isInteger(max) || max < 1 || max > 0x100000000) throw new RangeError('max must be an integer from 1 to 2^32');
+    const range = 0x100000000;
+    const limit = range - (range % max);
+    const buffer = new Uint32Array(1);
+    do {
+        globalThis.crypto.getRandomValues(buffer);
+    } while (buffer[0]! >= limit);
+    return buffer[0]! % max;
+};
+
 export const createRandomPassword = (length: number = 8): string => {
     const passwordLength = Math.max(length, 4);
     const lowercase = 'abcdefghijklmnopqrstuvwxyz';
@@ -12,17 +27,17 @@ export const createRandomPassword = (length: number = 8): string => {
     const special = '@$!%*?&';
     const allChars = lowercase + uppercase + numbers + special;
     const requiredChars = [
-        lowercase.charAt(Math.floor(Math.random() * lowercase.length)),
-        uppercase.charAt(Math.floor(Math.random() * uppercase.length)),
-        numbers.charAt(Math.floor(Math.random() * numbers.length)),
-        special.charAt(Math.floor(Math.random() * special.length)),
+        lowercase.charAt(secureRandomInt(lowercase.length)),
+        uppercase.charAt(secureRandomInt(uppercase.length)),
+        numbers.charAt(secureRandomInt(numbers.length)),
+        special.charAt(secureRandomInt(special.length)),
     ];
     const passwordChars = [...requiredChars];
     for (let i = requiredChars.length; i < passwordLength; i++) {
-        passwordChars.push(allChars.charAt(Math.floor(Math.random() * allChars.length)));
+        passwordChars.push(allChars.charAt(secureRandomInt(allChars.length)));
     }
     for (let i = passwordChars.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = secureRandomInt(i + 1);
         const temp = passwordChars[i]!;
         passwordChars[i] = passwordChars[j]!;
         passwordChars[j] = temp;
@@ -58,7 +73,7 @@ export const createRandomOtp = (length: number = 6): string => {
     const digits = '0123456789';
     let otp = '';
     for (let i = 0; i < length; i++) {
-        otp += digits.charAt(Math.floor(Math.random() * digits.length));
+        otp += digits.charAt(secureRandomInt(digits.length));
     }
     return otp;
 };
