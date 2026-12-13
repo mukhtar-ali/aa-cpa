@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -72,7 +73,7 @@ for (const lang of LANGS) {
         await openHome(page, lang, width);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(0);
-        await expect(page).toHaveScreenshot(`home-${lang}-${width}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.02, stylePath: new URL('./screenshot.css', import.meta.url).pathname });
+        await expect(page).toHaveScreenshot(`home-${lang}-${width}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.02, stylePath: fileURLToPath(new URL('./screenshot.css', import.meta.url)) });
       });
     }
 
@@ -126,18 +127,25 @@ for (const lang of LANGS) {
       await expect(page.getByRole('tabpanel')).toBeVisible();
     });
 
-    test('logo marquee pauses on hover and through the pause button', async ({ page }) => {
+    test('logo marquee pauses on hover and can be dragged sideways', async ({ page }) => {
       await openHome(page, lang);
       const track = page.locator('.ds-marquee-track').first();
       await track.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(track).toHaveCSS('animation-play-state', 'running');
       await track.hover({ force: true }); // the track is always moving, so Playwright never sees it as stable
       await expect(track).toHaveCSS('animation-play-state', 'paused');
+
+      const x = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+      const box = (await track.locator('xpath=..').boundingBox())!;
+      const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await page.mouse.move(middle.x, middle.y);
+      const before = await x();
+      await page.mouse.down();
+      await page.mouse.move(middle.x - 120, middle.y, { steps: 10 });
+      expect(Math.abs((await x()) - before)).toBeGreaterThan(60);
+      await page.mouse.up();
       await page.mouse.move(0, 0);
-      const pause = page.locator(':has(.ds-marquee-track) > button[aria-pressed]').first();
-      await pause.click();
-      await expect(pause).toHaveAttribute('aria-pressed', 'true');
-      await expect(track).toHaveCSS('animation-play-state', 'paused');
+      await expect(track).toHaveCSS('animation-play-state', 'running');
     });
   });
 }

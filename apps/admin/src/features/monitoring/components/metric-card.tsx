@@ -73,7 +73,7 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
   const rating = value !== null ? getMetricRating(type, value) : null
 
   // Format the value
-  const formattedValue = value !== null ? config.formatValue(value) : 'N/A'
+  const formattedValue = value !== null ? config.formatValue(value) : tr('N/A')
 
   // Get trend indicator color
   const valueColor = rating ? getRatingColor(rating) : 'text-muted-foreground'

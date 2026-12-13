@@ -1377,6 +1377,7 @@ export const AR = {
   'LinkedIn': 'لينكدإن',
   'X': 'إكس',
   'Instagram': 'إنستغرام',
+  'N/A': 'غير متاح',
 } as const satisfies Record<string, string>
 
 export type Phrase = keyof typeof AR

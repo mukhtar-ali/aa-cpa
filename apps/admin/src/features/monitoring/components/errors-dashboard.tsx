@@ -277,7 +277,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
             <div className='mt-1 font-mono text-xs'>
               {'sessionId' in error
                 ? (error as { sessionId: string }).sessionId
-                : 'N/A'}
+                : tr('N/A')}
             </div>
           </div>
 

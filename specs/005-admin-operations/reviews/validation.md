@@ -56,9 +56,31 @@ both languages.
   stored code; footer and testimonial choices have labels in both languages (all in `4bbe45b`).
 - Tests: the rest of the failures were unseeded test data, specs behind the screens, and timing in the specs.
 
+## The "Not checked" items, followed up (2026-12-13)
+
+Run on new local databases, with a real Chrome browser for the public pages.
+
+| Scenario | Result |
+|---|---|
+| Q1 | **Passed.** The listed actions were performed as two users through the API (not by clicking). Each is in the log with its changed values, no applicant or lead data appears in it, the second user gets 403 and the log cannot be edited or deleted. |
+| Q2 | **Passed** in Arabic and English for services, sectors, offices, client logos, credentials, testimonials and contact FAQs. A save reaches the site within seconds. |
+| Q3 | **Passed.** A preview link showed the draft 90 s before its 30 minutes ended and answered 401 60 s after. |
+| Q4 | **Passed.** A direct database change appeared only after Refresh; with the website stopped, Refresh reports the failure. |
+| Q5 | **Not checked.** It would mean opening WhatsApp and a mail program. The link addresses are asserted by browser spec 13. |
+| Q6 | **Passed against a stand-in S3 server** (no signature check): upload, 300 s signed link, PDF shown in the admin. A real bucket is untested. |
+| Q7 | **Not checked.** Needs the production images. |
+| Q9 | **Passed, with findings.** Deleting a key from either Arabic file fails the type check. "N/A" was untranslated and is fixed. The wording still needs a native reader. |
+| Q10 | **Home, Services and Contact match their frames** at 1512 px in Arabic, on a copy of the development data (heights within 3%; differences are content). `reference-home`: 19 passed, 1 skipped, 12 screenshots not compared (stored images are Linux only). Its marquee test still expected the removed pause button and is rewritten. |
+
+## Open findings
+
+- FAQs saved with the "General" scope appear on no public page. The website reads only service and contact-page FAQs.
+- The Arabic admin mixes digit styles: translated text with numbers uses 0-9, dates and formatted numbers use Arabic-Indic.
+- The `reference-home` Linux screenshots date from 2026-12-02 and the page has changed since, so CI on a pull request to
+  `main` may fail on them until they are regenerated on Linux.
+
 ## Before release
 
 1. Push `staging`, then follow `docs/DEPLOY_VPS.md` (`db:deploy`, `audit:migrate-history`, `pnpm seed`,
    `media:backfill`), after a backup.
-2. Check on staging what is listed under "Not checked", at least S3 CV viewing if staging uses S3, and the public
-   page order.
+2. Check on staging: the WhatsApp and e-mail links (Q5), the media backfill (Q7), and CV viewing if staging uses S3.
