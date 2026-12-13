@@ -34,14 +34,24 @@ export class PrivacyService {
         return email.trim().toLowerCase();
     }
 
-    async exportForEmail(rawEmail: string) {
+    /**
+     * Everything held for an email, limited to the parts the caller may erase (a leads role gets no applicant data and the
+     * other way round). `omitted` names what was left out, so a short export is never mistaken for a complete one.
+     */
+    async exportForEmail(rawEmail: string, parts: { leads: boolean; applications: boolean } = { leads: true, applications: true }) {
         const email = this.normalizeEmail(rawEmail);
 
+        const subjectTypes = [...(parts.leads ? (['contact', 'quote'] as const) : []), ...(parts.applications ? (['application'] as const) : [])];
         const [leads, applications, consentRecords] = await Promise.all([
-            this.prisma.contact.findMany({ where: { email } }),
-            this.prisma.jobApplication.findMany({ where: { email } }),
-            this.prisma.consentRecord.findMany({ where: { email } }),
+            parts.leads ? this.prisma.contact.findMany({ where: { email } }) : [],
+            parts.applications ? this.prisma.jobApplication.findMany({ where: { email } }) : [],
+            subjectTypes.length === 0
+                ? []
+                : this.prisma.consentRecord.findMany({
+                      where: parts.leads && parts.applications ? { email } : { email, subjectType: { in: [...subjectTypes] } },
+                  }),
         ]);
+        const omitted = [...(parts.leads ? [] : ['leads']), ...(parts.applications ? [] : ['applications'])];
 
         // Recorded before any data leaves the server: no event, no export (fail-closed).
         const emailHash = this.consentService.hashEmail(email);
@@ -50,7 +60,7 @@ export class PrivacyService {
             targetType: 'privacy',
             targetId: emailHash,
             targetLabel: PrivacyService.subjectLabel(emailHash),
-            meta: { emailHash, counts: { leads: leads.length, applications: applications.length, consentRecords: consentRecords.length } },
+            meta: { emailHash, counts: { leads: leads.length, applications: applications.length, consentRecords: consentRecords.length }, omitted },
         });
 
         return {
@@ -59,6 +69,7 @@ export class PrivacyService {
             leads,
             applications,
             consentRecords,
+            omitted,
         };
     }
 

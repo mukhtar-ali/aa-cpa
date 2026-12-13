@@ -29,7 +29,11 @@ export class PrivacyController {
                 'leads.erase or applications.erase permission is required for PDPL export',
             );
         }
-        return this.privacyService.exportForEmail(body?.email || '');
+        // Each part needs its own erase permission: holding one must not open the other's personal data.
+        return this.privacyService.exportForEmail(body?.email || '', {
+            leads: userPerms.includes(PermissionEnum.AdminPortalLeadsErase),
+            applications: userPerms.includes(PermissionEnum.AdminPortalApplicationsErase),
+        });
     }
 
     @Post('erase')

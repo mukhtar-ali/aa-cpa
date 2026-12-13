@@ -92,6 +92,35 @@ describe('PrivacyService (PDPL Export, Erase & Retention Job)', () => {
         expect(res.consentRecords).toHaveLength(2);
     });
 
+    it('a leads-only export holds no applicant data and says what it left out', async () => {
+        const res = await service.exportForEmail('subject@example.com', { leads: true, applications: false });
+        expect(prisma.jobApplication.findMany).not.toHaveBeenCalled();
+        expect(res.leads).toHaveLength(1);
+        expect(res.applications).toEqual([]);
+        expect(res.omitted).toEqual(['applications']);
+        expect(prisma.consentRecord.findMany).toHaveBeenCalledWith({
+            where: { email: 'subject@example.com', subjectType: { in: ['contact', 'quote'] } },
+        });
+        expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ meta: expect.objectContaining({ omitted: ['applications'] }) }));
+    });
+
+    it('an applications-only export holds no leads and reads only application consent', async () => {
+        const res = await service.exportForEmail('subject@example.com', { leads: false, applications: true });
+        expect(prisma.contact.findMany).not.toHaveBeenCalled();
+        expect(res.leads).toEqual([]);
+        expect(res.applications).toHaveLength(1);
+        expect(res.omitted).toEqual(['leads']);
+        expect(prisma.consentRecord.findMany).toHaveBeenCalledWith({
+            where: { email: 'subject@example.com', subjectType: { in: ['application'] } },
+        });
+    });
+
+    it('a full export is complete and omits nothing', async () => {
+        const res = await service.exportForEmail('subject@example.com');
+        expect(res.omitted).toEqual([]);
+        expect(prisma.consentRecord.findMany).toHaveBeenCalledWith({ where: { email: 'subject@example.com' } });
+    });
+
     it('erases all records and resume files for an email and writes an anonymized ErasureLog without raw email', async () => {
         const res = await service.eraseForEmail('subject@example.com', true, 'admin-1');
 
