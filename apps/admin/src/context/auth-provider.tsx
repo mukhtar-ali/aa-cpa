@@ -13,6 +13,7 @@ import { type ReactNode, createContext, useContext } from 'react'
 import type { AuthStore } from '@/types/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { getCurrentUser } from '@/lib/auth-api'
+import { isSessionRejected } from '@/lib/session-rejected'
 
 interface AuthContextValue {
   auth: AuthStore
@@ -52,8 +53,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       auth.setUser(user)
     } catch (error) {
       console.error('Failed to refresh user data:', error)
-      // If we can't get user data, the session might be invalid
-      auth.reset()
+      // Keep the cached user unless the sign-in itself was refused.
+      if (isSessionRejected(error)) auth.reset()
     }
   }
 
