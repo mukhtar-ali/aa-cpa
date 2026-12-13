@@ -15,7 +15,10 @@ export interface PreviewTokenPayload {
 @Injectable()
 export class PreviewService {
     private get secret(): string {
-        return customEnv.PREVIEW_SECRET || customEnv.JWT_SECRET || 'dev-preview-secret';
+        if (customEnv.PREVIEW_SECRET) return customEnv.PREVIEW_SECRET;
+        // The web app checks the preview cookie against PREVIEW_SECRET alone, so no other secret may stand in for it.
+        if (process.env.NODE_ENV === 'production') throw new Error('PREVIEW_SECRET must be set in production to sign preview links');
+        return 'dev-only-preview-secret';
     }
 
     private get webUrl(): string {
