@@ -24,6 +24,20 @@ describe('section permissions', () => {
         expect(reach(P.AdminPortalNotificationSettingsUpdate)).toEqual({ read: SETTINGS, write: SETTINGS });
     });
 
+    it('holds seo-global and website-info to the permissions of their dedicated routes', () => {
+        const at = (type: string, ...permissions: PermissionEnum[]) => ({ read: canReadSection(type, permissions), write: canWriteSection(type, permissions) });
+        const pagesEditor = [P.AdminPortalPagesView, P.AdminPortalPagesUpdate, P.AdminPortalPagesPublish];
+        for (const type of ['seo-global', SectionType.WebsiteInfo]) {
+            expect(at(type, ...pagesEditor)).toEqual({ read: false, write: false });
+        }
+        expect(at('seo-global', P.AdminPortalPageSeoView)).toEqual({ read: true, write: false });
+        expect(at('seo-global', P.AdminPortalPageSeoUpdate)).toEqual({ read: true, write: true });
+        expect(at('seo-global', P.AdminPortalSystemSettingsUpdate)).toEqual({ read: false, write: false });
+        expect(at(SectionType.WebsiteInfo, P.AdminPortalSystemSettingsView)).toEqual({ read: true, write: false });
+        expect(at(SectionType.WebsiteInfo, P.AdminPortalSystemSettingsUpdate)).toEqual({ read: true, write: true });
+        expect(at(SectionType.WebsiteInfo, P.AdminPortalPageSeoUpdate)).toEqual({ read: false, write: false });
+    });
+
     it('lets nothing else cover a section', () => {
         expect(reach(P.AdminPortalServicesUpdate, P.AdminPortalNewsUpdate, P.AdminPortalSiteContentUpdate)).toEqual({ read: [], write: [] });
         expect(reach()).toEqual({ read: [], write: [] });

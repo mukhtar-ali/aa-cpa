@@ -9,6 +9,9 @@ function permissionsFor(type: string) {
     if (type === SectionType.NotificationSettings || type === SectionType.SpamSettings) {
         return { read: P.AdminPortalNotificationSettingsView, write: [P.AdminPortalNotificationSettingsUpdate] };
     }
+    // These two have their own routes (section.controller.ts) with their own permissions; the generic route must not be a way round them.
+    if (type === 'seo-global') return { read: P.AdminPortalPageSeoView, write: [P.AdminPortalPageSeoUpdate] };
+    if (type === SectionType.WebsiteInfo) return { read: P.AdminPortalSystemSettingsView, write: [P.AdminPortalSystemSettingsUpdate] };
     // Page content is on the website as soon as it is saved, so saving it also takes Publish.
     return { read: P.AdminPortalPagesView, write: [P.AdminPortalPagesUpdate, P.AdminPortalPagesPublish] };
 }
