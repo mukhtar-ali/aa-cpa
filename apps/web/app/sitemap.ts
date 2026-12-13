@@ -1,69 +1,98 @@
 import type { MetadataRoute } from 'next';
-import { endpoint, JobModelWeb, NewsModelWeb, PaginatorModel, ProjectModelWeb } from '@repo/shared';
+import { endpoint } from '@repo/shared';
+import { apiGet } from '@/src/lib/api/client';
+import { tags } from '@/src/lib/api/endpoints';
+import { siteUrl } from '@/src/lib/seo/page-metadata';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-const API_URL = process.env.BASE_URL ?? 'http://localhost:3001';
-const LOCALES = ['en', 'ar'] as const;
+const LOCALES = ['ar', 'en'] as const;
+const STATIC_PATHS = ['', '/about', '/services', '/sectors', '/articles', '/careers', '/contact', '/privacy', '/terms', '/accessibility'];
 
-// Built when the sitemap is requested, NOT during `next build`. The list comes from the API, which is often not reachable
-// (or not even deployed yet) while the image is being built; a hanging request used to fail the whole build after
-// three 60 s retries. The API response is still cached for an hour.
 export const dynamic = 'force-dynamic';
 
-const API_TIMEOUT_MS = 8000;
+export interface SitemapItem {
+    slug?: string | null;
+    updatedAt?: string | null;
+    date?: string | null;
+    draft?: boolean;
+    isDraft?: boolean;
+    status?: string;
+    noindex?: boolean;
+    seo?: { noindex?: boolean | null } | null;
+}
 
-async function fetchAll<T>(url: string): Promise<T[]> {
+/** Reads a collection endpoint that returns either an array or `{ items }`. A failure lists the static pages only. */
+async function fetchSlugs(path: string, tag: string): Promise<SitemapItem[]> {
     try {
-        // A timeout so a slow or unreachable API can never make the sitemap hang: it just lists the static pages.
-        const res = await fetch(`${API_URL}${url}?pageSize=1000`, {
-            next: { revalidate: 3600 },
-            signal: AbortSignal.timeout(API_TIMEOUT_MS),
+        const data = await apiGet<SitemapItem[] | { items: SitemapItem[] }>(path, {
+            lang: 'ar',
+            tags: [tag],
+            query: { pageSize: 1000 },
+            timeoutMs: 8000,
         });
-        if (!res.ok) return [];
-        const data = (await res.json()) as PaginatorModel<T>;
-        return data.items;
+        return Array.isArray(data) ? data : data.items;
     } catch {
         return [];
     }
 }
 
-function slugEntries<T extends { slug?: string | null; updatedAt?: string }>(
-    items: T[],
-    pathPrefix: string,
-    priority: number,
-): MetadataRoute.Sitemap {
-    return items
-        .filter((item) => item.slug)
-        .flatMap((item) =>
-            LOCALES.map((locale) => ({
-                url: `${SITE_URL}/${locale}${pathPrefix ? `${pathPrefix}/` : '/'}${item.slug}`,
-                lastModified: item.updatedAt ? new Date(item.updatedAt) : new Date(),
-                changeFrequency: 'weekly' as const,
+const isIndexable = (item: SitemapItem): boolean => {
+    if (!item.slug || !item.slug.trim()) return false;
+    if (item.draft || item.isDraft || item.status === 'draft') return false;
+    if (item.noindex || item.seo?.noindex) return false;
+    return true;
+};
+
+const buildAlternates = (subpath: string) => {
+    const base = siteUrl();
+    return {
+        languages: {
+            ar: `${base}/ar${subpath}`,
+            en: `${base}/en${subpath}`,
+            'x-default': `${base}/ar${subpath}`,
+        },
+    };
+};
+
+const entriesFor = (prefix: string, items: SitemapItem[], priority: number): MetadataRoute.Sitemap =>
+    items
+        .filter(isIndexable)
+        .flatMap((item) => {
+            const subpath = `${prefix}/${item.slug}`;
+            const lastModified = item.updatedAt
+                ? new Date(item.updatedAt)
+                : item.date
+                    ? new Date(item.date)
+                    : new Date();
+            const alternates = buildAlternates(subpath);
+
+            return LOCALES.map((locale) => ({
+                url: `${siteUrl()}/${locale}${subpath}`,
+                lastModified,
                 priority,
-            })),
-        );
-}
+                alternates,
+            }));
+        });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const [projects, news, jobs] = await Promise.all([
-        fetchAll<ProjectModelWeb>(endpoint.project.listWeb),
-        fetchAll<NewsModelWeb>(endpoint.news.listWeb),
-        fetchAll<JobModelWeb>(endpoint.job.listWeb),
+    const [services, articles, jobs] = await Promise.all([
+        fetchSlugs(endpoint.services.list, tags.services),
+        fetchSlugs(endpoint.articles.list, tags.articles),
+        fetchSlugs(endpoint.jobs.list, tags.jobs),
     ]);
 
-    const staticEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) => [
-        { url: `${SITE_URL}/${locale}`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 1 },
-        { url: `${SITE_URL}/${locale}/about`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-        { url: `${SITE_URL}/${locale}/contact`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-        { url: `${SITE_URL}/${locale}/projects`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-        { url: `${SITE_URL}/${locale}/news`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.7 },
-        { url: `${SITE_URL}/${locale}/careers`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.7 },
-    ]);
+    const statics = STATIC_PATHS.flatMap((path) => {
+        const alternates = buildAlternates(path);
+        return LOCALES.map((locale) => ({
+            url: `${siteUrl()}/${locale}${path}`,
+            priority: path === '' ? 1 : 0.8,
+            alternates,
+        }));
+    });
 
     return [
-        ...staticEntries,
-        ...slugEntries(projects, '', 0.8),
-        ...slugEntries(news, '/news', 0.6),
-        ...slugEntries(jobs, '/careers', 0.6),
+        ...statics,
+        ...entriesFor('/services', services, 0.7),
+        ...entriesFor('/articles', articles, 0.6),
+        ...entriesFor('/careers', jobs, 0.6),
     ];
 }

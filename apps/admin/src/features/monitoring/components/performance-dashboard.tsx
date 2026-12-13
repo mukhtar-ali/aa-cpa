@@ -8,9 +8,11 @@
  * - Period selector (daily/hourly)
  * - Date range selector (7/30 days)
  */
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
-import { Loader2, Activity, AlertCircle } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2, Activity } from 'lucide-react'
+import { EmptyState } from '@/components/empty-state'
+import { LoadError } from '@/components/load-error'
 import {
   Card,
   CardContent,
@@ -42,7 +44,7 @@ const METRIC_TYPES: MetricType[] = ['LCP', 'FID', 'CLS', 'TTFB', 'INP']
 // ============= Overview Cards =============
 
 function OverviewCards() {
-  const { data: overview, isLoading, error } = useMetricsOverview()
+  const { data: overview, isLoading, error, refetch } = useMetricsOverview()
 
   if (isLoading) {
     return (
@@ -63,12 +65,7 @@ function OverviewCards() {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load overview data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!overview) {
@@ -104,6 +101,7 @@ function MetricCharts({ period, days }: MetricChartsProps) {
     data: metrics,
     isLoading,
     error,
+    refetch,
   } = useMetrics({ period, type: 'all', days })
 
   if (isLoading) {
@@ -115,25 +113,18 @@ function MetricCharts({ period, days }: MetricChartsProps) {
   }
 
   if (error) {
-    return (
-      <Alert variant='destructive'>
-        <AlertCircle className='h-4 w-4' />
-        <AlertDescription>Failed to load metrics data</AlertDescription>
-      </Alert>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   if (!metrics || metrics.length === 0) {
     return (
       <Card>
-        <CardContent className='flex items-center justify-center py-12'>
-          <div className='text-center text-muted-foreground'>
-            <Activity className='mx-auto mb-4 h-12 w-12 opacity-20' />
-            <div className='text-sm'>No metrics data available</div>
-            <div className='text-xs'>
-              Performance metrics will appear once collected
-            </div>
-          </div>
+        <CardContent className='p-0'>
+          <EmptyState
+            icon={Activity}
+            title={tr('No metrics data available')}
+            description={tr('Performance metrics will appear once collected')}
+          />
         </CardContent>
       </Card>
     )
@@ -161,7 +152,7 @@ export function PerformanceDashboard() {
       {/* Overview Cards */}
       <section>
         <h3 className='mb-4 text-lg font-semibold'>
-          Current Performance (p75)
+          {tr('Current performance (p75)')}
         </h3>
         <OverviewCards />
       </section>
@@ -169,38 +160,38 @@ export function PerformanceDashboard() {
       {/* Charts Section */}
       <section className='space-y-4'>
         <div className='flex items-center justify-between'>
-          <h3 className='text-lg font-semibold'>Performance Trends</h3>
+          <h3 className='text-lg font-semibold'>{tr('Performance trends')}</h3>
 
           {/* Controls */}
           <div className='flex items-center gap-4'>
             {/* Period Selector */}
             <div className='flex items-center gap-2'>
-              <span className='text-sm text-muted-foreground'>Period:</span>
+              <span className='text-sm text-muted-foreground'>{tr('Period:')}</span>
               <Tabs
                 value={period}
                 onValueChange={(v) => setPeriod(v as 'daily' | 'hourly')}
               >
                 <TabsList className='grid w-full grid-cols-2'>
-                  <TabsTrigger value='daily'>Daily</TabsTrigger>
-                  <TabsTrigger value='hourly'>Hourly</TabsTrigger>
+                  <TabsTrigger value='daily'>{tr('Daily')}</TabsTrigger>
+                  <TabsTrigger value='hourly'>{tr('Hourly')}</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
 
             {/* Days Selector */}
             <div className='flex items-center gap-2'>
-              <span className='text-sm text-muted-foreground'>Range:</span>
+              <span className='text-sm text-muted-foreground'>{tr('Range:')}</span>
               <Select
                 value={days.toString()}
                 onValueChange={(v) => setDays(parseInt(v, 10))}
               >
-                <SelectTrigger className='w-[120px]'>
+                <SelectTrigger className='w-[120px]' aria-label={tr('Time range')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='7'>Last 7 days</SelectItem>
-                  <SelectItem value='14'>Last 14 days</SelectItem>
-                  <SelectItem value='30'>Last 30 days</SelectItem>
+                  <SelectItem value='7'>{tr('Last 7 days')}</SelectItem>
+                  <SelectItem value='14'>{tr('Last 14 days')}</SelectItem>
+                  <SelectItem value='30'>{tr('Last 30 days')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -214,9 +205,9 @@ export function PerformanceDashboard() {
       {/* Info Section */}
       <Card>
         <CardHeader>
-          <CardTitle>About Core Web Vitals</CardTitle>
+          <CardTitle>{tr('About Core Web Vitals')}</CardTitle>
           <CardDescription>
-            Understanding the metrics and their impact on user experience
+            {tr('Understanding the metrics and their impact on user experience')}
           </CardDescription>
         </CardHeader>
         <CardContent className='space-y-4'>
@@ -231,15 +222,13 @@ export function PerformanceDashboard() {
                   </div>
                   <div className='flex items-center gap-2 text-xs'>
                     <span className='text-emerald-600 dark:text-emerald-400'>
-                      Good: ≤{' '}
-                      {config.formatValue(config.thresholds.good * 1000)}
+                      {tr('Good: ≤ {value}', { value: config.formatValue(config.thresholds.good * 1000) })}
                     </span>
                     <span className='text-muted-foreground'>|</span>
                     <span className='text-amber-600 dark:text-amber-400'>
-                      Needs Work: ≤{' '}
-                      {config.formatValue(
+                      {tr('Needs work: ≤ {value}', { value: config.formatValue(
                         config.thresholds.needsImprovement * 1000
-                      )}
+                      ) })}
                     </span>
                   </div>
                 </div>
@@ -248,10 +237,7 @@ export function PerformanceDashboard() {
           </div>
           <div className='mt-4 rounded-lg bg-muted p-4 text-sm'>
             <p className='text-muted-foreground'>
-              These metrics are collected from real user interactions and
-              aggregated hourly/daily. The p75 value (75th percentile)
-              represents the experience of most users, while p90 shows
-              worst-case scenarios.
+              {tr('These metrics are collected from real user interactions and aggregated hourly/daily. The p75 value (75th percentile) represents the experience of most users, while p90 shows worst-case scenarios.')}
             </p>
           </div>
         </CardContent>

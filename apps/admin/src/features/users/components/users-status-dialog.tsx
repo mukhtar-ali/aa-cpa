@@ -1,7 +1,9 @@
+import { tr } from '@/i18n/tr'
 import { Loader2 } from 'lucide-react'
 import type { AdminViewUserModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useSetUserActive } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UsersStatusDialogProps = {
   open: boolean
@@ -14,14 +16,14 @@ export function UsersStatusDialog({ open, onOpenChange, currentRow }: UsersStatu
   const isActive = currentRow.isActive !== false
   const willActivate = !isActive
 
-  const handleConfirm = async () => {
+  const handleConfirm = useSingleFlight(async () => {
     try {
       await setUserActive.mutateAsync({ userId: currentRow.id, isActive: willActivate })
       onOpenChange(false)
     } catch {
       // Error handled by the mutation hook
     }
-  }
+  })
 
   return (
     <ConfirmDialog
@@ -31,16 +33,16 @@ export function UsersStatusDialog({ open, onOpenChange, currentRow }: UsersStatu
       }}
       handleConfirm={handleConfirm}
       disabled={setUserActive.isPending}
-      title={willActivate ? 'Activate user' : 'Deactivate user'}
+      title={willActivate ? tr('Activate user') : tr('Deactivate user')}
       desc={
         willActivate
-          ? `${currentRow.fullName} will be able to sign in again.`
-          : `${currentRow.fullName} will be signed out everywhere and will not be able to sign in until you activate the account again.`
+          ? tr('{fullName} will be able to sign in again.', { fullName: currentRow.fullName })
+          : tr('{fullName} will be signed out everywhere and will not be able to sign in until you activate the account again.', { fullName: currentRow.fullName })
       }
       confirmText={
         <>
-          {setUserActive.isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-          {willActivate ? 'Activate' : 'Deactivate'}
+          {setUserActive.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          {willActivate ? tr('Activate') : tr('Deactivate')}
         </>
       }
       destructive={!willActivate}

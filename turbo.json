@@ -11,6 +11,16 @@
             "dependsOn": ["^lint"],
             "env": [
                 "BASE_URL",
+                "APP_ENV",
+                "CSP_MODE",
+                "BUILD_SHA",
+                "NEXT_PUBLIC_BUILD_SHA",
+                "IMAGE_HOSTS",
+                "MAINTENANCE_MODE",
+                "ENABLE_REFERENCE_PAGES",
+                "PREVIEW_SECRET",
+                "WEB_REVALIDATE_SECRET",
+                "WEB_SERVER_API_KEY",
                 "SUPER_ADMIN_EMAIL",
                 "SUPER_ADMIN_USERNAME",
                 "SUPER_ADMIN_FULL_NAME",
@@ -19,6 +29,10 @@
         },
         "check-types": {
             "dependsOn": ["^check-types"]
+        },
+        "test": {
+            "dependsOn": ["^build"],
+            "outputs": ["coverage/**"]
         },
         "db:generate": {
             "cache": false

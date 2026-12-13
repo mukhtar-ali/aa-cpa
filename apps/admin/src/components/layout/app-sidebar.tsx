@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useLayout } from '@/context/layout-provider'
 import {
     Sidebar,
@@ -18,7 +19,7 @@ export function AppSidebar() {
     const user = useAuthStore().auth.user
 
     const userDisplay = {
-        name: user?.fullName ?? 'Admin',
+        name: user?.fullName ?? tr('Admin'),
         email: user?.email ?? '',
     }
 

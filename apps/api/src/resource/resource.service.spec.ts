@@ -2,9 +2,9 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { S3Client } from '@aws-sdk/client-s3';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, UnsupportedMediaTypeException } from '@nestjs/common';
 import { customEnv } from '@/config/custom-env';
-import { ResourceService } from './resource.service';
+import { decodeUploadFilename, ResourceService, safeStorageFilename } from './resource.service';
 
 const sent: Array<Record<string, unknown>> = [];
 jest.mock('@aws-sdk/client-s3', () => {
@@ -134,6 +134,20 @@ describe('ResourceService.uploadFile ACL handling (MUK-473)', () => {
     it('still reports a clear error when S3 is not configured', async () => {
         customEnv.S3_BUCKET_REGION = '';
         await expect(service.uploadFile(pdf())).rejects.toThrow(InternalServerErrorException);
+    });
+});
+
+// ADM-23: a text file renamed to .png used to come back as a 500 "Failed to upload image".
+describe('ResourceService.uploadImage with bytes that are not an image', () => {
+    const fake = (name: string, mimetype: string) =>
+        ({ originalname: name, mimetype, buffer: Buffer.from('this is plain text, not an image'), size: 32 }) as Express.Multer.File;
+
+    it.each(['image/png', 'image/jpeg', 'image/webp'])('answers 415 for text sent as %s, and stores nothing', async (mimetype) => {
+        const service = new ResourceService();
+        const put = jest.spyOn(service.driver, 'put');
+        await expect(service.uploadImage(fake('photo.png', mimetype))).rejects.toThrow(UnsupportedMediaTypeException);
+        await expect(service.uploadFile(fake('photo.png', mimetype))).rejects.toThrow(UnsupportedMediaTypeException);
+        expect(put).not.toHaveBeenCalled();
     });
 });
 
@@ -304,6 +318,18 @@ describe('ResourceService with local disk storage', () => {
         expect(link).toContain('sig=');
     });
 
+    it('deleteStoredFile removes a CV by the URL the database stores (PDPL erasure)', async () => {
+        const url = await service.uploadFile(pdf('السيرة.pdf'), { visibility: 'private' });
+        const path = join(dir, ...(service.keyFromStoredUrl(url) as string).split('/'));
+        await expect(fs.access(path)).resolves.toBeUndefined();
+        await service.deleteStoredFile(url);
+        await expect(fs.access(path)).rejects.toThrow();
+    });
+
+    it('deleteStoredFile refuses a value that is not one of our files instead of reporting success', async () => {
+        await expect(service.deleteStoredFile('https://elsewhere.example.com/cv.pdf')).rejects.toThrow();
+    });
+
     it('images are still compressed to webp on local disk', async () => {
         const sharp = (await import('sharp')).default;
         const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#c2410c' } }).png().toBuffer();
@@ -320,5 +346,16 @@ describe('ResourceService with local disk storage', () => {
         expect(service.driver.name).toBe('s3');
         customEnv.STORAGE_DRIVER = 'local';
         expect(service.driver.name).toBe('local');
+    });
+
+    it('decodes latin1-mojibake Arabic filenames to UTF-8 without double-decoding clean Unicode', () => {
+        const arabic = 'السيرة-الذاتية.pdf';
+        const mojibake = Buffer.from(arabic, 'utf8').toString('latin1');
+        expect(mojibake).not.toBe(arabic);
+        expect(decodeUploadFilename(mojibake)).toBe(arabic);
+        expect(decodeUploadFilename(arabic)).toBe(arabic);
+        expect(decodeUploadFilename('resume.pdf')).toBe('resume.pdf');
+        expect(decodeUploadFilename('caf\u00e9.pdf')).toBe('caf\u00e9.pdf');
+        expect(safeStorageFilename(mojibake)).toBe(arabic);
     });
 });

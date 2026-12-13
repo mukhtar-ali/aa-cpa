@@ -149,7 +149,7 @@ export class MonitoringService {
         throw new Error(`Could not update the ${period} ${periodKey} ${type} rollup after ${ROLLUP_MAX_ATTEMPTS} attempts`);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     private async updateErrorRollups(tx: any, errors: MonitoringBatchModel['errors'] & object[]) {
         const periods: ('hourly' | 'daily')[] = ['hourly', 'daily'];
         for (const period of periods) {
@@ -170,7 +170,7 @@ export class MonitoringService {
         }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     private async updateEventRollups(tx: any, events: MonitoringBatchModel['events'] & object[]) {
         const periods: ('hourly' | 'daily')[] = ['hourly', 'daily'];
         for (const period of periods) {

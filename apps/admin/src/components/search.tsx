@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { SearchIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/context/search-provider'
@@ -11,7 +12,7 @@ type SearchProps = {
 
 export function Search({
   className = '',
-  placeholder = 'Search',
+  placeholder = tr('Search'),
 }: SearchProps) {
   const { setOpen } = useSearch()
   return (
@@ -30,7 +31,7 @@ export function Search({
       />
       <span className='ms-4'>{placeholder}</span>
       <kbd className='pointer-events-none absolute end-[0.3rem] top-[0.3rem] hidden h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 select-none group-hover:bg-accent sm:flex'>
-        <span className='text-xs'>⌘</span>K
+        <bdi dir='ltr'><span className='text-xs'>⌘</span>{'K'}</bdi>
       </kbd>
     </Button>
   )

@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
+import { ANY_PERMISSIONS_KEY, PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { PermissionEnum } from '@repo/shared';
 
 @Injectable()
@@ -12,13 +12,16 @@ export class PermissionsGuard implements CanActivate {
             PERMISSIONS_KEY,
             [context.getHandler(), context.getClass()],
         );
-        if (!requiredPermissions || requiredPermissions.length === 0) return true;
+        const anyOf = this.reflector.getAllAndOverride<PermissionEnum[]>(ANY_PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
+        if (!requiredPermissions?.length && !anyOf?.length) return true;
 
         const request = context.switchToHttp().getRequest();
         const userPermissions: PermissionEnum[] = request.user.permissions;
         if (!userPermissions) throw new ForbiddenException('Permissions not found');
 
-        if (!requiredPermissions.every((p) => userPermissions.includes(p))) {
+        const allHeld = (requiredPermissions ?? []).every((p) => userPermissions.includes(p));
+        const anyHeld = !anyOf?.length || anyOf.some((p) => userPermissions.includes(p));
+        if (!allHeld || !anyHeld) {
             throw new ForbiddenException('You do not have the required permissions');
         }
         return true;

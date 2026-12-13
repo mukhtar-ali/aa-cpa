@@ -1,3 +1,4 @@
+import { PermissionEnum } from '@repo/shared';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -240,9 +241,9 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
 
         it('revokes all existing refresh tokens on password reset before issuing a new session', async () => {
             const callOrder: string[] = [];
-            usersService.findByEmail.mockResolvedValue({ id: 'user-456', email: 'user@example.com' });
             usersService.resetPassword.mockImplementation(async () => {
                 callOrder.push('resetPassword');
+                return 'user-456';
             });
             authService.revokeAllRefreshTokens.mockImplementation(async () => {
                 callOrder.push('revokeAllRefreshTokens');
@@ -266,7 +267,6 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
 
             const result = await controller.resetPassword(dto, req, res);
 
-            expect(usersService.findByEmail).toHaveBeenCalledWith('user@example.com');
             expect(usersService.resetPassword).toHaveBeenCalledWith(dto);
             expect(authService.revokeAllRefreshTokens).toHaveBeenCalledWith('user-456');
             expect(callOrder).toEqual(['resetPassword', 'revokeAllRefreshTokens', 'login']);
@@ -542,7 +542,7 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
             jwtService.verifyAsync.mockResolvedValue({ id: 'user-789' });
             usersService.getById.mockResolvedValue({
                 id: 'user-789',
-                permissions: ['AdminPortalCareersView'],
+                role: { isSuperAdmin: false, permissions: [PermissionEnum.AdminPortalCareersView] },
                 isActive: true,
                 isDeleted: false,
             });
@@ -553,7 +553,7 @@ describe('AuthController, AuthGuard & CSRF Middleware', () => {
             const req = ctx.switchToHttp().getRequest() as { user: unknown };
             expect(req.user).toEqual({
                 id: 'user-789',
-                permissions: ['AdminPortalCareersView'],
+                permissions: [PermissionEnum.AdminPortalCareersView],
             });
         });
 

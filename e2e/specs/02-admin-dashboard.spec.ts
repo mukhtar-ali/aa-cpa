@@ -12,26 +12,21 @@ test.describe('Module 2: Admin Dashboard & Layout Controls', () => {
 
     // Assert metric cards inside Overview panel
     const overview = page.getByRole('tabpanel', { name: /overview/i });
-    await expect(overview.getByText('New Contact Messages', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Pending Applications', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Content to Publish', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Open Inquiries', { exact: true })).toBeVisible();
-    await expect(overview.getByText('Recent Activity', { exact: true })).toBeVisible();
+    await expect(overview.getByText('New contact messages', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Pending applications', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Content to publish', { exact: true })).toBeVisible();
+    await expect(overview.getByText('Recent activity', { exact: true })).toBeVisible();
   });
 
   test('TC-DASH-02: Sidebar navigation contains all functional modules', async ({ page }) => {
     await page.goto('http://localhost:3002/');
 
     // Verify sidebar links
-    const sidebar = page.locator('aside, [data-sidebar="sidebar"], nav');
-    await expect(sidebar.getByRole('link', { name: /users/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /projects/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /news/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /careers/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: /inquiries/i })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Contact Submissions' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Contact Page' })).toBeVisible();
-    await expect(sidebar.getByRole('button', { name: /settings/i })).toBeVisible();
+    const sidebar = page.locator('[data-sidebar="sidebar"]');
+    for (const name of ['Inquiries', 'Users', 'Services', 'Sectors', 'Articles & insights', 'Careers', 'Site content & references', 'Fee estimator', 'Home page', 'About page', 'Contact page', 'Redirects']) {
+      await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(sidebar.getByRole('button', { name: /system settings/i })).toBeVisible();
   });
 
   test('TC-DASH-03: Theme switch toggles Dark and Light modes', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Loader } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FormControl } from '@/components/ui/form'
@@ -36,8 +37,8 @@ export function SelectDropdown({
   return (
     <Select {...defaultState}>
       <FormControl>
-        <SelectTrigger disabled={disabled} className={cn(className)}>
-          <SelectValue placeholder={placeholder ?? 'Select'} />
+        <SelectTrigger disabled={disabled} className={cn(className)} aria-label={placeholder ?? tr('Select')}>
+          <SelectValue placeholder={placeholder ?? tr('Select')} />
         </SelectTrigger>
       </FormControl>
       <SelectContent>
@@ -46,7 +47,7 @@ export function SelectDropdown({
             <div className='flex items-center justify-center gap-2'>
               <Loader className='h-5 w-5 animate-spin' />
               {'  '}
-              Loading...
+              {tr('Loading...')}
             </div>
           </SelectItem>
         ) : (

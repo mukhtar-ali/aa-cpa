@@ -1,28 +1,34 @@
+import { tr } from '@/i18n/tr'
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { getRouteApi } from '@tanstack/react-router'
-import { AlertCircle } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { PageHeader } from '@/components/layout/page-header'
+import { LoadError } from '@/components/load-error'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PageHeroForm } from '@/components/page-hero-form'
+import { SectionEditor } from '@/components/cms/form'
+import { articlesPageFields } from '@/features/content/fields'
 import { PageSeoForm } from '@/components/page-seo-form'
-import { ListingHeroPage, SeoPage } from '@repo/shared'
+import { ArticlesPageSectionSchema, SeoPage } from '@repo/shared'
 import { NewsDialogs } from './components/news-dialogs'
 import { NewsPrimaryButtons } from './components/news-primary-buttons'
 import { NewsProvider } from './components/news-provider'
 import { NewsTable } from './components/news-table'
 import { useNews } from './hooks/use-news'
-import { publishedFromStatus, validFacet } from '@/lib/table-filters'
+import { publishedFromStatus, scheduledFromStatus } from '@/lib/table-filters'
 
 const route = getRouteApi('/_authenticated/news/')
 
 export function News() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const tab = search.tab ?? 'list'
@@ -30,12 +36,12 @@ export function News() {
   const pageSize = search.pageSize ?? 20
 
   const searchText = search.search?.trim() || undefined
-  const { data, isLoading, error } = useNews({
+  const { data, isLoading, error, refetch } = useNews({
     pageNumber: page,
     pageSize,
     search: searchText,
-    tag: validFacet(search.tag, ['news', 'event'] as const),
     isPublished: publishedFromStatus(search.status),
+    scheduled: scheduledFromStatus(search.status),
   })
   const items = data?.items ?? []
 
@@ -49,24 +55,21 @@ export function News() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='News & Events' description={data ? `${data.totalCount} total` : 'Manage news articles and events.'}>
+        <PageHeader title={tr('Articles & insights')} description={data ? tr('{count} total', { count: data.totalCount }) : tr('Manage articles and insights.')}>
           {tab === 'list' && <NewsPrimaryButtons />}
         </PageHeader>
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
           <TabsList>
-            <TabsTrigger value='list'>Articles</TabsTrigger>
-            <TabsTrigger value='page'>Page Hero</TabsTrigger>
-            <TabsTrigger value='seo'>SEO</TabsTrigger>
+            <TabsTrigger value='list'>{tr('Articles')}</TabsTrigger>
+            {showPageTab && <TabsTrigger value='page'>{tr('Listing page')}</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
           </TabsList>
 
-          <TabsContent value='list' className='mt-4'>
+          <TabsContent keepMounted value='list' className='mt-4'>
               {isLoading ? (
                 <TableSkeleton columnCount={4} />
               ) : error ? (
-                <Alert variant='destructive'>
-                  <AlertCircle className='h-4 w-4' />
-                  <AlertDescription>Failed to load articles. Please try again.</AlertDescription>
-                </Alert>
+                <LoadError error={error} onRetry={() => void refetch()} />
               ) : (
                 <NewsTable
                   data={items}
@@ -77,13 +80,17 @@ export function News() {
               )}
           </TabsContent>
 
-          <TabsContent value='page' className='mt-4 max-w-2xl'>
-            <PageHeroForm page={ListingHeroPage.News} />
-          </TabsContent>
+          {showPageTab && (
+            <TabsContent keepMounted value='page' className='mt-4 max-w-3xl'>
+              <SectionEditor type='page-articles' fields={articlesPageFields} schema={ArticlesPageSectionSchema} />
+            </TabsContent>
+          )}
 
-          <TabsContent value='seo' className='mt-4 max-w-2xl'>
-            <PageSeoForm pageKey={SeoPage.News} />
-          </TabsContent>
+          {showSeoTab && (
+            <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+              <PageSeoForm pageKey={SeoPage.Articles} />
+            </TabsContent>
+          )}
         </Tabs>
       </Main>
 

@@ -4,8 +4,8 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { safeHttpUrl } from '@repo/shared';
 import { customEnv } from '@/config/custom-env';
 import { resolveS3Acl } from '../s3-acl';
-import { isOurKey } from './storage-keys';
-import type { PutOptions, StorageDriver } from './storage-driver';
+import { downloadNameFromKey, isOurKey } from './storage-keys';
+import type { PutOptions, SignedReadOptions, StorageDriver } from './storage-driver';
 
 /** Amazon S3 and S3-compatible stores (Cloudflare R2, MinIO, ...). Reads its settings from customEnv on every call. */
 export class S3Storage implements StorageDriver {
@@ -74,6 +74,11 @@ export class S3Storage implements StorageDriver {
         await client.send(new HeadObjectCommand({ Bucket, Key: toKey }));
     }
 
+    async size(key: string): Promise<number> {
+        const head = await this.getClient().send(new HeadObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }));
+        return head.ContentLength ?? 0;
+    }
+
     async delete(key: string): Promise<void> {
         await this.getClient().send(new DeleteObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }));
     }
@@ -102,9 +107,20 @@ export class S3Storage implements StorageDriver {
         return isOurKey(key) ? key : undefined;
     }
 
-    async signedReadUrl(url: string, expiresInSeconds: number): Promise<string> {
+    async signedReadUrl(url: string, expiresInSeconds: number, options: SignedReadOptions = {}): Promise<string> {
         const key = this.keyFromStoredUrl(url);
         if (!key) return url;
-        return getSignedUrl(this.getClient(), new GetObjectCommand({ Bucket: customEnv.S3_BUCKET_NAME, Key: key }), { expiresIn: expiresInSeconds });
+        // The name the browser offers is the original one, not "<uuid>-name" (ADM-40).
+        const disposition = `${options.disposition ?? 'inline'}; filename*=UTF-8''${encodeURIComponent(downloadNameFromKey(key))}`;
+        return getSignedUrl(
+            this.getClient(),
+            new GetObjectCommand({
+                Bucket: customEnv.S3_BUCKET_NAME,
+                Key: key,
+                ResponseContentDisposition: disposition,
+                ...(options.contentType ? { ResponseContentType: options.contentType } : {}),
+            }),
+            { expiresIn: expiresInSeconds },
+        );
     }
 }

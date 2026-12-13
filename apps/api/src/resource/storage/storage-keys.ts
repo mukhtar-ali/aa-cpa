@@ -12,3 +12,12 @@ export function isOurKey(key: string): boolean {
     const ours = key.startsWith(UPLOAD_KEY_PREFIX) || key.startsWith(PRIVATE_KEY_PREFIX);
     return ours && !key.split('/').includes('..');
 }
+
+/**
+ * The name to offer when a stored file is downloaded: the key's last segment without the random id that was put in front
+ * of it to keep stored names unique ("<uuid>-cv.pdf" -> "cv.pdf") (ADM-40).
+ */
+export function downloadNameFromKey(key: string): string {
+    const last = key.split('/').pop() ?? key;
+    return last.replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i, '') || last;
+}

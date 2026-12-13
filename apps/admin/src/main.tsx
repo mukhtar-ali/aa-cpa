@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { AxiosError } from 'axios'
@@ -11,8 +12,13 @@ import { ThemeProvider } from '@/context/theme-provider'
 import { AuthProvider } from '@/context/auth-provider'
 import { DirectionProvider } from '@/context/direction-provider'
 import { FontProvider } from '@/context/font-provider'
+import { NotFoundError } from '@/features/errors/not-found-error'
 import { routeTree } from './routeTree.gen'
 import './styles/index.css'
+import { z } from 'zod'
+import { getLanguage } from '@/i18n/current'
+
+if (getLanguage() === 'ar') z.config(z.locales.ar())
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -23,14 +29,13 @@ const queryClient = new QueryClient({
                 return !(error instanceof AxiosError && [401, 403, 429].includes(error.response?.status ?? 0))
             },
             refetchOnWindowFocus: import.meta.env.PROD,
-            refetchOnMount: false,
             staleTime: import.meta.env.DEV ? 5 * 60 * 1000 : 10 * 1000,
         },
         mutations: {
             onError: (error) => {
                 handleServerError(error)
                 if (error instanceof AxiosError && error.response?.status === 304) {
-                    toast.error('Content not modified!')
+                    toast.error(tr('Content not modified!'))
                 }
             },
         },
@@ -49,6 +54,8 @@ const router = createRouter({
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    // An unknown address gets the real 404 page, not the router's bare "Not Found" (ADM-38).
+    defaultNotFoundComponent: NotFoundError,
 })
 
 declare module '@tanstack/react-router' {

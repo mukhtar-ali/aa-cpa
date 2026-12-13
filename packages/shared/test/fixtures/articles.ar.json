@@ -1,0 +1,31 @@
+{
+  "hero": {
+    "title": "المركز المعرفي والإعلامي",
+    "subtitle": "رؤى محاسبية وتحليلات ضريبية وإضاءات حول أحدث الأنظمة السعودية",
+    "image": {
+      "src": "/images/articles-hero.webp",
+      "alt": "المركز المعرفي",
+      "width": 1200,
+      "height": 600
+    }
+  },
+  "featuredTitle": "مقال الأسبوع المختار",
+  "listEyebrow": "كافة الإصدارات",
+  "listTitle": "أحدث المقالات والتحليلات المهنية",
+  "featured": [],
+  "categories": [
+    {
+      "id": "cat-zakat",
+      "slug": "zakat",
+      "name": "الزكاة والضرائب",
+      "isCaseStory": false
+    }
+  ],
+  "items": [],
+  "pagination": {
+    "page": 1,
+    "pageSize": 8,
+    "total": 0,
+    "totalPages": 1
+  }
+}

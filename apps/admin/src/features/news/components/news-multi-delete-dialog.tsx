@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { AlertTriangle } from 'lucide-react'
@@ -8,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import type { NewsModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteNews } from '../hooks/use-news'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type NewsMultiDeleteDialogProps = {
   open: boolean
@@ -22,9 +24,9 @@ export function NewsMultiDeleteDialog({ open, onOpenChange, table }: NewsMultiDe
   const deleteNews = useDeleteNews()
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
-      toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
+      toast.error(tr('Please type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD }))
       return
     }
 
@@ -32,7 +34,7 @@ export function NewsMultiDeleteDialog({ open, onOpenChange, table }: NewsMultiDe
     setValue('')
     table.resetRowSelection()
     onOpenChange(false)
-  }
+  })
 
   return (
     <ConfirmDialog
@@ -47,34 +49,33 @@ export function NewsMultiDeleteDialog({ open, onOpenChange, table }: NewsMultiDe
       disabled={value.trim() !== CONFIRM_WORD || deleteNews.isPending}
       title={
         <span className='text-destructive'>
-          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} /> Delete{' '}
-          {selectedRows.length} article{selectedRows.length > 1 ? 's' : ''}
+          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} />{' '}{tr('Delete articles: {count}', { count: selectedRows.length })}
         </span>
       }
       desc={
         <div className='space-y-4'>
           <p className='mb-2'>
-            Are you sure you want to delete the selected articles? <br />
-            This action cannot be undone.
+            {tr('Are you sure you want to delete the selected articles?')}{' '}<br />
+            {tr('This action cannot be undone.')}
           </p>
 
           <Label className='my-4 flex flex-col items-start gap-1.5'>
-            <span>Confirm by typing &quot;{CONFIRM_WORD}&quot;:</span>
+            <span>{tr('Confirm by typing "{CONFIRM_WORD}":', { CONFIRM_WORD })}</span>
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={`Type "${CONFIRM_WORD}" to confirm.`}
+              placeholder={tr('Type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD })}
               disabled={deleteNews.isPending}
             />
           </Label>
 
           <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
-            <AlertDescription>This operation cannot be rolled back. Please be certain before proceeding.</AlertDescription>
+            <AlertTitle>{tr('Warning!')}</AlertTitle>
+            <AlertDescription>{tr('This operation cannot be rolled back. Please be certain before proceeding.')}</AlertDescription>
           </Alert>
         </div>
       }
-      confirmText={deleteNews.isPending ? 'Deleting...' : 'Delete'}
+      confirmText={deleteNews.isPending ? tr('Deleting...') : tr('Delete')}
       destructive
     />
   )

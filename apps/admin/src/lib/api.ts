@@ -9,11 +9,14 @@
  * its value. `withCredentials: true` is required globally so the browser both stores
  * that cookie on login and sends it back on refresh/logout.
  */
+import { getLanguage } from '@/i18n/current'
 import axios, { type AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { endpoint } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
 import { isTokenExpired } from './jwt'
 import { getCsrfToken, invalidateCsrfToken } from './csrf'
+import { signInUrlAfterExpiry } from './session-expiry'
+import { sessionGate } from './session-gate'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
@@ -31,6 +34,7 @@ const CSRF_PROTECTED_URLS = new Set<string>([endpoint.auth.refresh, endpoint.aut
 const axiosInstance = axios.create({ baseURL: API_BASE_URL, withCredentials: true })
 
 axiosInstance.interceptors.request.use(async (config) => {
+    config.headers['Accept-Language'] = getLanguage()
     const { accessToken } = useAuthStore.getState().auth
     if (accessToken && !isTokenExpired(accessToken)) {
         config.headers.Authorization = `Bearer ${accessToken}`
@@ -88,10 +92,21 @@ async function silentRefresh(): Promise<string | null> {
     return refreshPromise
 }
 
+/**
+ * The session could not be renewed: ask for the password in a dialog on top of the page and carry on with the request
+ * that failed, so nothing typed is lost (ADM-31). Null when there is no page to keep (sign-in, or a fresh load whose
+ * layout, and so the dialog, is not up yet: waiting for it would leave a blank screen) or the user gave up.
+ */
+async function recoverSession(): Promise<string | null> {
+    if (window.location.pathname === '/sign-in' || !sessionGate.hasDialog()) return null
+    return sessionGate.request()
+}
+
 function handleUnauthorized(): void {
     useAuthStore.getState().auth.reset()
     if (window.location.pathname !== '/sign-in') {
-        window.location.href = '/sign-in'
+        // Say why, and come back to this page after signing in (ADM-31).
+        window.location.href = signInUrlAfterExpiry(window.location)
     }
 }
 
@@ -117,6 +132,11 @@ axiosInstance.interceptors.response.use(
             const newToken = await silentRefresh()
             if (newToken) {
                 config.headers = { ...config.headers, Authorization: `Bearer ${newToken}` }
+                return axiosInstance(config)
+            }
+            const resumed = await recoverSession()
+            if (resumed) {
+                config.headers = { ...config.headers, Authorization: `Bearer ${resumed}` }
                 return axiosInstance(config)
             }
             handleUnauthorized()
@@ -152,12 +172,10 @@ async function requestWithRetry<T>(
 export const api = {
     get: <T>(url: string, config?: AxiosRequestConfig) =>
         requestWithRetry(() => axiosInstance.get<T>(url, config)),
-    post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.post<T>(url, data, config)),
-    put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.put<T>(url, data, config)),
-    patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.patch<T>(url, data, config)),
-    delete: <T>(url: string, config?: AxiosRequestConfig) =>
-        requestWithRetry(() => axiosInstance.delete<T>(url, config)),
+    // Writes are sent once. ADM-18: retrying them on a 500 sent a failing create four times, and a write that failed
+    // after the server acted could run twice. Only reads are retried.
+    post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.post<T>(url, data, config),
+    put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.put<T>(url, data, config),
+    patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => axiosInstance.patch<T>(url, data, config),
+    delete: <T>(url: string, config?: AxiosRequestConfig) => axiosInstance.delete<T>(url, config),
 }

@@ -12,6 +12,7 @@ import { parseTrustProxy } from './config/trust-proxy';
 import { assertProductionEnv } from './config/validate-env';
 import { csrfProtection } from './common/csrf.middleware';
 import { securityHeaders } from './common/security-headers.middleware';
+import { RoleConversionService } from './roles/role-conversion.service';
 import { LOCAL_PUBLIC_URL_PATH, LocalStorage } from './resource/storage/local.storage';
 import { resolveStorageDriverName } from './resource/storage/storage-config';
 
@@ -77,9 +78,18 @@ async function bootstrap() {
     const swaggerEnabled = isSwaggerEnabled();
     if (swaggerEnabled) {
         const config = new DocumentBuilder()
-            .setTitle('Nest Next Starter API')
-            .setDescription('API documentation for nest-next-starter')
+            .setTitle('Abdulrahman AlShubayshiri Professional Consulting API')
+            .setDescription('Bilingual (AR/EN) Content, Fee Estimator & Lead Management API for Abdulrahman AlShubayshiri Professional Consulting')
             .setVersion('1.0')
+            .addTag('site', 'Public site chrome & global SEO')
+            .addTag('pages', 'Public bilingual page aggregators')
+            .addTag('services', 'CPA professional services')
+            .addTag('sectors', 'Economic sectors served')
+            .addTag('articles', 'Articles, insights & case stories')
+            .addTag('careers', 'Job postings & candidate applications')
+            .addTag('estimator', 'Server-side fee estimator & quote requests')
+            .addTag('leads', 'Contact requests & lead pipeline')
+            .addTag('privacy', 'PDPL consent, export & erasure')
             .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'bearer')
             .build();
 
@@ -88,6 +98,15 @@ async function bootstrap() {
             swaggerOptions: { persistAuthorization: true },
         });
     }
+
+    if (process.env.NODE_ENV === 'production' && !process.env.WEB_SERVER_API_KEY) {
+        app.get(Logger).warn(
+            'WEB_SERVER_API_KEY is not set: the website server shares one rate limit for all its visitors. Set the same value on the api and web services.',
+        );
+    }
+
+    // Every user needs a role before the first request (feature 006); does nothing once they all have one.
+    await app.get(RoleConversionService).convert();
 
     await app.listen(customEnv.APP_PORT, '0.0.0.0');
     app.get(Logger).log(`API running on http://localhost:${customEnv.APP_PORT}`);

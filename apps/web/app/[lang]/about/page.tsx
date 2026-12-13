@@ -1,132 +1,112 @@
-import type { Metadata, ResolvingMetadata } from 'next';
-import { buildPageMetadata, fetchPage } from '@/src/lib/server-data';
-import Image from 'next/image';
-import { endpoint, type AboutModelWeb, type WithPageSeo } from '@repo/shared';
-import { getT } from '@/dictionaries/server';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { endpoint } from '@repo/shared';
+import { Container, PageHero, Section } from '@repo/design-system/layout';
+import { Button, Heading, Text } from '@repo/design-system/primitives';
+import { LogoMarquee, NumberedList, OfficeCard, PhotoQuoteBand, SignatorySection, Statement } from '@repo/design-system/sections';
+import { getPage, tryGetPage } from '@/src/lib/api/pages';
+import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
+import { buildMetadata } from '@/src/lib/seo/page-metadata';
+import { EstimatorBlock } from '@/src/components/EstimatorBlock';
+import { type WithEstimator } from '@/src/mappers/estimator';
+import { toAboutProps, type AboutApi } from '@/src/mappers/about';
+import { toPageSeo } from '@/src/mappers/seo';
+import { localizeHref } from '@/src/mappers/href';
+import { JsonLd } from '@/src/components/JsonLd';
+import { buildBreadcrumbJsonLd, buildOrganizationJsonLd } from '@/src/lib/seo/json-ld';
 
-/** One API call: the About page's SEO and all of its sections. */
-const loadAbout = (lang: string) => fetchPage<WithPageSeo<AboutModelWeb>>(endpoint.about.web, lang);
+type Props = { params: Promise<{ lang: string }> };
 
-export async function generateMetadata(
-    { params }: { params: Promise<{ lang: string }> },
-    parent: ResolvingMetadata,
-): Promise<Metadata> {
+// Rendered per request: CI builds the web app without an API, so a build-time prerender would fail. The API calls themselves are
+// cached and revalidated by tag (`apiGet`), so this does not hit the API on every visit.
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang } = await params;
-    return buildPageMetadata((await loadAbout(lang))?.seo, parent);
+    if (!isLang(lang)) return {};
+    const page = await tryGetPage<AboutApi & { seo?: unknown }>(endpoint.pages.about, 'about', lang);
+    return buildMetadata({ lang, path: '/about', seo: toPageSeo(page?.seo), fallbackTitle: page?.hero.title ?? getLabels(lang).meta.about });
 }
 
-export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
+/** About (Figma 445:36452): hero, who we are, who signs your file, commitments, offices, partner quote. */
+export default async function AboutPage({ params }: Props) {
     const { lang } = await params;
-    const t = await getT();
-    const about = await loadAbout(lang);
+    if (!isLang(lang)) notFound();
+    const labels = getLabels(lang);
+    const raw = await getPage<AboutApi & WithEstimator>(endpoint.pages.about, 'about', lang);
+    const a = toAboutProps(raw, lang, labels.home.viewOnMap);
+
+    const breadcrumbs = [
+        { label: labels.home.home, href: localizeHref(lang, '/') },
+        { label: a.hero.title, href: localizeHref(lang, '/about') },
+    ];
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd({ items: breadcrumbs });
+    const orgJsonLd = buildOrganizationJsonLd({
+        lang,
+        offices: (raw.offices ?? []).map((o) => ({
+            city: o.city,
+            address: o.address,
+            isHeadquarters: o.isHeadquarters,
+            latitude: o.latitude,
+            longitude: o.longitude,
+        })),
+    });
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-            <h1 className="page-title">{about?.hero?.title || t.header.menu.about}</h1>
-            {about?.hero?.subtitle && <p className="lead">{about.hero.subtitle}</p>}
-
-            {about?.content && (about.content.description || about.content.bigImage?.desktop) && (
-                <section className="mt-16 grid gap-8 sm:grid-cols-2">
-                    <div className="relative">
-                        {about.content.bigImage?.desktop && (
-                            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
-                                <Image src={about.content.bigImage.desktop} alt={about.content.bigImageTitle || ''} fill className="object-cover" />
-                            </div>
-                        )}
-                        {about.content.smallImage?.desktop && (
-                            <div className="relative mt-4 aspect-[4/3] w-2/3 overflow-hidden rounded-lg border-4 border-bg sm:absolute sm:-bottom-8 sm:-end-8 sm:mt-0">
-                                <Image src={about.content.smallImage.desktop} alt={about.content.smallImageTitle || ''} fill className="object-cover" />
-                            </div>
-                        )}
-                    </div>
-                    <div>
-                        {about.content.bigImageTitle && <h2 className="section-title">{about.content.bigImageTitle}</h2>}
-                        {about.content.smallImageTitle && <p className="mt-1 text-muted">{about.content.smallImageTitle}</p>}
-                        {about.content.description && (
-                            <p className="mt-4 leading-relaxed text-muted">{about.content.description}</p>
+        <>
+            <JsonLd data={[orgJsonLd, breadcrumbJsonLd].filter(Boolean) as Record<string, unknown>[]} />
+            <PageHero title={a.hero.title} subtitle={a.hero.subtitle} image={a.hero.image} breadcrumbs={a.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={a.hero.action} />
+            <Section tone="page" pattern="ribbon" className="lg:pt-20 lg:pb-10">
+                <Container className="flex flex-col gap-14">
+                    <Statement>{a.intro.statement}</Statement>
+                    {/* Figma 445:40169: the text at the start of the line, the two accreditation logos at its end. */}
+                    <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="flex flex-col items-start gap-10 lg:max-w-188">
+                            {/* Line breaks typed in the admin are kept. */}
+                            <Text size="h5" weight="bold" tone="heading" className="whitespace-pre-line">{a.intro.body}</Text>
+                            {a.intro.action && <Button href={a.intro.action.href} variant={a.intro.action.variant ?? 'primary'} className="px-5">{a.intro.action.label}</Button>}
+                        </div>
+                        {a.accreditations.length > 0 && (
+                            <ul className="flex flex-wrap items-center gap-8 lg:-mt-2.5 lg:w-74 lg:flex-col lg:gap-16">
+                                {a.accreditations.map((logo) => (
+                                    <li key={logo.name}>
+                                        <img loading="lazy" decoding="async" src={logo.image.src} alt={logo.name} width={logo.image.width} height={logo.image.height} className="max-h-36 w-auto max-w-59 object-contain mix-blend-multiply" />
+                                    </li>
+                                ))}
+                            </ul>
                         )}
                     </div>
-                </section>
+                </Container>
+                {a.marqueeRows.length > 0 && <LogoMarquee tone="transparent" className="pt-16 pb-10" label={labels.home.clients} rows={a.marqueeRows} pauseLabel={labels.home.pauseMarquee} />}
+            </Section>
+            {a.signatory && <SignatorySection {...a.signatory} />}
+            {a.commitments.items.length > 0 && (
+                <Section tone="inverse" rounded="both" className="lg:py-20">
+                    <Container className="flex flex-col gap-10">
+                        <div className="flex flex-col gap-4">
+                            <Heading level={2} tone="inverse">{a.commitments.title}</Heading>
+                            {a.commitments.subtitle && <Text size="h5" weight="bold" tone="inverse">{a.commitments.subtitle}</Text>}
+                        </div>
+                        <NumberedList items={a.commitments.items} tone="inverse" locale={lang} />
+                    </Container>
+                </Section>
             )}
-
-            {about?.missionVision && (about.missionVision.mission?.title || about.missionVision.vision?.title) && (
-                <section className="mt-16 grid gap-6 sm:grid-cols-2">
-                    {([about.missionVision.mission, about.missionVision.vision] as const).map(
-                        (card, i) =>
-                            card &&
-                            (card.title || card.description) && (
-                                <div key={i} className="card p-6">
-                                    {card.image?.desktop && (
-                                        <Image src={card.image.desktop} alt={card.title || ''} width={48} height={48} className="mb-3" />
-                                    )}
-                                    {card.title && <h3 className="text-xl font-semibold">{card.title}</h3>}
-                                    {card.description && <p className="mt-2 text-muted">{card.description}</p>}
-                                </div>
-                            )
-                    )}
-                </section>
+            {a.offices.items.length > 0 && (
+                <Section tone="page" className="lg:py-20">
+                    <Container className="flex flex-col gap-10">
+                        {a.offices.title && <Heading level={2} tone="strong">{a.offices.title}</Heading>}
+                        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {a.offices.items.map((office) => (
+                                <li key={office.city} className="min-w-0">
+                                    <OfficeCard office={office} variant="photo" />
+                                </li>
+                            ))}
+                        </ul>
+                    </Container>
+                </Section>
             )}
-
-            {about?.coreValues?.items && about.coreValues.items.length > 0 && (
-                <section className="mt-16">
-                    {about.coreValues.title && <h2 className="section-title">{about.coreValues.title}</h2>}
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {about.coreValues.items.map((item) => (
-                            <div key={item.id} className="card p-5">
-                                {item.icon && <Image src={item.icon} alt={item.title || ''} width={40} height={40} className="mb-3" />}
-                                {item.title && <h3 className="font-semibold">{item.title}</h3>}
-                                {item.description && <p className="mt-2 text-sm text-muted">{item.description}</p>}
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {about?.leadership?.items && about.leadership.items.length > 0 && (
-                <section className="mt-16">
-                    <h2 className="section-title">Leadership</h2>
-                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {about.leadership.items.map((member) => (
-                            <div key={member.id}>
-                                {member.image?.desktop && (
-                                    <Image
-                                        src={member.image.desktop}
-                                        alt={member.name || ''}
-                                        width={200}
-                                        height={200}
-                                        className="aspect-square w-full rounded-lg object-cover"
-                                    />
-                                )}
-                                <h3 className="mt-3 font-semibold">{member.name}</h3>
-                                {member.jobTitle && <p className="text-sm text-muted">{member.jobTitle}</p>}
-                                {member.linkedinUrl && (
-                                    <a href={member.linkedinUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm underline text-muted">
-                                        {t.linkedin}
-                                    </a>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {about?.partners?.items && about.partners.items.length > 0 && (
-                <section className="mt-16 mb-4">
-                    <div className="flex flex-wrap items-center gap-8">
-                        {about.partners.items.map((partner) =>
-                            partner.image ? (
-                                partner.websiteUrl ? (
-                                    <a key={partner.id} href={partner.websiteUrl} target="_blank" rel="noopener noreferrer">
-                                        <Image src={partner.image} alt={partner.title || ''} width={120} height={60} className="object-contain" />
-                                    </a>
-                                ) : (
-                                    <Image key={partner.id} src={partner.image} alt={partner.title || ''} width={120} height={60} className="object-contain" />
-                                )
-                            ) : null
-                        )}
-                    </div>
-                </section>
-            )}
-        </div>
+            {a.quote?.image && <PhotoQuoteBand title={a.quote.title} body={a.quote.body} action={a.quote.action} image={a.quote.image} />}
+            <EstimatorBlock lang={lang} estimator={raw.estimator} testimonial={raw.testimonial} />
+        </>
     );
 }

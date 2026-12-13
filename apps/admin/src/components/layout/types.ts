@@ -1,25 +1,16 @@
 import { type LinkProps } from '@tanstack/react-router'
 import { type PermissionEnum } from '@repo/shared'
-
-type User = {
-    name: string
-    email: string
-    avatar: string
-}
-
-type Team = {
-    name: string
-    logo: React.ElementType
-    plan: string
-}
+import { type TranslationKey } from '@/i18n/translate'
 
 type BaseNavItem = {
     id?: string
     title: string
+    /** Dictionary key for the label (feature 005); `title` stays as the English fallback and the search entry. */
+    titleKey?: TranslationKey
     badge?: string
     icon?: React.ElementType
-    /** If set, the item is hidden unless the current user has this permission. */
-    permission?: PermissionEnum
+    /** If set, the item is hidden unless the current user has this permission (any one of them, for a list). */
+    permission?: PermissionEnum | PermissionEnum[]
 }
 
 type NavLink = BaseNavItem & {
@@ -40,8 +31,6 @@ type NavGroup = {
 }
 
 type SidebarData = {
-    user: User
-    teams: Team[]
     navGroups: NavGroup[]
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import {
   Card,
@@ -16,11 +17,10 @@ export function Otp() {
       <Card className='gap-4'>
         <CardHeader>
           <CardTitle className='text-base tracking-tight'>
-            Two-factor Authentication
+            {tr('Two-factor authentication')}
           </CardTitle>
           <CardDescription>
-            Please enter the authentication code. <br /> We have sent the
-            authentication code to your email.
+            {tr('Please enter the authentication code.')}{' '}<br />{' '}{tr('We have sent the authentication code to your email.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -28,12 +28,12 @@ export function Otp() {
         </CardContent>
         <CardFooter>
           <p className='px-8 text-center text-sm text-muted-foreground'>
-            Haven't received it?{' '}
+            {tr('Haven\'t received it?')}{' '}
             <Link
               to='/sign-in'
               className='underline underline-offset-4 hover:text-primary'
             >
-              Resend a new code.
+              {tr('Resend a new code.')}
             </Link>
             .
           </p>

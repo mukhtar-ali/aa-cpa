@@ -39,7 +39,7 @@ test.describe('Module 3: Admin Users Management', () => {
     // Check dialog visibility
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Add New User');
+    await expect(dialog).toContainText('Add new user');
 
     // Submit empty to trigger validation
     const submitBtn = dialog.getByRole('button', { name: /save|add|submit/i });
@@ -62,6 +62,9 @@ test.describe('Module 3: Admin Users Management', () => {
 
     await dialog.locator('input[name="fullName"]').fill(testName);
     await dialog.locator('input[name="email"]').fill(testEmail);
+    // Every user has a role (feature 006): take the first one offered.
+    await dialog.getByRole('combobox', { name: 'Role' }).click();
+    await page.getByRole('option').first().click();
 
     const submitBtn = dialog.getByRole('button', { name: /save|add|submit/i });
     await submitBtn.click();

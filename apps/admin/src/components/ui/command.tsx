@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import * as React from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
 import { SearchIcon } from 'lucide-react'
@@ -27,8 +28,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = 'Command Palette',
-  description = 'Search for a command to run...',
+  title = tr('Command palette'),
+  description = tr('Search for a command to run...'),
   children,
   className,
   showCloseButton = true,

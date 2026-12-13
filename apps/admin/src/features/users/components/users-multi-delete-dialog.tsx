@@ -1,5 +1,6 @@
 'use client'
 
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { AlertTriangle } from 'lucide-react'
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useBulkDeleteUsers } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserMultiDeleteDialogProps<TData> = {
   open: boolean
@@ -32,9 +34,9 @@ export function UsersMultiDeleteDialog<TData>({
 
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
-      toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
+      toast.error(tr('Please type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD }))
       return
     }
 
@@ -43,7 +45,7 @@ export function UsersMultiDeleteDialog<TData>({
       .map((row) => row.original as AdminViewUserModel)
       .filter((user) => user.id !== currentUser?.id)
     if (targets.length < selectedRows.length) {
-      toast.info('Your own account was skipped: you cannot delete yourself.')
+      toast.info(tr('Your own account was skipped: you cannot delete yourself.'))
     }
 
     onOpenChange(false)
@@ -55,7 +57,7 @@ export function UsersMultiDeleteDialog<TData>({
     } finally {
       table.resetRowSelection()
     }
-  }
+  })
 
   return (
     <ConfirmDialog
@@ -69,35 +71,34 @@ export function UsersMultiDeleteDialog<TData>({
             className='me-1 inline-block stroke-destructive'
             size={18}
           />{' '}
-          Delete {selectedRows.length}{' '}
-          {selectedRows.length > 1 ? 'users' : 'user'}
+          {tr('Delete users: {count}', { count: selectedRows.length })}
         </span>
       }
       desc={
         <div className='space-y-4'>
           <p className='mb-2'>
-            Are you sure you want to delete the selected users? <br />
-            This action cannot be undone.
+            {tr('Are you sure you want to delete the selected users?')}{' '}<br />
+            {tr('This action cannot be undone.')}
           </p>
 
           <Label className='my-4 flex flex-col items-start gap-1.5'>
-            <span className=''>Confirm by typing "{CONFIRM_WORD}":</span>
+            <span className=''>{tr('Confirm by typing "{CONFIRM_WORD}":', { CONFIRM_WORD })}</span>
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={`Type "${CONFIRM_WORD}" to confirm.`}
+              placeholder={tr('Type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD })}
             />
           </Label>
 
           <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
+            <AlertTitle>{tr('Warning!')}</AlertTitle>
             <AlertDescription>
-              Please be careful, this operation can not be rolled back.
+              {tr('Please be careful, this operation can not be rolled back.')}
             </AlertDescription>
           </Alert>
         </div>
       }
-      confirmText='Delete'
+      confirmText={tr('Delete')}
       destructive
     />
   )

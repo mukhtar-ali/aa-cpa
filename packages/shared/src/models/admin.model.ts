@@ -11,8 +11,11 @@ export interface AdminViewUserModel {
     username: string;
     // Present on the admin users list; absent on the auth profile.
     isActive?: boolean;
+    role?: { id: string; nameAr: string; nameEn: string; isSuperAdmin?: boolean } | null;
 }
 
 export interface AdminAuthUserModel extends AdminViewUserModel {
+    adminLanguage: 'ar' | 'en';
     premissions: PermissionEnum[];
+    role?: { id: string; nameAr: string; nameEn: string } | null;
 }

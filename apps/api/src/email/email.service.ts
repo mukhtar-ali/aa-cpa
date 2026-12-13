@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { decryptSecret, SMTP_PASS_PURPOSE } from '@/common/secret-box';
 import { customEnv } from '@/config/custom-env';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -8,6 +8,9 @@ import path from 'path';
 import * as fs from 'node:fs';
 
 const EMAIL_SETTINGS_SECTION_TYPE = 'email-settings';
+
+/** A mail server that stops answering fails the send (to be retried) instead of holding every email behind it. */
+export const SMTP_TIMEOUTS = { connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 30_000 };
 
 interface EmailSettingsData {
     smtpHost?: string;
@@ -48,7 +51,7 @@ export class EmailService {
      * fresh per send rather than cached — SMTP connection setup is cheap, and this
      * guarantees a settings change in the admin takes effect immediately.
      */
-    private async getTransporter(): Promise<{ transporter: nodemailer.Transporter; from: string }> {
+    private async getTransporter(): Promise<{ transporter: Transporter; from: string }> {
         const section = await this.prisma.section.findUnique({ where: { type: EMAIL_SETTINGS_SECTION_TYPE } });
         const settings = (section?.data as EmailSettingsData | undefined) ?? {};
 
@@ -64,6 +67,7 @@ export class EmailService {
             port,
             secure: settings.smtpSecure ?? true,
             auth: user ? { user, pass } : undefined,
+            ...SMTP_TIMEOUTS,
         });
 
         return { transporter, from: fromName ? `"${fromName}" <${fromEmail}>` : fromEmail };

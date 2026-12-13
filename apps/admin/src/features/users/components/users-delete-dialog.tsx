@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -6,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import type { AdminViewUserModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteUser } from '../hooks/use-users'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserDeleteDialogProps = {
   open: boolean
@@ -21,7 +23,7 @@ export function UsersDeleteDialog({
   const [value, setValue] = useState('')
   const deleteUser = useDeleteUser()
 
-  const handleDelete = async () => {
+  const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== currentRow.email) return
 
     try {
@@ -31,7 +33,7 @@ export function UsersDeleteDialog({
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = deleteUser.isPending
 
@@ -52,21 +54,20 @@ export function UsersDeleteDialog({
             className='me-1 inline-block stroke-destructive'
             size={18}
           />{' '}
-          Delete User
+          {tr('Delete user')}
         </span>
       }
       desc={
         <div className='space-y-4'>
           <p className='mb-2'>
-            Are you sure you want to delete{' '}
+            {tr('Are you sure you want to delete')}{' '}
             <span className='font-bold'>{currentRow.email}</span>?
             <br />
-            This action will permanently remove the user from the system. This
-            cannot be undone.
+            {tr('This action will permanently remove the user from the system. This cannot be undone.')}
           </p>
 
           <Label className='my-2'>
-            Type the email to confirm:
+            {tr('Type the email to confirm:')}
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
@@ -77,18 +78,17 @@ export function UsersDeleteDialog({
           </Label>
 
           <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
+            <AlertTitle>{tr('Warning!')}</AlertTitle>
             <AlertDescription>
-              This operation cannot be rolled back. Please be certain before
-              proceeding.
+              {tr('This operation cannot be rolled back. Please be certain before proceeding.')}
             </AlertDescription>
           </Alert>
         </div>
       }
       confirmText={
         <>
-          {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-          {isLoading ? 'Deleting...' : 'Delete'}
+          {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          {isLoading ? tr('Deleting...') : tr('Delete')}
         </>
       }
       destructive

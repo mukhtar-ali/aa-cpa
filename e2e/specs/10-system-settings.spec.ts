@@ -6,101 +6,47 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     await loginAsAdmin(page);
   });
 
-  test('TC-SET-01: General Info - update production contact & bilingual details (EN & AR)', async ({ page, request }) => {
-    await page.goto('http://localhost:3002/settings');
-    await page.waitForLoadState('domcontentloaded');
-
-    await expect(page.getByRole('heading', { name: /site settings/i })).toBeVisible();
-
-    const testEmail = `corporate.invest@apexhorizon.com`;
-    const testPhone = `+971 4 392 8888`;
-    const testWhatsapp = `+971 50 882 7711`;
-    const testMap = `https://maps.google.com/?q=25.1972,55.2744`;
-
-    // Fill contact fields
-    await page.locator('input[name="email"]').fill(testEmail);
-    await page.locator('input[name="phone"]').fill(testPhone);
-    await page.locator('input[name="whatsapp"]').fill(testWhatsapp);
-    await page.locator('input[name="location"]').fill(testMap);
-
-    // Switch to EN tab & fill production English details
-    await page.getByRole('tab', { name: 'EN', exact: true }).click();
-    await page.locator('input[name="siteName.en"]').fill('Apex Horizon Luxury Developments');
-    await page.locator('input[name="tagline.en"]').fill('Architecting Tomorrow\'s Iconic Skylines');
-    await page.locator('input[name="businessHours.en"]').fill('Mon – Fri: 08:00 AM – 06:00 PM');
-    await page.locator('input[name="address.en"]').fill('Building 4, Downtown Business Bay, Dubai, UAE');
-    await page.locator('textarea[name="footerDescription.en"]').fill(
-      'Apex Horizon is a world-class real estate development firm crafting landmark residential and commercial destinations with architectural excellence.'
-    );
-
-    // Switch to AR tab & fill production Arabic details
-    await page.getByRole('tab', { name: 'AR', exact: true }).click();
-    await page.locator('input[name="siteName.ar"]').fill('أبكس هورايزون للتطوير العقاري الفاخر');
-    await page.locator('input[name="tagline.ar"]').fill('نبني معالم الغد ونبتكر تجارب حياة استثنائية');
-    await page.locator('input[name="businessHours.ar"]').fill('من الأحد إلى الخميس: ٨:٠٠ ص - ٦:٠٠ م');
-    await page.locator('input[name="address.ar"]').fill('المبنى ٤، الخليج التجاري، دبي، الإمارات العربية المتحدة');
-    await page.locator('textarea[name="footerDescription.ar"]').fill(
-      'أبكس هورايزون هي شركة رائدة عالمياً في الاستثمار والتطوير العقاري، متخصصة في تشييد أرقى الأبراج السكنية والمشاريع الذكية المستدامة.'
-    );
-
-    // Save changes
-    const saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
-
-    // Verify persistence via API
-    const apiRes = await request.get('http://localhost:3001/api/common/website-info/web', {
-      headers: { 'Accept-Language': 'en' }
-    });
-    expect(apiRes.ok()).toBeTruthy();
-    const dataEn = await apiRes.json();
-    expect(dataEn.email).toBe(testEmail);
-    expect(dataEn.phone).toBe(testPhone);
-    expect(dataEn.whatsapp).toBe(testWhatsapp);
-    expect(dataEn.address).toBe('Building 4, Downtown Business Bay, Dubai, UAE');
-
-    // Verify Arabic API response via Accept-Language: ar
-    const apiResAr = await request.get('http://localhost:3001/api/common/website-info/web', {
-      headers: { 'Accept-Language': 'ar' }
-    });
-    expect(apiResAr.ok()).toBeTruthy();
-    const dataAr = await apiResAr.json();
-    expect(dataAr.address).toBe('المبنى ٤، الخليج التجاري، دبي، الإمارات العربية المتحدة');
+  test('TC-SET-01: General Info and Social Media screens are gone (ADM-17); their old addresses open SEO Defaults', async ({ page }) => {
+    // Nothing on the website read those settings; contact details and social links live in Site Content > Header & footer.
+    for (const path of ['/settings', '/settings/social']) {
+      await page.goto(`http://localhost:3002${path}`);
+      await page.waitForURL('**/settings/seo');
+    }
+    const settingsNav = page.locator('nav').filter({ hasText: 'SEO Defaults' }).first();
+    await expect(settingsNav.getByText('General Info', { exact: true })).toHaveCount(0);
+    await expect(settingsNav.getByText('Social Media', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'General Info' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Social Media' })).toHaveCount(0);
   });
 
-  test('TC-SET-02: Social Media Settings - update all 4 corporate social profiles', async ({ page, request }) => {
-    await page.goto('http://localhost:3002/settings/social');
-    await page.waitForLoadState('domcontentloaded');
+  test('TC-SET-02: Contact details and social links are edited in Site Content > Header & footer and reach the website', async ({ page, request }) => {
+    await page.goto('http://localhost:3002/site-content');
+    await page.getByRole('tab', { name: 'Header & footer' }).click();
+    const form = page.getByTestId('section-form-site-chrome');
+    const phone = form.getByTestId('field-utility-phone-value');
+    const social = form.getByTestId('field-footer-socials-0-href');
+    await expect(phone).toBeVisible();
+    const original = { phone: await phone.inputValue(), social: await social.inputValue() };
 
-    const fbUrl = 'https://facebook.com/ApexHorizonDevelopments';
-    const linkedinUrl = 'https://linkedin.com/company/apex-horizon-properties';
-    const igUrl = 'https://instagram.com/apex.horizon';
-    const ytUrl = 'https://youtube.com/@ApexHorizonLuxury';
+    const save = async () => {
+      const saved = page.waitForResponse((res) => res.url().includes('/api/admin/sections/site-chrome') && res.request().method() === 'PUT');
+      await form.getByTestId('section-save-site-chrome').click();
+      expect((await saved).status()).toBe(200);
+    };
 
-    await page.locator('input[name="facebookUrl"]').fill(fbUrl);
-    await page.locator('input[name="instagramUrl"]').fill(igUrl);
-    await page.locator('input[name="linkedinUrl"]').fill(linkedinUrl);
-    await page.locator('input[name="youtubeUrl"]').fill(ytUrl);
-
-    const saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
-
-    // Reload UI to confirm persistence
-    await page.reload();
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('input[name="facebookUrl"]')).toHaveValue(fbUrl);
-    await expect(page.locator('input[name="instagramUrl"]')).toHaveValue(igUrl);
-    await expect(page.locator('input[name="linkedinUrl"]')).toHaveValue(linkedinUrl);
-    await expect(page.locator('input[name="youtubeUrl"]')).toHaveValue(ytUrl);
-
-    // Verify in API
-    const apiRes = await request.get('http://localhost:3001/api/common/website-info/web');
-    const apiData = await apiRes.json();
-    expect(apiData.facebookUrl).toBe(fbUrl);
-    expect(apiData.instagramUrl).toBe(igUrl);
-    expect(apiData.linkedinUrl).toBe(linkedinUrl);
-    expect(apiData.youtubeUrl).toBe(ytUrl);
+    try {
+      await phone.fill('+966 11 000 0000');
+      await social.fill('https://www.linkedin.com/company/set-02-check');
+      await save();
+      // The website reads the header and footer from this endpoint.
+      const chrome = await (await request.get('http://localhost:3001/api/site/chrome?lang=en')).json();
+      expect(chrome.utility.phone.value).toBe('+966 11 000 0000');
+      expect(chrome.footer.socials[0].href).toBe('https://www.linkedin.com/company/set-02-check');
+    } finally {
+      await phone.fill(original.phone);
+      await social.fill(original.social);
+      await save();
+    }
   });
 
   test('TC-SET-03: Home page SEO tab - update bilingual metadata (EN & AR)', async ({ page, request }) => {
@@ -119,16 +65,16 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     // English Tab
     await page.getByRole('tab', { name: 'EN', exact: true }).click();
     await page.locator('input[name="title.en"]').fill(enTitle);
-    await page.locator('input[name="description.en"]').fill(enDesc);
+    await page.locator('[name="description.en"]').fill(enDesc);
     await page.locator('input[name="keywords.en"]').fill(enKeywords);
 
     // Arabic Tab
     await page.getByRole('tab', { name: 'AR', exact: true }).click();
     await page.locator('input[name="title.ar"]').fill(arTitle);
-    await page.locator('input[name="description.ar"]').fill(arDesc);
+    await page.locator('[name="description.ar"]').fill(arDesc);
     await page.locator('input[name="keywords.ar"]').fill(arKeywords);
 
-    const saveButton = page.getByRole('button', { name: /save changes/i });
+    const saveButton = page.getByRole('button', { name: /save seo for/i });
     await saveButton.click();
     await expect(saveButton).toBeEnabled({ timeout: 5000 });
 
@@ -157,21 +103,29 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     const gaId = 'G-APEX776655';
     const gtmId = 'GTM-APEX889';
 
+    await page.getByRole('tab', { name: /site defaults/i }).click();
+
     // English Tab
     await page.getByRole('tab', { name: 'EN', exact: true }).click();
-    await page.locator('input[name="metaTitleTemplate.en"]').fill(enTemplate);
-    await page.locator('input[name="metaDescription.en"]').fill(enDesc);
-    await page.locator('input[name="keywords.en"]').fill(enKeywords);
+    await page.locator('[name="metaTitleTemplate.en"]:visible').fill(enTemplate);
+    await page.locator('[name="metaDescription.en"]:visible').fill(enDesc);
+    await page.locator('[name="keywords.en"]:visible').fill(enKeywords);
 
     // Arabic Tab
     await page.getByRole('tab', { name: 'AR', exact: true }).click();
-    await page.locator('input[name="metaTitleTemplate.ar"]').fill(arTemplate);
-    await page.locator('input[name="metaDescription.ar"]').fill(arDesc);
-    await page.locator('input[name="keywords.ar"]').fill(arKeywords);
+    await page.locator('[name="metaTitleTemplate.ar"]:visible').fill(arTemplate);
+    await page.locator('[name="metaDescription.ar"]:visible').fill(arDesc);
+    await page.locator('[name="keywords.ar"]:visible').fill(arKeywords);
+
+    // The button stays enabled until the request starts, so wait for the answer itself before moving on.
+    const save = async (button: ReturnType<typeof page.getByRole>) => {
+      const saved = page.waitForResponse((res) => res.url().includes('/seo-global') && res.request().method() === 'PUT');
+      await button.click();
+      expect((await saved).status()).toBe(200);
+    };
 
     let saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
+    await save(saveButton);
 
     // Tracking IDs live on their own page; saving it must keep the defaults saved above.
     await page.goto('http://localhost:3002/settings/seo-tracking');
@@ -179,11 +133,11 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     await page.locator('input[name="googleAnalyticsId"]').fill(gaId);
     await page.locator('input[name="googleTagManagerId"]').fill(gtmId);
     saveButton = page.getByRole('button', { name: /save changes/i });
-    await saveButton.click();
-    await expect(saveButton).toBeEnabled({ timeout: 5000 });
+    await save(saveButton);
 
     // Verify in API
-    const apiRes = await request.get('http://localhost:3001/api/common/seo-global/web');
+    // The API answers in the language asked for (Arabic when none is).
+    const apiRes = await request.get('http://localhost:3001/api/common/seo-global/web', { headers: { 'Accept-Language': 'en' } });
     const apiData = await apiRes.json();
     expect(apiData.googleAnalyticsId).toBe(gaId);
     expect(apiData.googleTagManagerId).toBe(gtmId);

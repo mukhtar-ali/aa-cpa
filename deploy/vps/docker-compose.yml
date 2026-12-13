@@ -51,6 +51,8 @@ services:
       API_PUBLIC_URL: https://${API_DOMAIN:?Set API_DOMAIN}
       # One hop: Caddy. Without it every visitor shares the proxy's IP for the per-IP auth rate limit.
       TRUST_PROXY: "1"
+      # Page refresh after an edit goes straight to the web container. The two secrets it uses come from .env.
+      WEB_REVALIDATE_URL: http://web:3000/api/revalidate
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-}
       DATABASE_URL: mysql://${MYSQL_USER:-app_user}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-nest_next_starter}
     expose:
@@ -90,6 +92,13 @@ services:
       BASE_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_SITE_URL: https://${WEB_DOMAIN}
+      # Same value as the api service reads from .env: lets the API tell the website's server apart from a visitor.
+      WEB_SERVER_API_KEY: ${WEB_SERVER_API_KEY:?Set WEB_SERVER_API_KEY (openssl rand -hex 32)}
+      # Also from .env, and equal to the api's: page refresh after an edit, and checking the editor's preview links.
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?Set WEB_REVALIDATE_SECRET (openssl rand -hex 32)}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?Set PREVIEW_SECRET (openssl rand -hex 32)}
+      # true shows a maintenance page (503) instead of the website.
+      MAINTENANCE_MODE: ${MAINTENANCE_MODE:-}
     expose:
       - "3000"
 

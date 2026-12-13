@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useId, useRef } from 'react'
 import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
@@ -24,7 +25,6 @@ import {
   Link,
   List,
   ListProperties,
-  MediaEmbed,
   Paragraph,
   PasteFromOffice,
   type Plugin,
@@ -87,7 +87,7 @@ function S3UploadAdapterPlugin(editor: { plugins: { get: (name: string) => { cre
 export function RichTextEditor({
   value = '',
   onChange,
-  placeholder = 'Start typing...',
+  placeholder = tr('Start typing...'),
   disabled = false,
   minHeight = DEFAULT_MIN_HEIGHT,
   maxHeight = DEFAULT_MAX_HEIGHT,
@@ -136,7 +136,6 @@ export function RichTextEditor({
             TableToolbar,
             TableCellProperties,
             TableProperties,
-            MediaEmbed,
             HorizontalLine,
             CodeBlock,
             Indent,
@@ -160,18 +159,18 @@ export function RichTextEditor({
             'alignment', '|',
             'bulletedList', 'numberedList', 'todoList', '|',
             'outdent', 'indent', '|',
-            'link', 'uploadImage', 'insertTable', 'mediaEmbed', 'horizontalLine', 'codeBlock', 'specialCharacters', '|',
+            'link', 'uploadImage', 'insertTable', 'horizontalLine', 'codeBlock', 'specialCharacters', '|',
             'blockQuote', '|',
             'selectAll', '|',
             'removeFormat',
           ],
           heading: {
             options: [
-              { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
-              { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
-              { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
-              { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
-              { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+              { model: 'paragraph', title: tr('Paragraph'), class: 'ck-heading_paragraph' },
+              { model: 'heading1', view: 'h1', title: tr('Heading 1'), class: 'ck-heading_heading1' },
+              { model: 'heading2', view: 'h2', title: tr('Heading 2'), class: 'ck-heading_heading2' },
+              { model: 'heading3', view: 'h3', title: tr('Heading 3'), class: 'ck-heading_heading3' },
+              { model: 'heading4', view: 'h4', title: tr('Heading 4'), class: 'ck-heading_heading4' },
             ],
           },
           fontSize: {

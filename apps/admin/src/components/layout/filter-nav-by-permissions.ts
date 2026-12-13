@@ -5,7 +5,8 @@ export function filterNavGroupsByPermissions(
     navGroups: NavGroup[],
     permissions: PermissionEnum[] | undefined,
 ): NavGroup[] {
-    const has = (permission?: PermissionEnum) => !permission || (permissions?.includes(permission) ?? false)
+    const has = (required?: PermissionEnum | PermissionEnum[]) =>
+        !required || [required].flat().some((permission) => permissions?.includes(permission))
 
     return navGroups
         .map((group) => ({

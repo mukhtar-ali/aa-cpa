@@ -6,6 +6,7 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { customEnv } from '@/config/custom-env';
 import { JwtPayloadModel } from '@repo/shared';
 import { UsersService } from '@/users/users.service';
+import { effectivePermissions } from '@/roles/role-permissions';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -34,7 +35,8 @@ export class AuthGuard implements CanActivate {
             // Access tokens live for 24 h, so a deactivated or soft-deleted account must be rejected
             // here on every request, not only when it next logs in or refreshes.
             if (!user.isActive || user.isDeleted) throw new UnauthorizedException();
-            request.user = { id: payload.id, permissions: user.permissions };
+            // The role is read on every request, so a change to it applies to the very next action.
+            request.user = { id: payload.id, permissions: effectivePermissions(user.role), fullName: user.fullName, roleId: user.roleId };
         } catch {
             throw new UnauthorizedException();
         }

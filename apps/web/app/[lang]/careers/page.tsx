@@ -1,81 +1,96 @@
-import type { Metadata, ResolvingMetadata } from 'next';
-import Link from 'next/link';
-import { endpoint, type CareersPageSettingsModelWeb, type JobModelWeb, type ListingPageWeb } from '@repo/shared';
-import { getT } from '@/dictionaries/server';
-import { Pagination } from '@/src/components/ui/Pagination';
-import { buildPageMetadata, fetchPage, parsePageNumber } from '@/src/lib/server-data';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { endpoint } from '@repo/shared';
+import { Container, PageHero, Section } from '@repo/design-system/layout';
+import { EmptyState, JobRow, PerkTile, SectionHeading, TeamSection, TimelineStepper } from '@repo/design-system/sections';
+import { FilterLinks } from '@/src/components/FilterLinks';
+import { apiGet } from '@/src/lib/api/client';
+import { tags } from '@/src/lib/api/endpoints';
+import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
+import { buildMetadata } from '@/src/lib/seo/page-metadata';
+import { toCareersProps, type CareersPageApi } from '@/src/mappers/careers';
+import { localizeHref } from '@/src/mappers/href';
+import { toPageSeo } from '@/src/mappers/seo';
+import { JsonLd } from '@/src/components/JsonLd';
+import { buildBreadcrumbJsonLd } from '@/src/lib/seo/json-ld';
 
-const PAGE_SIZE = 12;
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ department?: string }> };
 
-const EMPLOYMENT_TYPE_LABELS: Record<string, string> = {
-    full_time: 'Full time',
-    part_time: 'Part time',
-    contract: 'Contract',
-    internship: 'Internship',
-};
+// Rendered per request (CI builds without an API); API fetches are cached and revalidated by tag.
+export const dynamic = 'force-dynamic';
 
-type Props = {
-    params: Promise<{ lang: string }>;
-    searchParams: Promise<{ page?: string | string[] }>;
-};
+const load = (lang: 'ar' | 'en', department?: string) => apiGet<CareersPageApi>(endpoint.pages.careers, { lang, tags: [tags.page('careers'), tags.jobs], query: { department } });
 
-/** One API call: this page's SEO, its page settings (`hero`) and one page of open jobs. */
-const loadPage = (lang: string, page: number) =>
-    fetchPage<ListingPageWeb<CareersPageSettingsModelWeb, JobModelWeb>>(
-        endpoint.careersPage.pageWeb,
-        lang,
-        `pageNumber=${page}&pageSize=${PAGE_SIZE}`,
-    );
-
-export async function generateMetadata({ params, searchParams }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-    const [{ lang }, { page }] = await Promise.all([params, searchParams]);
-    const pageNumber = parsePageNumber(page);
-    const [data, t] = await Promise.all([loadPage(lang, pageNumber), getT()]);
-    return buildPageMetadata(data?.seo, parent, { page: pageNumber, pageLabel: t.pagination.page });
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+    const { lang } = await params;
+    if (!isLang(lang)) return {};
+    const { department } = await searchParams;
+    const page = await load(lang).catch(() => null);
+    const meta = buildMetadata({ lang, path: '/careers', seo: toPageSeo(page?.seo), fallbackTitle: page?.hero.title ?? getLabels(lang).meta.careers });
+    return department ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
+/** Careers (Figma 519:38941): hero, perks, team, open jobs with department filter links, hiring steps. */
 export default async function CareersPage({ params, searchParams }: Props) {
-    const [{ lang }, { page }] = await Promise.all([params, searchParams]);
-    const pageNumber = parsePageNumber(page);
-    const [t, data] = await Promise.all([getT(), loadPage(lang, pageNumber)]);
-    const settings = data?.hero;
-    const items = data?.items.items ?? [];
+    const { lang } = await params;
+    if (!isLang(lang)) notFound();
+    const { department } = await searchParams;
+    const labels = getLabels(lang);
+    const t = labels.careers;
+    const c = toCareersProps(await load(lang, department || undefined), lang, department || undefined);
+
+    const breadcrumbs = [
+        { label: labels.home.home, href: localizeHref(lang, '/') },
+        { label: c.hero.title, href: localizeHref(lang, '/careers') },
+    ];
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd({ items: breadcrumbs });
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-            <h1 className="page-title">{settings?.heroTitle || t.header.menu.about}</h1>
-            {settings?.heroDescription && <p className="lead">{settings.heroDescription}</p>}
-
-            {settings?.whyTitle && (
-                <section className="mt-16">
-                    <h2 className="section-title">{settings.whyTitle}</h2>
-                    {settings.whyDescription && <p className="mt-3 max-w-2xl text-muted">{settings.whyDescription}</p>}
-                </section>
+        <>
+            <JsonLd data={breadcrumbJsonLd} />
+            <PageHero title={c.hero.title} subtitle={c.hero.subtitle} image={c.hero.image} breadcrumbs={c.hero.breadcrumbs} breadcrumbsLabel={labels.home.breadcrumbs} action={c.hero.action} />
+            {c.perks.items.length > 0 && (
+                <Section tone="page" className="lg:pt-20 lg:pb-19.5">
+                    <Container className="flex flex-col gap-12">
+                        <SectionHeading eyebrow={c.perks.eyebrow} title={c.perks.title} />
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            {c.perks.items.map((perk) => (
+                                <li key={perk.title} className="grid">
+                                    <PerkTile perk={perk} variant="card" />
+                                </li>
+                            ))}
+                        </ul>
+                    </Container>
+                </Section>
             )}
-
-            <section className="mt-16">
-                <h2 className="section-title">{t.applyNow}</h2>
-                {items.length === 0 && <p className="empty mt-4">No open positions right now.</p>}
-                <div className="mt-6 space-y-3">
-                    {items.map((job) => (
-                        <Link
-                            key={job.slug}
-                            href={`/${lang}/careers/${job.slug}`}
-                            className="card card-link p-5"
-                        >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h3 className="font-semibold">{job.title}</h3>
-                                <span className="text-xs text-muted">
-                                    {EMPLOYMENT_TYPE_LABELS[job.employmentType] ?? job.employmentType}
-                                </span>
-                            </div>
-                            {job.location && <p className="mt-1 text-sm text-muted">{job.location}</p>}
-                            {job.description && <p className="mt-2 text-sm text-muted">{job.description}</p>}
-                        </Link>
-                    ))}
-                </div>
-                <Pagination basePath={`/${lang}/careers`} page={pageNumber} totalPages={data?.items.totalPages ?? 1} />
-            </section>
-        </div>
+            {c.team && <TeamSection {...c.team} locale={lang} />}
+            <Section tone="ice" rounded="both" id="jobs" className="lg:py-20">
+                <Container className="flex flex-col gap-10">
+                    <div className="flex flex-col gap-7">
+                        <SectionHeading eyebrow={c.jobs.eyebrow} title={c.jobs.title} />
+                        {c.departments.length > 0 && <FilterLinks label={t.filterLabel} items={[{ label: t.allDepartments, href: c.allHref, active: !department }, ...c.departments]} />}
+                    </div>
+                    {c.jobs.items.length === 0 ? (
+                        <EmptyState title={t.noJobs} body={t.noJobsBody} />
+                    ) : (
+                        <ul className="flex flex-col gap-4">
+                            {c.jobs.items.map((job) => (
+                                <li key={job.id}>
+                                    <JobRow job={job} detailsLabel={t.viewDetails} />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Container>
+            </Section>
+            {c.hiring && c.hiring.steps.length > 0 && (
+                <Section tone="page" className="lg:pt-20 lg:pb-12">
+                    <Container className="flex flex-col gap-17">
+                        <SectionHeading eyebrow={c.hiring.eyebrow} title={c.hiring.title} />
+                        <TimelineStepper steps={c.hiring.steps} current={1} locale={lang} />
+                    </Container>
+                </Section>
+            )}
+        </>
     );
 }

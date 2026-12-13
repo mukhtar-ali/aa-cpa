@@ -1,3 +1,5 @@
+import { tr } from '@/i18n/tr'
+import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
@@ -12,21 +14,30 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { PageSeoForm } from '@/components/page-seo-form'
-import { SeoPage } from '@repo/shared'
+import { LoadError } from '@/components/load-error'
+import { CareersPageSectionSchema, PermissionEnum, SeoPage } from '@repo/shared'
+import { useAuthStore } from '@/stores/auth-store'
+import { SectionEditor } from '@/components/cms/form'
+import { careersPageFields } from '@/features/content/fields'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
 import { ApplicationsList } from './components/applications-list'
-import { CareersPageSettingsForm } from './components/careers-page-settings-form'
+import { ApplicationsToolbar } from './components/applications-toolbar'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { JobsDialogs } from './components/jobs-dialogs'
 import { JobsPrimaryButtons } from './components/jobs-primary-buttons'
 import { JobsProvider } from './components/jobs-provider'
 import { JobsTable } from './components/jobs-table'
 import { useJobApplications } from './hooks/use-job-applications'
 import { useJobs } from './hooks/use-jobs'
-import { publishedFromStatus, validFacet } from '@/lib/table-filters'
+import { publishedFromStatus, scheduledFromStatus, validFacet } from '@/lib/table-filters'
 
 const route = getRouteApi('/_authenticated/careers/')
 
 export function Careers() {
+  // The listing page's words and its SEO are their own areas; without them a tab would only show an error.
+  const pages = useAreaAccess('pages')
+  const showPageTab = pages.view || pages.update
+  const showSeoTab = useAreaAccess('page_seo').view
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const tab = search.tab ?? 'jobs'
@@ -40,14 +51,36 @@ export function Careers() {
     search: searchText,
     employmentType: validFacet(search.employmentType, ['full_time', 'part_time', 'contract', 'internship'] as const),
     isPublished: publishedFromStatus(search.status),
+    scheduled: scheduledFromStatus(search.status),
   })
   // Applications used to be fetched as a fixed first page of 50, so everyone after that was unreachable.
   const [applicationsPage, setApplicationsPage] = useState(1)
   const [applicationsPageSize, setApplicationsPageSize] = useState(20)
-  const applicationsQuery = useJobApplications({
-    pageNumber: applicationsPage,
-    pageSize: applicationsPageSize,
-  })
+  // Applicants' details and CVs need applications.view; careers.view alone covers job postings only.
+  const canViewApplications = useAuthStore((state) =>
+    (state.auth.user?.permissions ?? []).includes(PermissionEnum.AdminPortalApplicationsView),
+  )
+  const [applicationSearch, setApplicationSearch] = useState('')
+  const [applicationJob, setApplicationJob] = useState('')
+  const [applicationStatus, setApplicationStatus] = useState('')
+  const debouncedApplicationSearch = useDebouncedValue(applicationSearch.trim())
+  const applicationFilters = {
+    q: debouncedApplicationSearch || undefined,
+    jobId: applicationJob || undefined,
+    status: applicationStatus || undefined,
+  }
+  const applicationsQuery = useJobApplications(
+    {
+      ...applicationFilters,
+      pageNumber: applicationsPage,
+      pageSize: applicationsPageSize,
+    },
+    canViewApplications,
+  )
+  const filterApplications = (set: (value: string) => void) => (value: string) => {
+    set(value)
+    setApplicationsPage(1)
+  }
   const applicationsTotal = applicationsQuery.data?.totalCount ?? 0
   const applicationsPages = Math.max(1, applicationsQuery.data?.totalPages ?? 1)
 
@@ -61,7 +94,7 @@ export function Careers() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Careers' description='Manage job postings and review applications.'>
+        <PageHeader title={tr('Careers')} description={tr('Manage job postings and review applications.')}>
           {tab === 'jobs' && <JobsPrimaryButtons />}
         </PageHeader>
 
@@ -73,23 +106,22 @@ export function Careers() {
         >
           <TabsList>
             <TabsTrigger value='jobs'>
-              Job Postings {jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
+              {tr('Job postings')}{' '}{jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
             </TabsTrigger>
-            <TabsTrigger value='applications'>
-              Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
-            </TabsTrigger>
-            <TabsTrigger value='page-settings'>Page Settings</TabsTrigger>
-            <TabsTrigger value='seo'>SEO</TabsTrigger>
+            {canViewApplications && (
+              <TabsTrigger value='applications'>
+                {tr('Applications')}{' '}{applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
+              </TabsTrigger>
+            )}
+            {showPageTab && <TabsTrigger value='page-settings'>{tr('Listing page')}</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
           </TabsList>
 
-          <TabsContent value='jobs' className='mt-4'>
+          <TabsContent keepMounted value='jobs' className='mt-4'>
             {jobsQuery.isLoading ? (
               <TableSkeleton columnCount={4} />
             ) : jobsQuery.error ? (
-              <Alert variant='destructive'>
-                <AlertCircle className='h-4 w-4' />
-                <AlertDescription>Failed to load job postings. Please try again.</AlertDescription>
-              </Alert>
+              <LoadError error={jobsQuery.error} onRetry={() => void jobsQuery.refetch()} />
             ) : (
               <JobsTable
                 data={jobsQuery.data?.items ?? []}
@@ -100,15 +132,28 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent value='applications' className='mt-4'>
-            {applicationsQuery.error ? (
-              <Alert variant='destructive'>
+          <TabsContent keepMounted value='applications' className='mt-4'>
+            {!canViewApplications ? (
+              <Alert>
                 <AlertCircle className='h-4 w-4' />
-                <AlertDescription>Failed to load applications. Please try again.</AlertDescription>
+                <AlertDescription>{tr('You do not have permission to view applications.')}</AlertDescription>
               </Alert>
+            ) : applicationsQuery.error ? (
+              <LoadError error={applicationsQuery.error} onRetry={() => void applicationsQuery.refetch()} />
             ) : (
               <>
+                <ApplicationsToolbar
+                  search={applicationSearch}
+                  jobId={applicationJob}
+                  status={applicationStatus}
+                  applied={applicationFilters}
+                  onSearch={filterApplications(setApplicationSearch)}
+                  onJob={filterApplications(setApplicationJob)}
+                  onStatus={filterApplications(setApplicationStatus)}
+                />
                 <ApplicationsList
+                  view={JSON.stringify([applicationFilters, applicationsPage, applicationsPageSize])}
+                  isStale={applicationsQuery.isPlaceholderData}
                   items={applicationsQuery.data?.items ?? []}
                   isLoading={applicationsQuery.isLoading}
                 />
@@ -132,13 +177,17 @@ export function Careers() {
             )}
           </TabsContent>
 
-          <TabsContent value='page-settings' className='mt-4'>
-            <CareersPageSettingsForm />
-          </TabsContent>
+          {showPageTab && (
+            <TabsContent keepMounted value='page-settings' className='mt-4 max-w-3xl'>
+              <SectionEditor type='page-careers' fields={careersPageFields} schema={CareersPageSectionSchema} />
+            </TabsContent>
+          )}
 
-          <TabsContent value='seo' className='mt-4 max-w-2xl'>
-            <PageSeoForm pageKey={SeoPage.Careers} />
-          </TabsContent>
+          {showSeoTab && (
+            <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
+              <PageSeoForm pageKey={SeoPage.Careers} />
+            </TabsContent>
+          )}
         </Tabs>
       </Main>
 

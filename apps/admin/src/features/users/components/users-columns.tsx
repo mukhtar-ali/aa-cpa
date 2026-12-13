@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { type ColumnDef } from '@tanstack/react-table'
 import type { AdminViewUserModel } from '@repo/shared'
 import { cn } from '@/lib/utils'
@@ -6,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { DataTableRowActions } from './data-table-row-actions'
+import { UserRoleCell } from './user-role-cell'
 
 export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
@@ -17,7 +19,7 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
+        aria-label={tr('Select all')}
         className='translate-y-[2px]'
       />
     ),
@@ -28,7 +30,7 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={tr('Select row')}
         className='translate-y-[2px]'
       />
     ),
@@ -38,7 +40,7 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
     accessorKey: 'fullName',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Full Name' />
+      <DataTableColumnHeader column={column} title={tr('Full name')} />
     ),
     cell: ({ row }) => (
       <LongText className='max-w-36'>{row.getValue('fullName') || ''}</LongText>
@@ -54,7 +56,7 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
     accessorKey: 'username',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Username' />
+      <DataTableColumnHeader column={column} title={tr('Username')} />
     ),
     cell: ({ row }) => (
       <div className='w-fit ps-2 text-nowrap'>@{row.getValue('username')}</div>
@@ -63,22 +65,28 @@ export const usersColumns: ColumnDef<AdminViewUserModel>[] = [
   {
     accessorKey: 'email',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Email' />
+      <DataTableColumnHeader column={column} title={tr('Email')} />
     ),
     cell: ({ row }) => (
       <div className='w-fit ps-2 text-nowrap'>{row.getValue('email')}</div>
     ),
   },
   {
+    id: 'role',
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Role')} />,
+    cell: ({ row }) => <UserRoleCell role={row.original.role} />,
+    enableSorting: false,
+  },
+  {
     id: 'status',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Status' />
+      <DataTableColumnHeader column={column} title={tr('Status')} />
     ),
     cell: ({ row }) => {
       const isActive = row.original.isActive !== false
       return (
         <Badge variant={isActive ? 'success' : 'secondary'}>
-          {isActive ? 'Active' : 'Inactive'}
+          {isActive ? tr('Active') : tr('Inactive')}
         </Badge>
       )
     },

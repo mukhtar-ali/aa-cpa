@@ -1,0 +1,265 @@
+/**
+ * Base styles for AA-CPA Design System.
+ * Body typography, default colour, focus-visible ring, prefers-reduced-motion resets, article prose placeholder.
+ * All values come from tokens.css (generated from Figma); no literals here.
+ */
+
+html {
+  scroll-padding-bottom: var(--consent-banner-height, 0px);
+}
+
+body {
+  font-family: var(--font-almarai, 'Almarai'), system-ui, sans-serif;
+  color: var(--color-text-body);
+  background-color: var(--color-bg-page);
+  padding-bottom: var(--consent-banner-height, 0px);
+}
+
+[data-whatsapp-float] {
+  bottom: calc(1.5rem + var(--consent-banner-height, 0px));
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* .ds-prose placeholder for article styles (expanded in T093) */
+.ds-prose {
+  color: var(--color-text-body);
+}
+
+/*
+ * Article prose (Figma article 506:2706). Use inside `.ds-prose`: intro paragraph, numbered H2 (Heading/H3 size), paragraphs (Body/Medium),
+ * lists with 8 px emerald dots, blockquote as the dark pull-quote card, figures with a caption.
+ */
+.ds-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.ds-prose > p {
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  color: var(--color-text-body);
+}
+
+.ds-prose > p:first-child {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+}
+
+.ds-prose h2 {
+  margin-block-start: var(--space-24);
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.ds-prose h3 {
+  font-size: var(--text-h5);
+  line-height: var(--text-h5--line-height);
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.ds-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-24) / 2);
+  list-style: none;
+  padding: 0;
+}
+
+.ds-prose ul > li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  color: var(--color-text-body);
+}
+
+.ds-prose ul > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-emerald-600);
+}
+
+.ds-prose blockquote {
+  padding: calc(var(--space-24) + var(--space-8));
+  border-radius: var(--radius-cta);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--text-h5);
+  line-height: var(--text-h5--line-height);
+  font-weight: 700;
+}
+
+/* The attribution is a `cite`, or the paragraphs after the quote itself. */
+.ds-prose blockquote cite,
+.ds-prose blockquote p ~ p {
+  display: block;
+  margin-block-start: var(--space-8);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--color-text-inverse-muted);
+}
+
+.ds-prose figure img {
+  width: 100%;
+  aspect-ratio: 656 / 340;
+  object-fit: cover;
+  border-radius: var(--radius-cta);
+}
+
+.ds-prose figcaption {
+  margin-block-start: var(--space-8);
+  font-size: var(--text-body-xs);
+  line-height: var(--text-body-xs--line-height);
+  color: var(--color-text-muted);
+}
+
+/* What the editor's tools write (classes of CKEditor, kept by the API's HTML cleaning). */
+.ds-prose h4 {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.ds-prose a {
+  color: var(--color-text-link);
+  text-decoration: underline;
+}
+
+.ds-prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  list-style-type: decimal;
+  padding-inline-start: var(--space-24);
+}
+
+.ds-prose ul.todo-list > li {
+  padding-inline-start: 0;
+}
+
+.ds-prose ul.todo-list > li::before {
+  content: none;
+}
+
+.ds-prose .todo-list__label {
+  display: flex;
+  gap: var(--space-8);
+  align-items: baseline;
+}
+
+.ds-prose hr {
+  border-color: var(--color-border-decor);
+}
+
+.ds-prose pre {
+  overflow-x: auto;
+  direction: ltr;
+  padding: var(--space-24);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  font-size: var(--text-body-sm);
+}
+
+.ds-prose figure {
+  margin: 0;
+}
+
+.ds-prose figure.image {
+  margin-inline: auto;
+}
+
+.ds-prose figure.image_resized img {
+  width: 100%;
+}
+
+.ds-prose .image-inline img {
+  display: inline;
+  vertical-align: middle;
+}
+
+/* Left and right are the editor's choice of side in both languages. */
+.ds-prose figure.image-style-align-left,
+.ds-prose figure.image-style-block-align-left {
+  margin-inline: 0;
+  margin-right: auto;
+}
+
+.ds-prose figure.image-style-align-right,
+.ds-prose figure.image-style-block-align-right,
+.ds-prose figure.image-style-side {
+  margin-inline: 0;
+  margin-left: auto;
+}
+
+@media (min-width: 48rem) {
+  .ds-prose figure.image-style-align-left,
+  .ds-prose figure.image-style-align-right,
+  .ds-prose figure.image-style-side {
+    max-width: 50%;
+  }
+}
+
+.ds-prose figure.table {
+  overflow-x: auto;
+}
+
+.ds-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+}
+
+.ds-prose th,
+.ds-prose td {
+  border: 1px solid var(--color-border-decor);
+  padding: var(--space-8);
+  text-align: start;
+}
+
+.ds-prose th {
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.ds-prose .text-tiny {
+  font-size: 0.7em;
+}
+
+.ds-prose .text-small {
+  font-size: 0.85em;
+}
+
+.ds-prose .text-big {
+  font-size: 1.4em;
+}
+
+.ds-prose .text-huge {
+  font-size: 1.8em;
+}

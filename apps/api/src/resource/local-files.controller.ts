@@ -4,9 +4,11 @@ import { basename, extname } from 'node:path';
 import { Controller, Get, NotFoundException, Query, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { safeHttpUrl } from '@repo/shared';
 import { resolveStorageDriverName } from './storage/storage-config';
 import { customEnv } from '@/config/custom-env';
 import { LOCAL_DOWNLOAD_PATH, LocalStorage } from './storage/local.storage';
+import { downloadNameFromKey } from './storage/storage-keys';
 
 const CONTENT_TYPES: Record<string, string> = { '.pdf': 'application/pdf' };
 
@@ -23,7 +25,7 @@ export class LocalFilesController {
     @Get(LOCAL_DOWNLOAD_PATH)
     async download(@Query() query: Record<string, string>, @Res() res: Response): Promise<void> {
         if (resolveStorageDriverName(customEnv) !== 'local') throw new NotFoundException();
-        const found = this.storage.verifyDownload({ key: query.key, exp: query.exp, sig: query.sig });
+        const found = this.storage.verifyDownload({ key: query.key, exp: query.exp, sig: query.sig, disposition: query.disposition });
         if (!found) throw new NotFoundException();
         try {
             await fs.access(found.path);
@@ -32,10 +34,22 @@ export class LocalFilesController {
         }
 
         const name = basename(found.path);
-        res.setHeader('Content-Type', CONTENT_TYPES[extname(name).toLowerCase()] ?? 'application/octet-stream');
-        // Always a download, never rendered in the browser. The stored name only contains letters, digits . _ -.
-        res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);
+        const type = CONTENT_TYPES[extname(name).toLowerCase()];
+        // Only a PDF is ever rendered in the browser; an inline link to anything else is as good as no link.
+        if (found.inline && !type) throw new NotFoundException();
+        res.setHeader('Content-Type', type ?? 'application/octet-stream');
+        // The stored name only contains letters, digits . _ -.
+        res.setHeader('Content-Disposition', `${found.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(downloadNameFromKey(name))}`);
+        if (found.inline) this.allowAdminFrame(res);
         res.setHeader('Cache-Control', 'private, no-store');
         createReadStream(found.path).on('error', () => res.destroy()).pipe(res);
+    }
+
+    /** The one response the admin may put in a frame (its CV viewer). Without a usable admin address nothing changes. */
+    private allowAdminFrame(res: Response): void {
+        const admin = safeHttpUrl(customEnv.ADMIN_PORTAL_URL);
+        if (!admin) return;
+        res.removeHeader('X-Frame-Options');
+        res.setHeader('Content-Security-Policy', `frame-ancestors ${new URL(admin).origin}`);
     }
 }

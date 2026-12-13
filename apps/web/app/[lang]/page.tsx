@@ -1,168 +1,90 @@
-import type { Metadata, ResolvingMetadata } from 'next';
-import { buildPageMetadata, fetchPage } from '@/src/lib/server-data';
-import Image from 'next/image';
-import Link from 'next/link';
-import { endpoint, HomeModelWeb, PaginatorModel, ProjectModelWeb, type WithPageSeo } from '@repo/shared';
-import { getT } from '@/dictionaries/server';
-import { Animations } from '@/src/animations/Animations';
-import { AnimationType } from '@/src/animations/animation';
-import { HeroSlider } from './_components/hero-slider';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { endpoint } from '@repo/shared';
+import { Container, Section } from '@repo/design-system/layout';
+import { CredentialsGrid, EmptyState, GapSection, HomeHero, LogoMarquee, NewsGrid, PhotoQuoteBand, ProcessSteps, ReasonsSection, SectionHeading, ServiceTabs } from '@repo/design-system/sections';
+import { apiGet, ApiError } from '@/src/lib/api/client';
+import { tags } from '@/src/lib/api/endpoints';
+import { EstimatorBlock } from '@/src/components/EstimatorBlock';
+import { getLabels, isLang } from '@/src/lib/i18n/dictionaries';
+import { type WithEstimator } from '@/src/mappers/estimator';
+import { toHomeProps, type HomeApi } from '@/src/mappers/home';
+import { localizeHref } from '@/src/mappers/href';
+import { toPageSeo } from '@/src/mappers/seo';
+import { buildMetadata } from '@/src/lib/seo/page-metadata';
+import { JsonLd } from '@/src/components/JsonLd';
+import { buildOrganizationJsonLd } from '@/src/lib/seo/json-ld';
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3001';
+type Props = { params: Promise<{ lang: string }> };
 
-// The API localizes by Accept-Language (and ?lang=). Without the header every /ar request got the
-// English content (MUK-467), so it is sent on every call from here.
-async function fetchJson<T>(url: string, lang: string): Promise<T | null> {
+const load = (lang: 'ar' | 'en') => apiGet<HomeApi & WithEstimator & { seo?: unknown }>(endpoint.pages.home, { lang, tags: [tags.page('home')] });
+
+// Rendered per request: CI builds the web app without an API, so a build-time prerender would fail. The API calls themselves are
+// cached and revalidated by tag (`apiGet`), so this does not hit the API on every visit.
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { lang } = await params;
+    if (!isLang(lang)) return {};
+    const page = await load(lang).catch(() => null);
+    return buildMetadata({ lang, path: '', seo: toPageSeo(page?.seo), fallbackTitle: getLabels(lang).meta.home });
+}
+
+/** Home (Figma 411:169). Sections are the design-system ones; this page only maps CMS content onto them. */
+export default async function HomePage({ params }: Props) {
+    const { lang } = await params;
+    if (!isLang(lang)) notFound();
+    const labels = getLabels(lang);
+
+    let api: HomeApi & WithEstimator & { seo?: unknown };
     try {
-        const res = await fetch(BASE_URL + url, {
-            headers: { 'Accept-Language': lang },
-            next: { revalidate: 60 },
-        });
-        if (!res.ok) return null;
-        return res.json() as Promise<T>;
-    } catch {
-        return null;
+        api = await load(lang);
+    } catch (error) {
+        if (error instanceof ApiError && error.isNotFound) notFound();
+        throw error;
     }
-}
+    const h = toHomeProps(api, lang);
+    if (!h.hero.image) return <EmptyState title={labels.states.emptyTitle} body={labels.states.emptyBody} />;
 
-/** One API call: the home page's SEO, hero slider, showcase and about teaser. */
-const loadHome = (lang: string) => fetchPage<WithPageSeo<HomeModelWeb>>(endpoint.home.web, lang);
-
-export async function generateMetadata(
-    { params }: { params: Promise<{ lang: string }> },
-    parent: ResolvingMetadata,
-): Promise<Metadata> {
-    const { lang } = await params;
-    return buildPageMetadata((await loadHome(lang))?.seo, parent);
-}
-
-export default async function HomePage({
-    params,
-    searchParams,
-}: {
-    params: Promise<{ lang: string }>;
-    searchParams: Promise<{ q?: string }>;
-}) {
-    const { lang } = await params;
-    const { q } = await searchParams;
-    const t = await getT();
-
-    // `lang` is also in the URL so the cached response for /en and /ar can never be shared.
-    const projectsUrl = q
-        ? `${endpoint.project.listWeb}?search=${encodeURIComponent(q)}&lang=${lang}`
-        : `${endpoint.project.listWeb}?lang=${lang}`;
-
-    const [home, projects] = await Promise.all([
-        loadHome(lang),
-        fetchJson<PaginatorModel<ProjectModelWeb>>(projectsUrl, lang),
-    ]);
+    const orgJsonLd = buildOrganizationJsonLd({ lang });
 
     return (
-        <Animations
-            animations={[
-                AnimationType.SmoothScroll,
-                AnimationType.Header,
-                AnimationType.Footer,
-                AnimationType.FadeUp,
-                AnimationType.Line,
-                AnimationType.HomePage,
-            ]}
-        >
-            <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-                {home?.hero?.slides && home.hero.slides.length > 0 ? (
-                    <HeroSlider slides={home.hero.slides} lang={lang} />
-                ) : (
-                    <h1 className="animate-line page-title sm:text-5xl">
-                        {t.home.exploreProjects}
-                    </h1>
-                )}
-
-                {home?.showcase && (home.showcase.description || home.showcase.leftImage?.desktop) && (
-                    <section className="mt-16">
-                        {home.showcase.description && (
-                            <p className="animate-fade-up max-w-2xl text-muted">{home.showcase.description}</p>
-                        )}
-                        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                            {[home.showcase.leftImage, home.showcase.middleImage, home.showcase.rightImage].map(
-                                (img, i) =>
-                                    img?.desktop && (
-                                        <div key={i} className="relative aspect-square overflow-hidden rounded-lg">
-                                            <Image src={img.desktop} alt="" fill className="object-cover" />
-                                        </div>
-                                    )
-                            )}
-                        </div>
-                    </section>
-                )}
-
-                {home?.aboutTeaser && (home.aboutTeaser.text || home.aboutTeaser.image?.desktop) && (
-                    <section className="mt-16 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-                        {home.aboutTeaser.image?.desktop && (
-                            <div className="relative aspect-video w-full flex-1 overflow-hidden rounded-lg sm:aspect-square sm:max-w-sm">
-                                <Image src={home.aboutTeaser.image.desktop} alt="" fill className="object-cover" />
-                            </div>
-                        )}
-                        <div className="flex-1">
-                            {home.aboutTeaser.text && (
-                                <p className="max-w-xl text-muted">{home.aboutTeaser.text}</p>
-                            )}
-                            {home.aboutTeaser.anchorLabel && home.aboutTeaser.anchorUrl && (
-                                <Link
-                                    href={home.aboutTeaser.anchorUrl}
-                                    className="btn btn-outline mt-4"
-                                >
-                                    {home.aboutTeaser.anchorLabel}
-                                </Link>
-                            )}
-                        </div>
-                    </section>
-                )}
-
-                <section id="projects" className="mt-16">
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                        <h2 className="animate-fade-up section-title">{t.header.menu.projects}</h2>
-                        <form className="flex items-center gap-2" action={`/${lang}`}>
-                            <input
-                                type="search"
-                                name="q"
-                                defaultValue={q ?? ''}
-                                placeholder={t.search.placeholder}
-                                dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                                className="field w-56"
-                            />
-                            <button
-                                type="submit"
-                                className="btn btn-outline"
-                            >
-                                {t.fields.submit}
-                            </button>
-                            {q && (
-                                <Link href={`/${lang}#projects`} className="text-sm underline text-muted">
-                                    {t.search.clear}
-                                </Link>
-                            )}
-                        </form>
-                    </div>
-
-                    {projects?.items.length === 0 && (
-                        <p className="empty">
-                            {q ? `${t.search.noResults} "${q}"` : 'No projects published yet.'}
-                        </p>
-                    )}
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {projects?.items.map((p) => (
-                            <Link
-                                key={p.slug}
-                                href={`/${lang}/${p.slug}`}
-                                className="animate-fade-up card card-link p-5"
-                            >
-                                <h3 className="font-semibold">{p.title || p.slug}</h3>
-                                {p.location && <p className="mt-1 text-sm text-muted">{p.location}</p>}
-                            </Link>
-                        ))}
-                    </div>
-                </section>
+        <>
+            <JsonLd data={orgJsonLd} />
+            <div className="relative bg-bg-hero">
+                <HomeHero title={h.hero.title} body={h.hero.body} actions={h.hero.actions} image={h.hero.image} />
             </div>
-        </Animations>
+            <GapSection {...h.gap} images={h.gap.images as never} className="relative z-10 -mt-8 rounded-t-section" />
+            {h.marquee.rows.length > 0 && <LogoMarquee className="pt-9 pb-20" label={labels.home.clients} rows={h.marquee.rows} pauseLabel={labels.home.pauseMarquee} />}
+            {h.services.items.length > 0 && (
+                <ServiceTabs
+                    eyebrow={h.services.head?.eyebrow}
+                    title={h.services.head?.title ?? ''}
+                    headline={h.services.head?.intro}
+                    headlineAccent={h.services.head?.accent}
+                    services={h.services.items}
+                    tabsLabel={labels.home.servicesTabs}
+                />
+            )}
+            {/* One dark block in Figma (411:3728 + 585:6030): rounded at the top of the reasons and the bottom of the credentials. */}
+            {h.reasons.image && <ReasonsSection {...h.reasons} image={h.reasons.image} locale={lang} className={h.credentials.logos.length > 0 ? 'rounded-b-none pb-0' : undefined} />}
+            {h.credentials.logos.length > 0 && <CredentialsGrid {...h.credentials} className="rounded-b-section pt-16 pb-16" />}
+            <Section tone="page" className="lg:py-20">
+                <Container className="flex flex-col gap-10">
+                    <SectionHeading eyebrow={h.process.eyebrow} eyebrowTone="plain" title={h.process.title} accent={h.process.accent} description={h.process.description} descriptionClassName="font-bold lg:max-w-115 lg:pb-3.5 lg:leading-[1.42]" className="[&>div:first-child]:gap-3.5" split />
+                    <ProcessSteps steps={h.process.steps} locale={lang} />
+                </Container>
+            </Section>
+            {h.quote.image && <PhotoQuoteBand variant="home" {...h.quote} image={h.quote.image} />}
+            {h.news.articles.length > 0 && (
+                <Section tone="ice" className="lg:pt-15 lg:pb-26">
+                    <Container className="flex flex-col gap-7">
+                        <SectionHeading eyebrow={h.news.head?.eyebrow} title={h.news.head?.title ?? ''} split action={{ label: h.news.head?.action?.label ?? labels.common.viewAll, href: localizeHref(lang, h.news.head?.action?.href ?? '/articles') }} />
+                        <NewsGrid articles={h.news.articles} readMoreLabel={labels.home.readMore} locale={lang} badgeTone="gradient" />
+                    </Container>
+                </Section>
+            )}
+            <EstimatorBlock variant="home" lang={lang} estimator={api.estimator} testimonial={api.testimonial} />
+        </>
     );
 }

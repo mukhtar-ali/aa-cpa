@@ -7,7 +7,9 @@
  * - Metric name and description
  * - Color-coded based on threshold
  */
+import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import {
   Card,
   CardContent,
@@ -29,28 +31,29 @@ interface RatingBadgeProps {
 }
 
 function RatingBadge({ rating }: RatingBadgeProps) {
-  const colorClasses = {
-    good: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200',
-    'needs-improvement':
-      'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
-    poor: 'bg-destructive/15 text-destructive dark:bg-destructive/25',
+  const variant: Record<Rating, 'success' | 'secondary' | 'destructive'> = {
+    good: 'success',
+    'needs-improvement': 'secondary',
+    poor: 'destructive',
   }
 
-  const label = {
-    good: 'Good',
-    'needs-improvement': 'Needs Improvement',
-    poor: 'Poor',
+  const label: Record<Rating, string> = {
+    good: tr('Good'),
+    'needs-improvement': tr('Needs improvement'),
+    poor: tr('Poor'),
   }
 
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full px-2 py-1 text-xs font-medium',
-        colorClasses[rating]
-      )}
+    <Badge
+      variant={variant[rating]}
+      className={
+        rating === 'needs-improvement'
+          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
+          : undefined
+      }
     >
       {label[rating]}
-    </span>
+    </Badge>
   )
 }
 
@@ -70,7 +73,7 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
   const rating = value !== null ? getMetricRating(type, value) : null
 
   // Format the value
-  const formattedValue = value !== null ? config.formatValue(value) : 'N/A'
+  const formattedValue = value !== null ? config.formatValue(value) : tr('N/A')
 
   // Get trend indicator color
   const valueColor = rating ? getRatingColor(rating) : 'text-muted-foreground'
@@ -87,13 +90,13 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
         {rating && <RatingBadge rating={rating} />}
       </CardHeader>
       <CardContent>
-        <div className='flex items-baseline space-x-2'>
+        <div className='flex items-baseline gap-2'>
           <div className={cn('text-2xl font-bold', valueColor)}>
             {formattedValue}
           </div>
           {count !== undefined && count > 0 && (
             <div className='text-xs text-muted-foreground'>
-              ({count} samples)
+              {tr('({count} samples)', { count })}
             </div>
           )}
         </div>
@@ -160,8 +163,8 @@ export function EmptyMetricCard({ type, className }: EmptyMetricCardProps) {
       <CardContent>
         <div className='flex items-center justify-center py-6 text-muted-foreground'>
           <div className='text-center'>
-            <div className='text-sm'>No data available</div>
-            <div className='text-xs'>Waiting for metrics...</div>
+            <div className='text-sm'>{tr('No data available')}</div>
+            <div className='text-xs'>{tr('Waiting for metrics...')}</div>
           </div>
         </div>
       </CardContent>

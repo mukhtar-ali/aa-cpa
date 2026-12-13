@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import {
   Card,
@@ -16,11 +17,10 @@ export function ResetPassword() {
       <Card className='max-w-sm gap-4'>
         <CardHeader>
           <CardTitle className='text-base tracking-tight'>
-            Reset Your Password
+            {tr('Reset your password')}
           </CardTitle>
           <CardDescription>
-            Enter your new password below. Make sure it&apos;s secure and
-            memorable.
+            {tr('Enter your new password below. Make sure it\'s secure and memorable.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -28,12 +28,12 @@ export function ResetPassword() {
         </CardContent>
         <CardFooter>
           <p className='px-8 text-center text-sm text-muted-foreground'>
-            Remember your password?{' '}
+            {tr('Remember your password?')}{' '}
             <Link
               to='/sign-in'
               className='underline underline-offset-4 hover:text-primary'
             >
-              Back to sign in
+              {tr('Back to sign in')}
             </Link>
             .
           </p>

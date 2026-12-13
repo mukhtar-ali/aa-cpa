@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head><meta charset="utf-8"><title>طلب عرض سعر جديد</title></head>
+<body style="font-family: Tahoma, Arial, sans-serif; direction: rtl; text-align: right; color: #1a202c;">
+  <h2>طلب عرض سعر جديد — عبدالرحمن الشبيبشيري للاستشارات المهنية</h2>
+  {{#if service}}<p><strong>الخدمة المطلوبة:</strong> {{service}}</p>{{/if}}
+  <p><strong>الاسم:</strong> {{fullName}}</p>
+  {{#if company}}<p><strong>المنشأة:</strong> {{company}}</p>{{/if}}
+  <p><strong>الجوال:</strong> {{mobile}}</p>
+  <p><strong>البريد الإلكتروني:</strong> {{email}}</p>
+  {{#if message}}<p><strong>تفاصيل الطلب:</strong></p>
+  <blockquote style="background: #f7fafc; padding: 12px; border-right: 4px solid #1e3a8a;">{{message}}</blockquote>{{/if}}
+</body>
+</html>

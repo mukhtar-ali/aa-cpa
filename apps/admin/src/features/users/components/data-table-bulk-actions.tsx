@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { Trash2, UserX, UserCheck } from 'lucide-react'
@@ -35,7 +36,7 @@ export function DataTableBulkActions<TData>({
     // The API refuses to change your own status, so leave your own row out and say so.
     const targets = selected.filter((user) => user.id !== currentUser?.id)
     if (targets.length < selected.length) {
-      toast.info('Your own account was skipped: you cannot change your own status.')
+      toast.info(tr('Your own account was skipped: you cannot change your own status.'))
     }
     if (targets.length === 0) return
     try {
@@ -49,7 +50,7 @@ export function DataTableBulkActions<TData>({
 
   return (
     <>
-      <BulkActionsToolbar table={table} entityName='user'>
+      <BulkActionsToolbar table={table}>
         {canActivate && (
           <>
             <Tooltip>
@@ -60,15 +61,15 @@ export function DataTableBulkActions<TData>({
                   onClick={() => handleBulkStatusChange(true)}
                   disabled={setActive.isPending}
                   className='size-8'
-                  aria-label='Activate selected users'
-                  title='Activate selected users'
+                  aria-label={tr('Activate selected users')}
+                  title={tr('Activate selected users')}
                 >
                   <UserCheck />
-                  <span className='sr-only'>Activate selected users</span>
+                  <span className='sr-only'>{tr('Activate selected users')}</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Activate selected users</p>
+                <p>{tr('Activate selected users')}</p>
               </TooltipContent>
             </Tooltip>
 
@@ -80,15 +81,15 @@ export function DataTableBulkActions<TData>({
                   onClick={() => handleBulkStatusChange(false)}
                   disabled={setActive.isPending}
                   className='size-8'
-                  aria-label='Deactivate selected users'
-                  title='Deactivate selected users'
+                  aria-label={tr('Deactivate selected users')}
+                  title={tr('Deactivate selected users')}
                 >
                   <UserX />
-                  <span className='sr-only'>Deactivate selected users</span>
+                  <span className='sr-only'>{tr('Deactivate selected users')}</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Deactivate selected users</p>
+                <p>{tr('Deactivate selected users')}</p>
               </TooltipContent>
             </Tooltip>
           </>
@@ -102,15 +103,15 @@ export function DataTableBulkActions<TData>({
                 size='icon'
                 onClick={() => setShowDeleteConfirm(true)}
                 className='size-8'
-                aria-label='Delete selected users'
-                title='Delete selected users'
+                aria-label={tr('Delete selected users')}
+                title={tr('Delete selected users')}
               >
                 <Trash2 />
-                <span className='sr-only'>Delete selected users</span>
+                <span className='sr-only'>{tr('Delete selected users')}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Delete selected users</p>
+              <p>{tr('Delete selected users')}</p>
             </TooltipContent>
           </Tooltip>
         )}

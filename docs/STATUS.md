@@ -1,10 +1,10 @@
-# Project Status (`_nest_next_starter`)
+# Project Status (`aa-cpa` — Abdulrahman AlShubayshiri Professional Consulting)
 
-> Consolidated from `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_GAPS.md`, `REMAINING_ISSUES.md`, `WUJUD_PARITY_PLAN.md`, and `COMPREHENSIVE_QA_TEST_REPORT.md` (archived in [`docs/archive/`](./archive/)). All items below were verified directly against the current codebase.
+> Consolidated status reflecting the completion of feature `002-cpa-content-backend` (CPA Content & Lead Backend). The legacy real-estate domain (`projects`, `units`, `inquiries`) has been removed and replaced by the CPA firm domain (`services`, `sectors`, `articles`, `careers`, `estimator`, `leads`, `privacy`, `outbox`, `pages`, `preview`).
 
 ## Summary
 
-`_nest_next_starter` is a pnpm + Turborepo monorepo combining a **NestJS 11 + Prisma (MySQL)** backend (`apps/api`), a **Vite + React 19 + shadcn/ui + TanStack Router/Query** admin portal (`apps/admin`), a **Next.js 16 App Router** bilingual (`en`/`ar`) public storefront (`apps/web`), and shared Zod schemas/models/endpoints (`packages/shared`, `packages/ui`).
+`aa-cpa` is a pnpm + Turborepo monorepo combining a **NestJS 11 + Prisma (MySQL)** backend (`apps/api`), a **Vite + React 19 + shadcn/ui + TanStack Router/Query** admin portal (`apps/admin`), a **Next.js 16 App Router** Arabic-first bilingual (`ar`/`en`) public website (`apps/web`), and shared Zod schemas/models/endpoints (`packages/shared`, `packages/ui`).
 
 Core implementation, the 14 initial audit gaps, all 17 Wujud parity features, and the 42-test Playwright E2E suite are implemented and typecheck cleanly (`pnpm check-types` passes with zero errors).
 
@@ -22,11 +22,36 @@ Core implementation, the 14 initial audit gaps, all 17 Wujud parity features, an
 - **Redis + BullMQ background queues & caching** (`docs/redis-bullmq-plan.md`, MUK-455): emails (`email.service.ts`) and image processing (`resource.service.ts`) still run inline/fire-and-forget, and `@nestjs/throttler` uses in-memory storage. Not started.
 
 ### Web (`apps/web`)
-- **`ramy-morshedy` pages not ported** (MUK-450/451/452): `/community`, `/investor-relations`, `/media`, unit detail pages, booking modals, and the mega-menu/mobile-drawer header (`CustomHeader.tsx` is still a plain top nav). The reference project lives at `/mnt/e/www/ramy-morshedy`.
-- **Brand assets** (MUK-453): `apps/web/public/` and `apps/admin/public/` have no favicon, logo or default OG image. Needs design input from the owner.
+
+#### Public site pages (feature 003, branch `003-public-site-pages`, 2026-11-23)
+- **Pages** (CMS-driven, both languages): home, about, services and service detail, sectors, articles and article, careers and job, contact, privacy, terms, accessibility. Mappers with unit tests in `src/mappers`; Server Actions for contact, job application and estimator in `src/actions` (unit-tested cores); route handlers `/api/revalidate`, `/api/preview` (+ `/exit`), `/api/health`, `/api/apply-upload`.
+- **Rendering**: pages render per request (`force-dynamic`); API calls are cached and revalidated by tag. See `specs/003-public-site-pages/research.md` (R3 amendment).
+- **Verified here**: `tsc`, web unit tests, `next build` without an API. **Written but not run** (need a seeded API + running web): the Playwright specs in `e2e/specs/web/` (navigation, contact, articles, careers, estimator, freshness-preview, api-down, a11y, removed-routes), Lighthouse CI, and the design-system section tests (jsdom start-up exceeds vitest's 60 s worker timeout on a slow drive).
+- **Open** (all listed with commands in `specs/003-public-site-pages/reviews/deferred-work.md`, planned for a closing round): client sign-off on designed states, no-JS submit for contact/application (the design-system forms need JavaScript), Turnstile wiring, estimator and testimonial on service detail (API payload has none).
+- **Plan for the remaining work** (2026-12-09): `docs/plans/open-work-2026-12-09.md`. Owner decisions recorded there: the estimator pricing is approved as it stands; real content is the client's job (out of our scope); Redis/BullMQ (MUK-455) after launch; the `ramy-morshedy` ports (MUK-450/451/452: community, investor relations, media, unit pages, booking modals, mega-menu) are dropped, not AA-CPA scope; the active nav link becomes colour only.
+- **Open-work round, 2026-12-09** (local, not yet pushed): W1 `be3232a` (nav colour, upload progress, style audit 3.4 %), W2 `7069cad` (estimator API labels, articles page schema), W3 `cb92b33` (parity fixes), security fix `a02a456` (draft services were readable with any `?preview=` value), e2e fix `269f152`. Verified on a clean-checkout production build: Figma parity at 1512 Arabic (all 12 frames match), Lighthouse (accessibility 96–100, best practices 100; performance 71–75 stays open as V1), web e2e 118 passed / 5 skipped. Details ticked in `specs/003-public-site-pages/reviews/deferred-work.md`. Owner items: the placeholder service "الاشراف المحاسبي لمشاريع الخارطة" (finish or unpublish), the English hero button label "Learn more" (generic link text), and hardening `deploy-vps.yml` against fork PRs (see E2 there). The dev API on :3001 needs a restart to serve the estimator label fix.
+- **Brand assets** (MUK-453): done. The firm mark favicon set (SVG, ICO, 96 px PNG, Apple touch icon, 192/512 maskable app icons, web manifest; RealFaviconGenerator output, 2026-12-06) is in `apps/web/public/images/favicon` and the admin has its own set; the public site and admin both link them. Every page gets a generated Open Graph image from the API (`/api/og`, Arabic and English checked 2026-12-06), so there is no static default image to supply. The Arabic text of that image uses Noto Naskh, installed in the API Docker image; a dev machine without it falls back to another font, so check one production page in the Facebook/LinkedIn debugger after deploy (go-live checklist B).
+- **Design critique fixes** (2026-12-09, commit `8a6b2b6`): Gap section photo slot, no sideways scroll at 360 px when images fail (e2e `e2e/specs/web/broken-images-mobile.spec.ts`), and the unapproved-estimator band (light Figma band, testimonial, contact card). Decisions: **الوظائف / Careers stays in the main nav** (a 7th item; Figma shows 6); the firm's English name stays **Al-Shabibshiri** (superseded 2026-12-10: **AlShubayshiri**, as on the approved English logo). Open, with the designer/client:
+  - **English logo**: the Figma lock-up (`630:3448`) reads "AlShubayshiri" and only exists in white. Needs a corrected spelling before use; once supplied, the on-light version is the same artwork recoloured to the dark heading colour (decided). Until then English pages show the Arabic logo.
+  - **Second Gap photo**: Figma's (`411:3800`) is a stock photo of a Tehran landmark; the client should supply one.
+  - **Active nav link style**: not in the Figma frames; decided 2026-12-09: colour only (brand green, no underline). Done in W1 with the CV upload progress bar and the style-audit components (3.4 % non-layout classes, target 5 %: `reviews/style-audit.md`).
 - **Visual QA of the GSAP Preloader / PageTransition** (MUK-454): partly done by driving the real stack in a browser (EN/AR, phone/desktop, back/forward, overlay never stuck, no sideways scroll after a fix). Still to do by a person: judge the animation frames themselves and reduced-motion.
 
+#### SEO, consent, compliance and launch (feature 004, branch `004-seo-compliance-launch`, 2026-11-24)
+- **Done and verified** (unit, API e2e on MariaDB, Playwright in Chrome against a seeded live stack, build, lint, types): JSON-LD and metadata with default descriptions, sitemap/robots per `APP_ENV`, consent manager with Consent Mode v2 and gated GTM/GA4/Meta, nonce CSP and security headers (`CSP_MODE`, report-only first), redirect manager (API, admin, proxy lookup, hit counting, cache revalidation), OG image renderer, lead statistics, content audit script, language switch, designed 404 for any path, and fixes for pages that crashed when content had no image.
+- **Not verified** (no Docker, no GitHub runner, no VPS, no client inputs): compose/image builds, deploy and scan workflows, backup/restore and rollback drills, Lighthouse, load test, email DNS. Operations and client tasks remain (T001-T005, T011, T028, T030/T031, T033, T035, T038-T040). Details and run notes: `specs/004-seo-compliance-launch/reviews/deferred-work.md`.
+- **Documents ready**: `docs/launch/*`, `docs/compliance/*`, `docs/admin-guide/*`, `docs/DEPLOY_VPS.md` (two environments).
+
+#### Admin operations and roles (features 005 and 006, branch `staging`, 2026-12)
+- **005 Admin operations, done**: audit log (append-only, 5-year retention), drag and button reordering, preview of unsaved pages with a 30-minute shareable link, maintenance mode and content refresh, lead follow-up (priority, assignee, bulk actions), CV viewing in the browser, media library, saved versions of the legal pages and pricing with comparison and restore, and the whole admin in Arabic or English.
+- **006 Roles and permissions, done**: roles with view/create/edit/publish/delete per area, one role per user, existing users converted without gaining or losing access.
+- **Validated** 2026-12-13 on a clean copy; results and what was not checked: `specs/005-admin-operations/reviews/validation.md`.
+- **Deploy**: `pnpm --filter @repo/api db:deploy`, then `audit:migrate-history`, `pnpm seed` and `media:backfill` once. See `docs/DEPLOY_VPS.md`. Pushed to `staging`; not yet merged to `main` or deployed.
+- **Admin browser tests** (`e2e/specs/00`-`22`): run one file at a time against a content-seeded test database (`pnpm seed --content`). Specs 11, 15, 18 and 19 need a second account in `E2E_LIMITED_EMAIL`/`E2E_LIMITED_PASSWORD`. On the Windows development machine, a whole-suite run and spec 19 can hang while Chrome closes.
+- **Request limits**: the API allows 60 requests a minute per route, counted per account for signed-in staff and per address otherwise (and always per address on routes with their own limit, such as sign-in). The admin signs someone out only when the API refuses the sign-in (401).
+
 ### CI / Docker / E2E (written, not yet run)
+- **Docker verified on a Coolify test server (2026-12-06, commit `3b96903`)**: the compose stack (mysql, api, web, admin) builds in about 5 minutes and starts with the api healthy. Checked read-only on the live test URLs: health endpoints, security headers (api HSTS on; the site sends report-only CSP and, by design, HSTS only when `APP_ENV=production`; the admin sends only `frame-ancestors`), `robots.txt` disallow-all, sitemap, canonical, hreflang, Open Graph tags, JSON-LD, CORS (only the site and admin origins are allowed), Swagger off, admin API refuses anonymous calls, and the Arabic Open Graph image renders in Noto Naskh in the real image. Not yet done on a real server: restore and rollback drills, load test, Lighthouse, email DNS. Production still needs `APP_ENV=production` (indexing, HSTS) and, on the admin host, `ADMIN_HSTS`.
 - **Docker images still unverified in real Docker** (MUK-460): the first CI run showed `api` unhealthy. Root cause found and fixed (runtime images did not copy the per-package `node_modules`, so `@repo/shared` could not be resolved; reproduced with a mocked image layout, fixed layout boots and `/api/health` is 200). The next CI run is the confirmation.
 - **First GitHub run pending** (MUK-460, original note): `.github/workflows/ci.yml` (verify job, `docker` job) and the Dockerfiles/compose were verified only as far as possible locally (lint, type-check, tests, build, frozen-lockfile check). Docker is not installed on the dev machine, so the images have **never been built**; the `docker` CI job builds them, runs the stack, smoke-tests the endpoints and the new security regressions on the next push. The Playwright e2e CI job is manual (`workflow_dispatch`). The suite itself has now been run for real against the full stack (see Browser QA pass): 44 of 44 pass.
 
@@ -128,3 +153,25 @@ Core implementation, the 14 initial audit gaps, all 17 Wujud parity features, an
 ### Browser QA pass (full stack on MariaDB, agent-browser)
 Checked in a real browser: admin login, News/Units tables (pagination, search keeps focus and filters across pages, server-side Draft facet), public site on phone and desktop in EN and AR (header drawer and Projects dropdown, project units list, unit detail page, inquiry form end to end, RTL, Cairo font). Bugs it found and fixed: the unit page crashed because arrays of `{ en, ar }` were never localized by the API; silent "Validation failed" form errors; "1 Bedrooms"; a page-transition panel that made every page scroll sideways. Also verified on a fresh database: all migrations apply as the least-privilege app user, and the strip-domain drop migration leaves exactly the core tables with no drift.
 - **Required titles**: news, projects, jobs and units now require an English title (Arabic optional); the admin forms show "English title is required" and the API rejects blank titles. Previously a blank record could be saved.
+
+---
+
+### Feature 002: CPA Content & Lead Backend (`002-cpa-content-backend`) — Complete
+- **Domain Transformation**: Legacy real-estate domain (`projects`, `units`, `inquiries`) completely removed from schema, migrations, API, admin, and shared contracts.
+- **CPA Domain Modules**:
+  - `services` & `service_translations`: hierarchical practice areas (`parentServiceId`), bilingual fields, ordering, icon keys, tags.
+  - `sectors` & `sector_translations`: industries served, bilingual description and challenges.
+  - `article_categories`, `authors`, `articles` (`news`): thought leadership, publication workflow, read time, category relations.
+  - `job_departments`, `jobs`, `job_applications`: careers and ATS, PDPL-compliant resume intake with HMAC signed 5-minute audit-logged URLs (`AdminPortalApplicationsView`).
+  - `estimator`: cost estimation rules engine, step navigation, quote lead generation with draft allowlist bypass.
+  - `leads`: consolidated contact and quote requests, UTF-8 BOM CSV exports, status management, internal notes.
+  - `privacy`: Saudi PDPL export/erasure endpoints (`POST /api/admin/privacy/export`, `POST /api/admin/privacy/erase`).
+  - `outbox`: reliable transactional notification delivery with retry mechanism (`GET /api/admin/outbox`, `POST /api/admin/outbox/:id/retry`).
+  - `preview`: HMAC token preview generation across services, sectors, articles, and careers (`POST /api/preview/token`).
+- **CMS Kit & Admin Features**:
+  - `BilingualField`, `TranslationStatusBadge`, `PublishToggle`, `SortableList`, and `ImageField` in `apps/admin/src/components/cms/`.
+  - Admin management interfaces for all 10 CPA modules under `apps/admin/src/features/`.
+  - All unit tests (Vitest 16/16) and type-checking passing cleanly with zero errors.
+- **Test Coverage**:
+  - All 18 E2E test suites in `apps/api/test/` passing cleanly with custom Node 22 native `supertest-shim.ts`.
+  - Full TypeScript validation across `@repo/shared`, `@repo/api`, and `@repo/admin`.

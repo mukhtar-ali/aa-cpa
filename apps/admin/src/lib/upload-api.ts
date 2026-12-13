@@ -17,3 +17,10 @@ export async function uploadImage(file: File, onProgress?: (percent: number) => 
     })
     return res.data.data
 }
+
+export async function uploadPdf(file: File) {
+    const formData = new FormData()
+    formData.append('pdf', file)
+    const res = await api.post<UploadResponse>(endpoint.upload.pdf, formData)
+    return res.data.data
+}

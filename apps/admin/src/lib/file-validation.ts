@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 /**
  * File Validation Utilities
  *
@@ -69,7 +70,7 @@ export function validateFileSize(
     const sizeMB = (maxSize / (1024 * 1024)).toFixed(0);
     return {
       valid: false,
-      error: `File size must be less than ${sizeMB}MB`,
+      error: tr('File size must be less than {sizeMB}MB', { sizeMB }),
     };
   }
 
@@ -97,7 +98,7 @@ export function validateFileType(
   if (!allowedTypes.includes(file.type)) {
     return {
       valid: false,
-      error: `Invalid file type. Allowed: ${allowedTypes.map(t => t.split('/')[1]).join(', ')}`,
+      error: tr('Invalid file type. Allowed: {value}', { value: allowedTypes.map(t => t.split('/')[1]).join(', ') }),
     };
   }
 
@@ -158,7 +159,7 @@ export function validateMultipleImages(
     if (result.valid) {
       validFiles.push(result.file);
     } else {
-      errors.push(`File ${index + 1}: ${result.error}`);
+      errors.push(tr('File {value}: {error}', { value: index + 1, error: result.error }));
     }
   });
 
@@ -176,10 +177,10 @@ export function validateMultipleImages(
  * formatFileSize(1024); // "1 KB"
  */
 export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return tr('0 Bytes');
 
   const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const sizes = [tr('Bytes'), 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];

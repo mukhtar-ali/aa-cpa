@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -25,7 +26,7 @@ function getInitials(name: string) {
 export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
   const user = useAuthStore((state) => state.auth.user)
-  const name = user?.fullName ?? 'Admin'
+  const name = user?.fullName ?? tr('Admin')
 
   return (
     <>
@@ -50,28 +51,28 @@ export function ProfileDropdown() {
           <DropdownMenuGroup>
             <DropdownMenuItem asChild>
               <Link to='/user'>
-                Profile
-                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                {tr('Profile')}
+                <DropdownMenuShortcut>{'⇧⌘P'}</DropdownMenuShortcut>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to='/user/account'>
-                Account
-                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                {tr('Account')}
+                <DropdownMenuShortcut>{'⌘B'}</DropdownMenuShortcut>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to='/user/appearance'>
-                Appearance
-                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                {tr('Appearance')}
+                <DropdownMenuShortcut>{'⌘S'}</DropdownMenuShortcut>
               </Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
-            Sign out
+            {tr('Sign out')}
             <DropdownMenuShortcut className='text-current'>
-              ⇧⌘Q
+              {'⇧⌘Q'}
             </DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>

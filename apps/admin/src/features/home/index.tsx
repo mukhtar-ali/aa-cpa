@@ -1,51 +1,31 @@
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { Search } from '@/components/search'
-import { PageHeader } from '@/components/layout/page-header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { ThemeSwitch } from '@/components/theme-switch'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { tr } from '@/i18n/tr'
+import { HomePageSectionSchema, PermissionEnum, SeoPage } from '@repo/shared'
+import { SectionEditor } from '@/components/cms/form'
+import { PageShell } from '@/components/layout/page-shell'
 import { PageSeoForm } from '@/components/page-seo-form'
-import { SeoPage } from '@repo/shared'
-import { HomeAboutTeaserForm } from './components/home-about-teaser-form'
-import { HomeHeroForm } from './components/home-hero-form'
-import { HomeShowcaseForm } from './components/home-showcase-form'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { homePageFields } from '@/features/content/fields'
 
 export function Home() {
+  // Page SEO is its own permission; without it the tab would only show an error.
+  const canEditSeo = useHasPermission(PermissionEnum.AdminPortalPageSeoUpdate)
   return (
-    <>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Home Page' description='Manage the content shown on the public homepage.' />
-
-        <Tabs defaultValue='hero'>
-          <TabsList className='flex-wrap h-auto'>
-            <TabsTrigger value='hero'>Hero Slider</TabsTrigger>
-            <TabsTrigger value='showcase'>Showcase</TabsTrigger>
-            <TabsTrigger value='about-teaser'>About Teaser</TabsTrigger>
-            <TabsTrigger value='seo'>SEO</TabsTrigger>
-          </TabsList>
-          <TabsContent value='hero' className='mt-4 max-w-2xl'>
-            <HomeHeroForm />
-          </TabsContent>
-          <TabsContent value='showcase' className='mt-4 max-w-2xl'>
-            <HomeShowcaseForm />
-          </TabsContent>
-          <TabsContent value='about-teaser' className='mt-4 max-w-2xl'>
-            <HomeAboutTeaserForm />
-          </TabsContent>
-          <TabsContent value='seo' className='mt-4 max-w-2xl'>
+    <PageShell title={tr('Home page')} description={tr('Manage the content shown on this public page.')}>
+      <Tabs defaultValue='content'>
+        <TabsList>
+          <TabsTrigger value='content'>{tr('Content')}</TabsTrigger>
+          {canEditSeo && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
+        </TabsList>
+        <TabsContent keepMounted value='content' className='mt-4 max-w-3xl'>
+          <SectionEditor type='page-home' fields={homePageFields} schema={HomePageSectionSchema} />
+        </TabsContent>
+        {canEditSeo && (
+          <TabsContent keepMounted value='seo' className='mt-4 max-w-3xl'>
             <PageSeoForm pageKey={SeoPage.Home} />
           </TabsContent>
-        </Tabs>
-      </Main>
-    </>
+        )}
+      </Tabs>
+    </PageShell>
   )
 }

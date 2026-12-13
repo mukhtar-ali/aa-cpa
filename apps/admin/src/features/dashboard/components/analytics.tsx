@@ -1,6 +1,9 @@
+import { formatWeekday } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { tr } from '@/i18n/tr'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertCircle, Eye, TrendingDown, TrendingUp } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '@/components/load-error'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyMetricCard, MetricCard } from '@/features/monitoring/components/metric-card'
 import { useMetricsOverview } from '@/features/monitoring/hooks/use-metrics'
@@ -21,13 +24,13 @@ function TrendBadge({ trend }: { trend: number }) {
   return (
     <span className={`flex items-center gap-1 text-xs ${colorClass}`}>
       <Icon className='h-3 w-3' />
-      {Math.abs(trend).toFixed(0)}% vs yesterday
+      {Math.abs(trend).toFixed(0)}{tr('% vs yesterday')}
     </span>
   )
 }
 
 export function Analytics({ stats, isLoading }: AnalyticsProps) {
-  const { data: overview, isLoading: isLoadingOverview, error } = useMetricsOverview()
+  const { data: overview, isLoading: isLoadingOverview, error, refetch } = useMetricsOverview()
 
   const trend = stats?.pageviewsTrend ?? []
   const counts = trend.map((p) => p.count)
@@ -37,7 +40,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
   const lowest = counts.length > 0 ? Math.min(...counts) : 0
 
   const chartData = trend.map((point) => ({
-    name: new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(new Date(point.date)),
+    name: formatWeekday(point.date, getLanguage()),
     pageviews: point.count,
   }))
 
@@ -46,7 +49,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
       <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Pageviews Today</CardTitle>
+            <CardTitle className='text-sm font-medium'>{tr('Pageviews today')}</CardTitle>
             <Eye className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
@@ -56,7 +59,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         </Card>
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Errors Today</CardTitle>
+            <CardTitle className='text-sm font-medium'>{tr('Errors today')}</CardTitle>
             <AlertCircle className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
@@ -66,21 +69,21 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>7-Day Total</CardTitle>
+            <CardTitle className='text-sm font-medium'>{tr('7-day total')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{total7Day}</div>
-            <p className='text-xs text-muted-foreground'>Pageviews this week</p>
+            <p className='text-xs text-muted-foreground'>{tr('Pageviews this week')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Daily Avg</CardTitle>
+            <CardTitle className='text-sm font-medium'>{tr('Daily avg')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{dailyAvg}</div>
             <p className='text-xs text-muted-foreground'>
-              Peak {peak} · Lowest {lowest}
+              {tr('Peak {peak} · Lowest {lowest}', { peak, lowest })}
             </p>
           </CardContent>
         </Card>
@@ -88,31 +91,28 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Traffic Overview</CardTitle>
-          <CardDescription>Pageviews over the last 7 days</CardDescription>
+          <CardTitle>{tr('Traffic overview')}</CardTitle>
+          <CardDescription>{tr('Pageviews over the last 7 days')}</CardDescription>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width='100%' height={250}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray='3 3' stroke='hsl(var(--border))' />
-              <XAxis dataKey='name' stroke='hsl(var(--muted-foreground))' fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke='hsl(var(--muted-foreground))' fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+              <CartesianGrid strokeDasharray='3 3' stroke='var(--border)' />
+              <XAxis dataKey='name' stroke='var(--muted-foreground)' fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke='var(--muted-foreground)' fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
               <Tooltip
-                contentStyle={{ backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius-md)' }}
+                contentStyle={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)' }}
               />
-              <Line type='monotone' dataKey='pageviews' stroke='hsl(var(--primary))' strokeWidth={2} dot={false} />
+              <Line type='monotone' dataKey='pageviews' name={tr('Page views')} stroke='var(--primary)' strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
       <div>
-        <h3 className='mb-3 text-sm font-medium text-muted-foreground'>Core Web Vitals</h3>
+        <h3 className='mb-3 text-sm font-medium text-muted-foreground'>{tr('Core Web Vitals')}</h3>
         {error ? (
-          <Alert variant='destructive'>
-            <AlertCircle className='h-4 w-4' />
-            <AlertDescription>Failed to load performance data</AlertDescription>
-          </Alert>
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : isLoadingOverview ? (
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-5'>
             {METRIC_TYPES.map((type) => (

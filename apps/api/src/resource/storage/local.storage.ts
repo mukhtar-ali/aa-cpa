@@ -5,7 +5,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { safeHttpUrl } from '@repo/shared';
 import { customEnv } from '@/config/custom-env';
 import { isOurKey, PRIVATE_KEY_PREFIX, UPLOAD_KEY_PREFIX } from './storage-keys';
-import type { PutOptions, StorageDriver } from './storage-driver';
+import type { PutOptions, SignedReadOptions, StorageDriver } from './storage-driver';
 
 /** Public files are served from here; the folder behind PRIVATE_KEY_PREFIX is never served statically. */
 export const LOCAL_PUBLIC_URL_PATH = '/uploads/';
@@ -20,6 +20,8 @@ export interface DownloadParams {
     key: string;
     exp: string;
     sig: string;
+    /** `inline` only; part of the signature, so a download link cannot be turned into a framed one. */
+    disposition?: string;
 }
 
 /** Files on this server's disk. Reads its settings from customEnv on every call. */
@@ -109,6 +111,10 @@ export class LocalStorage implements StorageDriver {
         await fs.access(to);
     }
 
+    async size(key: string): Promise<number> {
+        return (await fs.stat(this.fileFor(key))).size;
+    }
+
     async delete(key: string): Promise<void> {
         try {
             await fs.unlink(this.fileFor(key));
@@ -122,38 +128,42 @@ export class LocalStorage implements StorageDriver {
      * Public files need no signing (their URL is the link). A private file gets a short-lived link to the download
      * route: key + expiry + HMAC, so it works in a plain <a href> (no auth header) and stops working after `expiresIn`.
      */
-    async signedReadUrl(url: string, expiresInSeconds: number): Promise<string> {
+    async signedReadUrl(url: string, expiresInSeconds: number, options: SignedReadOptions = {}): Promise<string> {
         const key = this.keyFromStoredUrl(url);
         if (!key || !key.startsWith(PRIVATE_KEY_PREFIX)) return url;
         const exp = String(Math.floor(Date.now() / 1000) + expiresInSeconds);
-        const query = new URLSearchParams({ key, exp, sig: this.sign(key, exp) });
+        const inline = options.disposition === 'inline';
+        const query = new URLSearchParams({ key, exp, sig: this.sign(key, exp, inline) });
+        if (inline) query.set('disposition', 'inline');
         return `${this.apiBaseUrl}${LOCAL_DOWNLOAD_PATH}?${query.toString()}`;
     }
 
     /** The file behind a valid, unexpired download link; undefined for anything else (never says why). */
-    verifyDownload(params: Partial<DownloadParams>, nowSeconds = Math.floor(Date.now() / 1000)): { key: string; path: string } | undefined {
-        const { key, exp, sig } = params;
+    verifyDownload(params: Partial<DownloadParams>, nowSeconds = Math.floor(Date.now() / 1000)): { key: string; path: string; inline: boolean } | undefined {
+        const { key, exp, sig, disposition } = params;
         if (typeof key !== 'string' || typeof exp !== 'string' || typeof sig !== 'string') return undefined;
         if (!/^\d{1,12}$/.test(exp) || Number(exp) < nowSeconds) return undefined;
-        const expected = Buffer.from(this.sign(key, exp), 'hex');
+        if (disposition !== undefined && disposition !== 'inline') return undefined;
+        const inline = disposition === 'inline';
+        const expected = Buffer.from(this.sign(key, exp, inline), 'hex');
         const given = /^[0-9a-f]{64}$/i.test(sig) ? Buffer.from(sig, 'hex') : undefined;
         if (!given || given.length !== expected.length || !timingSafeEqual(given, expected)) return undefined;
         if (!key.startsWith(PRIVATE_KEY_PREFIX)) return undefined;
         try {
-            return { key, path: this.fileFor(key) };
+            return { key, path: this.fileFor(key), inline };
         } catch {
             return undefined;
         }
     }
 
-    private sign(key: string, exp: string): string {
+    private sign(key: string, exp: string, inline = false): string {
         const secret = customEnv.JWT_SECRET;
         if (secret.trim() === '') {
             throw new InternalServerErrorException('JWT_SECRET is required to sign download links for local file storage.');
         }
         // A key derived from JWT_SECRET for this purpose only, so a download signature is never a valid anything else.
         const signingKey = createHmac('sha256', secret).update(DOWNLOAD_KEY_CONTEXT).digest();
-        return createHmac('sha256', signingKey).update(`${key}\n${exp}`).digest('hex');
+        return createHmac('sha256', signingKey).update(inline ? `${key}\n${exp}\ninline` : `${key}\n${exp}`).digest('hex');
     }
 
     /** Creates the folders and proves they are writable. Call once at startup so a bad volume fails at boot, not on the first upload. */

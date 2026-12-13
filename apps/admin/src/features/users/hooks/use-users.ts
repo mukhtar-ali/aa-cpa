@@ -1,14 +1,16 @@
+import { tr } from '@/i18n/tr'
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { AddUserToAdminPortalModel, UpdatePermissionsModel } from '@repo/shared'
+import type { AddUserToAdminPortalModel } from '@repo/shared'
 import {
   getUsers,
   createUser,
   deleteUser,
-  getUserPermissions,
   setUserActive,
-  updatePermissions,
 } from '@/lib/users-api'
+import { getRoles, setUserRole } from '@/lib/roles-api'
+import { useT } from '@/i18n/use-t'
 import { toast } from 'sonner'
+import { apiErrorMessage } from '@/lib/api-error'
 
 export function useUsers(page: number = 1, pageSize: number = 10, search?: string) {
   return useQuery({
@@ -27,10 +29,10 @@ export function useCreateUser() {
     mutationFn: (data: AddUserToAdminPortalModel) => createUser(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      toast.success('User created successfully')
+      toast.success(tr('User created successfully'))
     },
-    onError: () => {
-      toast.error('Failed to create user')
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, tr('Failed to create user')))
     },
   })
 }
@@ -42,38 +44,30 @@ export function useDeleteUser() {
     mutationFn: (userId: string) => deleteUser(userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      toast.success('User deleted successfully')
-    },
-    onError: () => {
-      toast.error('Failed to delete user')
-    },
-  })
-}
-
-export function useUserPermissions(userId: string, enabled: boolean) {
-  return useQuery({
-    queryKey: ['user-permissions', userId],
-    queryFn: () => getUserPermissions(userId),
-    enabled,
-    // Always show what is stored now; never reuse a stale copy when the dialog reopens.
-    staleTime: 0,
-    gcTime: 0,
-  })
-}
-
-export function useUpdatePermissions() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (data: UpdatePermissionsModel) => updatePermissions(data),
-    onSuccess: (_result, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['user-permissions', variables.userId] })
-      toast.success('Permissions updated')
+      toast.success(tr('User deleted successfully'))
     },
     onError: (error) => {
-      const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
-      toast.error(message ?? 'Failed to update permissions')
+      toast.error(apiErrorMessage(error, tr('Failed to delete user')))
     },
+  })
+}
+
+export function useRoles(enabled: boolean) {
+  return useQuery({ queryKey: ['roles'], queryFn: getRoles, enabled })
+}
+
+export function useSetUserRole() {
+  const queryClient = useQueryClient()
+  const t = useT()
+
+  return useMutation({
+    mutationFn: ({ userId, roleId }: { userId: string; roleId: string }) => setUserRole(userId, roleId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['roles'] })
+      toast.success(t('users.roleSaved'))
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, t('users.roleFailed'))),
   })
 }
 
@@ -85,11 +79,11 @@ export function useSetUserActive() {
       setUserActive(userId, isActive),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      toast.success(variables.isActive ? 'User activated' : 'User deactivated')
+      toast.success(variables.isActive ? tr('User activated') : tr('User deactivated'))
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
-      toast.error(message ?? 'Failed to change the user status')
+      toast.error(message ?? tr('Failed to change the user status'))
     },
   })
 }
@@ -104,7 +98,7 @@ export type BulkResult = {
 }
 
 const errorMessage = (error: unknown): string =>
-  (error as { response?: { data?: { message?: string } } }).response?.data?.message ?? 'Request failed'
+  (error as { response?: { data?: { message?: string } } }).response?.data?.message ?? tr('Request failed')
 
 export async function runBulk(
   ids: string[],
@@ -120,16 +114,15 @@ export async function runBulk(
 }
 
 /** Shows one toast that says what really happened: all done, partly done (with the reason), or nothing. */
-export function reportBulkResult(result: BulkResult, verbPast: string, noun: { one: string; many: string }) {
+export function reportBulkResult(result: BulkResult, done: (count: number) => string) {
   const total = result.succeeded.length + result.failed.length
-  const label = (count: number) => `${count} ${count === 1 ? noun.one : noun.many}`
   if (result.failed.length === 0) {
-    toast.success(`${verbPast} ${label(result.succeeded.length)}`)
+    toast.success(done(result.succeeded.length))
   } else if (result.succeeded.length === 0) {
-    toast.error(`Could not change any of the ${label(total)}: ${result.failed[0].message}`)
+    toast.error(tr('Could not change any of the {count} users: {message}', { count: total, message: result.failed[0].message }))
   } else {
     toast.warning(
-      `${verbPast} ${result.succeeded.length} of ${total}. ${result.failed.length} failed: ${result.failed[0].message}`
+      tr('{done} of {total}. {failed} failed: {message}', { done: done(result.succeeded.length), total, failed: result.failed.length, message: result.failed[0].message })
     )
   }
 }
@@ -140,7 +133,7 @@ export function useBulkDeleteUsers() {
     mutationFn: (userIds: string[]) => runBulk(userIds, deleteUser),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      reportBulkResult(result, 'Deleted', { one: 'user', many: 'users' })
+      reportBulkResult(result, (count) => (count === 1 ? tr('Deleted 1 user') : tr('Deleted {count} users', { count })))
     },
   })
 }
@@ -152,9 +145,9 @@ export function useBulkSetUserActive() {
       runBulk(userIds, (id) => setUserActive(id, isActive)),
     onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      reportBulkResult(result, variables.isActive ? 'Activated' : 'Deactivated', {
-        one: 'user',
-        many: 'users',
+      reportBulkResult(result, (count) => {
+        if (variables.isActive) return count === 1 ? tr('Activated 1 user') : tr('Activated {count} users', { count })
+        return count === 1 ? tr('Deactivated 1 user') : tr('Deactivated {count} users', { count })
       })
     },
   })

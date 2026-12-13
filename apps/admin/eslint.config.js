@@ -51,4 +51,25 @@ export default defineConfig(
             'no-duplicate-imports': 'error',
         },
     },
+    // Feature 005 (constitution III, FR-041): every screen takes its words from src/i18n — `tr()` for a sentence, `t()` for
+    // a named entry. Text written straight into JSX (or into placeholder/title/aria-label/alt) is an error;
+    // punctuation and symbols are allowed. components/ui holds the vendored shadcn primitives.
+    {
+        files: ['src/**/*.tsx'],
+        ignores: ['**/__tests__/**', '**/*.spec.tsx', '**/*.test.tsx', 'src/components/ui/**', 'src/assets/**'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'JSXText[value=/[A-Za-z\\u0600-\\u06FF]/]',
+                    message: 'Interface text comes from the admin dictionaries: use tr() from @/i18n/tr.',
+                },
+                {
+                    selector:
+                        'JSXAttribute[name.name=/^(placeholder|title|alt|aria-label|aria-description|label|desc|description|confirmText|addLabel|searchPlaceholder|noun_)$/] > Literal[value=/[A-Za-z\\u0600-\\u06FF]/]',
+                    message: 'Interface text comes from the admin dictionaries: use tr() from @/i18n/tr.',
+                },
+            ],
+        },
+    },
 )

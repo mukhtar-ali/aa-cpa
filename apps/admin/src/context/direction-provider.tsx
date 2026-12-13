@@ -1,51 +1,23 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect } from 'react'
 import { DirectionProvider as RdxDirProvider } from '@radix-ui/react-direction'
-import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import { getLanguage } from '@/i18n/current'
 
 export type Direction = 'ltr' | 'rtl'
 
-const DEFAULT_DIRECTION = 'ltr'
-const DIRECTION_COOKIE_NAME = 'dir'
-const DIRECTION_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+const DirectionContext = createContext<{ dir: Direction } | null>(null)
 
-type DirectionContextType = {
-  defaultDir: Direction
-  dir: Direction
-  setDir: (dir: Direction) => void
-  resetDir: () => void
-}
-
-const DirectionContext = createContext<DirectionContextType | null>(null)
-
+/** The direction follows the interface language (feature 005, FR-040): Arabic is right-to-left. */
 export function DirectionProvider({ children }: { children: React.ReactNode }) {
-  const [dir, _setDir] = useState<Direction>(
-    () => (getCookie(DIRECTION_COOKIE_NAME) as Direction) || DEFAULT_DIRECTION
-  )
+  const language = getLanguage()
+  const dir: Direction = language === 'ar' ? 'rtl' : 'ltr'
 
   useEffect(() => {
-    const htmlElement = document.documentElement
-    htmlElement.setAttribute('dir', dir)
-  }, [dir])
-
-  const setDir = (dir: Direction) => {
-    _setDir(dir)
-    setCookie(DIRECTION_COOKIE_NAME, dir, DIRECTION_COOKIE_MAX_AGE)
-  }
-
-  const resetDir = () => {
-    _setDir(DEFAULT_DIRECTION)
-    removeCookie(DIRECTION_COOKIE_NAME)
-  }
+    document.documentElement.setAttribute('dir', dir)
+    document.documentElement.setAttribute('lang', language)
+  }, [dir, language])
 
   return (
-    <DirectionContext
-      value={{
-        defaultDir: DEFAULT_DIRECTION,
-        dir,
-        setDir,
-        resetDir,
-      }}
-    >
+    <DirectionContext value={{ dir }}>
       <RdxDirProvider dir={dir}>{children}</RdxDirProvider>
     </DirectionContext>
   )

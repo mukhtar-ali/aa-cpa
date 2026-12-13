@@ -1,3 +1,4 @@
+import { adoptLanguage, type AdminLanguage } from '@/i18n/current'
 import {
     endpoint,
     type AdminAuthUserModel,
@@ -29,6 +30,7 @@ export async function login(credentials: LoginModel): Promise<LoginResponse> {
         fullName: meRes.data.fullName,
         username: meRes.data.username,
         permissions: meRes.data.premissions,
+        adminLanguage: meRes.data.adminLanguage,
     }
 
     return { token, user }
@@ -36,13 +38,21 @@ export async function login(credentials: LoginModel): Promise<LoginResponse> {
 
 export async function getCurrentUser(): Promise<AuthUser> {
     const res = await api.get<AdminAuthUserModel>(endpoint.auth.me)
+    // Changed on another device: draw the page again in the saved language.
+    if (adoptLanguage(res.data.adminLanguage)) window.location.reload()
     return {
         id: res.data.id,
         email: res.data.email,
         fullName: res.data.fullName,
         username: res.data.username,
         permissions: res.data.premissions,
+        adminLanguage: res.data.adminLanguage,
     }
+}
+
+/** Saves the language of the interface and of the emails sent to this user (feature 005). */
+export async function updateLanguage(adminLanguage: AdminLanguage): Promise<void> {
+    await api.post(endpoint.auth.updateLanguage, { adminLanguage })
 }
 
 export async function forgotPassword(email: string): Promise<{ message: string }> {

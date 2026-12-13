@@ -1,21 +1,29 @@
+import { tr } from '@/i18n/tr'
 import { useRef, useState } from 'react'
 import { ImageIcon, Loader2, Upload, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { validateImageFile } from '@/lib/file-validation'
 import { uploadImage } from '@/lib/upload-api'
+import { useUpload } from './upload-tracker'
+
+export type ImageSize = { width: number; height: number }
 
 interface ImageUploadFieldProps {
   value?: string
-  onChange: (url: string) => void
+  /** `size` comes with a new upload when `measure` is given. */
+  onChange: (url: string, size?: ImageSize) => void
+  /** Reads an uploaded picture's size, as part of the upload. */
+  measure?: (url: string) => Promise<ImageSize>
   disabled?: boolean
 }
 
-export function ImageUploadField({ value, onChange, disabled }: ImageUploadFieldProps) {
+export function ImageUploadField({ value, onChange, measure, disabled }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [isDragOver, setIsDragOver] = useState(false)
+  const run = useUpload<{ url: string; size?: ImageSize }>(({ url, size }) => onChange(url, size))
 
   const handleFile = async (file: File | undefined | null) => {
     if (!file) return
@@ -29,11 +37,13 @@ export function ImageUploadField({ value, onChange, disabled }: ImageUploadField
     setIsUploading(true)
     setProgress(0)
     try {
-      const url = await uploadImage(result.file, setProgress)
-      onChange(url)
-      toast.success('Image uploaded')
+      await run(async () => {
+        const url = await uploadImage(result.file, setProgress)
+        return { url, size: await measure?.(url) }
+      })
+      toast.success(tr('Image uploaded'))
     } catch {
-      toast.error('Failed to upload image')
+      toast.error(tr('Failed to upload image'))
     } finally {
       setIsUploading(false)
     }
@@ -66,14 +76,14 @@ export function ImageUploadField({ value, onChange, disabled }: ImageUploadField
         {isUploading ? (
           <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin" />
-            <span>Uploading{progress > 0 ? ` ${progress}%` : '...'}</span>
+            <span>{tr('Uploading')}{progress > 0 ? ` ${progress}%` : '...'}</span>
           </div>
         ) : value ? (
           <>
             <img src={value} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
               <Button type="button" variant="secondary" size="sm" onClick={openPicker}>
-                <Upload className="h-4 w-4" /> Change
+                <Upload className="h-4 w-4" />{' '}{tr('Change')}
               </Button>
               <Button
                 type="button"
@@ -91,7 +101,7 @@ export function ImageUploadField({ value, onChange, disabled }: ImageUploadField
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <ImageIcon className="h-8 w-8" />
-            <p className="text-xs">Click or drag an image to upload</p>
+            <p className="text-xs">{tr('Click or drag an image to upload')}</p>
           </div>
         )}
       </div>

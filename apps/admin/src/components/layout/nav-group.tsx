@@ -18,7 +18,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Badge } from '../ui/badge'
-import { useContactSubmissionsUnreadCount } from '@/features/contact-submissions/hooks/use-contact-submissions'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,8 +32,11 @@ import {
   type NavLink,
   type NavGroup as NavGroupProps,
 } from './types'
+import { useT } from '@/i18n/use-t'
 
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({ title, items: rawItems }: NavGroupProps) {
+  const t = useT()
+  const items = rawItems.map((item) => (item.titleKey ? { ...item, title: t(item.titleKey) } : item))
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   return (
@@ -63,15 +65,7 @@ function NavBadge({ children }: { children: ReactNode }) {
   return <Badge className='rounded-full px-1 py-0 text-xs'>{children}</Badge>
 }
 
-/** Live unread-count badge for the Contact Submissions nav item; renders nothing while 0/loading. */
-function ContactSubmissionsBadge() {
-  const { data: count } = useContactSubmissionsUnreadCount()
-  if (!count) return null
-  return <NavBadge>{count}</NavBadge>
-}
-
 function NavItemBadge({ item }: { item: NavLink }) {
-  if (item.id === 'contact-submissions') return <ContactSubmissionsBadge />
   if (item.badge) return <NavBadge>{item.badge}</NavBadge>
   return null
 }

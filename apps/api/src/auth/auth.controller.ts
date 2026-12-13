@@ -10,7 +10,9 @@ import {
     ChangeUsernameModel, ChangeUsernameSchema, CurrentUserModel, endpoint,
     ForgetPasswordModel, ForgetPasswordSchema, LoginModel, LoginSchema,
     ResetPasswordModel, ResetPasswordSchema, UpdateFullNameModel, UpdateFullNameSchema,
+    UpdateLanguageModel, UpdateLanguageSchema,
 } from '@repo/shared';
+import { effectivePermissions } from '@/roles/role-permissions';
 import { CustomZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
 import { getZodDto } from '@/common/swagger/zod-dto';
 import { issueCsrfToken } from '@/common/csrf.middleware';
@@ -98,12 +100,15 @@ export class AuthController {
     @Get(endpoint.auth.me)
     async getProfile(@CurrentUser() user: CurrentUserModel) {
         const userById = await this.authService.getUserViewModel(user.id);
+        const role = await this.authService.getRoleSummary(userById.roleId);
         const data: AdminAuthUserModel = {
             id: userById.id,
             email: userById.email,
             fullName: userById.fullName,
             username: userById.username,
-            premissions: userById.permissions as any,
+            premissions: effectivePermissions(userById.role),
+            role,
+            adminLanguage: userById.adminLanguage,
         };
         return data;
     }
@@ -129,6 +134,18 @@ export class AuthController {
     ) {
         await this.usersService.updateFullName(user.id, data.fullName);
         return { message: 'Name updated successfully.' };
+    }
+
+    @UseGuards(AuthGuard)
+    @ApiBody({ type: getZodDto(UpdateLanguageSchema) })
+    @HttpCode(HttpStatus.OK)
+    @Post(endpoint.auth.updateLanguage)
+    async updateLanguage(
+        @CurrentUser() user: CurrentUserModel,
+        @Body(new CustomZodValidationPipe(UpdateLanguageSchema)) data: UpdateLanguageModel,
+    ) {
+        await this.usersService.updateLanguage(user.id, data.adminLanguage);
+        return { adminLanguage: data.adminLanguage };
     }
 
     @UseGuards(AuthGuard)
@@ -179,9 +196,8 @@ export class AuthController {
         @Req() req: Request,
         @Res({ passthrough: true }) res: Response,
     ) {
-        const user = await this.usersService.findByEmail(data.email);
-        await this.usersService.resetPassword(data);
-        await this.authService.revokeAllRefreshTokens(user.id);
+        const userId = await this.usersService.resetPassword(data);
+        await this.authService.revokeAllRefreshTokens(userId);
 
         const { accessToken, refreshToken } = await this.authService.login(
             { email: data.email, password: data.newPassword },

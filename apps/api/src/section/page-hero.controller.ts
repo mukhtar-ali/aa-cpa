@@ -20,13 +20,13 @@ export class PageHeroController {
         return this.sectionService.getSection(sectionType(page));
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesView)
     @Get(':page')
     async get(@Param('page', new ParseEnumPipe(ListingHeroPage)) page: ListingHeroPage) {
         return this.sectionService.getSection(sectionType(page));
     }
 
-    @ProtectedWithPermissions(PermissionEnum.AdminPortalManageContent)
+    @ProtectedWithPermissions(PermissionEnum.AdminPortalPagesUpdate, PermissionEnum.AdminPortalPagesPublish)
     @Put(':page')
     async update(
         @Param('page', new ParseEnumPipe(ListingHeroPage)) page: ListingHeroPage,

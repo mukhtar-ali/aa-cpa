@@ -18,6 +18,6 @@ test.describe('E2E Infrastructure Smoke Tests', () => {
   test('NestJS API Swagger is accessible', async ({ page }) => {
     const response = await page.goto('http://localhost:3001/api/swagger');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('body')).toContainText('Nest Next Starter API');
+    await expect(page.locator('body')).toContainText('Professional Consulting API');
   });
 });

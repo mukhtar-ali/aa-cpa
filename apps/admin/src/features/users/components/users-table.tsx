@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import {
   type SortingState,
@@ -113,7 +114,7 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
     >
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Search by name or email...'
+        searchPlaceholder={tr('Search by name or email...')}
         filters={[]}
       />
       <div className='overflow-hidden rounded-md border'>
@@ -167,7 +168,7 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='p-0'>
-                  <EmptyState icon={SearchX} title='No users found' description='Try a different search or clear the filters.' />
+                  <EmptyState icon={SearchX} title={tr('No users found')} description={tr('Try a different search or clear the filters.')} />
                 </TableCell>
               </TableRow>
             )}

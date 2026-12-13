@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -19,9 +20,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { AddUserToAdminPortalSchema, type AddUserToAdminPortalModel } from '@repo/shared'
+import { AddUserToAdminPortalSchema, PermissionEnum, type AddUserToAdminPortalModel } from '@repo/shared'
 import { Input } from '@/components/ui/input'
-import { useCreateUser } from '../hooks/use-users'
+import { useCreateUser, useRoles } from '../hooks/use-users'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { useT } from '@/i18n/use-t'
+import { RoleSelect } from './role-select'
+import { useSingleFlight } from '@/hooks/use-single-flight'
 
 type UserActionDialogProps = {
   open: boolean
@@ -30,13 +35,18 @@ type UserActionDialogProps = {
 
 export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps) {
   const createUser = useCreateUser()
+  const t = useT()
+  const { data: roles, isError } = useRoles(open)
+  // Without the right to edit users, only a role that grants nothing can be given.
+  const canGrant = useHasPermission(PermissionEnum.AdminPortalUsersUpdate)
+  const choices = (roles ?? []).filter((role) => role.assignable && (canGrant || role.permissions.length === 0))
 
   const form = useForm<AddUserToAdminPortalModel>({
     resolver: formResolver(AddUserToAdminPortalSchema),
-    defaultValues: { fullName: '', email: '' },
+    defaultValues: { fullName: '', email: '', roleId: '' },
   })
 
-  const onSubmit = async (values: AddUserToAdminPortalModel) => {
+  const onSubmit = useSingleFlight(async (values: AddUserToAdminPortalModel) => {
     try {
       await createUser.mutateAsync(values)
       form.reset()
@@ -44,7 +54,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     } catch {
       // Error handled by mutation hook
     }
-  }
+  })
 
   const isLoading = createUser.isPending
 
@@ -60,9 +70,9 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>
-          <DialogTitle>Add New User</DialogTitle>
+          <DialogTitle>{tr('Add new user')}</DialogTitle>
           <DialogDescription>
-            Add a new user to the admin portal. Click save when you&apos;re done.
+            {tr('Add a new user to the admin portal. Click save when you\'re done.')}
           </DialogDescription>
         </DialogHeader>
         <div className='max-h-[60vh] overflow-y-auto py-1 px-0.5'>
@@ -77,16 +87,16 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                 name='fullName'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>{tr('Full name')}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='John Doe'
+                        placeholder={tr('John Doe')}
                         autoComplete='name'
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      The user&apos;s display name.
+                      {tr('The user\'s display name.')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -98,18 +108,30 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                 name='email'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{tr('Email')}</FormLabel>
                     <FormControl>
                       <Input
                         type='email'
-                        placeholder='john.doe@example.com'
+                        placeholder={tr('john.doe@example.com')}
                         autoComplete='email'
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      The user&apos;s email address (used for login).
+                      {tr('The user\'s email address (used for login).')}
                     </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='roleId'
+                render={({ field }) => (
+                  <FormItem>
+                    <RoleSelect id='new-user-role' roles={choices} value={field.value} onChange={field.onChange} />
+                    <FormDescription>{t('users.roleHelp')}</FormDescription>
+                    {isError && <p role='alert' className='text-sm text-destructive'>{t('users.rolesLoadFailed')}</p>}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -119,8 +141,8 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
         </div>
         <DialogFooter>
           <Button type='submit' form='user-form' disabled={isLoading}>
-            {isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-            {isLoading ? 'Saving...' : 'Save changes'}
+            {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            {isLoading ? tr('Saving...') : tr('Save changes')}
           </Button>
         </DialogFooter>
       </DialogContent>

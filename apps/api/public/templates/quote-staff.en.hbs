@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head><meta charset="utf-8"><title>New Estimator Quote Request</title></head>
+<body style="font-family: Arial, sans-serif; color: #1a202c;">
+  <h2>New Quote Request from Fee Estimator</h2>
+  <p><strong>Full Name:</strong> {{fullName}}</p>
+  {{#if company}}<p><strong>Company:</strong> {{company}}</p>{{/if}}
+  <p><strong>Mobile:</strong> {{mobile}}</p>
+  <p><strong>Email:</strong> {{email}}</p>
+  <p><strong>Estimated Range:</strong> <bdi dir="ltr">{{range.currency}} {{#if range.minFormatted}}{{range.minFormatted}}{{else}}{{range.min}}{{/if}}</bdi> – <bdi dir="ltr">{{range.currency}} {{#if range.maxFormatted}}{{range.maxFormatted}}{{else}}{{range.max}}{{/if}}</bdi></p>
+</body>
+</html>

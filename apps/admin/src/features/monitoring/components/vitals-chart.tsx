@@ -1,11 +1,13 @@
+import { formatDayMonth } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
 /**
  * VitalsChart Component
  *
  * Displays a line chart for Core Web Vitals metrics over time using Recharts
  * Shows p50, p75, p90 percentiles with color-coded thresholds
  */
+import { tr } from '@/i18n/tr'
 import { useMemo } from 'react'
-import { format } from 'date-fns'
 import {
   LineChart,
   Line,
@@ -51,7 +53,7 @@ function processMetricsData(
   // Transform to chart data
   return sortedMetrics.map((m) => ({
     date: m.periodKey,
-    displayDate: format(new Date(m.periodKey), 'MMM dd'),
+    displayDate: formatDayMonth(m.periodKey, getLanguage()),
     p50: m.p50,
     p75: m.p75,
     p90: m.p90,
@@ -131,8 +133,8 @@ export function VitalsChart({
         <CardContent>
           <div className='flex items-center justify-center' style={{ height }}>
             <div className='text-center text-muted-foreground'>
-              <div className='text-sm'>No data available</div>
-              <div className='text-xs'>Metrics will appear once collected</div>
+              <div className='text-sm'>{tr('No data available')}</div>
+              <div className='text-xs'>{tr('Metrics will appear once collected')}</div>
             </div>
           </div>
         </CardContent>
@@ -170,33 +172,33 @@ export function VitalsChart({
             <Line
               type='monotone'
               dataKey='p50'
-              stroke='hsl(var(--primary))'
+              stroke='var(--primary)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
-              name='p50 (median)'
+              name={tr('p50 (median)')}
             />
 
             {/* p75 line - accent foreground */}
             <Line
               type='monotone'
               dataKey='p75'
-              stroke='hsl(var(--chart-2, var(--primary) / 0.8))'
+              stroke='var(--chart-2)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
-              name='p75 (target)'
+              name={tr('p75 (target)')}
             />
 
             {/* p90 line - muted foreground */}
             <Line
               type='monotone'
               dataKey='p90'
-              stroke='hsl(var(--muted-foreground))'
+              stroke='var(--muted-foreground)'
               strokeWidth={2}
               dot={{ r: 3 }}
               activeDot={{ r: 5 }}
-              name='p90 (worst)'
+              name={tr('p90 (worst)')}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -206,21 +208,19 @@ export function VitalsChart({
           <div className='flex items-center gap-2'>
             <div className='h-2 w-2 rounded-full bg-emerald-500' />
             <span>
-              Good: ≤ {config.formatValue(config.thresholds.good * 1000)}
+              {tr('Good: ≤ {value}', { value: config.formatValue(config.thresholds.good * 1000) })}
             </span>
           </div>
           <div className='flex items-center gap-2'>
             <div className='h-2 w-2 rounded-full bg-amber-500' />
             <span>
-              Needs Improvement: ≤{' '}
-              {config.formatValue(config.thresholds.needsImprovement * 1000)}
+              {tr('Needs improvement: ≤ {value}', { value: config.formatValue(config.thresholds.needsImprovement * 1000) })}
             </span>
           </div>
           <div className='flex items-center gap-2'>
             <div className='h-2 w-2 rounded-full bg-destructive' />
             <span>
-              Poor: &gt;{' '}
-              {config.formatValue(config.thresholds.needsImprovement * 1000)}
+              {tr('Poor: > {value}', { value: config.formatValue(config.thresholds.needsImprovement * 1000) })}
             </span>
           </div>
         </div>
@@ -249,7 +249,7 @@ export function CompactVitalsChart({
   if (chartData.length === 0) {
     return (
       <div className='flex items-center justify-center' style={{ height }}>
-        <div className='text-xs text-muted-foreground'>No data</div>
+        <div className='text-xs text-muted-foreground'>{tr('No data')}</div>
       </div>
     )
   }
@@ -268,7 +268,7 @@ export function CompactVitalsChart({
         <Line
           type='monotone'
           dataKey='p75'
-          stroke='hsl(var(--chart-2, var(--primary) / 0.8))'
+          stroke='var(--chart-2)'
           strokeWidth={2}
           dot={false}
           name='p75'

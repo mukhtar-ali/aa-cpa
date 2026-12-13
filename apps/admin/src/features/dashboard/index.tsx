@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -13,6 +14,7 @@ import { Analytics } from './components/analytics'
 import { ActivityTimeline } from './components/activity-timeline'
 import { ContentOverview } from './components/content-overview'
 import { ContentPipeline } from './components/content-pipeline'
+import { LeadsOverview } from './components/leads-overview'
 import { PendingActions } from './components/pending-actions'
 import { QuickActionCards } from './components/quick-action-cards'
 import { useDashboardStats } from './hooks/use-dashboard-stats'
@@ -33,20 +35,20 @@ export function Dashboard() {
 
       {/* ===== Main ===== */}
       <Main>
-        <PageHeader title='Dashboard' description='What needs your attention and how your content is doing.' className='mb-4'>
+        <PageHeader title={tr('Dashboard')} description={tr('What needs your attention and how your content is doing.')} className='mb-4'>
           <Button
             variant='outline'
             onClick={() => queryClient.invalidateQueries({ queryKey: ['dashboard'] })}
           >
-            <RefreshCw className='me-2 h-4 w-4' /> Refresh
+            <RefreshCw className='me-2 h-4 w-4' />{' '}{tr('Refresh')}
           </Button>
         </PageHeader>
         <Tabs defaultValue='overview' className='space-y-4'>
           <div className='w-full overflow-x-auto pb-2'>
             <TabsList>
-              <TabsTrigger value='overview'>Overview</TabsTrigger>
-              <TabsTrigger value='content'>Content</TabsTrigger>
-              <TabsTrigger value='analytics'>Analytics</TabsTrigger>
+              <TabsTrigger value='overview'>{tr('Overview')}</TabsTrigger>
+              <TabsTrigger value='content'>{tr('Content')}</TabsTrigger>
+              <TabsTrigger value='analytics'>{tr('Analytics')}</TabsTrigger>
             </TabsList>
           </div>
 
@@ -60,6 +62,7 @@ export function Dashboard() {
                 <PendingActions stats={stats} isLoading={isLoadingStats} />
               </div>
             </div>
+            <LeadsOverview />
             <ActivityTimeline items={stats?.recentActivity ?? []} isLoading={isLoadingStats} />
           </TabsContent>
 

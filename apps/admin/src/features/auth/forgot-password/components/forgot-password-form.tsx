@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -38,7 +39,7 @@ export function ForgotPasswordForm({
     try {
       const response = await forgotPassword(data.email)
 
-      toast.success(response.message || 'If that email exists, a code has been sent.')
+      toast.success(response.message || tr('If that email exists, a code has been sent.'))
 
       // The backend never reveals whether the email exists (see forgetPassword's generic
       // message above) — so always advance to the OTP step regardless of the response.
@@ -50,7 +51,7 @@ export function ForgotPasswordForm({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Failed to send password reset email. Please try again.'
+          : tr('Failed to send password reset email. Please try again.')
       )
     } finally {
       setIsLoading(false)
@@ -69,9 +70,9 @@ export function ForgotPasswordForm({
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{tr('Email')}</FormLabel>
               <FormControl>
-                <Input placeholder='name@example.com' {...field} />
+                <Input placeholder={tr('admin@example.com')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -80,13 +81,13 @@ export function ForgotPasswordForm({
         <Button className='mt-2' disabled={isLoading}>
           {isLoading ? (
             <>
-              Sending email
-              <Loader2 className='ml-2 h-4 w-4 animate-spin' />
+              {tr('Sending email')}
+              <Loader2 className='ms-2 h-4 w-4 animate-spin' />
             </>
           ) : (
             <>
-              Continue
-              <ArrowRight className='ml-2 h-4 w-4' />
+              {tr('Continue')}
+              <ArrowRight className='ms-2 h-4 w-4 rtl:rotate-180' />
             </>
           )}
         </Button>
