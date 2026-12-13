@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -124,10 +125,10 @@ export function Redirects() {
     try {
       await redirectsApi.delete(pendingDelete.id)
       await fetchRedirects()
-      toast.success('Redirect deleted')
+      toast.success(tr('Redirect deleted'))
     } catch (err) {
       console.error('Failed to delete redirect:', err)
-      toast.error('Failed to delete redirect.')
+      toast.error(tr('Failed to delete redirect.'))
     } finally {
       setPendingDelete(null)
     }
@@ -146,7 +147,7 @@ export function Redirects() {
       window.URL.revokeObjectURL(url)
     } catch (err) {
       console.error('Failed to export CSV:', err)
-      toast.error('Failed to export redirects CSV.')
+      toast.error(tr('Failed to export redirects CSV.'))
     }
   }
 
@@ -156,13 +157,13 @@ export function Redirects() {
 
   return (
     <PageShell
-      title='Redirects'
-      description='Manage 308 permanent and 307 temporary redirects, legacy URL mappings, and CSV import/export.'
+      title={tr('Redirects')}
+      description={tr('Manage 308 permanent and 307 temporary redirects, legacy URL mappings, and CSV import/export.')}
       actions={
         <>
           <Button variant='outline' size='sm' onClick={handleExport}>
             <Download className='me-2 h-4 w-4' />
-            Export CSV
+            {tr('Export CSV')}
           </Button>
           {access.create && (
             <Button
@@ -174,13 +175,13 @@ export function Redirects() {
               }}
             >
               <Upload className='me-2 h-4 w-4' />
-              Import CSV
+              {tr('Import CSV')}
             </Button>
           )}
           {access.create && (
             <Button size='sm' onClick={openCreateDialog}>
               <Plus className='me-2 h-4 w-4' />
-              Add redirect
+              {tr('Add redirect')}
             </Button>
           )}
         </>
@@ -188,10 +189,9 @@ export function Redirects() {
     >
       <Card>
         <CardHeader className='pb-3'>
-          <CardTitle>Redirect rules ({total})</CardTitle>
+          <CardTitle>{tr('Redirect rules ({total})', { total })}</CardTitle>
           <CardDescription>
-            All redirects are cached at the edge and resolved by the Next.js web
-            proxy.
+            {tr('All redirects are cached at the edge and resolved by the Next.js web proxy.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -200,8 +200,8 @@ export function Redirects() {
             <div className='relative flex-1'>
               <Search className='pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground' />
               <Input
-                aria-label='Search redirects'
-                placeholder='Search by from or to path...'
+                aria-label={tr('Search redirects')}
+                placeholder={tr('Search by from or to path...')}
                 className='ps-8'
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -216,13 +216,13 @@ export function Redirects() {
                   setPage(1)
                 }}
               >
-                <SelectTrigger className='w-[140px]' aria-label='Filter by type'>
-                  <SelectValue placeholder='Type' />
+                <SelectTrigger className='w-[140px]' aria-label={tr('Filter by type')}>
+                  <SelectValue placeholder={tr('Type')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>All types</SelectItem>
-                  <SelectItem value='permanent'>Permanent (308)</SelectItem>
-                  <SelectItem value='temporary'>Temporary (307)</SelectItem>
+                  <SelectItem value='all'>{tr('All types')}</SelectItem>
+                  <SelectItem value='permanent'>{tr('Permanent (308)')}</SelectItem>
+                  <SelectItem value='temporary'>{tr('Temporary (307)')}</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -235,15 +235,15 @@ export function Redirects() {
               >
                 <SelectTrigger
                   className='w-[150px]'
-                  aria-label='Filter by source'
+                  aria-label={tr('Filter by source')}
                 >
-                  <SelectValue placeholder='Source' />
+                  <SelectValue placeholder={tr('Source')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>All sources</SelectItem>
-                  <SelectItem value='manual'>Manual</SelectItem>
-                  <SelectItem value='legacy_import'>Legacy import</SelectItem>
-                  <SelectItem value='slug_change'>Slug change</SelectItem>
+                  <SelectItem value='all'>{tr('All sources')}</SelectItem>
+                  <SelectItem value='manual'>{tr('Manual')}</SelectItem>
+                  <SelectItem value='legacy_import'>{tr('Legacy import')}</SelectItem>
+                  <SelectItem value='slug_change'>{tr('Slug change')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -258,17 +258,17 @@ export function Redirects() {
             <div className='rounded-md border'>
               <EmptyState
                 icon={ArrowRightLeft}
-                title='No redirects found'
+                title={tr('No redirects found')}
                 description={
                   hasActiveFilters
-                    ? 'Try adjusting your search or filters.'
-                    : 'Create your first redirect rule or import them from a CSV file.'
+                    ? tr('Try adjusting your search or filters.')
+                    : tr('Create your first redirect rule or import them from a CSV file.')
                 }
               >
                 {!hasActiveFilters && access.create && (
                   <Button size='sm' onClick={openCreateDialog}>
                     <Plus className='me-2 h-4 w-4' />
-                    Add redirect
+                    {tr('Add redirect')}
                   </Button>
                 )}
               </EmptyState>
@@ -280,13 +280,13 @@ export function Redirects() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className='w-[30%]'>
-                        Source path (from)
+                        {tr('Source path (from)')}
                       </TableHead>
-                      <TableHead className='w-[30%]'>Target (to)</TableHead>
-                      <TableHead className='w-[12%]'>Type</TableHead>
-                      <TableHead className='w-[12%]'>Source</TableHead>
-                      <TableHead className='w-[8%] text-center'>Hits</TableHead>
-                      <TableHead className='w-[8%] text-end'>Actions</TableHead>
+                      <TableHead className='w-[30%]'>{tr('Target (to)')}</TableHead>
+                      <TableHead className='w-[12%]'>{tr('Type')}</TableHead>
+                      <TableHead className='w-[12%]'>{tr('Source')}</TableHead>
+                      <TableHead className='w-[8%] text-center'>{tr('Hits')}</TableHead>
+                      <TableHead className='w-[8%] text-end'>{tr('Actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -307,17 +307,17 @@ export function Redirects() {
                             }
                           >
                             {item.type === 'permanent'
-                              ? '308 permanent'
-                              : '307 temporary'}
+                              ? tr('308 permanent')
+                              : tr('307 temporary')}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <Badge variant='outline' className='text-xs'>
                             {item.source === 'legacy_import'
-                              ? 'Legacy'
+                              ? tr('Legacy')
                               : item.source === 'slug_change'
-                                ? 'Slug change'
-                                : 'Manual'}
+                                ? tr('Slug change')
+                                : tr('Manual')}
                           </Badge>
                         </TableCell>
                         <TableCell className='text-center font-mono text-xs'>
@@ -329,7 +329,7 @@ export function Redirects() {
                               <Button
                                 variant='ghost'
                                 size='icon'
-                                aria-label={`Edit redirect ${item.fromPath}`}
+                                aria-label={tr('Edit redirect {fromPath}', { fromPath: item.fromPath })}
                                 onClick={() => {
                                   setEditingItem(item)
                                   setDialogSession((n) => n + 1)
@@ -343,7 +343,7 @@ export function Redirects() {
                               <Button
                                 variant='ghost'
                                 size='icon'
-                                aria-label={`Delete redirect ${item.fromPath}`}
+                                aria-label={tr('Delete redirect {fromPath}', { fromPath: item.fromPath })}
                                 className='text-destructive hover:text-destructive'
                                 onClick={() =>
                                   handleDelete(item.id, item.fromPath)
@@ -393,14 +393,13 @@ export function Redirects() {
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title='Delete this redirect?'
+        title={tr('Delete this redirect?')}
         desc={
           <>
-            The redirect from <code>{pendingDelete?.fromPath}</code> will stop
-            working.
+            {tr('The redirect from')}{' '}<code>{pendingDelete?.fromPath}</code>{' '}{tr('will stop working.')}
           </>
         }
-        confirmText='Delete'
+        confirmText={tr('Delete')}
         destructive
         handleConfirm={confirmDelete}
       />

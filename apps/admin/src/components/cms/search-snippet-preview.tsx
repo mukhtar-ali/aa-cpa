@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import React from 'react'
 import { AlertCircle, CheckCircle2, Globe } from 'lucide-react'
 
@@ -21,8 +22,8 @@ export function SearchSnippetPreview({
   baseUrl = 'https://aacpa.sa',
 }: SearchSnippetPreviewProps) {
   const isRtl = lang === 'ar'
-  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيبشيري' : 'Page title | Abdulrahman AlShubayshiri')
-  const cleanDesc = description.trim() || (isRtl ? 'أدخل وصفاً للمحتوى يظهر في نتائج محركات البحث لزيادة معدل النقر وجذب الزوار المستهدفين.' : 'Enter a description that will appear in search engine results to improve click-through rates.')
+  const cleanTitle = title.trim() || (isRtl ? 'عنوان الصفحة | شركة عبدالرحمن الشبيبشيري' : tr('Page title | Abdulrahman AlShubayshiri'))
+  const cleanDesc = description.trim() || (isRtl ? 'أدخل وصفاً للمحتوى يظهر في نتائج محركات البحث لزيادة معدل النقر وجذب الزوار المستهدفين.' : tr('Enter a description that will appear in search engine results to improve click-through rates.'))
 
   const titleLen = title.trim().length
   const descLen = description.trim().length
@@ -58,12 +59,12 @@ export function SearchSnippetPreview({
       <div className='flex items-center justify-between border-b pb-2 text-xs font-medium text-muted-foreground'>
         <span className='flex items-center gap-1.5'>
           <Globe className='h-3.5 w-3.5' />
-          Google search snippet preview ({lang.toUpperCase()})
+          {tr('Google search snippet preview ({lang})', { lang: lang.toUpperCase() })}
         </span>
         {noindex && (
           <span className='inline-flex items-center gap-1 rounded bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400'>
             <AlertCircle className='h-3 w-3' />
-            noindex (hidden from search)
+            {tr('noindex (hidden from search)')}
           </span>
         )}
       </div>
@@ -88,7 +89,7 @@ export function SearchSnippetPreview({
       <div className='grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 text-xs'>
         {/* Title Counter */}
         <div className='flex items-center justify-between rounded-md bg-muted/50 px-2.5 py-1.5'>
-          <span className='text-muted-foreground font-medium'>Title:</span>
+          <span className='text-muted-foreground font-medium'>{tr('Title:')}</span>
           <div className='flex items-center gap-1.5 font-mono'>
             <span
               className={
@@ -103,14 +104,14 @@ export function SearchSnippetPreview({
             </span>
             {titleStatus === 'optimal' && <CheckCircle2 className='h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400' />}
             {titleStatus === 'warning' && (
-              <span className='text-[10px] text-amber-600 dark:text-amber-400'>(&gt;60 chars)</span>
+              <span className='text-[10px] text-amber-600 dark:text-amber-400'>{tr('(>60 chars)')}</span>
             )}
           </div>
         </div>
 
         {/* Description Counter */}
         <div className='flex items-center justify-between rounded-md bg-muted/50 px-2.5 py-1.5'>
-          <span className='text-muted-foreground font-medium'>Description:</span>
+          <span className='text-muted-foreground font-medium'>{tr('Description:')}</span>
           <div className='flex items-center gap-1.5 font-mono'>
             <span
               className={

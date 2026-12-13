@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/utils'
 import {
   AlertDialog,
@@ -51,14 +52,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>
-            {cancelBtnText ?? 'Cancel'}
+            {cancelBtnText ?? tr('Cancel')}
           </AlertDialogCancel>
           <Button
             variant={destructive ? 'destructive' : 'default'}
             onClick={handleConfirm}
             disabled={disabled || isLoading}
           >
-            {confirmText ?? 'Continue'}
+            {confirmText ?? tr('Continue')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

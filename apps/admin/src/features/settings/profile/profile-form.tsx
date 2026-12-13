@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { apiErrorMessage } from '@/lib/api-error'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -35,9 +36,9 @@ export function ProfileForm() {
     try {
       await updateFullName(values.fullName)
       await refreshUser()
-      toast.success('Name updated successfully')
+      toast.success(tr('Name updated successfully'))
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Failed to update name'))
+      toast.error(apiErrorMessage(error, tr('Failed to update name')))
     } finally {
       setIsSubmitting(false)
     }
@@ -52,12 +53,12 @@ export function ProfileForm() {
             name='fullName'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Full name</FormLabel>
+                <FormLabel>{tr('Full name')}</FormLabel>
                 <FormControl>
-                  <Input placeholder='Your full name' {...field} />
+                  <Input placeholder={tr('Your full name')} {...field} />
                 </FormControl>
                 <FormDescription>
-                  This is the name shown across the admin portal and in emails sent to you.
+                  {tr('This is the name shown across the admin portal and in emails sent to you.')}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -65,24 +66,24 @@ export function ProfileForm() {
           />
 
           <div className='space-y-2'>
-            <Label>Username</Label>
+            <Label>{tr('Username')}</Label>
             <Input value={user?.username ?? ''} disabled readOnly />
             <p className='text-sm text-muted-foreground'>
-              Your username. Change it from the Account page.
+              {tr('Your username. Change it from the Account page.')}
             </p>
           </div>
 
           <div className='space-y-2'>
-            <Label>Email</Label>
+            <Label>{tr('Email')}</Label>
             <Input value={user?.email ?? ''} disabled readOnly />
             <p className='text-sm text-muted-foreground'>
-              Your login email. Change it from the Account page.
+              {tr('Your login email. Change it from the Account page.')}
             </p>
           </div>
 
           <Button type='submit' disabled={isSubmitting}>
             {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-            {isSubmitting ? 'Saving...' : 'Update profile'}
+            {isSubmitting ? tr('Saving...') : tr('Update profile')}
           </Button>
         </form>
       </Form>

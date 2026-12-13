@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 
@@ -14,7 +15,7 @@ export function PublishToggle({
   isPublished,
   canPublish,
   hasArabicRequired,
-  guardMessage = 'Arabic required fields must be filled before publishing.',
+  guardMessage = tr('Arabic required fields must be filled before publishing.'),
   onToggle,
   disabled = false,
 }: PublishToggleProps) {
@@ -32,7 +33,7 @@ export function PublishToggle({
         <Switch
           checked={isPublished}
           disabled={disabled || blocked}
-          aria-label='Publish status'
+          aria-label={tr('Publish status')}
           data-testid='publish-toggle-switch'
           onCheckedChange={(checked) => {
             if (checked && !allowed) return
@@ -40,7 +41,7 @@ export function PublishToggle({
           }}
         />
         <Label className='text-sm font-medium'>
-          {isPublished ? 'Published' : 'Draft'}
+          {isPublished ? tr('Published') : tr('Draft')}
         </Label>
       </div>
       {blocked && (

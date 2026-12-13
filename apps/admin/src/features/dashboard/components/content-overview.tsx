@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Briefcase, Newspaper } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,8 +10,8 @@ interface ContentOverviewProps {
 }
 
 const TYPE_CONFIG: Record<DashboardContentType, { label: string; icon: typeof Newspaper; iconClass: string; chipClass: string; barClass: string }> = {
-  news: { label: 'Articles', icon: Newspaper, iconClass: 'text-muted-foreground', chipClass: 'bg-muted', barClass: 'bg-primary' },
-  jobs: { label: 'Jobs', icon: Briefcase, iconClass: 'text-muted-foreground', chipClass: 'bg-muted', barClass: 'bg-primary' },
+  news: { label: tr('Articles'), icon: Newspaper, iconClass: 'text-muted-foreground', chipClass: 'bg-muted', barClass: 'bg-primary' },
+  jobs: { label: tr('Jobs'), icon: Briefcase, iconClass: 'text-muted-foreground', chipClass: 'bg-muted', barClass: 'bg-primary' },
 }
 
 export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
@@ -22,7 +23,7 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Content overview</CardTitle>
+        <CardTitle>{tr('Content overview')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className='grid gap-6 sm:grid-cols-2'>
@@ -45,21 +46,21 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
               </svg>
               <div className='absolute inset-0 flex flex-col items-center justify-center text-center'>
                 <div className='text-2xl font-bold'>{isLoading ? '-' : `${Math.round(publishedRatio * 100)}%`}</div>
-                <div className='text-xs text-muted-foreground'>Published</div>
+                <div className='text-xs text-muted-foreground'>{tr('Published')}</div>
               </div>
             </div>
             <div className='flex items-center gap-4 text-xs text-muted-foreground'>
               <span className='flex items-center gap-1.5'>
-                <span className='h-2 w-2 rounded-full bg-primary' /> Published ({totalPublished})
+                <span className='h-2 w-2 rounded-full bg-primary' />{' '}{tr('Published ({totalPublished})', { totalPublished })}
               </span>
               <span className='flex items-center gap-1.5'>
-                <span className='h-2 w-2 rounded-full bg-muted' /> Draft ({totalAll - totalPublished})
+                <span className='h-2 w-2 rounded-full bg-muted' />{' '}{tr('Draft ({count})', { count: totalAll - totalPublished })}
               </span>
             </div>
           </div>
 
           <div className='space-y-4'>
-            <p className='text-xs font-medium text-muted-foreground'>Content by type</p>
+            <p className='text-xs font-medium text-muted-foreground'>{tr('Content by type')}</p>
             {stats?.contentByType.map((item) => {
               const config = TYPE_CONFIG[item.type]
               const Icon = config.icon
@@ -76,7 +77,7 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
                     </div>
                     {draft > 0 && (
                       <Badge variant='destructive' className='text-xs'>
-                        {draft} draft
+                        {tr('{draft} draft', { draft })}
                       </Badge>
                     )}
                   </div>

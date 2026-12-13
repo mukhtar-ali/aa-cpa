@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import {
   Card,
   CardContent,
@@ -14,11 +15,10 @@ export function ForgotPassword() {
       <Card className='gap-4'>
         <CardHeader>
           <CardTitle className='text-lg tracking-tight'>
-            Forgot password
+            {tr('Forgot password')}
           </CardTitle>
           <CardDescription>
-            Enter your registered email and <br /> we will send you a link to
-            reset your password.
+            {tr('Enter your registered email and')}{' '}<br />{' '}{tr('we will send you a link to reset your password.')}
           </CardDescription>
         </CardHeader>
         <CardContent>

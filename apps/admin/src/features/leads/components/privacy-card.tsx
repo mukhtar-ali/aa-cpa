@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -26,7 +27,7 @@ export function PrivacyCard() {
   const check = () => {
     setResult('')
     const valid = isEmail(email.trim())
-    setError(valid ? '' : 'Enter the person’s email address')
+    setError(valid ? '' : tr('Enter the person’s email address'))
     return valid
   }
 
@@ -34,24 +35,24 @@ export function PrivacyCard() {
     mutationFn: (value: string) => exportPdplData(value),
     onSuccess: (data, value) => {
       const count = data.leads.length + data.applications.length + data.consentRecords.length
-      if (count === 0) return setResult(`No data is held for ${value}.`)
+      if (count === 0) return setResult(tr('No data is held for {value}.', { value }))
       downloadFile(`personal-data-${value}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-      setResult(`Downloaded ${data.leads.length} lead(s), ${data.applications.length} application(s) and ${data.consentRecords.length} consent record(s).`)
+      setResult(tr('Downloaded {count} lead(s), {count2} application(s) and {count3} consent record(s).', { count: data.leads.length, count2: data.applications.length, count3: data.consentRecords.length }))
     },
-    onError: (err: unknown) => setError(apiErrorMessage(err, 'Could not export the data')),
+    onError: (err: unknown) => setError(apiErrorMessage(err, tr('Could not export the data'))),
   })
   const erase = useMutation({
     mutationFn: (value: string) => erasePdplData(value),
     onSuccess: (data) => {
       setConfirming(false)
       const items = data.erasureLog?.itemsErased ?? {}
-      setResult(`Erased ${items.leadsCount ?? 0} lead(s), ${items.applicationsCount ?? 0} application(s) and ${items.consentRecordsCount ?? 0} consent record(s).`)
+      setResult(tr('Erased {value} lead(s), {value2} application(s) and {value3} consent record(s).', { value: items.leadsCount ?? 0, value2: items.applicationsCount ?? 0, value3: items.consentRecordsCount ?? 0 }))
       void queryClient.invalidateQueries()
-      toast.success('Data erased')
+      toast.success(tr('Data erased'))
     },
     onError: (err: unknown) => {
       setConfirming(false)
-      setError(apiErrorMessage(err, 'Could not erase the data'))
+      setError(apiErrorMessage(err, tr('Could not erase the data')))
     },
   })
 
@@ -60,17 +61,17 @@ export function PrivacyCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Personal data requests (PDPL)</CardTitle>
+        <CardTitle>{tr('Personal data requests (PDPL)')}</CardTitle>
       </CardHeader>
       <CardContent className='space-y-3'>
         <div className='flex flex-wrap gap-2'>
-          <Input type='email' className='max-w-xs' aria-label='Email address of the person' placeholder='person@example.com' data-testid='pdpl-email-input' value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input type='email' className='max-w-xs' aria-label={tr('Email address of the person')} placeholder={tr('person@example.com')} data-testid='pdpl-email-input' value={email} onChange={(e) => setEmail(e.target.value)} />
           <Button type='button' variant='secondary' data-testid='pdpl-export-btn' disabled={exportData.isPending} onClick={() => check() && exportData.mutate(email.trim())}>
-            Export JSON
+            {tr('Export JSON')}
           </Button>
           {eraseLeads && eraseApplications && (
             <Button type='button' variant='destructive' data-testid='pdpl-erase-btn' disabled={erase.isPending} onClick={() => check() && setConfirming(true)}>
-              Erase their data
+              {tr('Erase their data')}
             </Button>
           )}
         </div>
@@ -87,9 +88,9 @@ export function PrivacyCard() {
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}
-          title='Erase this person’s data?'
-          desc={`Every lead, job application, résumé and consent record for ${email.trim()} is deleted permanently.`}
-          confirmText='Erase permanently'
+          title={tr('Erase this person’s data?')}
+          desc={tr('Every lead, job application, résumé and consent record for {value} is deleted permanently.', { value: email.trim() })}
+          confirmText={tr('Erase permanently')}
           destructive
           isLoading={erase.isPending}
           handleConfirm={() => erase.mutate(email.trim())}

@@ -1,3 +1,4 @@
+import { tr, trAny } from '@/i18n/tr'
 import React, { useState } from 'react'
 import {
     RedirectFormSchema,
@@ -71,7 +72,7 @@ export function RedirectDialog({
             onOpenChange(false)
         } catch (err) {
             const e = err as { response?: { data?: { message?: string | string[] } }; message?: string }
-            const msg = e.response?.data?.message || e.message || 'Failed to save redirect.'
+            const msg = e.response?.data?.message || e.message || tr('Failed to save redirect.')
             setErrors({ root: Array.isArray(msg) ? msg.join(', ') : msg })
         } finally {
             setIsSaving(false)
@@ -84,25 +85,25 @@ export function RedirectDialog({
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>
-                            {redirect ? 'Edit redirect' : 'Add new redirect'}
+                            {redirect ? tr('Edit redirect') : tr('Add new redirect')}
                         </DialogTitle>
                         <DialogDescription>
-                            Configure URL redirection. From path must be a relative path (e.g. /old-page). Target can be internal or external.
+                            {tr('Configure URL redirection. From path must be a relative path (e.g. /old-page). Target can be internal or external.')}
                         </DialogDescription>
                     </DialogHeader>
 
                     {errors.root && (
                         <div className="my-2 p-3 text-sm rounded bg-destructive/15 text-destructive">
-                            {errors.root}
+                            {trAny(errors.root)}
                         </div>
                     )}
 
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="fromPath">Source path (from)</Label>
+                            <Label htmlFor="fromPath">{tr('Source path (from)')}</Label>
                             <Input
                                 id="fromPath"
-                                placeholder="/services/old-audit"
+                                placeholder={tr('/services/old-audit')}
                                 value={fromPath}
                                 onChange={(e) => {
                                     setFromPath(e.target.value)
@@ -111,15 +112,15 @@ export function RedirectDialog({
                                 disabled={isSaving}
                             />
                             {errors.fromPath && (
-                                <p className="text-xs text-destructive">{errors.fromPath}</p>
+                                <p className="text-xs text-destructive">{trAny(errors.fromPath)}</p>
                             )}
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="toPath">Target path or URL (to)</Label>
+                            <Label htmlFor="toPath">{tr('Target path or URL (to)')}</Label>
                             <Input
                                 id="toPath"
-                                placeholder="/services/external-audit"
+                                placeholder={tr('/services/external-audit')}
                                 value={toPath}
                                 onChange={(e) => {
                                     setToPath(e.target.value)
@@ -128,27 +129,27 @@ export function RedirectDialog({
                                 disabled={isSaving}
                             />
                             {errors.toPath && (
-                                <p className="text-xs text-destructive">{errors.toPath}</p>
+                                <p className="text-xs text-destructive">{trAny(errors.toPath)}</p>
                             )}
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="type">Redirect type</Label>
+                            <Label htmlFor="type">{tr('Redirect type')}</Label>
                             <Select
                                 value={type}
                                 onValueChange={(val: 'permanent' | 'temporary') => setType(val)}
                                 disabled={isSaving}
                             >
                                 <SelectTrigger id="type">
-                                    <SelectValue placeholder="Select type" />
+                                    <SelectValue placeholder={tr('Select type')} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="permanent">Permanent (308)</SelectItem>
-                                    <SelectItem value="temporary">Temporary (307)</SelectItem>
+                                    <SelectItem value="permanent">{tr('Permanent (308)')}</SelectItem>
+                                    <SelectItem value="temporary">{tr('Temporary (307)')}</SelectItem>
                                 </SelectContent>
                             </Select>
                             {errors.type && (
-                                <p className="text-xs text-destructive">{errors.type}</p>
+                                <p className="text-xs text-destructive">{trAny(errors.type)}</p>
                             )}
                         </div>
                     </div>
@@ -160,10 +161,10 @@ export function RedirectDialog({
                             onClick={() => onOpenChange(false)}
                             disabled={isSaving}
                         >
-                            Cancel
+                            {tr('Cancel')}
                         </Button>
                         <Button type="submit" disabled={isSaving}>
-                            {isSaving ? 'Saving...' : redirect ? 'Update redirect' : 'Create redirect'}
+                            {isSaving ? tr('Saving...') : redirect ? tr('Update redirect') : tr('Create redirect')}
                         </Button>
                     </DialogFooter>
                 </form>

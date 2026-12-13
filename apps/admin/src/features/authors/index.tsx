@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { AuthorFormSchema } from '@repo/shared'
 import { ResourceManager } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
@@ -6,7 +7,7 @@ import { createAdminAuthor, deleteAdminAuthor, getAdminAuthors, updateAdminAutho
 
 export function Authors() {
   return (
-    <PageShell title='Authors' description='People who sign articles.'>
+    <PageShell title={tr('Authors')} description={tr('People who sign articles.')}>
       <div className='max-w-3xl'>
         <ResourceManager
           noun='author'
@@ -18,8 +19,8 @@ export function Authors() {
           create={createAdminAuthor}
           update={updateAdminAuthor}
           remove={deleteAdminAuthor}
-          itemTitle={(author) => author.name?.ar || author.name?.en}
-          itemDetail={(author) => author.role?.ar || author.role?.en || ''}
+          itemTitle={(author) => pickText(author.name)}
+          itemDetail={(author) => pickText(author.role)}
         />
       </div>
     </PageShell>

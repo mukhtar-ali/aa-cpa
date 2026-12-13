@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
@@ -41,37 +42,37 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
   const exportCsv = useMutation({
     mutationFn: () => exportAdminApplicationsCsv(applied),
     onSuccess: (file) => downloadFile('applications.csv', file),
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not export the applications')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not export the applications'))),
   })
 
   return (
     <div className='mb-4 flex flex-wrap items-center gap-2'>
       <Input
         className='max-w-xs'
-        aria-label='Search applications'
-        placeholder='Search name, email, mobile…'
+        aria-label={tr('Search applications')}
+        placeholder={tr('Search name, email, mobile…')}
         value={search}
         onChange={(e) => onSearch(e.target.value)}
       />
       <Select value={jobId || ALL_VALUE} onValueChange={(next) => onJob(next === ALL_VALUE ? '' : next)}>
-        <SelectTrigger aria-label='Filter by job' className='max-w-56'>
+        <SelectTrigger aria-label={tr('Filter by job')} className='max-w-56'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>All jobs</SelectItem>
+          <SelectItem value={ALL_VALUE}>{tr('All jobs')}</SelectItem>
           {(jobs.data?.items ?? []).map((job) => (
             <SelectItem key={job.id} value={job.id}>
-              {job.title?.en || job.title?.ar || job.slug}
+              {pickText(job.title) || job.slug}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Select value={status || ALL_VALUE} onValueChange={(next) => onStatus(next === ALL_VALUE ? '' : next)}>
-        <SelectTrigger aria-label='Filter by status'>
+        <SelectTrigger aria-label={tr('Filter by status')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>All statuses</SelectItem>
+          <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
           {APPLICATION_STATUS_OPTIONS.map((s) => (
             <SelectItem key={s.value} value={s.value}>
               {s.label}
@@ -81,7 +82,7 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
       </Select>
       {canExport && (
         <Button variant='outline' className='ms-auto' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-          <Download className='me-1 h-4 w-4' /> Export CSV
+          <Download className='me-1 h-4 w-4' />{' '}{tr('Export CSV')}
         </Button>
       )}
     </div>

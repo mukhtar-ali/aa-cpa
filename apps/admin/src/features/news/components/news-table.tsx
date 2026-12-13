@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import {
   type SortingState,
@@ -91,15 +92,15 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
     <div className={cn('max-sm:has-[div[role="toolbar"]]:mb-16', 'flex flex-1 flex-col gap-4')}>
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Search by title...'
+        searchPlaceholder={tr('Search by title...')}
         filters={[
           {
             columnId: 'status',
-            title: 'Status',
+            title: tr('Status'),
             options: [
-              { label: 'Published', value: 'published' },
-              { label: 'Scheduled', value: 'scheduled' },
-              { label: 'Draft', value: 'draft' },
+              { label: tr('Published'), value: 'published' },
+              { label: tr('Scheduled'), value: 'scheduled' },
+              { label: tr('Draft'), value: 'draft' },
             ],
           },
         ]}
@@ -146,7 +147,7 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='p-0'>
-                  <EmptyState icon={Newspaper} title='No articles yet' description='Articles you add show up here. Use “Add Article” to create the first one.' />
+                  <EmptyState icon={Newspaper} title={tr('No articles yet')} description={tr('Articles you add show up here. Use “Add Article” to create the first one.')} />
                 </TableCell>
               </TableRow>
             )}

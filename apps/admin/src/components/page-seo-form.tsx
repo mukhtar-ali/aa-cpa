@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
@@ -37,16 +38,16 @@ import { SearchSnippetPreview } from '@/components/cms/search-snippet-preview'
 import { useSeo, useUpdateSeo } from '@/features/settings/hooks/use-seo'
 
 export const PAGE_KEYS = [
-  { key: SeoPage.Home, label: 'الرئيسية (Home)', slug: '' },
-  { key: SeoPage.About, label: 'من نحن (About us)', slug: 'about' },
-  { key: SeoPage.Services, label: 'الخدمات (Services)', slug: 'services' },
-  { key: SeoPage.Sectors, label: 'القطاعات (Sectors)', slug: 'sectors' },
-  { key: SeoPage.Articles, label: 'المقالات والبحوث (Articles)', slug: 'articles' },
-  { key: SeoPage.Careers, label: 'الوظائف (Careers)', slug: 'careers' },
-  { key: SeoPage.Contact, label: 'تواصل معنا (Contact)', slug: 'contact' },
-  { key: SeoPage.Privacy, label: 'سياسة الخصوصية (Privacy policy)', slug: 'privacy' },
-  { key: SeoPage.Terms, label: 'الشروط والأحكام (Terms & conditions)', slug: 'terms' },
-  { key: SeoPage.Accessibility, label: 'إمكانية الوصول (Accessibility)', slug: 'accessibility' },
+  { key: SeoPage.Home, label: tr('الرئيسية (Home)'), slug: '' },
+  { key: SeoPage.About, label: tr('من نحن (About us)'), slug: 'about' },
+  { key: SeoPage.Services, label: tr('الخدمات (Services)'), slug: 'services' },
+  { key: SeoPage.Sectors, label: tr('القطاعات (Sectors)'), slug: 'sectors' },
+  { key: SeoPage.Articles, label: tr('المقالات والبحوث (Articles)'), slug: 'articles' },
+  { key: SeoPage.Careers, label: tr('الوظائف (Careers)'), slug: 'careers' },
+  { key: SeoPage.Contact, label: tr('تواصل معنا (Contact)'), slug: 'contact' },
+  { key: SeoPage.Privacy, label: tr('سياسة الخصوصية (Privacy policy)'), slug: 'privacy' },
+  { key: SeoPage.Terms, label: tr('الشروط والأحكام (Terms & conditions)'), slug: 'terms' },
+  { key: SeoPage.Accessibility, label: tr('إمكانية الوصول (Accessibility)'), slug: 'accessibility' },
 ] as const
 
 /** Per-page SEO form. Omit `pageKey` to show the page selector (Settings → SEO settings). */
@@ -87,7 +88,7 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
       {pageKey ? (
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <p className='text-sm text-muted-foreground'>
-            Leave a field empty to use the site-wide default from Settings → SEO settings.
+            {tr('Leave a field empty to use the site-wide default from Settings → SEO settings.')}
           </p>
           <LanguageTabs value={lang} onValueChange={setLang} />
         </div>
@@ -95,11 +96,11 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
         <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
           <div className='w-full sm:w-72'>
             <label className='text-xs font-medium text-muted-foreground mb-1 block'>
-              Select page to configure SEO
+              {tr('Select page to configure SEO')}
             </label>
             <Select value={selectedPage} onValueChange={(value) => setSelectedPage(value as SeoPage)}>
               <SelectTrigger>
-                <SelectValue placeholder='Select page' />
+                <SelectValue placeholder={tr('Select page')} />
               </SelectTrigger>
               <SelectContent>
                 {PAGE_KEYS.map((page) => (
@@ -144,16 +145,16 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                   name={`title.${l.code}`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta title ({l.label})</FormLabel>
+                      <FormLabel>{tr('Meta title ({label})', { label: l.label })}</FormLabel>
                       <FormControl>
                         <Input
                           dir={l.code === 'ar' ? 'rtl' : 'ltr'}
-                          placeholder={l.code === 'ar' ? 'عنوان الصفحة لمحركات البحث' : 'Page meta title'}
+                          placeholder={l.code === 'ar' ? 'عنوان الصفحة لمحركات البحث' : tr('Page meta title')}
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        Ideal length is ≤ 60 characters to avoid truncation in Google results.
+                        {tr('Ideal length is ≤ 60 characters to avoid truncation in Google results.')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -165,18 +166,18 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                   name={`description.${l.code}`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta description ({l.label})</FormLabel>
+                      <FormLabel>{tr('Meta description ({label})', { label: l.label })}</FormLabel>
                       <FormControl>
                         <Textarea
                           dir={l.code === 'ar' ? 'rtl' : 'ltr'}
                           rows={3}
-                          placeholder={l.code === 'ar' ? 'وصف الصفحة لمحركات البحث...' : 'Page meta description...'}
+                          placeholder={l.code === 'ar' ? 'وصف الصفحة لمحركات البحث...' : tr('Page meta description...')}
                           {...field}
                           value={field.value ?? ''}
                         />
                       </FormControl>
                       <FormDescription>
-                        Recommended 120–160 characters for complete snippets without ellipsis.
+                        {tr('Recommended 120–160 characters for complete snippets without ellipsis.')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -188,11 +189,11 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                   name={`keywords.${l.code}`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Keywords ({l.label})</FormLabel>
+                      <FormLabel>{tr('Keywords ({label})', { label: l.label })}</FormLabel>
                       <FormControl>
                         <Input
                           dir={l.code === 'ar' ? 'rtl' : 'ltr'}
-                          placeholder='comma, separated, keywords'
+                          placeholder={tr('comma, separated, keywords')}
                           {...field}
                           value={field.value ?? ''}
                         />
@@ -211,16 +212,16 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                 name='ogImage'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Open Graph image (social sharing)</FormLabel>
+                    <FormLabel>{tr('Open Graph image (social sharing)')}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='https://...'
+                        placeholder={tr('https://...')}
                         {...field}
                         value={typeof field.value === 'string' ? field.value : (field.value?.url ?? '')}
                       />
                     </FormControl>
                     <FormDescription>
-                      Custom 1200×630 image. If empty, the automated brand OG generator is used.
+                      {tr('Custom 1200×630 image. If empty, the automated brand OG generator is used.')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -232,16 +233,16 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                 name='canonicalUrl'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Canonical URL</FormLabel>
+                    <FormLabel>{tr('Canonical URL')}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='https://aacpa.sa/...'
+                        placeholder={tr('https://aacpa.sa/...')}
                         {...field}
                         value={field.value ?? ''}
                       />
                     </FormControl>
                     <FormDescription>
-                      Leave blank to default to standard canonical URL.
+                      {tr('Leave blank to default to standard canonical URL.')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -254,9 +255,9 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                 render={({ field }) => (
                   <FormItem className='flex flex-row items-center justify-between rounded-lg border p-3 sm:col-span-2 bg-card'>
                     <div className='space-y-0.5'>
-                      <FormLabel>Exclude from search (noindex)</FormLabel>
+                      <FormLabel>{tr('Exclude from search (noindex)')}</FormLabel>
                       <FormDescription>
-                        Instructs search engine crawlers not to index or display this page in results.
+                        {tr('Instructs search engine crawlers not to index or display this page in results.')}
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -273,7 +274,7 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
             {canSave && (
               <Button type='submit' disabled={updateSeoMutation.isPending}>
                 {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-                {updateSeoMutation.isPending ? 'Saving...' : `Save SEO for ${currentPageObj?.key || 'page'}`}
+                {updateSeoMutation.isPending ? tr('Saving...') : tr('Save SEO for {value}', { value: currentPageObj?.label ?? '' })}
               </Button>
             )}
           </form>

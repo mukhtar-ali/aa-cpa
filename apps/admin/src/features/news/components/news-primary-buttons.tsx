@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,7 @@ export function NewsPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       <Button className='gap-1' onClick={() => setOpen('add')}>
-        <span>Add article</span> <Plus size={18} />
+        <span>{tr('Add article')}</span> <Plus size={18} />
       </Button>
     </div>
   )

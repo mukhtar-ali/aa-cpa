@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
@@ -21,7 +22,7 @@ export async function downloadResume(id: string) {
     }
   } catch {
     tab?.close()
-    toast.error('Could not download the CV. Please try again.')
+    toast.error(tr('Could not download the CV. Please try again.'))
   }
 }
 
@@ -53,24 +54,24 @@ export function CvDialog({ applicationId, name, onClose }: { applicationId: stri
       <DialogContent className='sm:max-w-4xl'>
         <DialogHeader>
           <DialogTitle>
-            CV of <bdi>{name}</bdi>
+            {tr('CV of')}{' '}<bdi>{name}</bdi>
           </DialogTitle>
-          <DialogDescription>Opening this is recorded in the Audit Log.</DialogDescription>
+          <DialogDescription>{tr('Opening this is recorded in the Audit Log.')}</DialogDescription>
         </DialogHeader>
-        {link.isLoading && <p className='text-sm'>Loading…</p>}
-        {link.error && <p className='text-sm text-destructive'>{apiErrorMessage(link.error, 'Could not open the CV')}</p>}
+        {link.isLoading && <p className='text-sm'>{tr('Loading…')}</p>}
+        {link.error && <p className='text-sm text-destructive'>{apiErrorMessage(link.error, tr('Could not open the CV'))}</p>}
         {expired ? (
           <div className='space-y-2 text-sm'>
-            <p>The link to this CV has expired.</p>
+            <p>{tr('The link to this CV has expired.')}</p>
             <Button size='sm' disabled={link.isFetching} onClick={() => void link.refetch()}>
-              Open again
+              {tr('Open again')}
             </Button>
           </div>
         ) : (
-          url && <iframe title={`CV of ${name}`} src={url} className='h-[70vh] w-full rounded-md border' />
+          url && <iframe title={tr('CV of {name}', { name })} src={url} className='h-[70vh] w-full rounded-md border' />
         )}
         <Button variant='outline' className='justify-self-start' onClick={() => void downloadResume(applicationId)}>
-          <Download className='me-1 h-4 w-4' /> Download
+          <Download className='me-1 h-4 w-4' />{' '}{tr('Download')}
         </Button>
       </DialogContent>
     </Dialog>

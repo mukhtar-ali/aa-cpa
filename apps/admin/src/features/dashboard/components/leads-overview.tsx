@@ -1,3 +1,6 @@
+import { formatDayMonth } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { tr } from '@/i18n/tr'
 import { useMemo, useState } from 'react'
 import {
   Bar,
@@ -26,11 +29,11 @@ function formatPeriodDates(preset: PeriodPreset): { from: string; to: string } {
 }
 
 const SOURCE_LABELS: Record<string, { ar: string; en: string }> = {
-  quote: { ar: 'طلب عرض سعر', en: 'Quote request' },
-  contact: { ar: 'نموذج التواصل', en: 'Contact form' },
-  estimator: { ar: 'الحاسبة التقديرية', en: 'Cost estimator' },
-  service_page: { ar: 'صفحة الخدمة', en: 'Service page' },
-  careers: { ar: 'طلبات التوظيف', en: 'Job applications' },
+  quote: { ar: 'طلب عرض سعر', en: tr('Quote request') },
+  contact: { ar: 'نموذج التواصل', en: tr('Contact form') },
+  estimator: { ar: 'الحاسبة التقديرية', en: tr('Cost estimator') },
+  service_page: { ar: 'صفحة الخدمة', en: tr('Service page') },
+  careers: { ar: 'طلبات التوظيف', en: tr('Job applications') },
 }
 
 export function LeadsOverview() {
@@ -73,7 +76,7 @@ export function LeadsOverview() {
       const d = new Date(item.date)
       const label = isRtl
         ? `${d.getDate()}/${d.getMonth() + 1}`
-        : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : formatDayMonth(d, getLanguage())
       return {
         date: item.date,
         label,
@@ -88,12 +91,12 @@ export function LeadsOverview() {
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <h2 className='text-xl font-bold tracking-tight'>
-            {isRtl ? 'نظرة عامة على العملاء المحتملين' : 'Leads overview'}
+            {isRtl ? 'نظرة عامة على العملاء المحتملين' : tr('Leads overview')}
           </h2>
           <p className='text-xs text-muted-foreground'>
             {isRtl
               ? 'توزيع العملاء حسب المصدر والخدمة وصفحة الهبوط مع إكمالات الحاسبة التقديرية'
-              : 'Breakdown of leads by source, service, and landing page with estimator activity'}
+              : tr('Breakdown of leads by source, service, and landing page with estimator activity')}
           </p>
         </div>
 
@@ -103,28 +106,28 @@ export function LeadsOverview() {
             variant={preset === '7d' ? 'default' : 'outline'}
             onClick={() => setPreset('7d')}
           >
-            {isRtl ? 'آخر 7 أيام' : '7 days'}
+            {isRtl ? 'آخر 7 أيام' : tr('7 days')}
           </Button>
           <Button
             size='sm'
             variant={preset === '30d' ? 'default' : 'outline'}
             onClick={() => setPreset('30d')}
           >
-            {isRtl ? 'آخر 30 يوم' : '30 days'}
+            {isRtl ? 'آخر 30 يوم' : tr('30 days')}
           </Button>
           <Button
             size='sm'
             variant={preset === '90d' ? 'default' : 'outline'}
             onClick={() => setPreset('90d')}
           >
-            {isRtl ? 'آخر 90 يوم' : '90 days'}
+            {isRtl ? 'آخر 90 يوم' : tr('90 days')}
           </Button>
           <Button
             size='sm'
             variant={preset === 'custom' ? 'default' : 'outline'}
             onClick={() => setPreset('custom')}
           >
-            {isRtl ? 'مخصص' : 'Custom'}
+            {isRtl ? 'مخصص' : tr('Custom')}
           </Button>
         </div>
       </div>
@@ -133,7 +136,7 @@ export function LeadsOverview() {
         <Card className='p-3'>
           <div className='flex flex-wrap items-center gap-3 text-xs'>
             <div className='flex items-center gap-2'>
-              <span className='text-muted-foreground'>{isRtl ? 'من:' : 'From:'}</span>
+              <span className='text-muted-foreground'>{isRtl ? 'من:' : tr('From:')}</span>
               <Input
                 type='date'
                 value={customFrom}
@@ -142,7 +145,7 @@ export function LeadsOverview() {
               />
             </div>
             <div className='flex items-center gap-2'>
-              <span className='text-muted-foreground'>{isRtl ? 'إلى:' : 'To:'}</span>
+              <span className='text-muted-foreground'>{isRtl ? 'إلى:' : tr('To:')}</span>
               <Input
                 type='date'
                 value={customTo}
@@ -159,12 +162,12 @@ export function LeadsOverview() {
         <CardHeader className='flex flex-row items-center justify-between pb-2'>
           <div>
             <CardTitle className='text-base font-semibold'>
-              {isRtl ? 'إكمالات الحاسبة التقديرية يومياً' : 'Daily estimator completions'}
+              {isRtl ? 'إكمالات الحاسبة التقديرية يومياً' : tr('Daily estimator completions')}
             </CardTitle>
             <CardDescription className='text-xs'>
               {isRtl
                 ? 'عدد المرات التي أكمل فيها المستخدمون نموذج حاسبة التكاليف التقديرية'
-                : 'Server-side completion events recorded from the interactive cost estimator'}
+                : tr('Server-side completion events recorded from the interactive cost estimator')}
             </CardDescription>
           </div>
           <Calculator className='h-5 w-5 text-muted-foreground' />
@@ -173,11 +176,11 @@ export function LeadsOverview() {
           <div className='h-56 w-full pt-2'>
             {isLoading ? (
               <div className='flex h-full items-center justify-center text-sm text-muted-foreground'>
-                {isRtl ? 'جاري التحميل...' : 'Loading chart...'}
+                {isRtl ? 'جاري التحميل...' : tr('Loading chart...')}
               </div>
             ) : chartData.length === 0 ? (
               <div className='flex h-full items-center justify-center text-sm text-muted-foreground'>
-                {isRtl ? 'لا توجد بيانات متاحة' : 'No data available'}
+                {isRtl ? 'لا توجد بيانات متاحة' : tr('No data available')}
               </div>
             ) : (
               <ResponsiveContainer width='100%' height='100%'>
@@ -193,7 +196,7 @@ export function LeadsOverview() {
                       fontSize: '12px',
                     }}
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.date || ''}
-                    formatter={(val) => [val, isRtl ? 'الإكمالات' : 'Completions']}
+                    formatter={(val) => [val, isRtl ? 'الإكمالات' : tr('Completions')]}
                   />
                   <Bar dataKey='count' fill='var(--primary)' radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -210,22 +213,22 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب المصدر' : 'Leads by source'}
+                {isRtl ? 'حسب المصدر' : tr('Leads by source')}
               </CardTitle>
               <Users className='h-4 w-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
-              {isRtl ? `الإجمالي: ${totalLeadsBySource}` : `Total: ${totalLeadsBySource}`}
+              {isRtl ? `الإجمالي: ${totalLeadsBySource}` : tr('Total: {totalLeadsBySource}', { totalLeadsBySource })}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'جاري التحميل...' : 'Loading...'}
+                {isRtl ? 'جاري التحميل...' : tr('Loading...')}
               </div>
             ) : (leadStats?.bySource ?? []).length === 0 ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'لا توجد بيانات' : 'No leads recorded'}
+                {isRtl ? 'لا توجد بيانات' : tr('No leads recorded')}
               </div>
             ) : (
               (leadStats?.bySource ?? []).map((item, idx) => {
@@ -266,22 +269,22 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب الخدمة' : 'Leads by service'}
+                {isRtl ? 'حسب الخدمة' : tr('Leads by service')}
               </CardTitle>
               <Layers className='h-4 w-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
-              {isRtl ? `الإجمالي: ${totalLeadsByService}` : `Total: ${totalLeadsByService}`}
+              {isRtl ? `الإجمالي: ${totalLeadsByService}` : tr('Total: {totalLeadsByService}', { totalLeadsByService })}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'جاري التحميل...' : 'Loading...'}
+                {isRtl ? 'جاري التحميل...' : tr('Loading...')}
               </div>
             ) : (leadStats?.byService ?? []).length === 0 ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'لا توجد بيانات' : 'No service leads'}
+                {isRtl ? 'لا توجد بيانات' : tr('No service leads')}
               </div>
             ) : (
               (leadStats?.byService ?? []).map((item, idx) => {
@@ -319,22 +322,22 @@ export function LeadsOverview() {
           <CardHeader className='pb-3'>
             <div className='flex items-center justify-between'>
               <CardTitle className='text-sm font-semibold'>
-                {isRtl ? 'حسب صفحة الهبوط' : 'Leads by landing page'}
+                {isRtl ? 'حسب صفحة الهبوط' : tr('Leads by landing page')}
               </CardTitle>
               <Compass className='h-4 w-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
-              {isRtl ? `الإجمالي: ${totalLeadsByPath}` : `Total: ${totalLeadsByPath}`}
+              {isRtl ? `الإجمالي: ${totalLeadsByPath}` : tr('Total: {totalLeadsByPath}', { totalLeadsByPath })}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'جاري التحميل...' : 'Loading...'}
+                {isRtl ? 'جاري التحميل...' : tr('Loading...')}
               </div>
             ) : (leadStats?.byPath ?? []).length === 0 ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
-                {isRtl ? 'لا توجد بيانات' : 'No paths recorded'}
+                {isRtl ? 'لا توجد بيانات' : tr('No paths recorded')}
               </div>
             ) : (
               (leadStats?.byPath ?? []).map((item, idx) => {

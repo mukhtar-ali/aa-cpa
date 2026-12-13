@@ -1,4 +1,6 @@
-import { formatDistanceToNow } from 'date-fns'
+import { formatRelative } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { tr } from '@/i18n/tr'
 import { useNavigate } from '@tanstack/react-router'
 import { Briefcase, Eye, Newspaper } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -14,8 +16,8 @@ const COLUMN_CONFIG: Record<
   DashboardContentType,
   { label: string; icon: typeof Newspaper; headerClass: string; href: string }
 > = {
-  news: { label: 'Articles & insights', icon: Newspaper, headerClass: 'border-border', href: '/news' },
-  jobs: { label: 'Careers', icon: Briefcase, headerClass: 'border-border', href: '/careers' },
+  news: { label: tr('Articles & insights'), icon: Newspaper, headerClass: 'border-border', href: '/news' },
+  jobs: { label: tr('Careers'), icon: Briefcase, headerClass: 'border-border', href: '/careers' },
 }
 
 export function ContentPipeline({ stats, isLoading }: ContentPipelineProps) {
@@ -37,9 +39,9 @@ export function ContentPipeline({ stats, isLoading }: ContentPipelineProps) {
             </div>
             <div className='space-y-2 p-3'>
               {isLoading ? (
-                <p className='text-sm text-muted-foreground'>Loading...</p>
+                <p className='text-sm text-muted-foreground'>{tr('Loading...')}</p>
               ) : items.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>Nothing here yet.</p>
+                <p className='text-sm text-muted-foreground'>{tr('Nothing here yet.')}</p>
               ) : (
                 items.map((item) => (
                   <Card
@@ -51,12 +53,12 @@ export function ContentPipeline({ stats, isLoading }: ContentPipelineProps) {
                       <div className='min-w-0'>
                         <p className='truncate text-sm font-medium'>{item.title}</p>
                         <p className='text-xs text-muted-foreground'>
-                          Updated {formatDistanceToNow(new Date(item.updatedAt), { addSuffix: true })}
+                          {tr('Updated {value}', { value: formatRelative(item.updatedAt, getLanguage()) })}
                         </p>
                       </div>
                       <div className='flex items-center gap-2'>
                         <Badge variant={item.isPublished ? 'success' : 'secondary'} className='text-xs'>
-                          {item.isPublished ? 'Published' : 'Draft'}
+                          {item.isPublished ? tr('Published') : tr('Draft')}
                         </Badge>
                         <Eye className='h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
                       </div>

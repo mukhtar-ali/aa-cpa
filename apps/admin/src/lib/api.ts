@@ -9,6 +9,7 @@
  * its value. `withCredentials: true` is required globally so the browser both stores
  * that cookie on login and sends it back on refresh/logout.
  */
+import { getLanguage } from '@/i18n/current'
 import axios, { type AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { endpoint } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
@@ -33,6 +34,7 @@ const CSRF_PROTECTED_URLS = new Set<string>([endpoint.auth.refresh, endpoint.aut
 const axiosInstance = axios.create({ baseURL: API_BASE_URL, withCredentials: true })
 
 axiosInstance.interceptors.request.use(async (config) => {
+    config.headers['Accept-Language'] = getLanguage()
     const { accessToken } = useAuthStore.getState().auth
     if (accessToken && !isTokenExpired(accessToken)) {
         config.headers.Authorization = `Bearer ${accessToken}`

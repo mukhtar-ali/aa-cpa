@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Eye } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -19,11 +20,11 @@ export function PreviewButton({ kind, slug }: { kind: 'service' | 'sector' | 'ar
       }
     } catch (err) {
       tab?.close()
-      toast.error(apiErrorMessage(err, 'Could not open the preview'))
+      toast.error(apiErrorMessage(err, tr('Could not open the preview')))
     }
   }
   return (
-    <Button type='button' variant='outline' size='sm' aria-label={`Preview ${slug}`} onClick={() => void open()}>
+    <Button type='button' variant='outline' size='sm' aria-label={tr('Preview {slug}', { slug })} onClick={() => void open()}>
       <Eye className='h-4 w-4' />
     </Button>
   )

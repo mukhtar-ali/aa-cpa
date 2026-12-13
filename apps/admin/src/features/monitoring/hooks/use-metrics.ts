@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useQuery } from '@tanstack/react-query'
 import type { MonitoringMetricsQueryModel } from '@repo/shared'
 import { api } from '@/lib/api'
@@ -45,40 +46,40 @@ export interface MetricConfig {
 export const METRIC_CONFIGS: Record<MetricType, MetricConfig> = {
   LCP: {
     type: 'LCP',
-    name: 'Largest Contentful Paint',
-    description: 'Time to render the largest content element',
+    name: tr('Largest Contentful Paint'),
+    description: tr('Time to render the largest content element'),
     unit: 's',
     thresholds: { good: 2500, needsImprovement: 4000 },
     formatValue: (value) => `${(value / 1000).toFixed(2)}s`,
   },
   FID: {
     type: 'FID',
-    name: 'First Input Delay',
-    description: 'Delay from first user interaction to response',
+    name: tr('First Input Delay'),
+    description: tr('Delay from first user interaction to response'),
     unit: 'ms',
     thresholds: { good: 100, needsImprovement: 300 },
     formatValue: (value) => `${Math.round(value)}ms`,
   },
   CLS: {
     type: 'CLS',
-    name: 'Cumulative Layout Shift',
-    description: 'Amount of unexpected layout shift',
+    name: tr('Cumulative Layout Shift'),
+    description: tr('Amount of unexpected layout shift'),
     unit: '',
     thresholds: { good: 0.1, needsImprovement: 0.25 },
     formatValue: (value) => value.toFixed(3),
   },
   TTFB: {
     type: 'TTFB',
-    name: 'Time to First Byte',
-    description: 'Time to receive the first byte of response',
+    name: tr('Time to First Byte'),
+    description: tr('Time to receive the first byte of response'),
     unit: 'ms',
     thresholds: { good: 800, needsImprovement: 1800 },
     formatValue: (value) => `${Math.round(value)}ms`,
   },
   INP: {
     type: 'INP',
-    name: 'Interaction to Next Paint',
-    description: 'Time from interaction to visual response',
+    name: tr('Interaction to Next Paint'),
+    description: tr('Time from interaction to visual response'),
     unit: 'ms',
     thresholds: { good: 200, needsImprovement: 500 },
     formatValue: (value) => `${Math.round(value)}ms`,

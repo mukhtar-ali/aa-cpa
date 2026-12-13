@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Badge } from '@/components/ui/badge'
 
 export type LangCompleteness = 'complete' | 'partial' | 'missing'
@@ -44,13 +45,13 @@ export function TranslationStatusBadge({ status, fields }: TranslationStatusBadg
   return (
     <div className='inline-flex items-center gap-1.5' data-testid='translation-status-badge'>
       <Badge variant={ar === 'complete' ? 'default' : 'destructive'} className='text-xs'>
-        AR: {ar}
+        {tr('AR: {ar}', { ar })}
       </Badge>
       <Badge
         variant={en === 'complete' ? 'secondary' : 'outline'}
         className='text-xs'
       >
-        EN: {en}
+        {tr('EN: {en}', { en })}
       </Badge>
     </div>
   )

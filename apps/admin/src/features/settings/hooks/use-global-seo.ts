@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -19,10 +20,10 @@ export function useUpdateGlobalSeo() {
     mutationFn: (data: GlobalSeoSettingsModel) => updateGlobalSeo(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['site-settings', 'seo-global'] })
-      toast.success('SEO & tracking settings updated successfully')
+      toast.success(tr('SEO & tracking settings updated successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to update SEO & tracking settings'))
+      toast.error(apiErrorMessage(error, tr('Failed to update SEO & tracking settings')))
     },
   })
 }

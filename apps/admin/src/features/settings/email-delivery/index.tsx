@@ -1,3 +1,6 @@
+import { formatDateTime } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { tr, trAny } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,12 +15,15 @@ import { apiErrorMessage } from '@/lib/api-error'
 import { getAdminOutbox, retryAdminOutbox, type OutboxStatus } from '@/lib/leads-api'
 import { ContentSection } from '../components/content-section'
 
+/** The API sends a fixed category, then the mail server's code in brackets: only the category is translated. */
+const translateError = (error: string) => error.replace(/^[^(]+?(?= \(|$)/, (category) => trAny(category))
+
 const STATUSES: { value: OutboxStatus | ''; label: string }[] = [
-  { value: 'failed', label: 'Failed' },
-  { value: 'pending', label: 'Waiting to send' },
-  { value: 'sending', label: 'Sending' },
-  { value: 'sent', label: 'Sent' },
-  { value: '', label: 'All' },
+  { value: 'failed', label: tr('Failed') },
+  { value: 'pending', label: tr('Waiting to send') },
+  { value: 'sending', label: tr('Sending') },
+  { value: 'sent', label: tr('Sent') },
+  { value: '', label: tr('All') },
 ]
 
 const BADGE: Record<OutboxStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -46,17 +52,17 @@ export function EmailDeliveryFeature() {
     mutationFn: (id: string) => retryAdminOutbox(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin-outbox'] })
-      toast.success('Queued to send again')
+      toast.success(tr('Queued to send again'))
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not retry this email')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not retry this email'))),
   })
   const counts = outbox.data?.counts
   const items = outbox.data?.items ?? []
 
   return (
-    <ContentSection title='Email delivery' desc='Emails the website sends (receipts, staff notifications, password resets) and the ones that failed.'>
+    <ContentSection title={tr('Email delivery')} desc={tr('Emails the website sends (receipts, staff notifications, password resets) and the ones that failed.')}>
       <div className='space-y-4' data-testid='email-delivery-feature'>
-        <div className='flex flex-wrap gap-2' role='group' aria-label='Show emails by status'>
+        <div className='flex flex-wrap gap-2' role='group' aria-label={tr('Show emails by status')}>
           {STATUSES.map((option) => (
             <Button
               key={option.label}
@@ -76,27 +82,26 @@ export function EmailDeliveryFeature() {
         ) : outbox.error ? (
           <LoadError error={outbox.error} onRetry={() => void outbox.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState title={status === 'failed' ? 'No failed emails.' : 'No emails here.'} />
+          <EmptyState title={status === 'failed' ? tr('No failed emails.') : tr('No emails here.')} />
         ) : (
           <ul className='divide-y rounded-md border'>
             {items.map((item) => (
               <li key={item.id} className='flex flex-wrap items-start justify-between gap-3 p-3 text-sm [overflow-wrap:anywhere]'>
                 <div className='min-w-0 space-y-1'>
                   <p className='font-medium' dir='auto'>
-                    {item.type}
+                    {trAny(item.type)}
                   </p>
                   <p className='text-xs text-muted-foreground'>
-                    To <bdi>{item.to || '—'}</bdi> · queued {new Date(item.createdAt).toLocaleString()} · {item.attempts}{' '}
-                    attempt{item.attempts === 1 ? '' : 's'}
-                    {item.sentAt ? ` · sent ${new Date(item.sentAt).toLocaleString()}` : ''}
+                    {tr('To')}{' '}<bdi>{item.to || '—'}</bdi>{' '}{tr('· queued')}{' '}{formatDateTime(item.createdAt, getLanguage())} · {item.attempts === 1 ? tr('1 attempt') : tr('{count} attempts', { count: item.attempts })}
+                    {item.sentAt ? tr(' · sent {value}', { value: formatDateTime(item.sentAt, getLanguage()) }) : ''}
                   </p>
-                  {item.error && <p className='text-xs text-destructive'>{item.error}</p>}
+                  {item.error && <p className='text-xs text-destructive'>{translateError(item.error)}</p>}
                 </div>
                 <div className='flex items-center gap-2'>
-                  <Badge variant={BADGE[item.status]}>{item.status}</Badge>
+                  <Badge variant={BADGE[item.status]}>{trAny(item.status)}</Badge>
                   {canRetry && (item.status === 'failed' || item.status === 'pending') && (
                       <Button variant='outline' size='sm' disabled={retry.isPending} onClick={() => retry.mutate(item.id)}>
-                        <RotateCw className='me-1 h-4 w-4' /> Retry
+                        <RotateCw className='me-1 h-4 w-4' />{' '}{tr('Retry')}
                       </Button>
                   )}
                 </div>
@@ -104,7 +109,7 @@ export function EmailDeliveryFeature() {
             ))}
           </ul>
         )}
-        <p className='text-xs text-muted-foreground'>Shows the latest 100. Failed emails usually mean the mail server settings in Email settings are wrong or the server is down.</p>
+        <p className='text-xs text-muted-foreground'>{tr('Shows the latest 100. Failed emails usually mean the mail server settings in Email settings are wrong or the server is down.')}</p>
       </div>
     </ContentSection>
   )

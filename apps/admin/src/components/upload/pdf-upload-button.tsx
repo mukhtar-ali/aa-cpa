@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
@@ -14,13 +15,13 @@ export function PdfUploadButton({ onUploaded, name }: { onUploaded: (url: string
 
   const upload = async (file: File | undefined) => {
     if (!file) return
-    if (file.type !== 'application/pdf') return toast.error('Choose a PDF file')
+    if (file.type !== 'application/pdf') return toast.error(tr('Choose a PDF file'))
     setBusy(true)
     try {
       await run(() => uploadPdf(file))
-      toast.success('PDF uploaded. Save to publish it.')
+      toast.success(tr('PDF uploaded. Save to publish it.'))
     } catch (err) {
-      toast.error(apiErrorMessage(err, 'Could not upload the PDF'))
+      toast.error(apiErrorMessage(err, tr('Could not upload the PDF')))
     } finally {
       setBusy(false)
     }
@@ -30,7 +31,7 @@ export function PdfUploadButton({ onUploaded, name }: { onUploaded: (url: string
     <>
       <Button type='button' variant='outline' size='sm' disabled={busy} onClick={() => input.current?.click()}>
         {busy ? <Loader2 className='me-1 h-4 w-4 animate-spin' /> : <Upload className='me-1 h-4 w-4' />}
-        Upload a PDF
+        {tr('Upload a PDF')}
       </Button>
       <input
         ref={input}

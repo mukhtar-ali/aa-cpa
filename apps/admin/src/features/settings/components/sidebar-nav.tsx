@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState, type JSX } from 'react'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
@@ -39,8 +40,8 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
     <>
       <div className='p-1 md:hidden'>
         <Select value={val} onValueChange={handleSelect}>
-          <SelectTrigger className='h-12 sm:w-48' aria-label='Settings section'>
-            <SelectValue placeholder='Theme' />
+          <SelectTrigger className='h-12 sm:w-48' aria-label={tr('Settings section')}>
+            <SelectValue placeholder={tr('Theme')} />
           </SelectTrigger>
           <SelectContent>
             {allItems.map((item) => (
@@ -82,7 +83,7 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
                       pathname === item.href
                         ? 'bg-muted hover:bg-accent'
                         : 'hover:bg-accent hover:underline',
-                      'w-full justify-start'
+                      'h-auto min-h-9 w-full justify-start text-start whitespace-normal'
                     )}
                   >
                     <span className='me-2'>{item.icon}</span>

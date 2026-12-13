@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useRef, useState } from 'react'
 import { ImageIcon, Loader2, Upload, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -40,9 +41,9 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
         const url = await uploadImage(result.file, setProgress)
         return { url, size: await measure?.(url) }
       })
-      toast.success('Image uploaded')
+      toast.success(tr('Image uploaded'))
     } catch {
-      toast.error('Failed to upload image')
+      toast.error(tr('Failed to upload image'))
     } finally {
       setIsUploading(false)
     }
@@ -75,14 +76,14 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
         {isUploading ? (
           <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin" />
-            <span>Uploading{progress > 0 ? ` ${progress}%` : '...'}</span>
+            <span>{tr('Uploading')}{progress > 0 ? ` ${progress}%` : '...'}</span>
           </div>
         ) : value ? (
           <>
             <img src={value} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
               <Button type="button" variant="secondary" size="sm" onClick={openPicker}>
-                <Upload className="h-4 w-4" /> Change
+                <Upload className="h-4 w-4" />{' '}{tr('Change')}
               </Button>
               <Button
                 type="button"
@@ -100,7 +101,7 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <ImageIcon className="h-8 w-8" />
-            <p className="text-xs">Click or drag an image to upload</p>
+            <p className="text-xs">{tr('Click or drag an image to upload')}</p>
           </div>
         )}
       </div>

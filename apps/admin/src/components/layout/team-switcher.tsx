@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import * as React from 'react'
 import { ChevronsUpDown, Plus } from 'lucide-react'
 import {
@@ -56,7 +57,7 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
             sideOffset={4}
           >
             <DropdownMenuLabel className='text-xs text-muted-foreground'>
-              Teams
+              {tr('Teams')}
             </DropdownMenuLabel>
             {teams.map((team, index) => (
               <DropdownMenuItem
@@ -76,7 +77,7 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
               <div className='flex size-6 items-center justify-center rounded-md border bg-background'>
                 <Plus className='size-4' />
               </div>
-              <div className='font-medium text-muted-foreground'>Add team</div>
+              <div className='font-medium text-muted-foreground'>{tr('Add team')}</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

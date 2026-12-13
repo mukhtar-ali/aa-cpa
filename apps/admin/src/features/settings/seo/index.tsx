@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { ContentSection } from '../components/content-section'
 import { SeoTrackingForm } from '../seo-tracking/seo-tracking-form'
@@ -9,13 +10,13 @@ export function SettingsSeo() {
 
   return (
     <ContentSection
-      title='SEO settings'
-      desc='Configure search engine optimization, Open Graph social images, robots directives, and per-page metadata with live Google search snippet previews.'
+      title={tr('SEO settings')}
+      desc={tr('Configure search engine optimization, Open Graph social images, robots directives, and per-page metadata with live Google search snippet previews.')}
     >
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'per-page' | 'site-defaults')} className='space-y-6'>
         <TabsList className='grid w-full grid-cols-2 max-w-md'>
-          <TabsTrigger value='per-page'>Per-page SEO</TabsTrigger>
-          <TabsTrigger value='site-defaults'>Site defaults & tracking</TabsTrigger>
+          <TabsTrigger value='per-page'>{tr('Per-page SEO')}</TabsTrigger>
+          <TabsTrigger value='site-defaults'>{tr('Site defaults & tracking')}</TabsTrigger>
         </TabsList>
 
         <TabsContent keepMounted value='per-page' className='space-y-4'>

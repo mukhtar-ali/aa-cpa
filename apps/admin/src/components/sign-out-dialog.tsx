@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useNavigate, useLocation } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { logout } from '@/lib/auth-api'
@@ -37,9 +38,9 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title='Sign out'
-      desc='Are you sure you want to sign out? You will need to sign in again to access your account.'
-      confirmText='Sign out'
+      title={tr('Sign out')}
+      desc={tr('Are you sure you want to sign out? You will need to sign in again to access your account.')}
+      confirmText={tr('Sign out')}
       destructive
       handleConfirm={handleSignOut}
       className='sm:max-w-sm'

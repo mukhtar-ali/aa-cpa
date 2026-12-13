@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -45,7 +46,7 @@ export function ResetPasswordForm({
 
   async function onSubmit(data: ResetPasswordModel) {
     if (!hasLinkParams) {
-      toast.error('Invalid or missing reset link. Please request a new one.')
+      toast.error(tr('Invalid or missing reset link. Please request a new one.'))
       return
     }
 
@@ -54,7 +55,7 @@ export function ResetPasswordForm({
     try {
       const response = await resetPassword({ ...data, email, otp })
 
-      toast.success(response.message || 'Password reset successfully')
+      toast.success(response.message || tr('Password reset successfully'))
 
       // The API logs the user in as part of resetting the password (returns a fresh
       // token) — use it so they land on the dashboard already signed in.
@@ -72,7 +73,7 @@ export function ResetPasswordForm({
       const message =
         apiError.response?.data?.message ??
         apiError.message ??
-        'Failed to reset password. Please try again or request a new reset link.'
+        tr('Failed to reset password. Please try again or request a new reset link.')
 
       toast.error(message)
     } finally {
@@ -89,7 +90,7 @@ export function ResetPasswordForm({
       >
         {!hasLinkParams && (
           <div className='rounded-md bg-destructive/10 p-3 text-sm text-destructive'>
-            Invalid or missing reset link. Please request a new password reset link.
+            {tr('Invalid or missing reset link. Please request a new password reset link.')}
           </div>
         )}
 
@@ -98,7 +99,7 @@ export function ResetPasswordForm({
           name='newPassword'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>New password</FormLabel>
+              <FormLabel>{tr('New password')}</FormLabel>
               <FormControl>
                 <Input
                   type='password'
@@ -108,8 +109,7 @@ export function ResetPasswordForm({
                 />
               </FormControl>
               <FormDescription>
-                Must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number, and 1
-                special character.
+                {tr('Must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number, and 1 special character.')}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -121,7 +121,7 @@ export function ResetPasswordForm({
           name='passwordConfirmation'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm password</FormLabel>
+              <FormLabel>{tr('Confirm password')}</FormLabel>
               <FormControl>
                 <Input
                   type='password'
@@ -138,11 +138,11 @@ export function ResetPasswordForm({
         <Button type='submit' className='w-full' disabled={isLoading || !hasLinkParams}>
           {isLoading ? (
             <>
-              Resetting password
+              {tr('Resetting password')}
               <Loader2 className='ms-2 h-4 w-4 animate-spin' />
             </>
           ) : (
-            'Reset password'
+            tr('Reset password')
           )}
         </Button>
       </form>

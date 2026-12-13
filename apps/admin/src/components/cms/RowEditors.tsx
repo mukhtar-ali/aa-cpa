@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -42,21 +43,21 @@ export function TagRows({
 }) {
   return (
     <div className='space-y-2 rounded-lg border p-3' data-testid='article-tags'>
-      <RowsHeader title='Tags' count={rows.length} addLabel='Add tag' onAdd={() => onChange([...rows, empty()])} />
-      <p className='text-xs text-muted-foreground'>Shown at the foot of the article.</p>
+      <RowsHeader title={tr('Tags')} count={rows.length} addLabel={tr('Add tag')} onAdd={() => onChange([...rows, empty()])} />
+      <p className='text-xs text-muted-foreground'>{tr('Shown at the foot of the article.')}</p>
       {rows.map((row, index) => (
         <div key={index} className='flex items-end gap-2'>
           <div className='flex-1'>
             <BilingualField
               name={`tag-${index}`}
-              label={`Tag #${index + 1}`}
+              label={tr('Tag #{value}', { value: index + 1 })}
               activeLanguage={language}
               value={row}
               errorAr={errorFor(index)}
               onChange={(value) => onChange(rows.map((r, i) => (i === index ? value : r)))}
             />
           </div>
-          <RemoveRow label={`Remove tag ${index + 1}`} onClick={() => onChange(rows.filter((_, i) => i !== index))} />
+          <RemoveRow label={tr('Remove tag {value}', { value: index + 1 })} onClick={() => onChange(rows.filter((_, i) => i !== index))} />
         </div>
       ))}
     </div>
@@ -80,14 +81,14 @@ export function BenefitRows({
   const update = (index: number, patch: Partial<BenefitRow>) => onChange(rows.map((r, i) => (i === index ? { ...r, ...patch } : r)))
   return (
     <div className='space-y-2 rounded-lg border p-3' data-testid='job-benefits'>
-      <RowsHeader title='Benefits' count={rows.length} addLabel='Add benefit' onAdd={() => onChange([...rows, { title: empty(), body: empty() }])} />
-      <p className='text-xs text-muted-foreground'>Shown in the Benefits section of the job page.</p>
+      <RowsHeader title={tr('Benefits')} count={rows.length} addLabel={tr('Add benefit')} onAdd={() => onChange([...rows, { title: empty(), body: empty() }])} />
+      <p className='text-xs text-muted-foreground'>{tr('Shown in the Benefits section of the job page.')}</p>
       {rows.map((row, index) => (
         <div key={index} className='flex items-start gap-2 rounded-md border p-2'>
           <div className='flex-1 space-y-2'>
             <BilingualField
               name={`benefit-title-${index}`}
-              label={`Benefit #${index + 1} title`}
+              label={tr('Benefit #{value} title', { value: index + 1 })}
               activeLanguage={language}
               value={row.title}
               errorAr={errorFor(index)}
@@ -95,7 +96,7 @@ export function BenefitRows({
             />
             <BilingualField
               name={`benefit-body-${index}`}
-              label={`Benefit #${index + 1} text`}
+              label={tr('Benefit #{value} text', { value: index + 1 })}
               activeLanguage={language}
               multiline
               rows={2}
@@ -103,7 +104,7 @@ export function BenefitRows({
               onChange={(body) => update(index, { body })}
             />
           </div>
-          <RemoveRow label={`Remove benefit ${index + 1}`} onClick={() => onChange(rows.filter((_, i) => i !== index))} />
+          <RemoveRow label={tr('Remove benefit {value}', { value: index + 1 })} onClick={() => onChange(rows.filter((_, i) => i !== index))} />
         </div>
       ))}
     </div>
@@ -138,11 +139,11 @@ export function RelatedChecklist({
       </legend>
       <p className='text-xs text-muted-foreground'>{help}</p>
       {isLoading ? (
-        <p className='text-sm text-muted-foreground'>Loading…</p>
+        <p className='text-sm text-muted-foreground'>{tr('Loading…')}</p>
       ) : loadError ? (
-        <p className='text-sm text-destructive'>Could not load the list. The links already saved are kept.</p>
+        <p className='text-sm text-destructive'>{tr('Could not load the list. The links already saved are kept.')}</p>
       ) : options.length === 0 ? (
-        <p className='text-sm text-muted-foreground'>Nothing to choose yet.</p>
+        <p className='text-sm text-muted-foreground'>{tr('Nothing to choose yet.')}</p>
       ) : (
         <div className='grid max-h-40 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2'>
           {options.map((option) => (

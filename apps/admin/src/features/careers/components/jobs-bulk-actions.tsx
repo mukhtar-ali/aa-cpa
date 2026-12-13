@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
@@ -21,7 +22,7 @@ export function JobsBulkActions({ table }: JobsBulkActionsProps) {
 
   return (
     <>
-      <BulkActionsToolbar table={table} entityName='job posting'>
+      <BulkActionsToolbar table={table}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -29,15 +30,15 @@ export function JobsBulkActions({ table }: JobsBulkActionsProps) {
               size='icon'
               onClick={() => setShowDeleteConfirm(true)}
               className='size-8'
-              aria-label='Delete selected job postings'
-              title='Delete selected job postings'
+              aria-label={tr('Delete selected job postings')}
+              title={tr('Delete selected job postings')}
             >
               <Trash2 />
-              <span className='sr-only'>Delete selected job postings</span>
+              <span className='sr-only'>{tr('Delete selected job postings')}</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>Delete selected job postings</p>
+            <p>{tr('Delete selected job postings')}</p>
           </TooltipContent>
         </Tooltip>
       </BulkActionsToolbar>

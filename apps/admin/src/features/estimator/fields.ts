@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import type { FieldDef, FormValue, Option } from '@/components/cms/form'
 
 type Question = {
@@ -13,35 +14,35 @@ function answersOf(value: FormValue, ...ids: string[]): Option[] {
   return (question?.options ?? [])
     .map((option) => {
       const key = String(option.value || option.id || '')
-      return { value: key, label: option.label?.en || option.label?.ar || key }
+      return { value: key, label: pickText(option.label) || key }
     })
     .filter((option) => option.value)
 }
 
 const questionFields: FieldDef[] = [
-  { kind: 'text', name: 'id', label: 'Question id', required: true, help: 'The calculator reads: service, revenue, entities, books.' },
-  { kind: 'ml', name: 'title', label: 'Question', required: true },
-  { kind: 'ml', name: 'subtitle', label: 'Hint', optional: true },
+  { kind: 'text', name: 'id', label: tr('Question id'), required: true, help: tr('The calculator reads: service, revenue, entities, books.') },
+  { kind: 'ml', name: 'title', label: tr('Question'), required: true },
+  { kind: 'ml', name: 'subtitle', label: tr('Hint'), optional: true },
   {
     kind: 'select',
     name: 'type',
-    label: 'Answer style',
+    label: tr('Answer style'),
     initial: 'select',
     required: true,
     options: [
-      { value: 'select', label: 'Drop-down' },
-      { value: 'radio', label: 'Buttons' },
-      { value: 'number', label: 'Number' },
+      { value: 'select', label: tr('Drop-down') },
+      { value: 'radio', label: tr('Buttons') },
+      { value: 'number', label: tr('Number') },
     ],
   },
   {
     kind: 'list',
     name: 'options',
-    label: 'Answers',
+    label: tr('Answers'),
     fields: [
-      { kind: 'text', name: 'id', label: 'Answer id', required: true },
-      { kind: 'ml', name: 'label', label: 'Answer', required: true },
-      { kind: 'scalar', name: 'value', label: 'Value (used for pricing)', required: true },
+      { kind: 'text', name: 'id', label: tr('Answer id'), required: true },
+      { kind: 'ml', name: 'label', label: tr('Answer'), required: true },
+      { kind: 'scalar', name: 'value', label: tr('Value (used for pricing)'), required: true },
     ],
   },
 ]
@@ -57,50 +58,50 @@ export function estimatorFields(value: FormValue): FieldDef[] {
     name,
     label,
     keys,
-    help: '1 leaves the fee unchanged; 1.3 adds 30%.',
+    help: tr('1 leaves the fee unchanged; 1.3 adds 30%.'),
   })
   return [
     {
       kind: 'select',
       name: 'status',
-      label: 'Approval status',
+      label: tr('Approval status'),
       required: true,
       initial: 'draft',
       options: [
-        { value: 'draft', label: 'Draft (hidden from the public site)' },
-        { value: 'approved', label: 'Approved (shown on the public site)' },
+        { value: 'draft', label: tr('Draft (hidden from the public site)') },
+        { value: 'approved', label: tr('Approved (shown on the public site)') },
       ],
     },
-    { kind: 'text', name: 'currency', label: 'Currency', required: true },
-    { kind: 'number', name: 'spreadPercent', label: 'Range spread (%)', required: true, min: 0, max: 100 },
-    { kind: 'number', name: 'roundingTo', label: 'Round to the nearest', required: true, min: 1 },
-    { kind: 'ml', name: 'disclaimer', label: 'Disclaimer', required: true, multiline: true },
+    { kind: 'text', name: 'currency', label: tr('Currency'), required: true },
+    { kind: 'number', name: 'spreadPercent', label: tr('Range spread (%)'), required: true, min: 0, max: 100 },
+    { kind: 'number', name: 'roundingTo', label: tr('Round to the nearest'), required: true, min: 1 },
+    { kind: 'ml', name: 'disclaimer', label: tr('Disclaimer'), required: true, multiline: true },
     {
       kind: 'group',
       name: 'pricing',
-      label: 'Prices',
+      label: tr('Prices'),
       fields: [
         {
           kind: 'numberMap',
           name: 'serviceBases',
-          label: 'Base fee per service',
+          label: tr('Base fee per service'),
           keys: answersOf(value, 'service', 'service_type'),
         },
         revenueIsAmount
           ? {
               kind: 'list',
               name: 'revenueBands',
-              label: 'Revenue bands',
+              label: tr('Revenue bands'),
               fields: [
-                { kind: 'number', name: 'maxRevenue', label: 'Revenue up to', required: true, min: 0 },
-                { kind: 'number', name: 'factor', label: 'Factor', required: true, min: 0 },
+                { kind: 'number', name: 'maxRevenue', label: tr('Revenue up to'), required: true, min: 0 },
+                { kind: 'number', name: 'factor', label: tr('Factor'), required: true, min: 0 },
               ],
             }
-          : factors('revenueBandFactors', 'Factor per revenue answer', revenue),
-        factors('entityFactors', 'Factor per entity answer', answersOf(value, 'entities', 'entity_type')),
-        factors('booksFactors', 'Factor per bookkeeping answer', answersOf(value, 'books', 'books_condition')),
+          : factors('revenueBandFactors', tr('Factor per revenue answer'), revenue),
+        factors('entityFactors', tr('Factor per entity answer'), answersOf(value, 'entities', 'entity_type')),
+        factors('booksFactors', tr('Factor per bookkeeping answer'), answersOf(value, 'books', 'books_condition')),
       ],
     },
-    { kind: 'list', name: 'questions', label: 'Questions', fields: questionFields },
+    { kind: 'list', name: 'questions', label: tr('Questions'), fields: questionFields },
   ]
 }

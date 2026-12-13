@@ -6,6 +6,8 @@ export interface AuthUser {
     fullName: string
     username: string
     permissions: PermissionEnum[]
+    /** The saved interface language (feature 005). */
+    adminLanguage?: 'ar' | 'en'
 }
 
 export interface AuthState {

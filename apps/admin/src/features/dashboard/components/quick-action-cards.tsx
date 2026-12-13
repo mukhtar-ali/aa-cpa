@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useNavigate } from '@tanstack/react-router'
 import { FileText, MessageSquare, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -26,7 +27,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
 
   const cards: QuickActionCardConfig[] = [
     {
-      title: 'New contact messages',
+      title: tr('New contact messages'),
       count: stats?.contact.new ?? 0,
       icon: MessageSquare,
       iconClass: 'text-muted-foreground',
@@ -34,7 +35,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       href: '/leads',
     },
     {
-      title: 'Pending applications',
+      title: tr('Pending applications'),
       count: stats?.jobs.pendingApplications ?? 0,
       icon: Users,
       iconClass: 'text-muted-foreground',
@@ -43,7 +44,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
       search: { tab: 'applications' },
     },
     {
-      title: 'Content to publish',
+      title: tr('Content to publish'),
       count: (stats?.news.draft ?? 0) + (stats?.jobs.draft ?? 0),
       icon: FileText,
       iconClass: 'text-muted-foreground',
@@ -87,7 +88,7 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
                 <div className='text-2xl font-bold tabular-nums'>{isLoading ? '-' : card.count}</div>
                 {!isLoading && hasAction && (
                   <Badge variant='secondary' className='text-xs'>
-                    New
+                    {tr('New')}
                   </Badge>
                 )}
               </div>

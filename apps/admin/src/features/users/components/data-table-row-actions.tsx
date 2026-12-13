@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
@@ -40,10 +41,10 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <Button
           variant='ghost'
           className='flex h-8 w-8 p-0 data-[state=open]:bg-muted'
-          aria-label='Open user actions menu'
+          aria-label={tr('Open user actions menu')}
         >
           <DotsHorizontalIcon className='h-4 w-4' />
-          <span className='sr-only'>Open menu</span>
+          <span className='sr-only'>{tr('Open menu')}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-[200px]'>
@@ -67,7 +68,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               setOpen('status')
             }}
           >
-            {isActive ? 'Deactivate' : 'Activate'}
+            {isActive ? tr('Deactivate') : tr('Activate')}
             <DropdownMenuShortcut>
               {isActive ? <UserX size={16} /> : <UserCheck size={16} />}
             </DropdownMenuShortcut>
@@ -81,7 +82,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             }}
             className='text-destructive!'
           >
-            Delete
+            {tr('Delete')}
             <DropdownMenuShortcut>
               <Trash2 size={16} />
             </DropdownMenuShortcut>

@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { PublishNote } from '@/components/publish-note'
 import { useEffect, useState } from 'react'
@@ -107,7 +108,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
   const sectors = useQuery({ queryKey: ['admin-sectors', 'article-links'], queryFn: () => getAdminSectors({ page: 1, limit: 100 }), enabled: open })
   const services = useQuery({ queryKey: ['admin-services', 'article-links'], queryFn: () => getAdminServices({ page: 1, limit: 100 }), enabled: open })
   const linkOptions = (items: { id: string; title?: { ar?: string; en?: string }; slug?: string }[] | undefined) =>
-    (items ?? []).map((item) => ({ id: item.id, label: item.title?.en || item.title?.ar || item.slug || item.id }))
+    (items ?? []).map((item) => ({ id: item.id, label: pickText(item.title) || item.slug || item.id }))
 
   const form = useForm<NewsFormModel>({
     resolver: formResolver(NewsFormSchema),
@@ -159,9 +160,9 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
       >
         <DialogContent className='sm:max-w-3xl'>
           <DialogHeader className='text-start'>
-            <DialogTitle>{isEdit ? 'Edit article' : 'Add article'}</DialogTitle>
+            <DialogTitle>{isEdit ? tr('Edit article') : tr('Add article')}</DialogTitle>
             <DialogDescription>
-              Manage bilingual CPA articles, categories, authors, and SEO metadata.
+              {tr('Manage bilingual CPA articles, categories, authors, and SEO metadata.')}
             </DialogDescription>
           </DialogHeader>
           <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
@@ -172,7 +173,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                 id='news-form'
                 onSubmit={form.handleSubmit(onSubmit, () => {
                   setLang('ar')
-                  toast.error('Not saved: some fields need attention.')
+                  toast.error(tr('Not saved: some fields need attention.'))
                 })}
                 className='space-y-4'
               >
@@ -195,10 +196,10 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            Title ({l.label}) {l.code === 'ar' && <span className='text-destructive'>*</span>}
+                            {tr('Title ({label})', { label: l.label })}{' '}{l.code === 'ar' && <span className='text-destructive'>*</span>}
                           </FormLabel>
                           <FormControl>
-                            <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='Article title' {...field} />
+                            <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder={tr('Article title')} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -209,12 +210,12 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                       name={`excerpt.${l.code}`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Excerpt ({l.label})</FormLabel>
+                          <FormLabel>{tr('Excerpt ({label})', { label: l.label })}</FormLabel>
                           <FormControl>
                             <Textarea
                               dir={l.code === 'ar' ? 'rtl' : 'ltr'}
                               rows={2}
-                              placeholder='Short summary shown on listing pages'
+                              placeholder={tr('Short summary shown on listing pages')}
                               {...field}
                             />
                           </FormControl>
@@ -227,7 +228,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                       name={`body.${l.code}`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Body ({l.label})</FormLabel>
+                          <FormLabel>{tr('Body ({label})', { label: l.label })}</FormLabel>
                           <FormControl>
                             <RichTextEditor
                               value={field.value}
@@ -241,14 +242,14 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                       )}
                     />
                     <div className='rounded-md border p-3'>
-                      <p className='mb-2 text-xs font-medium text-muted-foreground'>SEO ({l.label})</p>
+                      <p className='mb-2 text-xs font-medium text-muted-foreground'>{tr('SEO ({label})', { label: l.label })}</p>
                       <div className='space-y-3'>
                         <FormField
                           control={form.control}
                           name={`metaTitle.${l.code}`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Meta title</FormLabel>
+                              <FormLabel>{tr('Meta title')}</FormLabel>
                               <FormControl>
                                 <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                               </FormControl>
@@ -261,7 +262,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                           name={`metaDescription.${l.code}`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Meta description</FormLabel>
+                              <FormLabel>{tr('Meta description')}</FormLabel>
                               <FormControl>
                                 <Textarea dir={l.code === 'ar' ? 'rtl' : 'ltr'} rows={2} {...field} />
                               </FormControl>
@@ -274,9 +275,9 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                           name={`keywords.${l.code}`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Keywords</FormLabel>
+                              <FormLabel>{tr('Keywords')}</FormLabel>
                               <FormControl>
-                                <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='comma, separated' {...field} />
+                                <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder={tr('comma, separated')} {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -293,9 +294,9 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='slug'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Slug</FormLabel>
+                        <FormLabel>{tr('Slug')}</FormLabel>
                         <FormControl>
-                          <Input placeholder='auto-generated from title' {...field} value={field.value ?? ''} />
+                          <Input placeholder={tr('auto-generated from title')} {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -307,17 +308,17 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='categoryId'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Category</FormLabel>
+                        <FormLabel>{tr('Category')}</FormLabel>
                         <Select value={field.value ?? ''} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger className='w-full'>
-                              <SelectValue placeholder='Select category' />
+                              <SelectValue placeholder={tr('Select category')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {categories.map((cat) => (
                               <SelectItem key={cat.id} value={cat.id}>
-                                {cat.name?.ar || cat.name?.en || cat.slug}
+                                {pickText(cat.name) || cat.slug}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -332,17 +333,17 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='authorId'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Author</FormLabel>
+                        <FormLabel>{tr('Author')}</FormLabel>
                         <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || null)}>
                           <FormControl>
                             <SelectTrigger className='w-full'>
-                              <SelectValue placeholder='Select author' />
+                              <SelectValue placeholder={tr('Select author')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {authors.map((auth) => (
                               <SelectItem key={auth.id} value={auth.id}>
-                                {auth.name?.ar || auth.name?.en}
+                                {pickText(auth.name)}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -357,12 +358,12 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='readingMinutes'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Reading minutes (optional)</FormLabel>
+                        <FormLabel>{tr('Reading minutes (optional)')}</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
                             min={1}
-                            placeholder='Auto-calculated if empty'
+                            placeholder={tr('Auto-calculated if empty')}
                             value={field.value ?? ''}
                             onChange={(e) =>
                               field.onChange(e.target.value ? Number(e.target.value) : null)
@@ -379,11 +380,11 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='publishedAt'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Publish date (optional)</FormLabel>
+                        <FormLabel>{tr('Publish date (optional)')}</FormLabel>
                         <FormControl>
                           <PublishDateInput value={field.value} onChange={field.onChange} />
                         </FormControl>
-                        <p className='text-xs text-muted-foreground'>Empty means the day it is published. A future date keeps it hidden until then.</p>
+                        <p className='text-xs text-muted-foreground'>{tr('Empty means the day it is published. A future date keeps it hidden until then.')}</p>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -394,10 +395,10 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='ogImage'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Custom Open Graph image URL</FormLabel>
+                        <FormLabel>{tr('Custom Open Graph image URL')}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder='https://...'
+                            placeholder={tr('https://...')}
                             value={ogImageUrl(field.value)}
                             onChange={(e) => field.onChange(e.target.value)}
                           />
@@ -415,8 +416,8 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   errorFor={(index) => form.formState.errors.tags?.[index]?.ar?.message}
                 />
                 <RelatedChecklist
-                  title='Related sectors'
-                  help='The article is listed under these sectors; a sector links to its articles once it has one.'
+                  title={tr('Related sectors')}
+                  help={tr('The article is listed under these sectors; a sector links to its articles once it has one.')}
                   options={linkOptions(sectors.data?.items as never)}
                   isLoading={sectors.isLoading}
                   loadError={sectors.isError}
@@ -424,8 +425,8 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   onChange={(next) => form.setValue('sectorIds', next, { shouldDirty: true })}
                 />
                 <RelatedChecklist
-                  title='Related services'
-                  help='Named on a case-story card that has no excerpt.'
+                  title={tr('Related services')}
+                  help={tr('Named on a case-story card that has no excerpt.')}
                   options={linkOptions(services.data?.items as never)}
                   isLoading={services.isLoading}
                   loadError={services.isError}
@@ -439,7 +440,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='noindex'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>noindex (hide from search)</FormLabel>
+                        <FormLabel className='mb-0'>{tr('noindex (hide from search)')}</FormLabel>
                         <FormControl>
                           <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
                         </FormControl>
@@ -454,7 +455,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   render={({ field, fieldState }) => (
                     <FormItem>
                       <ImageInput
-                        label='Cover image'
+                        label={tr('Cover image')}
                         name='thumbnail'
                         value={coverImageForInput(field.value)}
                         error={fieldState.error?.message}
@@ -471,7 +472,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   render={({ field, fieldState }) => (
                     <FormItem>
                       <ImageInput
-                        label='Picture on the article page (optional; the cover is used when empty)'
+                        label={tr('Picture on the article page (optional; the cover is used when empty)')}
                         name='pageImage'
                         value={coverImageForInput(field.value)}
                         error={fieldState.error?.message}
@@ -488,7 +489,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                       name='isPublished'
                       render={({ field }) => (
                         <FormItem className='flex flex-row items-center gap-2'>
-                          <FormLabel className='mb-0'>Published</FormLabel>
+                          <FormLabel className='mb-0'>{tr('Published')}</FormLabel>
                           <FormControl>
                             <Switch checked={field.value} onCheckedChange={field.onChange} />
                           </FormControl>
@@ -501,7 +502,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='isFeatured'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>Featured</FormLabel>
+                        <FormLabel className='mb-0'>{tr('Featured')}</FormLabel>
                         <FormControl>
                           <Switch checked={field.value} onCheckedChange={field.onChange} />
                         </FormControl>
@@ -513,7 +514,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     name='tocEnabled'
                     render={({ field }) => (
                       <FormItem className='flex flex-row items-center gap-2'>
-                        <FormLabel className='mb-0'>Table of contents</FormLabel>
+                        <FormLabel className='mb-0'>{tr('Table of contents')}</FormLabel>
                         <FormControl>
                           <Switch checked={field.value ?? true} onCheckedChange={field.onChange} />
                         </FormControl>
@@ -528,7 +529,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
             {maySave && (
               <Button type='submit' form='news-form' disabled={isLoading || uploading}>
                 {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-                {isLoading ? 'Saving...' : 'Save changes'}
+                {isLoading ? tr('Saving...') : tr('Save changes')}
               </Button>
             )}
           </DialogFooter>
@@ -537,10 +538,10 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
       <ConfirmDialog
         open={confirmClose}
         onOpenChange={setConfirmClose}
-        title='Discard unsaved changes?'
-        desc='This article has changes that are not saved. Closing the window throws them away.'
-        cancelBtnText='Keep editing'
-        confirmText='Discard changes'
+        title={tr('Discard unsaved changes?')}
+        desc={tr('This article has changes that are not saved. Closing the window throws them away.')}
+        cancelBtnText={tr('Keep editing')}
+        confirmText={tr('Discard changes')}
         destructive
         handleConfirm={() => {
           setConfirmClose(false)

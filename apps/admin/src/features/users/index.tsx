@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { getRouteApi } from '@tanstack/react-router'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -38,7 +39,7 @@ export function Users() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Users' description='Manage your users and their roles here.'>
+        <PageHeader title={tr('Users')} description={tr('Manage your users and their roles here.')}>
           <UsersPrimaryButtons />
         </PageHeader>
         {isLoading ? (

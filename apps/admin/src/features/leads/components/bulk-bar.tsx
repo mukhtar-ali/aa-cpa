@@ -1,3 +1,4 @@
+import { tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -31,8 +32,8 @@ export function BulkBar({ selected, onClear, onDone }: Props) {
   const staff = useQuery({ queryKey: ['assignable-staff', 'leads'], queryFn: () => getAssignableStaff('leads'), staleTime: 60_000 })
   const count = selected.size
   const changes = [
-    status !== KEEP && `status "${status}"`,
-    assignee === UNASSIGNED ? 'no assignee' : assignee !== KEEP && `assignee ${staff.data?.find((s) => s.id === assignee)?.name ?? ''}`,
+    status !== KEEP && tr('status "{status}"', { status: trAny(status) }),
+    assignee === UNASSIGNED ? tr('no assignee') : assignee !== KEEP && tr('assignee {name}', { name: staff.data?.find((s) => s.id === assignee)?.name ?? '' }),
   ].filter(Boolean)
 
   const apply = useMutation({
@@ -43,41 +44,41 @@ export function BulkBar({ selected, onClear, onDone }: Props) {
         ...(assignee !== KEEP ? { assignedToId: assignee === UNASSIGNED ? null : assignee } : {}),
       }),
     onSuccess: ({ results }: BulkResultModel) => {
-      const failed = results.filter((r) => !r.ok).map((r) => ({ id: r.id, name: selected.get(r.id) ?? r.id, error: r.error ?? 'Failed' }))
+      const failed = results.filter((r) => !r.ok).map((r) => ({ id: r.id, name: selected.get(r.id) ?? r.id, error: r.error ?? tr('Failed') }))
       for (const key of ['admin-leads', 'admin-lead', 'admin-lead-activity', 'dashboard']) void queryClient.invalidateQueries({ queryKey: [key] })
       onDone({ updated: results.length - failed.length, failed })
     },
     onError: (err: unknown) => {
       setConfirming(false)
-      toast.error(apiErrorMessage(err, 'Could not change the inquiries'))
+      toast.error(apiErrorMessage(err, tr('Could not change the inquiries')))
     },
   })
 
   return (
     <div className='flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm' data-testid='lead-bulk-bar'>
       <span className='font-medium' role='status'>
-        {count} selected
+        {tr('{count} selected', { count })}
       </span>
       <Select value={status} onValueChange={setStatus}>
-        <SelectTrigger size='sm' aria-label='New status'>
+        <SelectTrigger size='sm' aria-label={tr('New status')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={KEEP}>Keep status</SelectItem>
+          <SelectItem value={KEEP}>{tr('Keep status')}</SelectItem>
           {LEAD_STATUSES.map((value) => (
             <SelectItem key={value} value={value}>
-              {value}
+              {trAny(value)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Select value={assignee} onValueChange={setAssignee}>
-        <SelectTrigger size='sm' aria-label='New assignee' className='max-w-44'>
+        <SelectTrigger size='sm' aria-label={tr('New assignee')} className='max-w-44'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={KEEP}>Keep assignee</SelectItem>
-          <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
+          <SelectItem value={KEEP}>{tr('Keep assignee')}</SelectItem>
+          <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
           {(staff.data ?? []).map((s) => (
             <SelectItem key={s.id} value={s.id}>
               {s.name}
@@ -86,18 +87,18 @@ export function BulkBar({ selected, onClear, onDone }: Props) {
         </SelectContent>
       </Select>
       <Button size='sm' disabled={changes.length === 0 || count > 200} onClick={() => setConfirming(true)}>
-        Apply
+        {tr('Apply')}
       </Button>
       <Button size='sm' variant='ghost' onClick={onClear}>
-        Clear selection
+        {tr('Clear selection')}
       </Button>
-      {count > 200 && <span className='text-destructive'>Choose at most 200 at a time.</span>}
+      {count > 200 && <span className='text-destructive'>{tr('Choose at most 200 at a time.')}</span>}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={count === 1 ? 'Change 1 inquiry?' : `Change ${count} inquiries?`}
-        desc={`They will get ${changes.join(' and ')}.`}
-        confirmText='Change'
+        title={count === 1 ? tr('Change 1 inquiry?') : tr('Change {count} inquiries?', { count })}
+        desc={tr('They will get {value}.', { value: changes.join(' and ') })}
+        confirmText={tr('Change')}
         isLoading={apply.isPending}
         handleConfirm={() => apply.mutate()}
       />

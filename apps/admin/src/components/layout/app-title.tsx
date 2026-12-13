@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import markOnLight from '@/assets/brand/mark-on-light.svg'
@@ -25,7 +26,7 @@ export function AppTitle() {
             <Link
               to='/'
               onClick={() => setOpenMobile(false)}
-              aria-label='AlShubayshiri'
+              aria-label={tr('AlShubayshiri')}
               className='flex flex-1 items-center gap-2 overflow-hidden group-data-[collapsible=icon]:justify-center'
             >
               <img
@@ -44,8 +45,8 @@ export function AppTitle() {
                 className='hidden size-6 shrink-0 object-contain dark:block'
               />
               <span className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-                <span className='truncate font-bold'>AlShubayshiri</span>
-                <span className='truncate text-xs'>Content management</span>
+                <span className='truncate font-bold'>{tr('AlShubayshiri')}</span>
+                <span className='truncate text-xs'>{tr('Content management')}</span>
               </span>
             </Link>
             <ToggleSidebar className='group-data-[collapsible=icon]:hidden' />
@@ -74,12 +75,12 @@ function ToggleSidebar({
         onClick?.(event)
         toggleSidebar()
       }}
-      aria-label='Toggle sidebar'
+      aria-label={tr('Toggle sidebar')}
       {...props}
     >
       <X className='md:hidden' />
       <Menu className='max-md:hidden' />
-      <span className='sr-only'>Toggle sidebar</span>
+      <span className='sr-only'>{tr('Toggle sidebar')}</span>
     </Button>
   )
 }

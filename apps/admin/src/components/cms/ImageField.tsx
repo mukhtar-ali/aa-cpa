@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BilingualField, type MultiLangValue } from './BilingualField'
@@ -43,12 +44,12 @@ export function ImageField({
       <Label className='text-sm font-semibold'>{label}</Label>
       <div className='grid gap-3 sm:grid-cols-3'>
         <div className='space-y-1 sm:col-span-1'>
-          <Label className='text-xs'>Image URL</Label>
+          <Label className='text-xs'>{tr('Image URL')}</Label>
           <Input
-            aria-label={`${label} URL`}
+            aria-label={tr('{label} URL', { label })}
             data-testid={`${namePrefix}-url`}
             value={current.url}
-            placeholder='/uploads/images/photo.webp'
+            placeholder={tr('/uploads/images/photo.webp')}
             onChange={(e) =>
               onChange({
                 ...current,
@@ -58,10 +59,10 @@ export function ImageField({
           />
         </div>
         <div className='space-y-1'>
-          <Label className='text-xs'>Width (px)</Label>
+          <Label className='text-xs'>{tr('Width (px)')}</Label>
           <Input
             type='number'
-            aria-label={`${label} Width`}
+            aria-label={tr('{label} Width', { label })}
             data-testid={`${namePrefix}-width`}
             value={current.width}
             onChange={(e) =>
@@ -73,10 +74,10 @@ export function ImageField({
           />
         </div>
         <div className='space-y-1'>
-          <Label className='text-xs'>Height (px)</Label>
+          <Label className='text-xs'>{tr('Height (px)')}</Label>
           <Input
             type='number'
-            aria-label={`${label} Height`}
+            aria-label={tr('{label} Height', { label })}
             data-testid={`${namePrefix}-height`}
             value={current.height}
             onChange={(e) =>
@@ -89,7 +90,7 @@ export function ImageField({
         </div>
       </div>
       <BilingualField
-        label={`${label} Alt Text`}
+        label={tr('{label} Alt Text', { label })}
         namePrefix={`${namePrefix}-alt`}
         value={current.alt}
         onChange={(alt) =>
@@ -100,12 +101,12 @@ export function ImageField({
         }
       />
       <div className='space-y-1'>
-        <Label className='text-xs'>License / source</Label>
+        <Label className='text-xs'>{tr('License / source')}</Label>
         <Input
-          aria-label={`${label} License / source`}
+          aria-label={tr('{label} License / source', { label })}
           data-testid={`${namePrefix}-license`}
           value={current.license?.source ?? ''}
-          placeholder='e.g. Getty Images, Unsplash, internal photo'
+          placeholder={tr('e.g. Getty Images, Unsplash, internal photo')}
           onChange={(e) => {
             const source = e.target.value
             onChange({

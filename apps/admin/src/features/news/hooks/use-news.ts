@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -21,10 +22,10 @@ export function useCreateNews() {
     mutationFn: (data: NewsFormModel) => createNews(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['news'] })
-      toast.success('News article created successfully')
+      toast.success(tr('News article created successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to create news article'))
+      toast.error(apiErrorMessage(error, tr('Failed to create news article')))
     },
   })
 }
@@ -36,10 +37,10 @@ export function useUpdateNews() {
     mutationFn: ({ id, data }: { id: string; data: NewsFormModel }) => updateNews(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['news'] })
-      toast.success('News article updated successfully')
+      toast.success(tr('News article updated successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to update news article'))
+      toast.error(apiErrorMessage(error, tr('Failed to update news article')))
     },
   })
 }
@@ -51,10 +52,10 @@ export function useDeleteNews() {
     mutationFn: (id: string) => deleteNews(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['news'] })
-      toast.success('News article deleted successfully')
+      toast.success(tr('News article deleted successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to delete news article'))
+      toast.error(apiErrorMessage(error, tr('Failed to delete news article')))
     },
   })
 }

@@ -140,6 +140,9 @@ docker compose up -d                 # apply an edited .env
   picture it cannot find in storage. Files that were uploaded earlier but that nothing uses are not found and not listed.
 - **Revision history (feature 005)**: the legal pages and the pricing keep their last 50 saves from this release on (new
   `content_revisions` table, applied with the other migrations). No step is needed.
+- **Arabic admin (feature 005)**: a migration adds each user's interface language (applied with the other migrations). People
+  who already have an account start in English and can switch under the gear icon; accounts created afterwards start in Arabic,
+  including the admin emails they receive. Addresses that belong to no admin user are written to in Arabic.
 - **Lead follow-up (feature 005)**: the lead history needs the new `lead_activities` table (applied with the other migrations).
   The WhatsApp and email greetings are edited under Settings > Notifications; until then built-in Arabic and English texts are used.
 - **Roles (feature 006)**: the first start of the new API gives every user a role, before it accepts requests. No step is

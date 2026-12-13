@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { TEST_CREDENTIALS } from '../fixtures/test-helpers';
+import { TEST_CREDENTIALS, useEnglishAdmin } from '../fixtures/test-helpers';
 
 test.describe('Module 1: Authentication & Access Control', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,6 +10,7 @@ test.describe('Module 1: Authentication & Access Control', () => {
       sessionStorage.clear();
     });
     await page.context().clearCookies();
+    await useEnglishAdmin(page);
   });
 
   test('TC-AUTH-01: Displays login form with required fields', async ({ page }) => {

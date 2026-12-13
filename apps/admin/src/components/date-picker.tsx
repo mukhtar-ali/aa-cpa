@@ -1,4 +1,6 @@
-import { format } from 'date-fns'
+import { formatDate } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { tr } from '@/i18n/tr'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -17,7 +19,7 @@ type DatePickerProps = {
 export function DatePicker({
   selected,
   onSelect,
-  placeholder = 'Pick a date',
+  placeholder = tr('Pick a date'),
 }: DatePickerProps) {
   return (
     <Popover>
@@ -28,7 +30,7 @@ export function DatePicker({
           className='w-[240px] justify-start text-start font-normal data-[empty=true]:text-muted-foreground'
         >
           {selected ? (
-            format(selected, 'MMM d, yyyy')
+            formatDate(selected, getLanguage())
           ) : (
             <span>{placeholder}</span>
           )}

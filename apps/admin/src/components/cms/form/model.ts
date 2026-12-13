@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 /**
  * A small description language for the content forms, so every content type gets the same behaviour: all of its fields,
  * Arabic-required and length rules, the shared zod schema, and an error that names the field.
@@ -201,31 +202,31 @@ export function checkFields(fields: FieldDef[], value: FormValue, prefix = ''): 
       case 'text':
       case 'textarea':
       case 'scalar':
-        if (field.required && isBlank(current)) errors[path] = 'This field is required'
+        if (field.required && isBlank(current)) errors[path] = tr('This field is required')
         else if (field.kind !== 'scalar' && tooLong(current, field.maxLength))
-          errors[path] = `Must be ${field.maxLength} characters or fewer`
+          errors[path] = tr('Must be {maxLength} characters or fewer', { maxLength: field.maxLength })
         break
       case 'number': {
         const empty = current === '' || current === undefined || current === null
-        if (field.required && empty) errors[path] = 'This field is required'
-        else if (!empty && field.min !== undefined && Number(current) < field.min) errors[path] = `Must be at least ${field.min}`
-        else if (!empty && field.max !== undefined && Number(current) > field.max) errors[path] = `Must be at most ${field.max}`
+        if (field.required && empty) errors[path] = tr('This field is required')
+        else if (!empty && field.min !== undefined && Number(current) < field.min) errors[path] = tr('Must be at least {min}', { min: field.min })
+        else if (!empty && field.max !== undefined && Number(current) > field.max) errors[path] = tr('Must be at most {max}', { max: field.max })
         break
       }
       case 'select':
-        if (field.required && !current) errors[path] = 'Choose a value'
+        if (field.required && !current) errors[path] = tr('Choose a value')
         break
       case 'ml': {
         const ml = asMl(current)
         if (field.optional && isBlank(ml)) break
-        if (field.required && !ml.ar.trim()) errors[`${path}.ar`] = 'Arabic text is required'
+        if (field.required && !ml.ar.trim()) errors[`${path}.ar`] = tr('Arabic text is required')
         for (const lang of ['ar', 'en'] as const) {
-          if (tooLong(ml[lang], field.maxLength)) errors[`${path}.${lang}`] = `Must be ${field.maxLength} characters or fewer`
+          if (tooLong(ml[lang], field.maxLength)) errors[`${path}.${lang}`] = tr('Must be {maxLength} characters or fewer', { maxLength: field.maxLength })
         }
         break
       }
       case 'image':
-        if (field.required && (!isObject(current) || isBlank(current.url))) errors[`${path}.url`] = 'An image is required'
+        if (field.required && (!isObject(current) || isBlank(current.url))) errors[`${path}.url`] = tr('An image is required')
         break
       case 'group':
         if (field.optional && isUntouched(field.fields, current as FormValue)) break
@@ -271,8 +272,8 @@ export function describePath(fields: FieldDef[], path: string): string {
   let field: FieldDef | undefined
   for (const segment of path.split('.')) {
     if (/^\d+$/.test(segment)) parts.push(`#${Number(segment) + 1}`)
-    else if (segment === 'ar') parts.push('(Arabic)')
-    else if (segment === 'en') parts.push('(English)')
+    else if (segment === 'ar') parts.push(tr('(Arabic)'))
+    else if (segment === 'en') parts.push(tr('(English)'))
     else {
       field = current.find((entry) => entry.name === segment)
       parts.push(field?.label ?? segment)

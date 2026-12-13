@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -61,9 +62,9 @@ export function EmailSettingsForm() {
               name='smtpHost'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP host</FormLabel>
+                  <FormLabel>{tr('SMTP host')}</FormLabel>
                   <FormControl>
-                    <Input placeholder='smtp.example.com' {...field} value={field.value ?? ''} />
+                    <Input placeholder={tr('smtp.example.com')} {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -74,7 +75,7 @@ export function EmailSettingsForm() {
               name='smtpPort'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP port</FormLabel>
+                  <FormLabel>{tr('SMTP port')}</FormLabel>
                   <FormControl>
                     <Input type='number' placeholder='587' {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -87,7 +88,7 @@ export function EmailSettingsForm() {
               name='smtpUser'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP username</FormLabel>
+                  <FormLabel>{tr('SMTP username')}</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -100,11 +101,11 @@ export function EmailSettingsForm() {
               name='smtpPass'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>SMTP password</FormLabel>
+                  <FormLabel>{tr('SMTP password')}</FormLabel>
                   <FormControl>
                     <Input type='password' {...field} value={field.value ?? ''} />
                   </FormControl>
-                  <FormDescription>Left as-is unless you type a new value.</FormDescription>
+                  <FormDescription>{tr('Left as-is unless you type a new value.')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -114,9 +115,9 @@ export function EmailSettingsForm() {
               name='smtpFromEmail'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>From email</FormLabel>
+                  <FormLabel>{tr('From email')}</FormLabel>
                   <FormControl>
-                    <Input type='email' placeholder='no-reply@example.com' {...field} value={field.value ?? ''} />
+                    <Input type='email' placeholder={tr('no-reply@example.com')} {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,7 +128,7 @@ export function EmailSettingsForm() {
               name='smtpFromName'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>From name</FormLabel>
+                  <FormLabel>{tr('From name')}</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -142,7 +143,7 @@ export function EmailSettingsForm() {
             name='smtpSecure'
             render={({ field }) => (
               <FormItem className='flex flex-row items-center gap-2'>
-                <FormLabel className='mb-0'>Use TLS/SSL</FormLabel>
+                <FormLabel className='mb-0'>{tr('Use TLS/SSL')}</FormLabel>
                 <FormControl>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
@@ -153,7 +154,7 @@ export function EmailSettingsForm() {
           {canSave && (
             <Button type='submit' disabled={updateEmailSettings.isPending}>
               {updateEmailSettings.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {updateEmailSettings.isPending ? 'Saving...' : 'Save changes'}
+              {updateEmailSettings.isPending ? tr('Saving...') : tr('Save changes')}
             </Button>
           )}
         </form>
@@ -161,14 +162,14 @@ export function EmailSettingsForm() {
 
       {canSave && (
         <div className='space-y-2 rounded-md border p-4'>
-          <p className='text-sm font-medium'>Send a test email</p>
+          <p className='text-sm font-medium'>{tr('Send a test email')}</p>
           <p className='text-sm text-muted-foreground'>
-            Sends using the settings currently saved above (save first if you just changed them).
+            {tr('Sends using the settings currently saved above (save first if you just changed them).')}
           </p>
           <div className='flex items-center gap-2'>
             <Input
               type='email'
-              placeholder='you@example.com'
+              placeholder={tr('you@example.com')}
               value={testEmailTo}
               onChange={(e) => setTestEmailTo(e.target.value)}
               className='max-w-xs'
@@ -180,7 +181,7 @@ export function EmailSettingsForm() {
               onClick={() => sendTestEmail.mutate(testEmailTo)}
             >
               {sendTestEmail.isPending ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Send className='me-2 h-4 w-4' />}
-              Send test
+              {tr('Send test')}
             </Button>
           </div>
         </div>

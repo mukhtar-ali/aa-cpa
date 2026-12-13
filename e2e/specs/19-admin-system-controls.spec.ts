@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN_URL, loginAsAdmin } from '../fixtures/test-helpers';
+import { ADMIN_URL, loginAsAdmin, useAdminLanguage } from '../fixtures/test-helpers';
 
 /**
  * Feature 005, quickstart Q4 (Story 4): maintenance mode and "Refresh public site" from the admin, seen on the website.
@@ -93,11 +93,10 @@ test.describe('Module 19: Maintenance and site refresh (feature 005, Q4)', () =>
     const actions = JSON.stringify(await audit.json());
     for (const action of ['system.maintenance_on', 'system.maintenance_off', 'system.refresh']) expect(actions).toContain(action);
 
-    await page.evaluate(() => (document.cookie = 'dir=rtl; path=/'));
+    await useAdminLanguage(page, 'ar');
     await page.reload();
     await expect(page.getByRole('heading', { name: 'وضع الصيانة' })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
-    await page.evaluate(() => (document.cookie = 'dir=ltr; path=/'));
   });
 
   test('a user without the permission sees neither control and is refused', async ({ page }) => {

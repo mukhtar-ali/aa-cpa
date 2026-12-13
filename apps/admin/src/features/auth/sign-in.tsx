@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useSearch } from '@tanstack/react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,13 +11,13 @@ export function SignIn() {
         <AuthLayout>
             <Card className='max-w-sm gap-4'>
                 <CardHeader>
-                    <CardTitle className="text-lg tracking-tight">Sign in</CardTitle>
-                    <CardDescription>Enter your email and password to access the admin panel</CardDescription>
+                    <CardTitle className="text-lg tracking-tight">{tr('Sign in')}</CardTitle>
+                    <CardDescription>{tr('Enter your email and password to access the admin panel')}</CardDescription>
                 </CardHeader>
                 <CardContent className='space-y-4'>
                     {search.expired && (
                         <Alert role='status'>
-                            <AlertDescription>Your session has ended. Sign in again to continue where you were.</AlertDescription>
+                            <AlertDescription>{tr('Your session has ended. Sign in again to continue where you were.')}</AlertDescription>
                         </Alert>
                     )}
                     <UserAuthForm redirectTo={search.redirect} />

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import { RefreshCw } from 'lucide-react'
 import { PageShell } from '@/components/layout/page-shell'
@@ -7,9 +8,9 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 export type MonitoringTab = 'performance' | 'analytics' | 'errors'
 
 const MONITORING_TABS: { value: MonitoringTab; label: string; to: '/monitoring' | '/monitoring/analytics' | '/monitoring/errors' }[] = [
-  { value: 'performance', label: 'Performance', to: '/monitoring' },
-  { value: 'analytics', label: 'Analytics', to: '/monitoring/analytics' },
-  { value: 'errors', label: 'Errors', to: '/monitoring/errors' },
+  { value: 'performance', label: tr('Performance'), to: '/monitoring' },
+  { value: 'analytics', label: tr('Analytics'), to: '/monitoring/analytics' },
+  { value: 'errors', label: tr('Errors'), to: '/monitoring/errors' },
 ]
 
 interface MonitoringShellProps {
@@ -34,7 +35,7 @@ export function MonitoringShell({
       actions={
         <Button variant='outline' onClick={onRefresh}>
           <RefreshCw className='me-2 h-4 w-4' />
-          Refresh
+          {tr('Refresh')}
         </Button>
       }
     >

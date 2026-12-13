@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
@@ -49,7 +50,7 @@ export function AppearanceForm() {
   function onSubmit(data: AppearanceFormValues) {
     if (data.font != font) setFont(data.font)
     if (data.theme != theme) setTheme(data.theme)
-    toast.success('Preferences updated')
+    toast.success(tr('Preferences updated'))
   }
 
   return (
@@ -60,23 +61,23 @@ export function AppearanceForm() {
           name='font'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Font</FormLabel>
+              <FormLabel>{tr('Font')}</FormLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger className='w-[200px] font-normal capitalize'>
-                    <SelectValue placeholder='Select a font' />
+                    <SelectValue placeholder={tr('Select a font')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {fonts.map((font) => (
                     <SelectItem key={font} value={font} className='capitalize'>
-                      {font}
+                      {font === 'system' ? tr('System') : font}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <FormDescription>
-                Set the font you want to use in the dashboard.
+                {tr('Set the font you want to use in the dashboard.')}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -87,9 +88,9 @@ export function AppearanceForm() {
           name='theme'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Theme</FormLabel>
+              <FormLabel>{tr('Theme')}</FormLabel>
               <FormDescription>
-                Select the theme for the dashboard.
+                {tr('Select the theme for the dashboard.')}
               </FormDescription>
               <FormMessage />
               <RadioGroup
@@ -119,7 +120,7 @@ export function AppearanceForm() {
                       </div>
                     </div>
                     <span className='block w-full p-2 text-center font-normal'>
-                      Light
+                      {tr('Light')}
                     </span>
                   </FormLabel>
                 </FormItem>
@@ -145,7 +146,7 @@ export function AppearanceForm() {
                       </div>
                     </div>
                     <span className='block w-full p-2 text-center font-normal'>
-                      Dark
+                      {tr('Dark')}
                     </span>
                   </FormLabel>
                 </FormItem>
@@ -154,7 +155,7 @@ export function AppearanceForm() {
           )}
         />
 
-        <Button type='submit'>Update preferences</Button>
+        <Button type='submit'>{tr('Update preferences')}</Button>
       </form>
     </Form>
   )

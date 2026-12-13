@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -21,10 +22,10 @@ export function useCreateJob() {
     mutationFn: (data: JobFormModel) => createJob(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      toast.success('Job posting created successfully')
+      toast.success(tr('Job posting created successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to create job posting'))
+      toast.error(apiErrorMessage(error, tr('Failed to create job posting')))
     },
   })
 }
@@ -36,10 +37,10 @@ export function useUpdateJob() {
     mutationFn: ({ id, data }: { id: string; data: JobFormModel }) => updateJob(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      toast.success('Job posting updated successfully')
+      toast.success(tr('Job posting updated successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to update job posting'))
+      toast.error(apiErrorMessage(error, tr('Failed to update job posting')))
     },
   })
 }
@@ -63,10 +64,10 @@ export function useDeleteJob() {
     mutationFn: (id: string) => deleteJob(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      toast.success('Job posting deleted successfully')
+      toast.success(tr('Job posting deleted successfully'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to delete job posting'))
+      toast.error(apiErrorMessage(error, tr('Failed to delete job posting')))
     },
   })
 }

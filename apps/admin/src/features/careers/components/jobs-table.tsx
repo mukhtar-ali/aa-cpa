@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import {
   type SortingState,
@@ -92,25 +93,25 @@ export function JobsTable({ data, search, navigate, pageCount }: JobsTableProps)
     <div className={cn('max-sm:has-[div[role="toolbar"]]:mb-16', 'flex flex-1 flex-col gap-4')}>
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Search by title...'
+        searchPlaceholder={tr('Search by title...')}
         filters={[
           {
             columnId: 'employmentType',
-            title: 'Employment type',
+            title: tr('Employment type'),
             options: [
-              { label: 'Full time', value: 'full_time' },
-              { label: 'Part time', value: 'part_time' },
-              { label: 'Contract', value: 'contract' },
-              { label: 'Internship', value: 'internship' },
+              { label: tr('Full time'), value: 'full_time' },
+              { label: tr('Part time'), value: 'part_time' },
+              { label: tr('Contract'), value: 'contract' },
+              { label: tr('Internship'), value: 'internship' },
             ],
           },
           {
             columnId: 'status',
-            title: 'Status',
+            title: tr('Status'),
             options: [
-              { label: 'Published', value: 'published' },
-              { label: 'Scheduled', value: 'scheduled' },
-              { label: 'Draft', value: 'draft' },
+              { label: tr('Published'), value: 'published' },
+              { label: tr('Scheduled'), value: 'scheduled' },
+              { label: tr('Draft'), value: 'draft' },
             ],
           },
         ]}
@@ -157,7 +158,7 @@ export function JobsTable({ data, search, navigate, pageCount }: JobsTableProps)
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className='p-0'>
-                  <EmptyState icon={Briefcase} title='No job postings yet' description='Postings you add show up here. Use “Add Job Posting” to create the first one.' />
+                  <EmptyState icon={Briefcase} title={tr('No job postings yet')} description={tr('Postings you add show up here. Use “Add Job Posting” to create the first one.')} />
                 </TableCell>
               </TableRow>
             )}

@@ -1,3 +1,4 @@
+import { tr, trAny } from '@/i18n/tr'
 import { useId } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -49,7 +50,7 @@ function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return (
     <p className='text-xs text-destructive' role='alert'>
-      {message}
+      {trAny(message)}
     </p>
   )
 }
@@ -135,7 +136,7 @@ function Field({
               className='w-full'
               aria-invalid={Boolean(error)}
             >
-              <SelectValue placeholder={field.emptyLabel ?? 'Choose…'} />
+              <SelectValue placeholder={field.emptyLabel ?? tr('Choose…')} />
             </SelectTrigger>
             <SelectContent>
               {hasEmptyOption && (
@@ -158,7 +159,7 @@ function Field({
       return (
         <fieldset className='space-y-2' data-testid={`field-${name}`}>
           <legend className='text-sm font-medium'>{field.label}</legend>
-          {field.options.length === 0 && <p className='text-xs text-muted-foreground'>Nothing to choose yet.</p>}
+          {field.options.length === 0 && <p className='text-xs text-muted-foreground'>{tr('Nothing to choose yet.')}</p>}
           <div className='flex flex-wrap gap-x-4 gap-y-2'>
             {field.options.map((option) => (
               <label key={option.value} className='flex items-center gap-2 text-sm'>
@@ -219,7 +220,7 @@ function Field({
         <fieldset className='space-y-3 rounded-md border p-3' data-testid={`group-${name}`}>
           <legend className='px-1 text-sm font-semibold'>
             {field.label}
-            {field.optional && <span className='ms-1 font-normal text-muted-foreground'>(optional)</span>}
+            {field.optional && <span className='ms-1 font-normal text-muted-foreground'>{tr('(optional)')}</span>}
           </legend>
           {help}
           <FieldsForm
@@ -261,13 +262,13 @@ function Field({
               <div className='flex items-center justify-between'>
                 <span className='text-xs font-medium text-muted-foreground'>#{index + 1}</span>
                 <div className='flex gap-1'>
-                  <Button type='button' variant='ghost' size='icon' disabled={uploading || index === 0} aria-label={`Move ${field.label} ${index + 1} up`} onClick={() => move(index, index - 1)}>
+                  <Button type='button' variant='ghost' size='icon' disabled={uploading || index === 0} aria-label={tr('Move {label} {value} up', { label: field.label, value: index + 1 })} onClick={() => move(index, index - 1)}>
                     <ArrowUp className='h-4 w-4' />
                   </Button>
-                  <Button type='button' variant='ghost' size='icon' disabled={uploading || index === rows.length - 1} aria-label={`Move ${field.label} ${index + 1} down`} onClick={() => move(index, index + 1)}>
+                  <Button type='button' variant='ghost' size='icon' disabled={uploading || index === rows.length - 1} aria-label={tr('Move {label} {value} down', { label: field.label, value: index + 1 })} onClick={() => move(index, index + 1)}>
                     <ArrowDown className='h-4 w-4' />
                   </Button>
-                  <Button type='button' variant='ghost' size='icon' disabled={uploading} aria-label={`Remove ${field.label} ${index + 1}`} onClick={() => onChange(rows.filter((_, i) => i !== index))}>
+                  <Button type='button' variant='ghost' size='icon' disabled={uploading} aria-label={tr('Remove {label} {value}', { label: field.label, value: index + 1 })} onClick={() => onChange(rows.filter((_, i) => i !== index))}>
                     <Trash2 className='h-4 w-4' />
                   </Button>
                 </div>
@@ -298,7 +299,7 @@ function Field({
             </div>
           ))}
           <Button type='button' variant='outline' size='sm' data-testid={`add-${name}`} onClick={add}>
-            <Plus className='me-1 h-4 w-4' /> Add
+            <Plus className='me-1 h-4 w-4' />{' '}{tr('Add')}
           </Button>
           <FieldError message={error} />
         </fieldset>
@@ -310,7 +311,7 @@ function Field({
         <fieldset className='space-y-2 rounded-md border p-3' data-testid={`field-${name}`}>
           <legend className='px-1 text-sm font-semibold'>{field.label}</legend>
           {help}
-          {field.keys.length === 0 && <p className='text-xs text-muted-foreground'>Add the answers to the matching question first.</p>}
+          {field.keys.length === 0 && <p className='text-xs text-muted-foreground'>{tr('Add the answers to the matching question first.')}</p>}
           <div className='grid gap-3 sm:grid-cols-2'>
             {field.keys.map((key) => (
               <label key={key.value} className='space-y-1 text-sm'>

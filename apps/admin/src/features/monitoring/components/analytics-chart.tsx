@@ -1,10 +1,12 @@
+import { formatDayMonth, formatNumber } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
 /**
  * AnalyticsChart Component
  *
  * Displays a bar chart for analytics events (page views, custom events) over time using Recharts
  */
+import { tr, trAny } from '@/i18n/tr'
 import { useMemo } from 'react'
-import { format } from 'date-fns'
 import {
   BarChart,
   Bar,
@@ -40,7 +42,7 @@ function processEventsData(events: EventRollup[]): ChartDataPoint[] {
   // Transform to chart data
   return sortedEvents.map((e) => ({
     date: e.periodKey,
-    displayDate: format(new Date(e.periodKey), 'MMM dd'),
+    displayDate: formatDayMonth(e.periodKey, getLanguage()),
     count: e.count,
   }))
 }
@@ -77,7 +79,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
             />
             <span className='text-muted-foreground'>{entry.name}:</span>
           </div>
-          <span className='font-medium'>{entry.value.toLocaleString()}</span>
+          <span className='font-medium'>{formatNumber(entry.value, getLanguage())}</span>
         </div>
       ))}
     </div>
@@ -117,9 +119,9 @@ export function AnalyticsChart({
         <CardContent>
           <div className='flex items-center justify-center' style={{ height }}>
             <div className='text-center text-muted-foreground'>
-              <div className='text-sm'>No data available</div>
+              <div className='text-sm'>{tr('No data available')}</div>
               <div className='text-xs'>
-                Analytics will appear once collected
+                {tr('Analytics will appear once collected')}
               </div>
             </div>
           </div>
@@ -141,9 +143,9 @@ export function AnalyticsChart({
             <CardDescription>{description}</CardDescription>
           </div>
           <div className='text-end'>
-            <div className='text-2xl font-bold'>{total.toLocaleString()}</div>
+            <div className='text-2xl font-bold'>{formatNumber(total, getLanguage())}</div>
             <div className='text-xs text-muted-foreground'>
-              Total {eventName}
+              {tr('Total {eventName}', { eventName: trAny(eventName) })}
             </div>
           </div>
         </div>
@@ -163,14 +165,14 @@ export function AnalyticsChart({
             <YAxis
               tick={{ fontSize: 12 }}
               className='text-muted-foreground'
-              tickFormatter={(value) => value.toLocaleString()}
+              tickFormatter={(value) => formatNumber(value, getLanguage())}
             />
             <Tooltip content={<CustomTooltip />} />
             <Bar
               dataKey='count'
               fill='var(--primary)'
               radius={[4, 4, 0, 0]}
-              name={eventName}
+              name={trAny(eventName)}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -178,12 +180,11 @@ export function AnalyticsChart({
         {/* Stats */}
         <div className='mt-4 flex items-center justify-between text-sm text-muted-foreground'>
           <div>
-            <span className='font-medium'>Average:</span>{' '}
-            {average.toLocaleString()} per period
+            <span className='font-medium'>{tr('Average:')}</span>{' '}{tr('{value} per period', { value: formatNumber(average, getLanguage()) })}
           </div>
           <div>
-            <span className='font-medium'>Peak:</span>{' '}
-            {Math.max(...chartData.map((d) => d.count)).toLocaleString()}
+            <span className='font-medium'>{tr('Peak:')}</span>{' '}
+            {formatNumber(Math.max(...chartData.map((d) => d.count)), getLanguage())}
           </div>
         </div>
       </CardContent>

@@ -1,3 +1,6 @@
+import { formatDateTime } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { pickText, tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Download, FileText, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,7 +32,7 @@ import {
 } from '../hooks/use-job-applications'
 import { ApplicationsBulkBar, type BulkOutcome } from './applications-bulk-bar'
 import { CvDialog, downloadResume } from './cv-dialog'
-import { APPLICATION_STATUS_OPTIONS } from './application-status'
+import { APPLICATION_STATUS_OPTIONS, applicationStatusLabel } from './application-status'
 
 interface ApplicationsListProps {
   items: JobApplicationModel[]
@@ -50,8 +53,8 @@ const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructiv
   rejected: 'destructive',
 }
 
-const applicantName = (app: JobApplicationModel) => app.fullName || 'Applicant'
-const jobTitle = (app: JobApplicationModel) => app.job?.title?.en || app.job?.title?.ar || 'a job posting'
+const applicantName = (app: JobApplicationModel) => app.fullName || tr('Applicant')
+const jobTitle = (app: JobApplicationModel) => pickText(app.job?.title) || tr('a job posting')
 
 /** One applicant: summary line, status and assignee, and on demand the full details (FR-041, ADM-09). */
 function ApplicationRow({
@@ -95,7 +98,7 @@ function ApplicationRow({
           {onSelect && (
             <Checkbox
               className='mt-1'
-              aria-label={`Select ${name}`}
+              aria-label={tr('Select {name}', { name })}
               checked={selected}
               disabled={selectDisabled}
               onCheckedChange={(checked) => onSelect(checked === true)}
@@ -106,14 +109,14 @@ function ApplicationRow({
               {name}
             </p>
             <p className='text-xs text-muted-foreground [overflow-wrap:anywhere]'>
-              <bdi>{application.email}</bdi> · <bdi dir='ltr'>{application.mobile}</bdi> · applying for <bdi>{jobTitle(application)}</bdi> ·{' '}
-              {application.language} · {new Date(application.createdAt).toLocaleString()}
+              <bdi>{application.email}</bdi> · <bdi dir='ltr'>{application.mobile}</bdi>{' '}{tr('· applying for')}{' '}<bdi>{jobTitle(application)}</bdi> ·{' '}
+              {application.language} · {formatDateTime(application.createdAt, getLanguage())}
             </p>
           </div>
         </div>
         <div className='flex flex-wrap items-center gap-2'>
           <Badge variant={STATUS_BADGE_VARIANT[application.status] ?? 'outline'} className='capitalize'>
-            {application.status}
+            {applicationStatusLabel(application.status)}
           </Badge>
           {canUpdate && (
             <Select
@@ -121,7 +124,7 @@ function ApplicationRow({
               disabled={update.isPending}
               onValueChange={(next) => update.mutate({ id: application.id, data: { status: next } })}
             >
-              <SelectTrigger size='sm' aria-label={`Status of ${name}`}>
+              <SelectTrigger size='sm' aria-label={tr('Status of {name}', { name })}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -136,7 +139,7 @@ function ApplicationRow({
           )}
           <AssigneeSelect
             area='applications'
-            label={`Assignee of ${name}`}
+            label={tr('Assignee of {name}', { name })}
             value={application.assignedToId}
             currentName={application.assignedTo?.name}
             disabled={!canUpdate || update.isPending}
@@ -144,20 +147,20 @@ function ApplicationRow({
           />
           {application.resumeName &&
             (isPdf ? (
-              <Button variant='ghost' size='icon' title='View CV' aria-label={`View CV of ${name}`} onClick={() => setViewingCv(true)}>
+              <Button variant='ghost' size='icon' title={tr('View CV')} aria-label={tr('View CV of {name}', { name })} onClick={() => setViewingCv(true)}>
                 <FileText className='h-4 w-4' />
               </Button>
             ) : (
-              <Button variant='ghost' size='icon' title='Download CV' aria-label={`Download CV of ${name}`} onClick={() => void downloadResume(application.id)}>
+              <Button variant='ghost' size='icon' title={tr('Download CV')} aria-label={tr('Download CV of {name}', { name })} onClick={() => void downloadResume(application.id)}>
                 <Download className='h-4 w-4' />
               </Button>
             ))}
           {canErase && (
-            <Button variant='ghost' size='icon' aria-label={`Delete the application of ${name}`} onClick={() => onDelete(application.id)}>
+            <Button variant='ghost' size='icon' aria-label={tr('Delete the application of {name}', { name })} onClick={() => onDelete(application.id)}>
               <Trash2 className='h-4 w-4 text-destructive' />
             </Button>
           )}
-          <Button variant='outline' size='sm' aria-expanded={open} aria-label={`Details of ${name}`} onClick={() => setOpen(!open)}>
+          <Button variant='outline' size='sm' aria-expanded={open} aria-label={tr('Details of {name}', { name })} onClick={() => setOpen(!open)}>
             {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
           </Button>
         </div>
@@ -165,11 +168,11 @@ function ApplicationRow({
 
       {open && (
         <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
-          {detail.isLoading && <p>Loading…</p>}
-          {detail.error && <p className='text-destructive'>Could not load the details. Close and open them again.</p>}
+          {detail.isLoading && <p>{tr('Loading…')}</p>}
+          {detail.error && <p className='text-destructive'>{tr('Could not load the details. Close and open them again.')}</p>}
           {application.linkedinUrl && (
             <p>
-              LinkedIn:{' '}
+              {tr('LinkedIn:')}{' '}
               <a href={application.linkedinUrl} target='_blank' rel='noopener noreferrer' className='underline [overflow-wrap:anywhere]'>
                 {application.linkedinUrl}
               </a>
@@ -177,7 +180,7 @@ function ApplicationRow({
           )}
           {application.motivation && (
             <div>
-              <p className='font-medium'>Motivation</p>
+              <p className='font-medium'>{tr('Motivation')}</p>
               <p className='whitespace-pre-wrap [overflow-wrap:anywhere]' dir='auto'>
                 {application.motivation}
               </p>
@@ -185,27 +188,27 @@ function ApplicationRow({
           )}
           {application.resumeName && (
             <p>
-              CV: <bdi>{application.resumeName}</bdi> ({Math.max(1, Math.round(application.resumeSize / 1024))} KB)
+              {tr('CV:')}{' '}<bdi>{application.resumeName}</bdi> {tr('({size} KB)', { size: Math.max(1, Math.round(application.resumeSize / 1024)) })}
             </p>
           )}
           {full && (
             <p>
-              Consent:{' '}
+              {tr('Consent:')}{' '}
               {full.consentRecord
-                ? `policy ${full.consentRecord.policyVersion}, ${new Date(full.consentRecord.consentedAt).toLocaleString()}`
-                : 'no consent record found'}
+                ? tr('policy {policyVersion}, {value}', { policyVersion: full.consentRecord.policyVersion, value: formatDateTime(full.consentRecord.consentedAt, getLanguage()) })
+                : tr('no consent record found')}
             </p>
           )}
           {full && (
             <div>
-              <p className='font-medium'>Notes</p>
+              <p className='font-medium'>{tr('Notes')}</p>
               {full.notes.length === 0 ? (
-                <p className='text-muted-foreground'>No notes yet.</p>
+                <p className='text-muted-foreground'>{tr('No notes yet.')}</p>
               ) : (
                 <ul className='space-y-1'>
                   {full.notes.map((entry, i) => (
                     <li key={`${String(entry.at)}-${i}`} dir='auto' className='[overflow-wrap:anywhere]'>
-                      {new Date(entry.at).toLocaleString()} · {entry.authorName ?? 'Staff'}: {entry.body}
+                      {formatDateTime(entry.at, getLanguage())} · {entry.authorName ?? tr('Staff')}: {entry.body}
                     </li>
                   ))}
                 </ul>
@@ -217,13 +220,13 @@ function ApplicationRow({
               className='flex gap-2'
               onSubmit={(e) => {
                 e.preventDefault()
-                if (!note.trim()) return toast.error('Write the note first')
+                if (!note.trim()) return toast.error(tr('Write the note first'))
                 void addNoteOnce(note.trim())
               }}
             >
-              <Input aria-label={`Internal note on ${name}`} placeholder='Add an internal note…' value={note} onChange={(e) => setNote(e.target.value)} />
+              <Input aria-label={tr('Internal note on {name}', { name })} placeholder={tr('Add an internal note…')} value={note} onChange={(e) => setNote(e.target.value)} />
               <Button type='submit' size='sm' disabled={addNote.isPending}>
-                Add note
+                {tr('Add note')}
               </Button>
             </form>
           )}
@@ -279,7 +282,7 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
       {outcome && (
         <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='application-bulk-result'>
           <AlertDescription>
-            {outcome.updated} changed{outcome.failed.length ? `, ${outcome.failed.length} failed:` : '.'}
+            {tr('{count} changed', { count: outcome.updated })}{outcome.failed.length ? tr(', {count} failed:', { count: outcome.failed.length }) : '.'}
             {outcome.failed.map((item) => (
               <span key={item.id} className='block'>
                 <bdi>{item.name}</bdi>: {item.error}
@@ -298,11 +301,11 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
           }}
         />
       )}
-      {items.length === 0 && <EmptyState title='No applications found.' />}
+      {items.length === 0 && <EmptyState title={tr('No applications found.')} />}
       {canUpdate && items.length > 0 && (
         <label className='flex items-center gap-2 px-4 text-sm'>
           <Checkbox disabled={isStale} checked={items.every((i) => chosen.has(i.id))} onCheckedChange={(checked) => choose(items, checked === true)} />
-          Select all on this page
+          {tr('Select all on this page')}
         </label>
       )}
       {items.map((application) => (
@@ -326,12 +329,12 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
             await deleteApplication.mutateAsync(pendingDelete.id)
             setPendingDeleteId(null)
           }}
-          title={<span className='text-destructive'>Delete application</span>}
-          desc={`Delete the application from ${applicantName(pendingDelete)}, with their CV, consent record and the emails about it? This cannot be undone.`}
+          title={<span className='text-destructive'>{tr('Delete application')}</span>}
+          desc={tr('Delete the application from {value}, with their CV, consent record and the emails about it? This cannot be undone.', { value: applicantName(pendingDelete) })}
           confirmText={
             <>
               {deleteApplication.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {deleteApplication.isPending ? 'Deleting...' : 'Delete'}
+              {deleteApplication.isPending ? tr('Deleting...') : tr('Delete')}
             </>
           }
           isLoading={deleteApplication.isPending}

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { ArrowUpDown, Plus } from 'lucide-react'
@@ -18,12 +19,12 @@ export function JobsPrimaryButtons() {
     <div className='flex gap-2'>
       {canReorder && (
         <Button variant='outline' className='gap-1' onClick={() => setReorderOpen(true)}>
-          <span>Reorder</span> <ArrowUpDown size={16} />
+          <span>{tr('Reorder')}</span> <ArrowUpDown size={16} />
         </Button>
       )}
       {canCreate && (
         <Button className='gap-1' onClick={() => setOpen('add')}>
-          <span>Add job posting</span> <Plus size={18} />
+          <span>{tr('Add job posting')}</span> <Plus size={18} />
         </Button>
       )}
       {canReorder && <JobsReorderDialog open={reorderOpen} onOpenChange={setReorderOpen} />}

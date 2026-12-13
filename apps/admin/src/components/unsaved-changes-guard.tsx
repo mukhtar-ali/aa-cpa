@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useBlocker } from '@tanstack/react-router'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { hasUnsavedChanges, shouldAskBeforeLeaving, useUnsavedStore } from '@/stores/unsaved-store'
@@ -21,10 +22,10 @@ export function UnsavedChangesGuard() {
       onOpenChange={(open) => {
         if (!open && blocker.status === 'blocked') blocker.reset()
       }}
-      title='Leave without saving?'
-      desc='You have changes that are not saved. If you leave this page they will be lost.'
-      cancelBtnText='Stay on this page'
-      confirmText='Leave and discard'
+      title={tr('Leave without saving?')}
+      desc={tr('You have changes that are not saved. If you leave this page they will be lost.')}
+      cancelBtnText={tr('Stay on this page')}
+      confirmText={tr('Leave and discard')}
       destructive
       handleConfirm={() => {
         if (blocker.status !== 'blocked') return

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
 import { AlertTriangle } from 'lucide-react'
@@ -25,7 +26,7 @@ export function JobsMultiDeleteDialog({ open, onOpenChange, table }: JobsMultiDe
 
   const handleDelete = useSingleFlight(async () => {
     if (value.trim() !== CONFIRM_WORD) {
-      toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
+      toast.error(tr('Please type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD }))
       return
     }
 
@@ -48,34 +49,33 @@ export function JobsMultiDeleteDialog({ open, onOpenChange, table }: JobsMultiDe
       disabled={value.trim() !== CONFIRM_WORD || deleteJob.isPending}
       title={
         <span className='text-destructive'>
-          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} /> Delete{' '}
-          {selectedRows.length} job posting{selectedRows.length > 1 ? 's' : ''}
+          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} />{' '}{tr('Delete job postings: {count}', { count: selectedRows.length })}
         </span>
       }
       desc={
         <div className='space-y-4'>
           <p className='mb-2'>
-            Are you sure you want to delete the selected job postings? <br />
-            Existing applications for these postings will be kept. This action cannot be undone.
+            {tr('Are you sure you want to delete the selected job postings?')}{' '}<br />
+            {tr('Existing applications for these postings will be kept. This action cannot be undone.')}
           </p>
 
           <Label className='my-4 flex flex-col items-start gap-1.5'>
-            <span>Confirm by typing &quot;{CONFIRM_WORD}&quot;:</span>
+            <span>{tr('Confirm by typing "{CONFIRM_WORD}":', { CONFIRM_WORD })}</span>
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={`Type "${CONFIRM_WORD}" to confirm.`}
+              placeholder={tr('Type "{CONFIRM_WORD}" to confirm.', { CONFIRM_WORD })}
               disabled={deleteJob.isPending}
             />
           </Label>
 
           <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
-            <AlertDescription>This operation cannot be rolled back. Please be certain before proceeding.</AlertDescription>
+            <AlertTitle>{tr('Warning!')}</AlertTitle>
+            <AlertDescription>{tr('This operation cannot be rolled back. Please be certain before proceeding.')}</AlertDescription>
           </Alert>
         </div>
       }
-      confirmText={deleteJob.isPending ? 'Deleting...' : 'Delete'}
+      confirmText={deleteJob.isPending ? tr('Deleting...') : tr('Delete')}
       destructive
     />
   )

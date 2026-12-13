@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import { BadgeCheck, ChevronsUpDown, LogOut } from 'lucide-react'
 import useDialogState from '@/hooks/use-dialog-state'
@@ -83,7 +84,7 @@ export function NavUser({ user }: NavUserProps) {
                 <DropdownMenuItem asChild>
                   <Link to='/user'>
                     <BadgeCheck />
-                    Settings
+                    {tr('Settings')}
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -93,7 +94,7 @@ export function NavUser({ user }: NavUserProps) {
                 onClick={() => setOpen(true)}
               >
                 <LogOut />
-                Sign out
+                {tr('Sign out')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

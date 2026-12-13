@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
@@ -86,11 +87,11 @@ export function SectionForm({
       setSaved(snapshot(value))
       queryClient.setQueryData(['admin-section', type], payload)
       void queryClient.invalidateQueries({ queryKey: ['revisions', type] })
-      toast.success('Saved. The public site updates within a minute.')
+      toast.success(tr('Saved. The public site updates within a minute.'))
     },
     onError: (err: unknown) => {
       setErrors(serverErrors(err))
-      toast.error(apiErrorMessage(err, 'Could not save'))
+      toast.error(apiErrorMessage(err, tr('Could not save')))
     },
   })
 
@@ -109,7 +110,7 @@ export function SectionForm({
     const result = validateForm(current, value, schema)
     setErrors(result.errors)
     if (Object.keys(result.errors).length > 0) {
-      toast.error('Not saved: some fields need attention.')
+      toast.error(tr('Not saved: some fields need attention.'))
       return
     }
     save.mutate(result.payload)
@@ -150,7 +151,7 @@ export function SectionForm({
       {canSave && (
         <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
           {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-          Save
+          {tr('Save')}
         </Button>
       )}
       {canEdit && isPreviewableSection(type) && <SectionPreviewControls onPreview={preview} disabled={uploading} />}

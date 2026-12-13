@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import React, { useState } from 'react'
 import {
     Dialog,
@@ -45,7 +46,7 @@ export function RedirectImportDialog({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!file) {
-            setGeneralError('Please select a CSV file to import.')
+            setGeneralError(tr('Please select a CSV file to import.'))
             return
         }
 
@@ -64,9 +65,9 @@ export function RedirectImportDialog({
             const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message
             if (data?.errors && Array.isArray(data.errors)) {
                 setRowErrors(data.errors)
-                setGeneralError(message || 'Validation failed on CSV rows.')
+                setGeneralError(message || tr('Validation failed on CSV rows.'))
             } else {
-                setGeneralError(message || e.message || 'Failed to import CSV.')
+                setGeneralError(message || e.message || tr('Failed to import CSV.'))
             }
         } finally {
             setIsUploading(false)
@@ -78,9 +79,9 @@ export function RedirectImportDialog({
             <DialogContent className="sm:max-w-[600px]">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
-                        <DialogTitle>Import redirects from CSV</DialogTitle>
+                        <DialogTitle>{tr('Import redirects from CSV')}</DialogTitle>
                         <DialogDescription>
-                            Upload a CSV file with columns <code>from,to,type</code> (e.g. <code>/old-path,/new-path,permanent</code>). All-or-nothing validation with loop detection. Max 5,000 rows.
+                            {tr('Upload a CSV file with columns')}{' '}<code>{tr('from,to,type')}</code> {tr('(e.g.')} <code dir='ltr'>{tr('/old-path,/new-path,permanent')}</code>{tr('). All-or-nothing validation with loop detection. Max 5,000 rows.')}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -93,14 +94,14 @@ export function RedirectImportDialog({
                     {rowErrors.length > 0 && (
                         <div className="my-2 border border-destructive/20 rounded-md">
                             <div className="p-2 bg-destructive/10 text-xs font-semibold text-destructive">
-                                Found {rowErrors.length} row error(s). Please fix the CSV and re-upload:
+                                {tr('Found {count} row error(s). Please fix the CSV and re-upload:', { count: rowErrors.length })}
                             </div>
                             <ScrollArea className="h-44 p-2">
                                 <table className="w-full text-xs">
                                     <thead>
                                         <tr className="text-muted-foreground border-b">
-                                            <th className="text-start pb-1 w-16">Row</th>
-                                            <th className="text-start pb-1">Error</th>
+                                            <th className="text-start pb-1 w-16">{tr('Row')}</th>
+                                            <th className="text-start pb-1">{tr('Error')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -118,7 +119,7 @@ export function RedirectImportDialog({
 
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="csvFile">CSV file</Label>
+                            <Label htmlFor="csvFile">{tr('CSV file')}</Label>
                             <Input
                                 id="csvFile"
                                 type="file"
@@ -127,7 +128,7 @@ export function RedirectImportDialog({
                                 disabled={isUploading}
                             />
                             <p className="text-xs text-muted-foreground">
-                                Format: <code>from,to,type</code> (type can be <code>permanent</code> or <code>temporary</code>)
+                                {tr('Format:')}{' '}<code>{tr('from,to,type')}</code>{' '}{tr('(type can be')}{' '}<code>{tr('permanent')}</code>{' '}{tr('or')}{' '}<code>{tr('temporary')}</code>)
                             </p>
                         </div>
                     </div>
@@ -139,10 +140,10 @@ export function RedirectImportDialog({
                             onClick={() => onOpenChange(false)}
                             disabled={isUploading}
                         >
-                            Cancel
+                            {tr('Cancel')}
                         </Button>
                         <Button type="submit" disabled={!file || isUploading}>
-                            {isUploading ? 'Importing...' : 'Upload & import'}
+                            {isUploading ? tr('Importing...') : tr('Upload & import')}
                         </Button>
                     </DialogFooter>
                 </form>

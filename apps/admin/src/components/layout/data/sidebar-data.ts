@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import {
     LayoutDashboard,
     Palette,
@@ -38,30 +39,30 @@ import { type SidebarData } from '../types'
 export const sidebarData: SidebarData = {
     navGroups: [
         {
-            title: 'General',
+            title: tr('General'),
             items: [
                 {
-                    title: 'Dashboard',
+                    title: tr('Dashboard'),
                     url: '/',
                     icon: LayoutDashboard,
                 },
                 {
-                    title: 'Monitoring',
+                    title: tr('Monitoring'),
                     icon: Activity,
                     permission: PermissionEnum.MonitoringView,
                     items: [
                         {
-                            title: 'Performance',
+                            title: tr('Performance'),
                             url: '/monitoring',
                             icon: BarChart3,
                         },
                         {
-                            title: 'Analytics',
+                            title: tr('Analytics'),
                             url: '/monitoring/analytics',
                             icon: Activity,
                         },
                         {
-                            title: 'Errors',
+                            title: tr('Errors'),
                             url: '/monitoring/errors',
                             icon: AlertTriangle,
                         },
@@ -69,33 +70,33 @@ export const sidebarData: SidebarData = {
                 },
                 {
                     id: 'leads',
-                    title: 'Inquiries',
+                    title: tr('Inquiries'),
                     url: '/leads',
                     icon: Mail,
                     permission: PermissionEnum.AdminPortalLeadsView,
                 },
                 {
-                    title: 'Media library',
+                    title: tr('Media library'),
                     titleKey: 'nav.media',
                     url: '/media',
                     icon: Images,
                     permission: PermissionEnum.AdminPortalMediaView,
                 },
                 {
-                    title: 'Users',
+                    title: tr('Users'),
                     url: '/users',
                     icon: Users,
                     permission: PermissionEnum.AdminPortalUsersView,
                 },
                 {
-                    title: 'Roles',
+                    title: tr('Roles'),
                     titleKey: 'nav.roles',
                     url: '/roles',
                     icon: KeyRound,
                     permission: PermissionEnum.AdminPortalRolesView,
                 },
                 {
-                    title: 'Audit log',
+                    title: tr('Audit log'),
                     titleKey: 'nav.auditLog',
                     url: '/audit',
                     icon: History,
@@ -104,82 +105,82 @@ export const sidebarData: SidebarData = {
             ],
         },
         {
-            title: 'CPA content',
+            title: tr('CPA content'),
             items: [
                 {
-                    title: 'Services',
+                    title: tr('Services'),
                     url: '/services',
                     icon: ShieldCheck,
                     permission: PermissionEnum.AdminPortalServicesView,
                 },
                 {
-                    title: 'Sectors',
+                    title: tr('Sectors'),
                     url: '/sectors',
                     icon: Building2,
                     permission: PermissionEnum.AdminPortalSectorsView,
                 },
                 {
-                    title: 'Articles & insights',
+                    title: tr('Articles & insights'),
                     url: '/news',
                     icon: Newspaper,
                     permission: PermissionEnum.AdminPortalNewsView,
                 },
                 {
-                    title: 'Article categories',
+                    title: tr('Article categories'),
                     url: '/article-categories',
                     icon: FolderTree,
                     permission: PermissionEnum.AdminPortalNewsView,
                 },
                 {
-                    title: 'Authors',
+                    title: tr('Authors'),
                     url: '/authors',
                     icon: UserCheck,
                     permission: PermissionEnum.AdminPortalNewsView,
                 },
                 {
-                    title: 'Careers',
+                    title: tr('Careers'),
                     url: '/careers',
                     icon: Briefcase,
                     permission: PermissionEnum.AdminPortalCareersView,
                 },
                 {
-                    title: 'Job departments',
+                    title: tr('Job departments'),
                     url: '/job-departments',
                     icon: Landmark,
                     permission: PermissionEnum.AdminPortalCareersView,
                 },
                 {
-                    title: 'Site content & references',
+                    title: tr('Site content & references'),
                     url: '/site-content',
                     icon: Layers,
                     permission: [PermissionEnum.AdminPortalSiteContentView, PermissionEnum.AdminPortalPagesView],
                 },
                 {
-                    title: 'Fee estimator',
+                    title: tr('Fee estimator'),
                     url: '/estimator',
                     icon: Calculator,
                     permission: [PermissionEnum.AdminPortalEstimatorView, PermissionEnum.AdminPortalEstimatorUpdate],
                 },
                 {
-                    title: 'Home page',
+                    title: tr('Home page'),
                     url: '/home',
                     icon: HomeIcon,
                     permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
-                    title: 'About page',
+                    title: tr('About page'),
                     url: '/about-page',
                     icon: FileText,
                     permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
-                    title: 'Contact page',
+                    title: tr('Contact page'),
                     url: '/contact-page',
                     icon: Phone,
                     permission: PAGE_EDITOR_PERMISSIONS,
                 },
                 {
-                    title: 'Redirects',
+                    title: tr('Redirects'),
                     url: '/redirects',
                     icon: ArrowRightLeft,
                     permission: PermissionEnum.AdminPortalRedirectsView,
@@ -187,66 +188,66 @@ export const sidebarData: SidebarData = {
             ],
         },
         {
-            title: 'Other',
+            title: tr('Other'),
             items: [
                 {
-                    title: 'User preferences',
+                    title: tr('User preferences'),
                     icon: UserCog,
                     items: [
                         {
-                            title: 'Profile',
+                            title: tr('Profile'),
                             url: '/user',
                             icon: UserCog,
                         },
                         {
-                            title: 'Account',
+                            title: tr('Account'),
                             url: '/user/account',
                             icon: Wrench,
                         },
                         {
-                            title: 'Appearance',
+                            title: tr('Appearance'),
                             url: '/user/appearance',
                             icon: Palette,
                         },
                     ],
                 },
                 {
-                    title: 'System settings',
+                    title: tr('System settings'),
                     icon: Settings,
                     permission: SETTINGS_PERMISSIONS,
                     items: [
                         {
-                            title: 'SEO settings',
+                            title: tr('SEO settings'),
                             url: '/settings/seo',
                             permission: SETTINGS_PAGES['/settings/seo'],
                             icon: Search,
                         },
                         {
-                            title: 'Email settings',
+                            title: tr('Email settings'),
                             url: '/settings/email',
                             permission: SETTINGS_PAGES['/settings/email'],
                             icon: Send,
                         },
                         {
-                            title: 'Notifications & retention',
+                            title: tr('Notifications & retention'),
                             url: '/settings/notifications',
                             permission: SETTINGS_PAGES['/settings/notifications'],
                             icon: Bell,
                         },
                         {
-                            title: 'Email delivery',
+                            title: tr('Email delivery'),
                             url: '/settings/email-delivery',
                             permission: SETTINGS_PAGES['/settings/email-delivery'],
                             icon: MailWarning,
                         },
                         {
-                            title: 'Spam & bot protection',
+                            title: tr('Spam & bot protection'),
                             url: '/settings/spam',
                             permission: SETTINGS_PAGES['/settings/spam'],
                             icon: Shield,
                         },
                         {
-                            title: 'Maintenance & refresh',
+                            title: tr('Maintenance & refresh'),
                             titleKey: 'nav.system',
                             url: '/settings/system',
                             permission: SETTINGS_PAGES['/settings/system'],

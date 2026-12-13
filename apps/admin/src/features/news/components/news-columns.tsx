@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { type ColumnDef } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
 import { displayTitle, isEnglishMissing } from '@/lib/display-title'
@@ -20,7 +21,7 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
+        aria-label={tr('Select all')}
         className='translate-y-[2px]'
       />
     ),
@@ -31,7 +32,7 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={tr('Select row')}
         className='translate-y-[2px]'
       />
     ),
@@ -41,12 +42,12 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
   {
     id: 'title',
     accessorFn: (row) => displayTitle(row.title, row.slug),
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Title' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Title')} />,
     cell: ({ row }) => (
       <div>
         <div className='flex items-center gap-2'>
           <LongText className='max-w-56 font-medium'>{row.getValue('title')}</LongText>
-          {isEnglishMissing(row.original.title) && <Badge variant='outline'>English missing</Badge>}
+          {isEnglishMissing(row.original.title) && <Badge variant='outline'>{tr('English missing')}</Badge>}
         </div>
         <p className='text-xs text-muted-foreground'>/{row.original.slug}</p>
       </div>
@@ -62,11 +63,11 @@ export const newsColumns: ColumnDef<NewsModel>[] = [
   {
     id: 'status',
     accessorFn: (row) => publicationStatus(row),
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Status')} />,
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
         <Badge variant={statusVariant(publicationStatus(row.original))}>{publicationLabel[publicationStatus(row.original)]}</Badge>
-        {row.original.isFeatured && <Badge variant='outline'>Featured</Badge>}
+        {row.original.isFeatured && <Badge variant='outline'>{tr('Featured')}</Badge>}
       </div>
     ),
     filterFn: (row, id, value: string[]) => value.includes(row.getValue(id)),

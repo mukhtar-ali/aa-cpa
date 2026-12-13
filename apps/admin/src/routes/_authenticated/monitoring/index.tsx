@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum } from '@repo/shared'
@@ -21,8 +22,8 @@ function MonitoringPage() {
   return (
     <MonitoringShell
       activeTab='performance'
-      title='Performance monitoring'
-      description='Track Core Web Vitals and performance metrics across your application'
+      title={tr('Performance monitoring')}
+      description={tr('Track Core Web Vitals and performance metrics across your application')}
       onRefresh={handleRefresh}
     >
       <PerformanceDashboard />

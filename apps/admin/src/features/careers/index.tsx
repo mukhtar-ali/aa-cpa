@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
@@ -93,7 +94,7 @@ export function Careers() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Careers' description='Manage job postings and review applications.'>
+        <PageHeader title={tr('Careers')} description={tr('Manage job postings and review applications.')}>
           {tab === 'jobs' && <JobsPrimaryButtons />}
         </PageHeader>
 
@@ -105,15 +106,15 @@ export function Careers() {
         >
           <TabsList>
             <TabsTrigger value='jobs'>
-              Job postings {jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
+              {tr('Job postings')}{' '}{jobsQuery.data ? `(${jobsQuery.data.totalCount})` : ''}
             </TabsTrigger>
             {canViewApplications && (
               <TabsTrigger value='applications'>
-                Applications {applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
+                {tr('Applications')}{' '}{applicationsQuery.data ? `(${applicationsQuery.data.totalCount})` : ''}
               </TabsTrigger>
             )}
-            {showPageTab && <TabsTrigger value='page-settings'>Listing page</TabsTrigger>}
-            {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
+            {showPageTab && <TabsTrigger value='page-settings'>{tr('Listing page')}</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
           </TabsList>
 
           <TabsContent keepMounted value='jobs' className='mt-4'>
@@ -135,7 +136,7 @@ export function Careers() {
             {!canViewApplications ? (
               <Alert>
                 <AlertCircle className='h-4 w-4' />
-                <AlertDescription>You do not have permission to view applications.</AlertDescription>
+                <AlertDescription>{tr('You do not have permission to view applications.')}</AlertDescription>
               </Alert>
             ) : applicationsQuery.error ? (
               <LoadError error={applicationsQuery.error} onRetry={() => void applicationsQuery.refetch()} />

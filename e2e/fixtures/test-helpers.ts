@@ -18,7 +18,30 @@ export const TEST_CREDENTIALS = {
   },
 };
 
+/**
+ * Pins this browser's admin language (and so its direction) without saving it on the account: the language cookie, and
+ * the language the profile answers with (feature 005). Call again to change it, then load a page.
+ */
+export async function useAdminLanguage(page: Page, adminLanguage: 'ar' | 'en') {
+  const context = page.context();
+  await context.addCookies([{ name: 'admin_lang', value: adminLanguage, url: 'http://localhost:3002' }]);
+  await context.route('**/api/auth/me', async (route) => {
+    try {
+      const response = await route.fetch();
+      if (!response.ok()) return await route.fulfill({ response });
+      await route.fulfill({ response, json: { ...(await response.json()), adminLanguage } });
+    } catch {
+      // The page moved on or closed while the request was in flight: there is nobody left to answer.
+      await route.abort().catch(() => undefined);
+    }
+  });
+}
+
+/** Most specs read the English admin, while new accounts default to Arabic. `22-admin-arabic.spec.ts` covers Arabic. */
+export const useEnglishAdmin = (page: Page) => useAdminLanguage(page, 'en');
+
 export async function loginAsAdmin(page: Page, email = TEST_CREDENTIALS.email, password = TEST_CREDENTIALS.password) {
+  await useEnglishAdmin(page);
   await page.goto('http://localhost:3002/sign-in');
   await page.waitForLoadState('domcontentloaded');
 

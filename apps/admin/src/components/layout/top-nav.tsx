@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { Link } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -24,7 +25,7 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
       <div className='lg:hidden'>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button size='icon' variant='outline' className='md:size-7' aria-label='Open menu'>
+            <Button size='icon' variant='outline' className='md:size-7' aria-label={tr('Open menu')}>
               <Menu />
             </Button>
           </DropdownMenuTrigger>

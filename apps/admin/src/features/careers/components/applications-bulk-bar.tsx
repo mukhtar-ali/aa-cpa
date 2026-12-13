@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -34,21 +35,21 @@ export function ApplicationsBulkBar({ selected, onClear, onDone }: Props) {
     onSuccess: ({ results }: BulkResultModel) => {
       const failed = results
         .filter((r) => !r.ok)
-        .map((r) => ({ id: r.id, name: selected.get(r.id)?.name ?? r.id, error: r.error ?? 'Failed' }))
+        .map((r) => ({ id: r.id, name: selected.get(r.id)?.name ?? r.id, error: r.error ?? tr('Failed') }))
       for (const key of ['job-applications', 'job-application', 'dashboard']) void queryClient.invalidateQueries({ queryKey: [key] })
       onDone({ updated: results.length - failed.length, failed })
     },
     onError: (err: unknown) => {
       setTarget(null)
-      toast.error(apiErrorMessage(err, 'Could not change the applications'))
+      toast.error(apiErrorMessage(err, tr('Could not change the applications')))
     },
   })
 
   const description = target
     ? [
-        `They will be set to ${applicationStatusLabel(target)}.`,
-        blocked > 0 && `${blocked} of them cannot move there from their current status and will stay as they are.`,
-        target === 'rejected' && 'A rejected application cannot be moved again.',
+        tr('They will be set to {value}.', { value: applicationStatusLabel(target) }),
+        blocked > 0 && tr('{blocked} of them cannot move there from their current status and will stay as they are.', { blocked }),
+        target === 'rejected' && tr('A rejected application cannot be moved again.'),
       ]
         .filter(Boolean)
         .join(' ')
@@ -57,17 +58,17 @@ export function ApplicationsBulkBar({ selected, onClear, onDone }: Props) {
   return (
     <div className='flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm' data-testid='application-bulk-bar'>
       <span className='font-medium' role='status'>
-        {count} selected
+        {tr('{count} selected', { count })}
       </span>
       <Button size='sm' disabled={count > 200} onClick={() => setTarget('shortlisted')}>
-        Shortlist
+        {tr('Shortlist')}
       </Button>
       <Button size='sm' variant='destructive' disabled={count > 200} onClick={() => setTarget('rejected')}>
-        Reject
+        {tr('Reject')}
       </Button>
       <Select value={other} onValueChange={setOther}>
-        <SelectTrigger size='sm' aria-label='Another status'>
-          <SelectValue placeholder='Another status' />
+        <SelectTrigger size='sm' aria-label={tr('Another status')}>
+          <SelectValue placeholder={tr('Another status')} />
         </SelectTrigger>
         <SelectContent>
           {APPLICATION_STATUS_OPTIONS.map((s) => (
@@ -78,18 +79,18 @@ export function ApplicationsBulkBar({ selected, onClear, onDone }: Props) {
         </SelectContent>
       </Select>
       <Button size='sm' variant='outline' disabled={!other || count > 200} onClick={() => setTarget(other as Status)}>
-        Apply
+        {tr('Apply')}
       </Button>
       <Button size='sm' variant='ghost' onClick={onClear}>
-        Clear selection
+        {tr('Clear selection')}
       </Button>
-      {count > 200 && <span className='text-destructive'>Choose at most 200 at a time.</span>}
+      {count > 200 && <span className='text-destructive'>{tr('Choose at most 200 at a time.')}</span>}
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(open) => !open && setTarget(null)}
-        title={count === 1 ? 'Change 1 application?' : `Change ${count} applications?`}
+        title={count === 1 ? tr('Change 1 application?') : tr('Change {count} applications?', { count })}
         desc={description}
-        confirmText='Change'
+        confirmText={tr('Change')}
         destructive={target === 'rejected'}
         isLoading={apply.isPending}
         handleConfirm={() => target && apply.mutate(target)}

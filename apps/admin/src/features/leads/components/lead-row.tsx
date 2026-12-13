@@ -1,3 +1,6 @@
+import { formatDateTime, formatNumber } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
+import { pickText, tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Mail, MessageCircle } from 'lucide-react'
@@ -26,10 +29,10 @@ export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'cl
 
 /** What each way of sending an inquiry from the website is called here. */
 export const SOURCE_LABELS: Record<string, string> = {
-  quote: 'Quote request',
-  contact: 'Contact form',
-  estimator: 'Fee estimator',
-  service_page: 'Service page',
+  quote: tr('Quote request'),
+  contact: tr('Contact form'),
+  estimator: tr('Fee estimator'),
+  service_page: tr('Service page'),
 }
 
 type Props = {
@@ -43,7 +46,7 @@ type Props = {
 
 export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }: Props) {
   const queryClient = useQueryClient()
-  const service = lead.service ? lead.service.title.en || lead.service.title.ar : ''
+  const service = pickText(lead.service?.title)
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   // The consent record comes with the single lead.
@@ -61,27 +64,27 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
     mutationFn: (assignedToId: string | null) => updateAdminLead(lead.id, { assignedToId }),
     onSuccess: () => {
       refresh()
-      toast.success('Assignment saved')
+      toast.success(tr('Assignment saved'))
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not save the assignment')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not save the assignment'))),
   })
 
   const status = useMutation({
     mutationFn: (next: LeadStatus) => updateAdminLead(lead.id, { status: next }),
     onSuccess: () => {
       refresh()
-      toast.success('Status updated')
+      toast.success(tr('Status updated'))
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not update the status')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not update the status'))),
   })
   const addNote = useMutation({
     mutationFn: (body: string) => addAdminLeadNote(lead.id, body),
     onSuccess: () => {
       refresh()
       setNote('')
-      toast.success('Note added')
+      toast.success(tr('Note added'))
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not add the note')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not add the note'))),
   })
   // A double-click used to add the same note twice (ADM-30); the mutation reports its own errors.
   const addNoteOnce = useSingleFlight(async (body: string) => {
@@ -92,7 +95,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
   const followUp = useMutation({
     mutationFn: (channel: LeadFollowUpChannel) => logAdminLeadFollowUp(lead.id, channel),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['admin-lead-activity', lead.id] }),
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not add the follow-up to the history')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not add the follow-up to the history'))),
   })
   const whatsapp = canUpdate ? whatsappUrl(lead, templates) : null
   const email = canUpdate ? mailtoUrl(lead, templates) : null
@@ -101,7 +104,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
     <li className='space-y-3 p-4 [overflow-wrap:anywhere]' data-testid={`lead-row-${lead.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         {onSelect && (
-          <Checkbox className='mt-1' disabled={selectDisabled} checked={selected} onCheckedChange={(checked) => onSelect(checked === true)} aria-label={`Select ${lead.fullName}`} />
+          <Checkbox className='mt-1' disabled={selectDisabled} checked={selected} onCheckedChange={(checked) => onSelect(checked === true)} aria-label={tr('Select {fullName}', { fullName: lead.fullName })} />
         )}
         <div className='min-w-0 flex-1 basis-60'>
           <p className='font-semibold' dir='auto'>
@@ -110,11 +113,11 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
           </p>
           <p className='text-xs text-muted-foreground'>
             <bdi>{lead.email}</bdi> · <bdi dir='ltr'>{lead.mobile}</bdi> · {SOURCE_LABELS[lead.source] ?? lead.source} · {lead.language} ·{' '}
-            {new Date(lead.createdAt).toLocaleString()}
+            {formatDateTime(lead.createdAt, getLanguage())}
           </p>
         </div>
         <div className='flex flex-wrap items-center gap-2'>
-          <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{lead.status}</Badge>
+          <Badge variant={lead.status === 'new' ? 'default' : 'secondary'}>{trAny(lead.status)}</Badge>
           {canUpdate && (
             <Select
               value={lead.status}
@@ -123,7 +126,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
             >
               <SelectTrigger
                 size='sm'
-                aria-label={`Status of ${lead.fullName}`}
+                aria-label={tr('Status of {fullName}', { fullName: lead.fullName })}
                 data-testid={`lead-status-select-${lead.id}`}
               >
                 <SelectValue />
@@ -131,7 +134,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
               <SelectContent>
                 {LEAD_STATUSES.map((value) => (
                   <SelectItem key={value} value={value}>
-                    {value}
+                    {trAny(value)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -140,20 +143,20 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
           {/* Who handles this enquiry (FR-041, ADM-10). */}
           <AssigneeSelect
             area='leads'
-            label={`Assignee of ${lead.fullName}`}
+            label={tr('Assignee of {fullName}', { fullName: lead.fullName })}
             value={lead.assignedToId}
             currentName={lead.assignedTo?.username}
             disabled={!canUpdate || assign.isPending}
             onChange={(assignedToId) => assign.mutate(assignedToId)}
           />
-          <Button variant='outline' size='sm' aria-expanded={open} aria-label={`Details of ${lead.fullName}`} onClick={() => setOpen(!open)}>
+          <Button variant='outline' size='sm' aria-expanded={open} aria-label={tr('Details of {fullName}', { fullName: lead.fullName })} onClick={() => setOpen(!open)}>
             {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
           </Button>
         </div>
       </div>
       {service && (
         <p className='text-sm'>
-          Service: <bdi className='font-medium'>{service}</bdi>
+          {tr('Service:')}{' '}<bdi className='font-medium'>{service}</bdi>
         </p>
       )}
       {lead.message && (
@@ -165,15 +168,15 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
         <div className='flex flex-wrap gap-2'>
           {whatsapp && (
             <Button asChild variant='outline' size='sm'>
-              <a href={whatsapp} target='_blank' rel='noopener noreferrer' aria-label={`WhatsApp ${lead.fullName}`} onClick={() => followUp.mutate('whatsapp')}>
-                <MessageCircle className='h-4 w-4' /> WhatsApp
+              <a href={whatsapp} target='_blank' rel='noopener noreferrer' aria-label={tr('WhatsApp {fullName}', { fullName: lead.fullName })} onClick={() => followUp.mutate('whatsapp')}>
+                <MessageCircle className='h-4 w-4' />{' '}{tr('WhatsApp')}
               </a>
             </Button>
           )}
           {email && (
             <Button asChild variant='outline' size='sm'>
-              <a href={email} aria-label={`Email ${lead.fullName}`} onClick={() => followUp.mutate('email')}>
-                <Mail className='h-4 w-4' /> Email
+              <a href={email} aria-label={tr('Email {fullName}', { fullName: lead.fullName })} onClick={() => followUp.mutate('email')}>
+                <Mail className='h-4 w-4' />{' '}{tr('Email')}
               </a>
             </Button>
           )}
@@ -183,28 +186,26 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
         <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
           {lead.estimatedRange && (
             <p>
-              Estimate: {lead.estimatedRange.min.toLocaleString()} to {lead.estimatedRange.max.toLocaleString()}{' '}
-              {lead.estimatedRange.currency}
+              {tr('Estimate: {value} to {value2} {currency}', { value: formatNumber(lead.estimatedRange.min, getLanguage()), value2: formatNumber(lead.estimatedRange.max, getLanguage()), currency: lead.estimatedRange.currency })}
             </p>
           )}
           {lead.estimatorAnswers && (
             <p>
-              Answers:{' '}
+              {tr('Answers:')}{' '}
               {Object.entries(lead.estimatorAnswers)
                 .map(([key, value]) => `${key}: ${String(value)}`)
                 .join(', ')}
             </p>
           )}
-          {lead.landingPath && <p>Sent from: {lead.landingPath}</p>}
-          {detail.isLoading && <p>Loading…</p>}
+          {lead.landingPath && <p>{tr('Sent from: {landingPath}', { landingPath: lead.landingPath })}</p>}
+          {detail.isLoading && <p>{tr('Loading…')}</p>}
           {detail.data?.consentRecord && (
             <p>
-              Consent: policy {detail.data.consentRecord.policyVersion},{' '}
-              {new Date(detail.data.consentRecord.consentedAt).toLocaleString()}
+              {tr('Consent: policy {policyVersion}, {value}', { policyVersion: detail.data.consentRecord.policyVersion, value: formatDateTime(detail.data.consentRecord.consentedAt, getLanguage()) })}
             </p>
           )}
           {history.error ? (
-            <p className='text-destructive'>{apiErrorMessage(history.error, 'Could not load the history')}</p>
+            <p className='text-destructive'>{apiErrorMessage(history.error, tr('Could not load the history'))}</p>
           ) : (
             history.data && <LeadTimeline entries={history.data} />
           )}
@@ -213,13 +214,13 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
               className='flex gap-2'
               onSubmit={(e) => {
                 e.preventDefault()
-                if (!note.trim()) return toast.error('Write the note first')
+                if (!note.trim()) return toast.error(tr('Write the note first'))
                 void addNoteOnce(note.trim())
               }}
             >
-              <Input aria-label='Internal note' placeholder='Add an internal note…' data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
+              <Input aria-label={tr('Internal note')} placeholder={tr('Add an internal note…')} data-testid={`lead-note-input-${lead.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
               <Button type='submit' size='sm' disabled={addNote.isPending} data-testid={`lead-note-submit-${lead.id}`}>
-                Add note
+                {tr('Add note')}
               </Button>
             </form>
           )}

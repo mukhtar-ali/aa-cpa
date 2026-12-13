@@ -1,3 +1,4 @@
+import { tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { Images } from 'lucide-react'
 import type { MediaAssetModel } from '@repo/shared'
@@ -85,7 +86,7 @@ export function ImageInput({
       {picking && <MediaPicker onPick={(asset) => void pick(asset)} onClose={() => setPicking(false)} />}
       <div className='space-y-1'>
         <Label htmlFor={`${name}-url`} className='text-xs'>
-          Image address (filled in by the upload)
+          {tr('Image address (filled in by the upload)')}
         </Label>
         <Input
           id={`${name}-url`}
@@ -96,26 +97,26 @@ export function ImageInput({
         />
         {error && (
           <p className='text-xs text-destructive' role='alert'>
-            {error}
+            {trAny(error)}
           </p>
         )}
       </div>
       {current.url && (
         <>
           <BilingualField
-            label={`${label} description (alt text)`}
+            label={tr('{label} description (alt text)', { label })}
             namePrefix={`${name}-alt`}
             value={current.alt}
             onChange={(alt) => onChange({ ...current, alt })}
           />
           <div className='space-y-1'>
             <Label htmlFor={`${name}-license`} className='text-xs'>
-              Licence / source
+              {tr('Licence / source')}
             </Label>
             <Input
               id={`${name}-license`}
               value={current.license?.source ?? ''}
-              placeholder='e.g. client photo, Getty Images'
+              placeholder={tr('e.g. client photo, Getty Images')}
               onChange={(e) => {
                 const source = e.target.value
                 onChange({ ...current, license: source ? { ...current.license, source } : undefined })

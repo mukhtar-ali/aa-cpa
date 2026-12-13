@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import axios from 'axios'
 import { endpoint, type AdminAuthUserModel } from '@repo/shared'
 import type { AuthUser } from '@/types/auth'
@@ -34,7 +35,7 @@ export async function reauthenticate(email: string, password: string): Promise<{
 /** The message to show under the password field for a failed sign-in. */
 export function reauthenticateErrorMessage(error: unknown): string {
   const status = (error as { response?: { status?: number } } | null)?.response?.status
-  if (status === 400 || status === 401) return 'The email or password is not correct.'
-  if (status === 429) return 'Too many attempts. Wait a few minutes and try again.'
-  return 'Could not sign in. Check your connection and try again.'
+  if (status === 400 || status === 401) return tr('The email or password is not correct.')
+  if (status === 429) return tr('Too many attempts. Wait a few minutes and try again.')
+  return tr('Could not sign in. Check your connection and try again.')
 }

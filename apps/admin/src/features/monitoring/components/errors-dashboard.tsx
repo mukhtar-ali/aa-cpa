@@ -1,3 +1,5 @@
+import { formatDateTime, formatTime } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
 /**
  * ErrorsDashboard Component
  *
@@ -7,6 +9,7 @@
  * - Error detail modal
  * - Error type filtering
  */
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { AlertTriangle, Bug, Clock, ExternalLink } from 'lucide-react'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
@@ -101,8 +104,8 @@ function ErrorList({
       <div className='rounded-md border'>
         <EmptyState
           icon={AlertTriangle}
-          title='No errors recorded'
-          description='JavaScript errors will appear here when they occur.'
+          title={tr('No errors recorded')}
+          description={tr('JavaScript errors will appear here when they occur.')}
         />
       </div>
     )
@@ -117,18 +120,18 @@ function ErrorList({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className='w-[36%]'>Message</TableHead>
-              <TableHead className='w-[16%]'>Type</TableHead>
-              <TableHead className='w-[26%]'>Page</TableHead>
-              <TableHead className='w-[14%]'>Time</TableHead>
+              <TableHead className='w-[36%]'>{tr('Message')}</TableHead>
+              <TableHead className='w-[16%]'>{tr('Type')}</TableHead>
+              <TableHead className='w-[26%]'>{tr('Page')}</TableHead>
+              <TableHead className='w-[14%]'>{tr('Time')}</TableHead>
               <TableHead className='w-[8%] text-end'>
-                <span className='sr-only'>Actions</span>
+                <span className='sr-only'>{tr('Actions')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.data.map((item) => {
-              const label = item.message || `Error ${item.id}`
+              const label = item.message || tr('Error {id}', { id: item.id })
               return (
                 <TableRow key={item.id}>
                   <TableCell className='max-w-md'>
@@ -155,7 +158,7 @@ function ErrorList({
                   <TableCell className='text-xs text-muted-foreground'>
                     <span className='inline-flex items-center gap-1'>
                       <Clock className='h-3 w-3 shrink-0' />
-                      {new Date(item.timestamp).toLocaleTimeString()}
+                      {formatTime(item.timestamp, getLanguage())}
                     </span>
                   </TableCell>
                   <TableCell className='text-end'>
@@ -163,7 +166,7 @@ function ErrorList({
                       variant='ghost'
                       size='icon'
                       className='h-7 w-7'
-                      aria-label={`View details for ${label}`}
+                      aria-label={tr('View details for {label}', { label })}
                       onClick={() => onErrorSelect(item)}
                     >
                       <ExternalLink className='h-3.5 w-3.5' />
@@ -210,16 +213,16 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
         <DialogHeader>
           <div className='flex items-center gap-2'>
             {getErrorIcon(error.type)}
-            <DialogTitle>Error details</DialogTitle>
+            <DialogTitle>{tr('Error details')}</DialogTitle>
           </div>
-          <DialogDescription>Error ID: {error.id}</DialogDescription>
+          <DialogDescription>{tr('Error ID: {id}', { id: error.id })}</DialogDescription>
         </DialogHeader>
 
         <div className='space-y-4'>
           {/* Error Type */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
-              Type
+              {tr('Type')}
             </div>
             <Badge variant={getErrorBadgeVariant(error.type)} className='mt-1'>
               {error.type}
@@ -229,7 +232,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {/* Message */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
-              Message
+              {tr('Message')}
             </div>
             <div className='mt-1 rounded-lg bg-muted p-3 font-mono text-sm'>
               {error.message}
@@ -240,7 +243,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {error.stack && (
             <div>
               <div className='text-sm font-medium text-muted-foreground'>
-                Stack trace
+                {tr('Stack trace')}
               </div>
               <div className='mt-1 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs'>
                 <pre className='whitespace-pre-wrap'>{error.stack}</pre>
@@ -251,7 +254,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {/* Page */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
-              Page
+              {tr('Page')}
             </div>
             <div className='mt-1 font-mono text-sm'>{error.page}</div>
           </div>
@@ -259,17 +262,17 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {/* Timestamp */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
-              Timestamp
+              {tr('Timestamp')}
             </div>
             <div className='mt-1 text-sm'>
-              {new Date(error.timestamp).toLocaleString()}
+              {formatDateTime(error.timestamp, getLanguage())}
             </div>
           </div>
 
           {/* Session ID */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
-              Session ID
+              {tr('Session ID')}
             </div>
             <div className='mt-1 font-mono text-xs'>
               {'sessionId' in error
@@ -282,7 +285,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           {error.context && Object.keys(error.context).length > 0 && (
             <div>
               <div className='text-sm font-medium text-muted-foreground'>
-                Context
+                {tr('Context')}
               </div>
               <div className='mt-1 rounded-lg bg-muted p-3 text-xs'>
                 <pre className='whitespace-pre-wrap'>
@@ -331,20 +334,20 @@ export function ErrorsDashboard() {
     <div className='space-y-6'>
       {/* Type Filter */}
       <div className='flex items-center justify-between'>
-        <h2 className='text-lg font-semibold'>Error log</h2>
+        <h2 className='text-lg font-semibold'>{tr('Error log')}</h2>
 
         <div className='flex items-center gap-4'>
           <div className='flex items-center gap-2'>
-            <span className='text-sm text-muted-foreground'>Filter:</span>
+            <span className='text-sm text-muted-foreground'>{tr('Filter:')}</span>
             <Tabs
               value={type}
               onValueChange={(v) => handleTypeChange(v as ErrorType | 'all')}
             >
               <TabsList className='grid w-full grid-cols-4'>
-                <TabsTrigger value='all'>All</TabsTrigger>
-                <TabsTrigger value='error'>JS errors</TabsTrigger>
-                <TabsTrigger value='api'>API errors</TabsTrigger>
-                <TabsTrigger value='unhandledrejection'>Rejections</TabsTrigger>
+                <TabsTrigger value='all'>{tr('All')}</TabsTrigger>
+                <TabsTrigger value='error'>{tr('JS errors')}</TabsTrigger>
+                <TabsTrigger value='api'>{tr('API errors')}</TabsTrigger>
+                <TabsTrigger value='unhandledrejection'>{tr('Rejections')}</TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
@@ -374,40 +377,35 @@ export function ErrorsDashboard() {
       {/* Info Section */}
       <Card>
         <CardHeader>
-          <CardTitle>About error tracking</CardTitle>
+          <CardTitle>{tr('About error tracking')}</CardTitle>
           <CardDescription>
-            Understanding how errors are captured and displayed
+            {tr('Understanding how errors are captured and displayed')}
           </CardDescription>
         </CardHeader>
         <CardContent className='space-y-4'>
           <div className='grid gap-4 md:grid-cols-3'>
             <div className='space-y-2'>
-              <div className='font-medium'>JavaScript errors</div>
+              <div className='font-medium'>{tr('JavaScript errors')}</div>
               <div className='text-sm text-muted-foreground'>
-                Automatically captured from window.onerror. Includes full stack
-                trace and contextual information.
+                {tr('Automatically captured from window.onerror. Includes full stack trace and contextual information.')}
               </div>
             </div>
             <div className='space-y-2'>
-              <div className='font-medium'>API errors</div>
+              <div className='font-medium'>{tr('API errors')}</div>
               <div className='text-sm text-muted-foreground'>
-                Captured from failed API calls. Includes endpoint URL, status
-                code, and response data.
+                {tr('Captured from failed API calls. Includes endpoint URL, status code, and response data.')}
               </div>
             </div>
             <div className='space-y-2'>
-              <div className='font-medium'>Unhandled rejections</div>
+              <div className='font-medium'>{tr('Unhandled rejections')}</div>
               <div className='text-sm text-muted-foreground'>
-                Captured from unhandled Promise rejections. Helps catch async
-                errors that would otherwise be silent.
+                {tr('Captured from unhandled Promise rejections. Helps catch async errors that would otherwise be silent.')}
               </div>
             </div>
           </div>
           <div className='mt-4 rounded-lg bg-muted p-4 text-sm'>
             <p className='text-muted-foreground'>
-              Errors are aggregated by type and date in the background. The raw
-              error data is retained for 30 days to help with debugging
-              production issues.
+              {tr('Errors are aggregated by type and date in the background. The raw error data is retained for 30 days to help with debugging production issues.')}
             </p>
           </div>
         </CardContent>

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -16,13 +17,13 @@ import { BilingualField } from '@/components/cms/BilingualField'
 import { useGlobalSeo, useUpdateGlobalSeo } from '../hooks/use-global-seo'
 
 const CONSENT_TEXT_FIELDS = [
-  { key: 'bannerTitle', label: 'Banner title', multiline: false },
-  { key: 'bannerDescription', label: 'Banner description', multiline: true },
-  { key: 'acceptAllLabel', label: 'Accept all button', multiline: false },
-  { key: 'rejectAllLabel', label: 'Reject non-essential button', multiline: false },
-  { key: 'customizeLabel', label: 'Preferences button', multiline: false },
-  { key: 'analyticsDescription', label: 'Analytics category description', multiline: true },
-  { key: 'marketingDescription', label: 'Marketing category description', multiline: true },
+  { key: 'bannerTitle', label: tr('Banner title'), multiline: false },
+  { key: 'bannerDescription', label: tr('Banner description'), multiline: true },
+  { key: 'acceptAllLabel', label: tr('Accept all button'), multiline: false },
+  { key: 'rejectAllLabel', label: tr('Reject non-essential button'), multiline: false },
+  { key: 'customizeLabel', label: tr('Preferences button'), multiline: false },
+  { key: 'analyticsDescription', label: tr('Analytics category description'), multiline: true },
+  { key: 'marketingDescription', label: tr('Marketing category description'), multiline: true },
 ] as const
 
 export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 'tracking' | 'all' }) {
@@ -88,12 +89,12 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`metaTitleTemplate.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default meta title ({l.label})</FormLabel>
+                  <FormLabel>{tr('Default meta title ({label})', { label: l.label })}</FormLabel>
                   <FormControl>
                     <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                   </FormControl>
                   <FormDescription>
-                    Used when a page doesn&apos;t set its own title.
+                    {tr('Used when a page doesn\'t set its own title.')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -104,7 +105,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`metaDescription.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default meta description ({l.label})</FormLabel>
+                  <FormLabel>{tr('Default meta description ({label})', { label: l.label })}</FormLabel>
                   <FormControl>
                     <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} {...field} />
                   </FormControl>
@@ -117,9 +118,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name={`keywords.${l.code}`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default keywords ({l.label})</FormLabel>
+                  <FormLabel>{tr('Default keywords ({label})', { label: l.label })}</FormLabel>
                   <FormControl>
-                    <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder='comma, separated, keywords' {...field} />
+                    <Input dir={l.code === 'ar' ? 'rtl' : 'ltr'} placeholder={tr('comma, separated, keywords')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -134,9 +135,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='ogImage'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Default Open Graph image</FormLabel>
+                <FormLabel>{tr('Default Open Graph image')}</FormLabel>
                 <FormControl>
-                  <Input placeholder='https://...' {...field} value={field.value ?? ''} />
+                  <Input placeholder={tr('https://...')} {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -147,9 +148,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='canonicalBase'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Canonical base URL</FormLabel>
+                <FormLabel>{tr('Canonical base URL')}</FormLabel>
                 <FormControl>
-                  <Input placeholder='https://example.com' {...field} value={field.value ?? ''} />
+                  <Input placeholder={tr('https://example.com')} {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -160,9 +161,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
             name='robotsDirective'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Robots directive</FormLabel>
+                <FormLabel>{tr('Robots directive')}</FormLabel>
                 <FormControl>
-                  <Input placeholder='index, follow' {...field} />
+                  <Input placeholder={tr('index, follow')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -175,17 +176,17 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
 
         {showTracking && (
         <div className='space-y-4 rounded-md border p-4'>
-          <p className='text-sm font-medium text-muted-foreground'>Tracking & analytics</p>
+          <p className='text-sm font-medium text-muted-foreground'>{tr('Tracking & analytics')}</p>
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <FormField
               control={form.control}
               name='googleAnalyticsId'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Google Analytics 4 ID (GA4)</FormLabel>
+                  <FormLabel>{tr('Google Analytics 4 ID (GA4)')}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder='G-XXXXXXXXXX'
+                      placeholder={tr('G-XXXXXXXXXX')}
                       {...field}
                       value={field.value ?? ''}
                       onChange={(e) => {
@@ -194,7 +195,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
                       }}
                     />
                   </FormControl>
-                  <FormDescription>Format: G-XXXXXXXXXX</FormDescription>
+                  <FormDescription>{tr('Format: G-XXXXXXXXXX')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -204,10 +205,10 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name='googleTagManagerId'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Google Tag Manager ID (GTM)</FormLabel>
+                  <FormLabel>{tr('Google Tag Manager ID (GTM)')}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder='GTM-XXXXXXX'
+                      placeholder={tr('GTM-XXXXXXX')}
                       {...field}
                       value={field.value ?? ''}
                       onChange={(e) => {
@@ -217,7 +218,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
                     />
                   </FormControl>
                   <FormDescription>
-                    Format: GTM-XXXXXXX
+                    {tr('Format: GTM-XXXXXXX')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -228,11 +229,11 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name='metaPixelId'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Meta (Facebook) pixel ID</FormLabel>
+                  <FormLabel>{tr('Meta (Facebook) pixel ID')}</FormLabel>
                   <FormControl>
-                    <Input placeholder='Numeric ID e.g. 123456789012345' {...field} value={field.value ?? ''} />
+                    <Input placeholder={tr('Numeric ID e.g. 123456789012345')} {...field} value={field.value ?? ''} />
                   </FormControl>
-                  <FormDescription>Loads only after user grants marketing consent.</FormDescription>
+                  <FormDescription>{tr('Loads only after user grants marketing consent.')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -242,12 +243,12 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
               name='consentVersion'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Consent policy version</FormLabel>
+                  <FormLabel>{tr('Consent policy version')}</FormLabel>
                   <FormControl>
                     <Input placeholder='1.0' {...field} value={field.value ?? '1.0'} />
                   </FormControl>
                   <FormDescription>
-                    Bumping this version (e.g. 1.0 → 1.1) prompts all visitors for consent again.
+                    {tr('Bumping this version (e.g. 1.0 → 1.1) prompts all visitors for consent again.')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -260,9 +261,9 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         {showTracking && (
           <div className='space-y-4 rounded-lg border p-4'>
             <div>
-              <h3 className='text-lg font-semibold'>Cookie banner texts (optional)</h3>
+              <h3 className='text-lg font-semibold'>{tr('Cookie banner texts (optional)')}</h3>
               <p className='text-muted-foreground text-sm'>
-                Leave a field empty to use the built-in Arabic/English wording. Have the legal advisor approve any change, then bump the consent version above.
+                {tr('Leave a field empty to use the built-in Arabic/English wording. Have the legal advisor approve any change, then bump the consent version above.')}
               </p>
             </div>
             {CONSENT_TEXT_FIELDS.map(({ key, label, multiline }) => (
@@ -289,7 +290,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         {canSave && (
           <Button type='submit' disabled={updateGlobalSeo.isPending}>
             {updateGlobalSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-            {updateGlobalSeo.isPending ? 'Saving...' : 'Save changes'}
+            {updateGlobalSeo.isPending ? tr('Saving...') : tr('Save changes')}
           </Button>
         )}
       </form>

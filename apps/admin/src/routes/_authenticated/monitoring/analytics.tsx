@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum } from '@repo/shared'
@@ -21,8 +22,8 @@ function AnalyticsPage() {
   return (
     <MonitoringShell
       activeTab='analytics'
-      title='User behavior analytics'
-      description='Track page views, user interactions, and custom events across your application'
+      title={tr('User behavior analytics')}
+      description={tr('Track page views, user interactions, and custom events across your application')}
       onRefresh={handleRefresh}
     >
       <AnalyticsDashboard />

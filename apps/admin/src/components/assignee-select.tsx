@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useQuery } from '@tanstack/react-query'
 import {
   Select,
@@ -35,8 +36,8 @@ export function AssigneeSelect({ area, value, currentName, disabled, label, onCh
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
-        {missing && <SelectItem value={value}>{currentName || 'Current assignee'}</SelectItem>}
+        <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
+        {missing && <SelectItem value={value}>{currentName || tr('Current assignee')}</SelectItem>}
         {options.map((s) => (
           <SelectItem key={s.id} value={s.id}>
             {s.name}

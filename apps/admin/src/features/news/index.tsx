@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { getRouteApi } from '@tanstack/react-router'
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -54,14 +55,14 @@ export function News() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title='Articles & insights' description={data ? `${data.totalCount} total` : 'Manage articles and insights.'}>
+        <PageHeader title={tr('Articles & insights')} description={data ? tr('{count} total', { count: data.totalCount }) : tr('Manage articles and insights.')}>
           {tab === 'list' && <NewsPrimaryButtons />}
         </PageHeader>
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
           <TabsList>
-            <TabsTrigger value='list'>Articles</TabsTrigger>
-            {showPageTab && <TabsTrigger value='page'>Listing page</TabsTrigger>}
-            {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
+            <TabsTrigger value='list'>{tr('Articles')}</TabsTrigger>
+            {showPageTab && <TabsTrigger value='page'>{tr('Listing page')}</TabsTrigger>}
+            {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
           </TabsList>
 
           <TabsContent keepMounted value='list' className='mt-4'>

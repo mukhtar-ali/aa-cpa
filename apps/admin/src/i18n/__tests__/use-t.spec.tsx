@@ -50,15 +50,15 @@ describe('useT and the language', () => {
     return <span data-lang={useLanguage()}>{t('nav.auditLog')}</span>
   }
 
-  it('follows the direction setting until a saved preference exists', () => {
-    document.cookie = 'dir=rtl; path=/'
+  it('follows the remembered language, and the direction follows it', () => {
+    document.cookie = 'admin_lang=ar; path=/'
     expect(renderToStaticMarkup(<DirectionProvider><Probe /></DirectionProvider>)).toContain('data-lang="ar"')
-    document.cookie = 'dir=ltr; path=/'
+    document.cookie = 'admin_lang=en; path=/'
     expect(renderToStaticMarkup(<DirectionProvider><Probe /></DirectionProvider>)).toContain('Audit log')
   })
 
-  it('uses an explicit language over the direction', () => {
-    document.cookie = 'dir=ltr; path=/'
+  it('uses an explicit language over the remembered one', () => {
+    document.cookie = 'admin_lang=en; path=/'
     const html = renderToStaticMarkup(
       <DirectionProvider>
         <LanguageProvider language='ar'><Probe /></LanguageProvider>
@@ -67,7 +67,7 @@ describe('useT and the language', () => {
     expect(html).toContain('سجل التدقيق')
   })
 
-  it('works outside the direction provider (English)', () => {
+  it('works outside the direction provider', () => {
     expect(renderToStaticMarkup(<Probe />)).toContain('Audit log')
   })
 })

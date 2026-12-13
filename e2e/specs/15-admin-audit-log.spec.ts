@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN_URL, API_URL, loginAsAdmin } from '../fixtures/test-helpers';
+import { ADMIN_URL, API_URL, loginAsAdmin, useAdminLanguage } from '../fixtures/test-helpers';
 
 /**
  * Feature 005 quickstart Q1 (Story 1), the browser part: A (super-admin) makes changes, finds each one in the Audit Log
@@ -11,7 +11,7 @@ const LIMITED_EMAIL = process.env.E2E_LIMITED_EMAIL;
 const LIMITED_PASSWORD = process.env.E2E_LIMITED_PASSWORD;
 
 async function openAuditLog(page: Page, lang: 'ltr' | 'rtl' = 'ltr') {
-  await page.context().addCookies([{ name: 'dir', value: lang, url: ADMIN_URL }])
+  await useAdminLanguage(page, lang === 'rtl' ? 'ar' : 'en')
   await page.goto(`${ADMIN_URL}/audit`)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(lang === 'rtl' ? 'سجل التدقيق' : 'Audit log')
 }

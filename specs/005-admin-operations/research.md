@@ -197,16 +197,23 @@ then translates the screens that already exist.
 
 **Existing users (decided 2026-12-10)**: users who exist when the column is added get `en`; new users default to `ar`.
 
-**Decision**: In-house typed dictionaries, no new dependency: `apps/admin/src/i18n/{en,ar}.ts` (one nested object per
-feature; `ar` typed as `typeof en` so a missing key fails type-check), a `useT()` hook and `t('leads.bulk.confirm',
-{ count })` with simple `{var}` interpolation and `Intl.PluralRules` for counts. Dates/numbers through `Intl` with the
-user's locale. User preference: `User.adminLanguage` (`ar` for new users, `en` for existing users), sent as `Accept-Language` on every
-API call so server messages and admin emails match. Direction follows language (the manual RTL switch is removed).
-Shared Zod messages are English constants; the admin maps them by key through the dictionary.
+**Decision**: In-house typed dictionaries, no new dependency, in two forms. Screens built by this feature use named
+entries (`apps/admin/src/i18n/{en,ar}.ts`, `useT()`, `t('audit.title')`, `Intl.PluralRules` for counts). The screens
+that already existed use `tr('English sentence', vars)`: the English sentence is the key and
+`apps/admin/src/i18n/phrases.ts` holds its Arabic (changed 2026-12-13: naming about 1,200 keys by hand added nothing, and
+the sentence keeps the code readable). Both fail the type-check when the Arabic is missing. Dates and numbers go through
+`Intl` (`i18n/format.ts`).
 
-**Migration approach**: one feature folder per batch, with an ESLint rule (`react/jsx-no-literals` scoped to
-`apps/admin/src/features/**` and `components/**`, allow-list for punctuation) turned on per folder as it is finished,
-so progress is enforced and visible.
+**Preference**: `User.adminLanguage` (`ar` for new users, `en` for existing ones), remembered in the `admin_lang`
+cookie so it is known before the first screen draws; switching, or finding a different value on the profile, loads the
+page again. Direction follows language (the manual RTL switch is removed). `Accept-Language` goes with every API call.
+
+**Messages from elsewhere**: shared Zod messages, API messages and stored English values are translated where they are
+shown (`trAny`); Zod's own messages use its Arabic locale. A test fails when a shared validation message has no Arabic.
+
+**Enforcement**: an ESLint `no-restricted-syntax` rule on all of `apps/admin/src` (except the vendored
+`components/ui`) rejects text written straight into JSX, and `e2e/specs/22-admin-arabic.spec.ts` walks every screen in
+Arabic looking for English.
 
 **Alternatives**: `react-i18next` (mature, but adds two dependencies and runtime loading for a fixed two-language
 admin; typed keys need extra tooling).

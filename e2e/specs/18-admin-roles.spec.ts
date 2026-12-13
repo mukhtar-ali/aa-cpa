@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN_URL, loginAsAdmin } from '../fixtures/test-helpers';
+import { ADMIN_URL, loginAsAdmin, useAdminLanguage } from '../fixtures/test-helpers';
 
 /**
  * Feature 006, quickstart Q2, Q3, Q5 and Q6: define a role, give it to a user, and see that the user's admin shows only
@@ -81,9 +81,9 @@ test.describe('Module 18: Roles and permissions (feature 006)', () => {
     expect(await seriousViolations(page, '[role="dialog"]')).toEqual([]);
   });
 
-  test('Q6: the Roles screen reads right to left and the grid works from the keyboard', async ({ page, context }) => {
-    await context.addCookies([{ name: 'dir', value: 'rtl', url: ADMIN_URL }]);
+  test('Q6: the Roles screen reads right to left and the grid works from the keyboard', async ({ page }) => {
     await loginAsAdmin(page);
+    await useAdminLanguage(page, 'ar');
     await page.goto(`${ADMIN_URL}/roles`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByRole('button', { name: 'دور جديد' }).click();

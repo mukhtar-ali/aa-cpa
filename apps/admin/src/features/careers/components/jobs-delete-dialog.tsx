@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -46,19 +47,19 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
       disabled={value.trim() !== confirmSlug || isLoading}
       title={
         <span className='text-destructive'>
-          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} /> Delete job posting
+          <AlertTriangle className='me-1 inline-block stroke-destructive' size={18} />{' '}{tr('Delete job posting')}
         </span>
       }
       desc={
         <div className='space-y-4'>
           <p className='mb-2'>
-            Are you sure you want to delete <span className='font-bold'>{currentRow.title?.en || confirmSlug}</span>?
+            {tr('Are you sure you want to delete')}{' '}<span className='font-bold'>{currentRow.title?.en || confirmSlug}</span>?
             <br />
-            Existing applications for this posting will be kept. This action cannot be undone.
+            {tr('Existing applications for this posting will be kept. This action cannot be undone.')}
           </p>
 
           <Label className='my-2'>
-            Type <span className='font-mono'>{confirmSlug}</span> to confirm:
+            {tr('Type')}{' '}<span className='font-mono'>{confirmSlug}</span>{' '}{tr('to confirm:')}
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
@@ -69,9 +70,9 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
           </Label>
 
           <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
+            <AlertTitle>{tr('Warning!')}</AlertTitle>
             <AlertDescription>
-              This operation cannot be rolled back. Please be certain before proceeding.
+              {tr('This operation cannot be rolled back. Please be certain before proceeding.')}
             </AlertDescription>
           </Alert>
         </div>
@@ -79,7 +80,7 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
       confirmText={
         <>
           {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-          {isLoading ? 'Deleting...' : 'Delete'}
+          {isLoading ? tr('Deleting...') : tr('Delete')}
         </>
       }
       destructive

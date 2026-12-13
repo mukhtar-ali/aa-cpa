@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { type SVGProps } from 'react'
 import { Root as Radio, Item } from '@radix-ui/react-radio-group'
 import { CircleCheck, RotateCcw, Settings } from 'lucide-react'
@@ -12,7 +13,9 @@ import { IconThemeDark } from '@/assets/custom/icon-theme-dark'
 import { IconThemeLight } from '@/assets/custom/icon-theme-light'
 import { IconThemeSystem } from '@/assets/custom/icon-theme-system'
 import { cn } from '@/lib/utils'
-import { useDirection } from '@/context/direction-provider'
+import { getLanguage, rememberLanguage } from '@/i18n/current'
+import { updateLanguage } from '@/lib/auth-api'
+import { handleServerError } from '@/lib/handle-server-error'
 import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
@@ -29,13 +32,11 @@ import { useSidebar } from './ui/sidebar'
 
 export function ConfigDrawer() {
   const { setOpen } = useSidebar()
-  const { resetDir } = useDirection()
   const { resetTheme } = useTheme()
   const { resetLayout } = useLayout()
 
   const handleReset = () => {
     setOpen(true)
-    resetDir()
     resetTheme()
     resetLayout()
   }
@@ -46,7 +47,7 @@ export function ConfigDrawer() {
         <Button
           size='icon'
           variant='ghost'
-          aria-label='Open theme settings'
+          aria-label={tr('Open theme settings')}
           className='rounded-full'
         >
           <Settings aria-hidden='true' />
@@ -54,24 +55,24 @@ export function ConfigDrawer() {
       </SheetTrigger>
       <SheetContent className='flex flex-col'>
         <SheetHeader className='pb-0 text-start'>
-          <SheetTitle>Theme settings</SheetTitle>
+          <SheetTitle>{tr('Theme settings')}</SheetTitle>
           <SheetDescription>
-            Adjust the appearance and layout to suit your preferences.
+            {tr('Adjust the appearance and layout to suit your preferences.')}
           </SheetDescription>
         </SheetHeader>
         <div className='space-y-6 overflow-y-auto px-4'>
           <ThemeConfig />
           <SidebarConfig />
           <LayoutConfig />
-          <DirConfig />
+          <LanguageConfig />
         </div>
         <SheetFooter className='gap-2'>
           <Button
             variant='destructive'
             onClick={handleReset}
-            aria-label='Reset all settings to default values'
+            aria-label={tr('Reset all settings to default values')}
           >
-            Reset
+            {tr('Reset')}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -103,7 +104,7 @@ function SectionTitle({
           size='icon'
           variant='secondary'
           className='size-4 rounded-full'
-          aria-label='Reset to default'
+          aria-label={tr('Reset to default')}
           onClick={onReset}
         >
           <RotateCcw className='size-3' />
@@ -128,7 +129,7 @@ function RadioGroupItem({
     <Item
       value={item.value}
       className={cn('group outline-none', 'transition duration-200 ease-in')}
-      aria-label={`Select ${item.label.toLowerCase()}`}
+      aria-label={tr('Select {value}', { value: item.label.toLowerCase() })}
       aria-describedby={`${item.value}-description`}
     >
       <div
@@ -139,7 +140,7 @@ function RadioGroupItem({
         )}
         role='img'
         aria-hidden='false'
-        aria-label={`${item.label} option preview`}
+        aria-label={tr('{label} option preview', { label: item.label })}
       >
         <CircleCheck
           className={cn(
@@ -173,7 +174,7 @@ function ThemeConfig() {
   return (
     <div>
       <SectionTitle
-        title='Theme'
+        title={tr('Theme')}
         showReset={theme !== defaultTheme}
         onReset={() => setTheme(defaultTheme)}
       />
@@ -181,23 +182,23 @@ function ThemeConfig() {
         value={theme}
         onValueChange={setTheme}
         className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select theme preference'
+        aria-label={tr('Select theme preference')}
         aria-describedby='theme-description'
       >
         {[
           {
             value: 'system',
-            label: 'System',
+            label: tr('System'),
             icon: IconThemeSystem,
           },
           {
             value: 'light',
-            label: 'Light',
+            label: tr('Light'),
             icon: IconThemeLight,
           },
           {
             value: 'dark',
-            label: 'Dark',
+            label: tr('Dark'),
             icon: IconThemeDark,
           },
         ].map((item) => (
@@ -205,7 +206,7 @@ function ThemeConfig() {
         ))}
       </Radio>
       <div id='theme-description' className='sr-only'>
-        Choose between system preference, light mode, or dark mode
+        {tr('Choose between system preference, light mode, or dark mode')}
       </div>
     </div>
   )
@@ -216,7 +217,7 @@ function SidebarConfig() {
   return (
     <div className='max-md:hidden'>
       <SectionTitle
-        title='Sidebar'
+        title={tr('Sidebar')}
         showReset={defaultVariant !== variant}
         onReset={() => setVariant(defaultVariant)}
       />
@@ -224,23 +225,23 @@ function SidebarConfig() {
         value={variant}
         onValueChange={setVariant}
         className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select sidebar style'
+        aria-label={tr('Select sidebar style')}
         aria-describedby='sidebar-description'
       >
         {[
           {
             value: 'inset',
-            label: 'Inset',
+            label: tr('Inset'),
             icon: IconSidebarInset,
           },
           {
             value: 'floating',
-            label: 'Floating',
+            label: tr('Floating'),
             icon: IconSidebarFloating,
           },
           {
             value: 'sidebar',
-            label: 'Sidebar',
+            label: tr('Sidebar'),
             icon: IconSidebarSidebar,
           },
         ].map((item) => (
@@ -248,7 +249,7 @@ function SidebarConfig() {
         ))}
       </Radio>
       <div id='sidebar-description' className='sr-only'>
-        Choose between inset, floating, or standard sidebar layout
+        {tr('Choose between inset, floating, or standard sidebar layout')}
       </div>
     </div>
   )
@@ -263,7 +264,7 @@ function LayoutConfig() {
   return (
     <div className='max-md:hidden'>
       <SectionTitle
-        title='Layout'
+        title={tr('Layout')}
         showReset={radioState !== 'default'}
         onReset={() => {
           setOpen(true)
@@ -281,23 +282,23 @@ function LayoutConfig() {
           setCollapsible(v as Collapsible)
         }}
         className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select layout style'
+        aria-label={tr('Select layout style')}
         aria-describedby='layout-description'
       >
         {[
           {
             value: 'default',
-            label: 'Default',
+            label: tr('Default'),
             icon: IconLayoutDefault,
           },
           {
             value: 'icon',
-            label: 'Compact',
+            label: tr('Compact'),
             icon: IconLayoutCompact,
           },
           {
             value: 'offcanvas',
-            label: 'Full layout',
+            label: tr('Full layout'),
             icon: IconLayoutFull,
           },
         ].map((item) => (
@@ -305,49 +306,45 @@ function LayoutConfig() {
         ))}
       </Radio>
       <div id='layout-description' className='sr-only'>
-        Choose between default expanded, compact icon-only, or full layout mode
+        {tr('Choose between default expanded, compact icon-only, or full layout mode')}
       </div>
     </div>
   )
 }
 
-function DirConfig() {
-  const { defaultDir, dir, setDir } = useDirection()
+function LanguageConfig() {
+  const language = getLanguage()
+  const choose = async (next: string) => {
+    if (next !== 'ar' && next !== 'en') return
+    if (next === language) return
+    try {
+      await updateLanguage(next)
+    } catch (error) {
+      handleServerError(error)
+      return
+    }
+    rememberLanguage(next)
+    window.location.reload()
+  }
   return (
     <div>
-      <SectionTitle
-        title='Direction'
-        showReset={defaultDir !== dir}
-        onReset={() => setDir(defaultDir)}
-      />
+      <SectionTitle title={tr('Language')} />
       <Radio
-        value={dir}
-        onValueChange={setDir}
+        value={language}
+        onValueChange={choose}
         className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select site direction'
-        aria-describedby='direction-description'
+        aria-label={tr('Select the interface language')}
+        aria-describedby='language-description'
       >
         {[
-          {
-            value: 'ltr',
-            label: 'Left to right',
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='ltr' {...props} />
-            ),
-          },
-          {
-            value: 'rtl',
-            label: 'Right to left',
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='rtl' {...props} />
-            ),
-          },
+          { value: 'ar', label: 'العربية', icon: (props: SVGProps<SVGSVGElement>) => <IconDir dir='rtl' {...props} /> },
+          { value: 'en', label: 'English', icon: (props: SVGProps<SVGSVGElement>) => <IconDir dir='ltr' {...props} /> },
         ].map((item) => (
           <RadioGroupItem key={item.value} item={item} />
         ))}
       </Radio>
-      <div id='direction-description' className='sr-only'>
-        Choose between left-to-right or right-to-left site direction
+      <div id='language-description' className='sr-only'>
+        {tr('The language of this admin and of the emails it sends you.')}
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -14,12 +15,12 @@ import { apiErrorMessage } from '@/lib/api-error'
 import { getFollowUpTemplates, saveFollowUpTemplates } from '@/lib/system-api'
 
 const FIELDS: { name: keyof FollowUpTemplatesModel; label: string; dir: 'rtl' | 'ltr'; long?: boolean }[] = [
-  { name: 'whatsappAr', label: 'WhatsApp message (Arabic)', dir: 'rtl', long: true },
-  { name: 'whatsappEn', label: 'WhatsApp message (English)', dir: 'ltr', long: true },
-  { name: 'emailSubjectAr', label: 'Email subject (Arabic)', dir: 'rtl' },
-  { name: 'emailSubjectEn', label: 'Email subject (English)', dir: 'ltr' },
-  { name: 'emailBodyAr', label: 'Email message (Arabic)', dir: 'rtl', long: true },
-  { name: 'emailBodyEn', label: 'Email message (English)', dir: 'ltr', long: true },
+  { name: 'whatsappAr', label: tr('WhatsApp message (Arabic)'), dir: 'rtl', long: true },
+  { name: 'whatsappEn', label: tr('WhatsApp message (English)'), dir: 'ltr', long: true },
+  { name: 'emailSubjectAr', label: tr('Email subject (Arabic)'), dir: 'rtl' },
+  { name: 'emailSubjectEn', label: tr('Email subject (English)'), dir: 'ltr' },
+  { name: 'emailBodyAr', label: tr('Email message (Arabic)'), dir: 'rtl', long: true },
+  { name: 'emailBodyEn', label: tr('Email message (English)'), dir: 'ltr', long: true },
 ]
 
 /** The greetings the WhatsApp and Email buttons on an inquiry start with (feature 005, FR-026). */
@@ -39,20 +40,20 @@ export function FollowUpTemplatesForm() {
     onSuccess: (_, saved) => {
       queryClient.setQueryData(['follow-up-templates'], saved)
       setEdits({})
-      toast.success('Follow-up messages saved')
+      toast.success(tr('Follow-up messages saved'))
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not save the follow-up messages')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not save the follow-up messages'))),
   })
 
   return (
     <section className='mt-10 space-y-4' aria-labelledby='follow-up-heading' data-testid='follow-up-templates'>
       <div>
         <h4 id='follow-up-heading' className='font-medium'>
-          Follow-up messages
+          {tr('Follow-up messages')}
         </h4>
         <p className='text-sm text-muted-foreground'>
-          What the WhatsApp and Email buttons on an inquiry start with. <bdi dir='ltr'>{'{name}'}</bdi> becomes the person's name and{' '}
-          <bdi dir='ltr'>{'{service}'}</bdi> the service they asked about. You can change the text before sending.
+          {tr('What the WhatsApp and Email buttons on an inquiry start with.')}{' '}<bdi dir='ltr'>{tr('{name}')}</bdi>{' '}{tr('becomes the person\'s name and')}{' '}
+          <bdi dir='ltr'>{tr('{service}')}</bdi>{' '}{tr('the service they asked about. You can change the text before sending.')}
         </p>
       </div>
       {stored.error ? (
@@ -87,7 +88,7 @@ export function FollowUpTemplatesForm() {
                 />
                 {error && (
                   <p id={`follow-up-${name}-error`} className='text-sm text-destructive'>
-                    Write this message, within the length limit.
+                    {tr('Write this message, within the length limit.')}
                   </p>
                 )}
               </div>
@@ -95,7 +96,7 @@ export function FollowUpTemplatesForm() {
           })}
           {canSave && (
             <Button type='submit' disabled={!dirty || save.isPending}>
-              Save follow-up messages
+              {tr('Save follow-up messages')}
             </Button>
           )}
         </form>

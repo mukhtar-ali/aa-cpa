@@ -1,3 +1,5 @@
+import { formatNumber } from '@/i18n/format'
+import { getLanguage } from '@/i18n/current'
 /**
  * AnalyticsDashboard Component
  *
@@ -8,6 +10,7 @@
  * - Period selector (daily/hourly)
  * - Date range selector (7/30 days)
  */
+import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import {
   Loader2,
@@ -70,13 +73,13 @@ function OverviewCards() {
       <Card>
         <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
           <CardTitle className='text-sm font-medium'>
-            Page views today
+            {tr('Page views today')}
           </CardTitle>
           <Eye className='h-4 w-4 text-muted-foreground' />
         </CardHeader>
         <CardContent>
           <div className='text-2xl font-bold'>
-            {pageviewsToday.toLocaleString()}
+            {formatNumber(pageviewsToday, getLanguage())}
           </div>
           {pageviewsTrend !== 0 && (
             <p className='flex items-center text-xs text-muted-foreground'>
@@ -91,7 +94,7 @@ function OverviewCards() {
                   <span className='text-destructive'>{pageviewsTrend}%</span>
                 </>
               )}
-              <span className='ms-1'>from yesterday</span>
+              <span className='ms-1'>{tr('from yesterday')}</span>
             </p>
           )}
         </CardContent>
@@ -103,13 +106,13 @@ function OverviewCards() {
       {/* Total Events Card */}
       <Card>
         <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-          <CardTitle className='text-sm font-medium'>Tracking status</CardTitle>
+          <CardTitle className='text-sm font-medium'>{tr('Tracking status')}</CardTitle>
           <BarChart3 className='h-4 w-4 text-muted-foreground' />
         </CardHeader>
         <CardContent>
-          <div className='text-2xl font-bold text-emerald-600 dark:text-emerald-400'>Active</div>
+          <div className='text-2xl font-bold text-emerald-600 dark:text-emerald-400'>{tr('Active')}</div>
           <p className='text-xs text-muted-foreground'>
-            Analytics tracking is enabled
+            {tr('Analytics tracking is enabled')}
           </p>
         </CardContent>
       </Card>
@@ -150,8 +153,8 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
         <CardContent className='p-0'>
           <EmptyState
             icon={Eye}
-            title='No analytics data available'
-            description='Page views will appear once users navigate the application'
+            title={tr('No analytics data available')}
+            description={tr('Page views will appear once users navigate the application')}
           />
         </CardContent>
       </Card>
@@ -163,8 +166,8 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
       {/* Page Views Chart */}
       <AnalyticsChart
         data={pageViews}
-        title='Page views trend'
-        description='Number of page views over time'
+        title={tr('Page views trend')}
+        description={tr('Number of page views over time')}
         eventName='pageview'
       />
     </div>
@@ -181,45 +184,45 @@ export function AnalyticsDashboard() {
     <div className='space-y-6'>
       {/* Overview Cards */}
       <section>
-        <h3 className='mb-4 text-lg font-semibold'>Overview</h3>
+        <h3 className='mb-4 text-lg font-semibold'>{tr('Overview')}</h3>
         <OverviewCards />
       </section>
 
       {/* Charts Section */}
       <section className='space-y-4'>
         <div className='flex items-center justify-between'>
-          <h3 className='text-lg font-semibold'>Analytics trends</h3>
+          <h3 className='text-lg font-semibold'>{tr('Analytics trends')}</h3>
 
           {/* Controls */}
           <div className='flex items-center gap-4'>
             {/* Period Selector */}
             <div className='flex items-center gap-2'>
-              <span className='text-sm text-muted-foreground'>Period:</span>
+              <span className='text-sm text-muted-foreground'>{tr('Period:')}</span>
               <Tabs
                 value={period}
                 onValueChange={(v) => setPeriod(v as 'daily' | 'hourly')}
               >
                 <TabsList className='grid w-full grid-cols-2'>
-                  <TabsTrigger value='daily'>Daily</TabsTrigger>
-                  <TabsTrigger value='hourly'>Hourly</TabsTrigger>
+                  <TabsTrigger value='daily'>{tr('Daily')}</TabsTrigger>
+                  <TabsTrigger value='hourly'>{tr('Hourly')}</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
 
             {/* Days Selector */}
             <div className='flex items-center gap-2'>
-              <span className='text-sm text-muted-foreground'>Range:</span>
+              <span className='text-sm text-muted-foreground'>{tr('Range:')}</span>
               <Select
                 value={days.toString()}
                 onValueChange={(v) => setDays(parseInt(v, 10))}
               >
-                <SelectTrigger className='w-[120px]' aria-label='Time range'>
+                <SelectTrigger className='w-[120px]' aria-label={tr('Time range')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='7'>Last 7 days</SelectItem>
-                  <SelectItem value='14'>Last 14 days</SelectItem>
-                  <SelectItem value='30'>Last 30 days</SelectItem>
+                  <SelectItem value='7'>{tr('Last 7 days')}</SelectItem>
+                  <SelectItem value='14'>{tr('Last 14 days')}</SelectItem>
+                  <SelectItem value='30'>{tr('Last 30 days')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

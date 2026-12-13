@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { ArticleCategoryFormSchema } from '@repo/shared'
 import { ResourceManager } from '@/components/cms/form'
 import { PageShell } from '@/components/layout/page-shell'
@@ -11,7 +12,7 @@ import {
 
 export function ArticleCategories() {
   return (
-    <PageShell title='Article categories' description='The groups articles are filtered by.'>
+    <PageShell title={tr('Article categories')} description={tr('The groups articles are filtered by.')}>
       <div className='max-w-3xl'>
         <ResourceManager
           noun='category'
@@ -23,7 +24,7 @@ export function ArticleCategories() {
           create={createAdminArticleCategory}
           update={updateAdminArticleCategory}
           remove={deleteAdminArticleCategory}
-          itemTitle={(category) => category.name?.ar || category.name?.en}
+          itemTitle={(category) => pickText(category.name)}
           itemDetail={(category) => category.slug}
         />
       </div>

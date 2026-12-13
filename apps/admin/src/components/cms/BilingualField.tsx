@@ -1,3 +1,4 @@
+import { tr, trAny } from '@/i18n/tr'
 import React, { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -39,7 +40,7 @@ export function BilingualField({
   required = false,
   requiredAr = false,
   placeholderAr = 'أدخل النص بالعربية...',
-  placeholderEn = 'Enter English text (optional)...',
+  placeholderEn = tr('Enter English text (optional)...'),
   error,
   errorAr,
   errorEn,
@@ -90,7 +91,7 @@ export function BilingualField({
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            العربية (AR){isArRequired ? ' *' : ''}
+            {tr('العربية (AR)')}{isArRequired ? ' *' : ''}
           </button>
           <button
             type='button'
@@ -104,7 +105,7 @@ export function BilingualField({
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            English (EN)
+            {tr('English (EN)')}
           </button>
         </div>
       </div>
@@ -112,7 +113,7 @@ export function BilingualField({
       <div className={activeTab === 'ar' ? 'space-y-1' : 'hidden'}>
         <FieldComponent
           dir='rtl'
-          aria-label={`${label} (AR)`}
+          aria-label={tr('{label} (AR)', { label })}
           data-testid={`${prefix}-input-ar`}
           value={current.ar}
           placeholder={placeholderAr}
@@ -123,7 +124,7 @@ export function BilingualField({
         />
         {(errorAr || error) && (
           <p className='text-xs text-destructive' role='alert'>
-            {errorAr || error}
+            {trAny(errorAr || error || '')}
           </p>
         )}
       </div>
@@ -131,7 +132,7 @@ export function BilingualField({
       <div className={activeTab === 'en' ? 'space-y-1' : 'hidden'}>
         <FieldComponent
           dir='ltr'
-          aria-label={`${label} (EN)`}
+          aria-label={tr('{label} (EN)', { label })}
           data-testid={`${prefix}-input-en`}
           value={current.en}
           placeholder={placeholderEn}
@@ -142,7 +143,7 @@ export function BilingualField({
         />
         {(errorEn || error) && (
           <p className='text-xs text-destructive' role='alert'>
-            {errorEn || error}
+            {trAny(errorEn || error || '')}
           </p>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import logoOnLight from '@/assets/brand/logo-en-on-light.svg'
 import logoOnDark from '@/assets/brand/logo-en-on-dark.svg'
 
@@ -13,7 +14,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                     <h1>
                         <img
                             src={logoOnLight}
-                            alt="Abdulrahman AlShubayshiri Professional Consulting"
+                            alt={tr('Abdulrahman AlShubayshiri Professional Consulting')}
                             width={273}
                             height={60}
                             className="dark:hidden"
@@ -27,7 +28,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                             className="hidden dark:block"
                         />
                     </h1>
-                    <p className="text-sm text-muted-foreground">Content management</p>
+                    <p className="text-sm text-muted-foreground">{tr('Content management')}</p>
                 </div>
                 {children}
             </div>

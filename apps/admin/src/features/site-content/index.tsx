@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import {
   ClientLogoFormSchema,
   CredentialFormSchema,
@@ -29,9 +30,9 @@ import { useHasPermission } from '@/hooks/use-has-permission'
 import { useT } from '@/i18n/use-t'
 
 const LEGAL = [
-  { type: 'legal-privacy', label: 'Privacy', seoKey: SeoPage.Privacy },
-  { type: 'legal-terms', label: 'Terms', seoKey: SeoPage.Terms },
-  { type: 'legal-accessibility', label: 'Accessibility', seoKey: SeoPage.Accessibility },
+  { type: 'legal-privacy', label: tr('Privacy'), seoKey: SeoPage.Privacy },
+  { type: 'legal-terms', label: tr('Terms'), seoKey: SeoPage.Terms },
+  { type: 'legal-accessibility', label: tr('Accessibility'), seoKey: SeoPage.Accessibility },
 ] as const
 
 const listFaqs = () => api.getAdminFaqs()
@@ -52,16 +53,16 @@ export function SiteContent() {
     return t('reorder.faqScopes.service', { name: services.find((option) => option.value === id)?.label ?? id })
   }
   return (
-    <PageShell title='Site content & references' description='Offices, questions, proof points, the header and footer, and the legal pages.'>
+    <PageShell title={tr('Site content & references')} description={tr('Offices, questions, proof points, the header and footer, and the legal pages.')}>
       <Tabs defaultValue={showLists ? 'offices' : 'chrome'}>
         <TabsList className='h-auto flex-wrap'>
-          {showLists && <TabsTrigger value='offices'>Offices</TabsTrigger>}
-          {showLists && <TabsTrigger value='faqs'>FAQs</TabsTrigger>}
-          {showLists && <TabsTrigger value='testimonials'>Testimonials</TabsTrigger>}
-          {showLists && <TabsTrigger value='logos'>Client logos</TabsTrigger>}
-          {showLists && <TabsTrigger value='credentials'>Credentials</TabsTrigger>}
-          {showPages && <TabsTrigger value='chrome'>Header &amp; footer</TabsTrigger>}
-          {showPages && <TabsTrigger value='legal'>Legal pages</TabsTrigger>}
+          {showLists && <TabsTrigger value='offices'>{tr('Offices')}</TabsTrigger>}
+          {showLists && <TabsTrigger value='faqs'>{tr('FAQs')}</TabsTrigger>}
+          {showLists && <TabsTrigger value='testimonials'>{tr('Testimonials')}</TabsTrigger>}
+          {showLists && <TabsTrigger value='logos'>{tr('Client logos')}</TabsTrigger>}
+          {showLists && <TabsTrigger value='credentials'>{tr('Credentials')}</TabsTrigger>}
+          {showPages && <TabsTrigger value='chrome'>{tr('Header & footer')}</TabsTrigger>}
+          {showPages && <TabsTrigger value='legal'>{tr('Legal pages')}</TabsTrigger>}
         </TabsList>
 
         {showLists && (
@@ -69,19 +70,19 @@ export function SiteContent() {
             <TabsContent keepMounted value='offices' className='mt-4 max-w-3xl'>
               <ResourceManager area='site_content' noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
                 list={api.getAdminOffices} create={api.createAdminOffice} update={api.updateAdminOffice} remove={api.deleteAdminOffice}
-                itemTitle={(office) => office.city?.ar || office.city?.en} itemDetail={(office) => office.address?.ar || office.address?.en || ''}
+                itemTitle={(office) => pickText(office.city)} itemDetail={(office) => pickText(office.address)}
                 reorder={{ title: t('reorder.titles.offices'), save: api.reorderAdminOffices }} />
             </TabsContent>
             <TabsContent keepMounted value='faqs' className='mt-4 max-w-3xl'>
               <ResourceManager area='site_content' noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
                 list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
-                itemTitle={(faq) => faq.question?.ar || faq.question?.en} itemDetail={(faq) => `Shown on: ${faq.scope}`}
+                itemTitle={(faq) => pickText(faq.question)} itemDetail={(faq) => tr('Shown on: {scope}', { scope: faq.scope })}
                 reorder={{ title: t('reorder.titles.faqs'), save: api.reorderAdminFaqs, scopeOf: faqPage, scopeLabel: faqPageLabel }} />
             </TabsContent>
             <TabsContent keepMounted value='testimonials' className='mt-4 max-w-3xl'>
               <ResourceManager area='site_content' noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
                 list={api.getAdminTestimonials} create={api.createAdminTestimonial} update={api.updateAdminTestimonial} remove={api.deleteAdminTestimonial}
-                itemTitle={(item) => item.name?.ar || item.name?.en} itemDetail={(item) => item.quote?.ar || item.quote?.en}
+                itemTitle={(item) => pickText(item.name)} itemDetail={(item) => pickText(item.quote)}
                 reorder={{ title: t('reorder.titles.testimonials'), save: api.reorderAdminTestimonials }} />
             </TabsContent>
             <TabsContent keepMounted value='logos' className='mt-4 max-w-3xl'>
@@ -93,7 +94,7 @@ export function SiteContent() {
             <TabsContent keepMounted value='credentials' className='mt-4 max-w-3xl'>
               <ResourceManager area='site_content' noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
                 list={api.getAdminCredentials} create={api.createAdminCredential} update={api.updateAdminCredential} remove={api.deleteAdminCredential}
-                itemTitle={(item) => item.name?.ar || item.name?.en}
+                itemTitle={(item) => pickText(item.name)}
                 reorder={{ title: t('reorder.titles.credentials'), save: api.reorderAdminCredentials }} />
             </TabsContent>
           </>
@@ -117,7 +118,7 @@ export function SiteContent() {
                       <>
                         <Separator />
                         <div className='space-y-4'>
-                          <h3 className='text-sm font-medium'>SEO</h3>
+                          <h3 className='text-sm font-medium'>{tr('SEO')}</h3>
                           <PageSeoForm pageKey={page.seoKey} />
                         </div>
                       </>

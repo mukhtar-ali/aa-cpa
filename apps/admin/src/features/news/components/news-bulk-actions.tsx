@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { type Table } from '@tanstack/react-table'
@@ -20,7 +21,7 @@ export function NewsBulkActions({ table }: NewsBulkActionsProps) {
 
   return (
     <>
-      <BulkActionsToolbar table={table} entityName='article'>
+      <BulkActionsToolbar table={table}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -28,15 +29,15 @@ export function NewsBulkActions({ table }: NewsBulkActionsProps) {
               size='icon'
               onClick={() => setShowDeleteConfirm(true)}
               className='size-8'
-              aria-label='Delete selected articles'
-              title='Delete selected articles'
+              aria-label={tr('Delete selected articles')}
+              title={tr('Delete selected articles')}
             >
               <Trash2 />
-              <span className='sr-only'>Delete selected articles</span>
+              <span className='sr-only'>{tr('Delete selected articles')}</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>Delete selected articles</p>
+            <p>{tr('Delete selected articles')}</p>
           </TooltipContent>
         </Tooltip>
       </BulkActionsToolbar>

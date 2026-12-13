@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -47,17 +48,17 @@ export function SessionExpiredDialog() {
       >
         <form onSubmit={submit} className='grid gap-4'>
           <DialogHeader>
-            <DialogTitle>Your session has ended</DialogTitle>
+            <DialogTitle>{tr('Your session has ended')}</DialogTitle>
             <DialogDescription>
-              Sign in again to carry on. Nothing on this page has been lost, and your last action will be retried.
+              {tr('Sign in again to carry on. Nothing on this page has been lost, and your last action will be retried.')}
             </DialogDescription>
           </DialogHeader>
           <div className='grid gap-2'>
-            <Label htmlFor='session-email'>Email</Label>
+            <Label htmlFor='session-email'>{tr('Email')}</Label>
             <p id='session-email' className='text-sm font-medium'>{email}</p>
           </div>
           <div className='grid gap-2'>
-            <Label htmlFor='session-password'>Password</Label>
+            <Label htmlFor='session-password'>{tr('Password')}</Label>
             <PasswordInput
               id='session-password'
               autoComplete='current-password'
@@ -75,10 +76,10 @@ export function SessionExpiredDialog() {
           </div>
           <DialogFooter className='gap-2 sm:justify-between'>
             <Button type='button' variant='ghost' disabled={busy} onClick={() => sessionGate.cancel()}>
-              Go to the sign-in page
+              {tr('Go to the sign-in page')}
             </Button>
             <Button type='submit' disabled={busy || !password}>
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? tr('Signing in…') : tr('Sign in')}
             </Button>
           </DialogFooter>
         </form>

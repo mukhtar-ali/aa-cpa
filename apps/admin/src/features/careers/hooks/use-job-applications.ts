@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -45,10 +46,10 @@ export function useUpdateJobApplication() {
       updateAdminApplication(id, data),
     onSuccess: (_data, { id, data }) => {
       refresh(id)
-      toast.success(data.status ? 'Application status updated' : 'Assignment saved')
+      toast.success(data.status ? tr('Application status updated') : tr('Assignment saved'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to update the application'))
+      toast.error(apiErrorMessage(error, tr('Failed to update the application')))
     },
   })
 }
@@ -59,10 +60,10 @@ export function useAddJobApplicationNote() {
     mutationFn: ({ id, body }: { id: string; body: string }) => addAdminApplicationNote(id, body),
     onSuccess: (_data, { id }) => {
       refresh(id)
-      toast.success('Note added')
+      toast.success(tr('Note added'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Could not add the note'))
+      toast.error(apiErrorMessage(error, tr('Could not add the note')))
     },
   })
 }
@@ -73,10 +74,10 @@ export function useDeleteJobApplication() {
     mutationFn: (id: string) => deleteJobApplication(id),
     onSuccess: () => {
       refresh()
-      toast.success('Application deleted')
+      toast.success(tr('Application deleted'))
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Failed to delete application'))
+      toast.error(apiErrorMessage(error, tr('Failed to delete application')))
     },
   })
 }

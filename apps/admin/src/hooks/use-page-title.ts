@@ -1,6 +1,7 @@
+import { tr } from '@/i18n/tr'
 import { useEffect } from 'react'
 
-const SITE = 'AlShubayshiri Admin'
+const SITE = tr('AlShubayshiri Admin')
 
 /** The browser tab and history say which screen this is, not just the site name (ADM-37). */
 export const pageTitle = (title?: string) => (title ? `${title} | ${SITE}` : SITE)

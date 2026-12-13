@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { type ColumnDef } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
 import { displayTitle, isEnglishMissing } from '@/lib/display-title'
@@ -11,10 +12,10 @@ import { RowPreview } from '@/features/content/row-preview'
 import { DataTableRowActions } from './jobs-data-table-row-actions'
 
 const EMPLOYMENT_TYPE_LABELS: Record<string, string> = {
-  full_time: 'Full time',
-  part_time: 'Part time',
-  contract: 'Contract',
-  internship: 'Internship',
+  full_time: tr('Full time'),
+  part_time: tr('Part time'),
+  contract: tr('Contract'),
+  internship: tr('Internship'),
 }
 
 export const jobsColumns: ColumnDef<JobModel>[] = [
@@ -27,7 +28,7 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
+        aria-label={tr('Select all')}
         className='translate-y-[2px]'
       />
     ),
@@ -38,7 +39,7 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={tr('Select row')}
         className='translate-y-[2px]'
       />
     ),
@@ -48,12 +49,12 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
   {
     id: 'title',
     accessorFn: (row) => displayTitle(row.title, row.slug),
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Title' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Title')} />,
     cell: ({ row }) => (
       <div>
         <div className='flex items-center gap-2'>
           <LongText className='max-w-56 font-medium'>{row.getValue('title')}</LongText>
-          {isEnglishMissing(row.original.title) && <Badge variant='outline'>English missing</Badge>}
+          {isEnglishMissing(row.original.title) && <Badge variant='outline'>{tr('English missing')}</Badge>}
         </div>
         <p className='text-xs text-muted-foreground'>
           {row.original.location?.en ? `${row.original.location.en} · ` : ''}/{row.original.slug}
@@ -71,7 +72,7 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
   {
     id: 'employmentType',
     accessorFn: (row) => row.employmentType,
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Employment type' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Employment type')} />,
     cell: ({ row }) => (
       <Badge variant='outline'>
         {EMPLOYMENT_TYPE_LABELS[row.getValue('employmentType') as string] ?? row.getValue('employmentType')}
@@ -82,7 +83,7 @@ export const jobsColumns: ColumnDef<JobModel>[] = [
   {
     id: 'status',
     accessorFn: (row) => publicationStatus(row),
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} title={tr('Status')} />,
     cell: ({ row }) => (
       <Badge variant={statusVariant(publicationStatus(row.original))}>{publicationLabel[publicationStatus(row.original)]}</Badge>
     ),

@@ -1,3 +1,5 @@
+import { getLanguage } from '@/i18n/current'
+import { tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -110,17 +112,20 @@ export function ResourceManager<T extends Item>({
   const current = editing?.id ? items?.find((item) => item.id === editing.id) : null
   const maySave = editing ? access.canChange(isLive(current)) : false
 
+  // English starts the sentence with the noun; Arabic has no capital to give it.
+  const shownNoun = getLanguage() === 'ar' ? trAny(noun) : label
+
   const save = useMutation({
     mutationFn: ({ id, payload }: { id: string | null; payload: FormValue }) =>
       send(id, (draftable && !access.publish ? { ...payload, isPublished: false } : payload) as never),
     onSuccess: () => {
       void refresh()
       setEditing(null)
-      toast.success(`${label} saved`)
+      toast.success(tr('{noun} saved', { noun: shownNoun }))
     },
     onError: (err: unknown) => {
       const found = serverErrors(err)
-      const message = apiErrorMessage(err, `Could not save the ${noun}`)
+      const message = apiErrorMessage(err, tr('Could not save the {noun}', { noun: trAny(noun) }))
       setErrors(Object.keys(found).length ? found : { form: message })
       toast.error(message)
     },
@@ -132,11 +137,11 @@ export function ResourceManager<T extends Item>({
       void refresh()
       setDeleting(null)
       setEditing(null)
-      toast.success(`${label} deleted`)
+      toast.success(tr('{noun} deleted', { noun: shownNoun }))
     },
     onError: (err: unknown) => {
       setDeleting(null)
-      toast.error(apiErrorMessage(err, `Could not delete the ${noun}`))
+      toast.error(apiErrorMessage(err, tr('Could not delete the {noun}', { noun: trAny(noun) })))
     },
   })
 
@@ -146,7 +151,7 @@ export function ResourceManager<T extends Item>({
     const result = validateForm(fields, editing.value, schema)
     setErrors(result.errors)
     if (Object.keys(result.errors).length > 0) {
-      toast.error('Not saved: some fields need attention.')
+      toast.error(tr('Not saved: some fields need attention.'))
       return
     }
     save.mutate({ id: editing.id, payload: result.payload })
@@ -156,7 +161,7 @@ export function ResourceManager<T extends Item>({
     <div className='space-y-4' data-testid={`resource-${queryKey}`}>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <p className='text-sm text-muted-foreground'>
-          {!isLoading && items ? `${items.length} total` : ''}
+          {!isLoading && items ? tr('{count} total', { count: items.length }) : ''}
         </p>
         <div className='ms-auto flex gap-2'>
           {reorder && access.update && access.publish && (
@@ -172,7 +177,7 @@ export function ResourceManager<T extends Item>({
           {access.create && (
             <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
               <Plus className='me-2 h-4 w-4' />
-              Add {noun}
+              {tr('Add {noun}', { noun: trAny(noun) })}
             </Button>
           )}
         </div>
@@ -185,13 +190,13 @@ export function ResourceManager<T extends Item>({
       ) : !items?.length ? (
         <div className='rounded-md border'>
           <EmptyState
-            title='Nothing here yet'
-            description={access.create ? `Add your first ${noun} to get started.` : ''}
+            title={tr('Nothing here yet')}
+            description={access.create ? tr('Add your first {noun} to get started.', { noun: trAny(noun) }) : ''}
           >
             {access.create && (
               <Button size='sm' onClick={() => open(null)}>
                 <Plus className='me-2 h-4 w-4' />
-                Add {noun}
+                {tr('Add {noun}', { noun: trAny(noun) })}
               </Button>
             )}
           </EmptyState>
@@ -203,7 +208,7 @@ export function ResourceManager<T extends Item>({
             return (
               <li key={item.id} className='flex items-center justify-between gap-3 p-3'>
                 <div className='min-w-0'>
-                  <p className='truncate font-medium' dir='auto'>{itemTitle(item) || '(untitled)'}</p>
+                  <p className='truncate font-medium' dir='auto'>{itemTitle(item) || tr('(untitled)')}</p>
                   {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
                 </div>
                 <div className='flex shrink-0 items-center gap-1'>
@@ -212,7 +217,7 @@ export function ResourceManager<T extends Item>({
                   )}
                   {itemActions?.(item)}
                   {access.update && (
-                    <Button variant='ghost' size='icon' aria-label={`Edit ${itemTitle(item)}`} onClick={() => open(item)}>
+                    <Button variant='ghost' size='icon' aria-label={tr('Edit {value}', { value: itemTitle(item) })} onClick={() => open(item)}>
                       <Pencil className='h-4 w-4' />
                     </Button>
                   )}
@@ -220,7 +225,7 @@ export function ResourceManager<T extends Item>({
                     <Button
                       variant='ghost'
                       size='icon'
-                      aria-label={`Delete ${itemTitle(item)}`}
+                      aria-label={tr('Delete {value}', { value: itemTitle(item) })}
                       className='text-destructive hover:text-destructive'
                       onClick={() => setDeleting(item)}
                     >
@@ -243,9 +248,9 @@ export function ResourceManager<T extends Item>({
       >
         <DialogContent className='sm:max-w-3xl'>
           <DialogHeader className='text-start'>
-            <DialogTitle>{editing?.id ? `Edit ${noun}` : `New ${noun}`}</DialogTitle>
+            <DialogTitle>{editing?.id ? tr('Edit {noun}', { noun: trAny(noun) }) : tr('New {noun}', { noun: trAny(noun) })}</DialogTitle>
             <DialogDescription className='sr-only'>
-              {editing?.id ? `Edit ${noun} details.` : `Create a new ${noun}.`}
+              {editing?.id ? tr('Edit {noun} details.', { noun: trAny(noun) }) : tr('Create a new {noun}.', { noun: trAny(noun) })}
             </DialogDescription>
           </DialogHeader>
           {editing && (
@@ -260,12 +265,12 @@ export function ResourceManager<T extends Item>({
               </div>
               <DialogFooter>
                 <Button type='button' variant='outline' disabled={save.isPending} onClick={close}>
-                  Cancel
+                  {tr('Cancel')}
                 </Button>
                 {maySave && (
                   <Button type='submit' form={formId} disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
                     {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-                    Save {noun}
+                    {tr('Save {noun}', { noun: trAny(noun) })}
                   </Button>
                 )}
               </DialogFooter>
@@ -277,10 +282,10 @@ export function ResourceManager<T extends Item>({
       <ConfirmDialog
         open={pendingSwitch !== null}
         onOpenChange={(next) => !next && setPendingSwitch(null)}
-        title='Discard unsaved changes?'
-        desc={`The ${noun} you are editing has changes that are not saved.`}
-        cancelBtnText='Keep editing'
-        confirmText='Discard changes'
+        title={tr('Discard unsaved changes?')}
+        desc={tr('The {noun} you are editing has changes that are not saved.', { noun: trAny(noun) })}
+        cancelBtnText={tr('Keep editing')}
+        confirmText={tr('Discard changes')}
         destructive
         handleConfirm={() => {
           const target = pendingSwitch
@@ -293,9 +298,9 @@ export function ResourceManager<T extends Item>({
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(next) => !next && setDeleting(null)}
-        title={`Delete this ${noun}?`}
-        desc={deleting ? `"${itemTitle(deleting)}" will be removed from the website.` : ''}
-        confirmText='Delete'
+        title={tr('Delete this {noun}?', { noun: trAny(noun) })}
+        desc={deleting ? tr('"{value}" will be removed from the website.', { value: itemTitle(deleting) }) : ''}
+        confirmText={tr('Delete')}
         destructive
         isLoading={destroy.isPending}
         handleConfirm={() => deleting && destroy.mutate(deleting.id)}

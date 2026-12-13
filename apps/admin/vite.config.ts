@@ -1,4 +1,5 @@
 import path from 'path'
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
@@ -20,6 +21,7 @@ function assertApiUrlNotEmpty(command: string) {
 export default defineConfig(({ command }) => {
   assertApiUrlNotEmpty(command)
   return {
+  test: { setupFiles: ['./src/test/setup.ts'] },
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),

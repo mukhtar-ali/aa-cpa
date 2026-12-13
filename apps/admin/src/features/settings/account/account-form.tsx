@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { apiErrorMessage } from '@/lib/api-error'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -34,9 +35,9 @@ function ChangeUsernameCard() {
       await changeUsername(values)
       await refreshUser()
       form.reset({ newUsername: values.newUsername, password: '' })
-      toast.success('Username updated successfully')
+      toast.success(tr('Username updated successfully'))
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Failed to update username'))
+      toast.error(apiErrorMessage(error, tr('Failed to update username')))
     } finally {
       setIsSubmitting(false)
     }
@@ -45,8 +46,8 @@ function ChangeUsernameCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Username</CardTitle>
-        <CardDescription>Change the username you sign in with.</CardDescription>
+        <CardTitle>{tr('Username')}</CardTitle>
+        <CardDescription>{tr('Change the username you sign in with.')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -56,7 +57,7 @@ function ChangeUsernameCard() {
               name='newUsername'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New username</FormLabel>
+                  <FormLabel>{tr('New username')}</FormLabel>
                   <FormControl>
                     <Input autoComplete='username' {...field} />
                   </FormControl>
@@ -69,7 +70,7 @@ function ChangeUsernameCard() {
               name='password'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current password</FormLabel>
+                  <FormLabel>{tr('Current password')}</FormLabel>
                   <FormControl>
                     <Input type='password' autoComplete='current-password' {...field} />
                   </FormControl>
@@ -79,7 +80,7 @@ function ChangeUsernameCard() {
             />
             <Button type='submit' disabled={isSubmitting}>
               {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {isSubmitting ? 'Saving...' : 'Update username'}
+              {isSubmitting ? tr('Saving...') : tr('Update username')}
             </Button>
           </form>
         </Form>
@@ -102,9 +103,9 @@ function ChangeEmailCard() {
       await changeEmail(values)
       await refreshUser()
       form.reset({ newEmail: values.newEmail, password: '' })
-      toast.success('Email updated successfully')
+      toast.success(tr('Email updated successfully'))
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Failed to update email'))
+      toast.error(apiErrorMessage(error, tr('Failed to update email')))
     } finally {
       setIsSubmitting(false)
     }
@@ -113,8 +114,8 @@ function ChangeEmailCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Email</CardTitle>
-        <CardDescription>Change the email address you sign in with.</CardDescription>
+        <CardTitle>{tr('Email')}</CardTitle>
+        <CardDescription>{tr('Change the email address you sign in with.')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -124,7 +125,7 @@ function ChangeEmailCard() {
               name='newEmail'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New email</FormLabel>
+                  <FormLabel>{tr('New email')}</FormLabel>
                   <FormControl>
                     <Input type='email' autoComplete='email' {...field} />
                   </FormControl>
@@ -137,7 +138,7 @@ function ChangeEmailCard() {
               name='password'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current password</FormLabel>
+                  <FormLabel>{tr('Current password')}</FormLabel>
                   <FormControl>
                     <Input type='password' autoComplete='current-password' {...field} />
                   </FormControl>
@@ -147,7 +148,7 @@ function ChangeEmailCard() {
             />
             <Button type='submit' disabled={isSubmitting}>
               {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {isSubmitting ? 'Saving...' : 'Update email'}
+              {isSubmitting ? tr('Saving...') : tr('Update email')}
             </Button>
           </form>
         </Form>
@@ -169,11 +170,11 @@ function ChangePasswordCard() {
     setIsSubmitting(true)
     try {
       await changePassword(values)
-      toast.success('Password changed. Please sign in again.')
+      toast.success(tr('Password changed. Please sign in again.'))
       auth.reset()
       navigate({ to: '/sign-in', replace: true })
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Failed to change password'))
+      toast.error(apiErrorMessage(error, tr('Failed to change password')))
       setIsSubmitting(false)
     }
   }
@@ -181,9 +182,9 @@ function ChangePasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Password</CardTitle>
+        <CardTitle>{tr('Password')}</CardTitle>
         <CardDescription>
-          Change your password. You&apos;ll be signed out of all devices and need to sign in again.
+          {tr('Change your password. You\'ll be signed out of all devices and need to sign in again.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -194,7 +195,7 @@ function ChangePasswordCard() {
               name='oldPassword'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current password</FormLabel>
+                  <FormLabel>{tr('Current password')}</FormLabel>
                   <FormControl>
                     <Input type='password' autoComplete='current-password' {...field} />
                   </FormControl>
@@ -207,7 +208,7 @@ function ChangePasswordCard() {
               name='newPassword'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New password</FormLabel>
+                  <FormLabel>{tr('New password')}</FormLabel>
                   <FormControl>
                     <Input type='password' autoComplete='new-password' {...field} />
                   </FormControl>
@@ -220,7 +221,7 @@ function ChangePasswordCard() {
               name='passwordConfirmation'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm new password</FormLabel>
+                  <FormLabel>{tr('Confirm new password')}</FormLabel>
                   <FormControl>
                     <Input type='password' autoComplete='new-password' {...field} />
                   </FormControl>
@@ -230,7 +231,7 @@ function ChangePasswordCard() {
             />
             <Button type='submit' disabled={isSubmitting}>
               {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-              {isSubmitting ? 'Saving...' : 'Change password'}
+              {isSubmitting ? tr('Saving...') : tr('Change password')}
             </Button>
           </form>
         </Form>

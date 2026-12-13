@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum } from '@repo/shared'
@@ -20,8 +21,8 @@ function ErrorsPage() {
   return (
     <MonitoringShell
       activeTab='errors'
-      title='Error tracking'
-      description='Monitor JavaScript errors, API failures, and unhandled rejections'
+      title={tr('Error tracking')}
+      description={tr('Monitor JavaScript errors, API failures, and unhandled rejections')}
       onRefresh={handleRefresh}
     >
       <ErrorsDashboard />

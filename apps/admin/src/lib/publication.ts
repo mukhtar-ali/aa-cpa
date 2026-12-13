@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 /** The firm's day: Riyadh, UTC+3 all year (no daylight saving). */
 const TIME_ZONE = 'Asia/Riyadh'
 
@@ -34,9 +35,9 @@ export function riyadhMidnight(day: string): string {
 }
 
 export const publicationLabel: Record<PublicationStatus, string> = {
-  published: 'Published',
-  scheduled: 'Scheduled',
-  draft: 'Draft',
+  published: tr('Published'),
+  scheduled: tr('Scheduled'),
+  draft: tr('Draft'),
 }
 
 /** Badge look for each state. */

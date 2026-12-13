@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
@@ -67,7 +68,7 @@ export function Leads() {
   const exportCsv = useMutation({
     mutationFn: () => exportAdminLeadsCsv(filters),
     onSuccess: (file) => downloadFile('inquiries.csv', file),
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Could not export the inquiries')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, tr('Could not export the inquiries'))),
   })
   const items = leads.data?.items ?? []
   // The chosen leads belong to one view of the list: another filter or page starts with none.
@@ -99,20 +100,20 @@ export function Leads() {
     setPage(1)
   }
   const serviceOptions = ((services.data as { items?: { id: string; title?: { en?: string; ar?: string }; slug?: string }[] } | undefined)?.items ?? []).map(
-    (item) => ({ id: item.id, title: item.title?.en || item.title?.ar || item.slug || item.id }),
+    (item) => ({ id: item.id, title: pickText(item.title) || item.slug || item.id }),
   )
 
   return (
-    <PageShell title='Inquiries' description='Quote requests and contact messages sent from the website, with privacy (PDPL) tools.'>
+    <PageShell title={tr('Inquiries')} description={tr('Quote requests and contact messages sent from the website, with privacy (PDPL) tools.')}>
       <div className='space-y-4' data-testid='leads-feature'>
         <div className='flex flex-wrap items-center gap-2'>
-          <Input className='max-w-xs' aria-label='Search inquiries' placeholder='Search name, email, mobile…' value={search} onChange={filter(setSearch)} />
+          <Input className='max-w-xs' aria-label={tr('Search inquiries')} placeholder={tr('Search name, email, mobile…')} value={search} onChange={filter(setSearch)} />
           <Select value={status || ALL_VALUE} onValueChange={selectFilter(setStatus)}>
-            <SelectTrigger aria-label='Filter by status'>
+            <SelectTrigger aria-label={tr('Filter by status')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>All statuses</SelectItem>
+              <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
               {LEAD_STATUSES.map((value) => (
                 <SelectItem key={value} value={value}>
                   {value}
@@ -121,11 +122,11 @@ export function Leads() {
             </SelectContent>
           </Select>
           <Select value={source || ALL_VALUE} onValueChange={selectFilter(setSource)}>
-            <SelectTrigger aria-label='Filter by source'>
+            <SelectTrigger aria-label={tr('Filter by source')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>All sources</SelectItem>
+              <SelectItem value={ALL_VALUE}>{tr('All sources')}</SelectItem>
               {SOURCES.map((value) => (
                 <SelectItem key={value} value={value}>
                   {SOURCE_LABELS[value]}
@@ -134,11 +135,11 @@ export function Leads() {
             </SelectContent>
           </Select>
           <Select value={serviceId || ALL_VALUE} onValueChange={selectFilter(setServiceId)}>
-            <SelectTrigger aria-label='Filter by service' className='max-w-56'>
+            <SelectTrigger aria-label={tr('Filter by service')} className='max-w-56'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>All services</SelectItem>
+              <SelectItem value={ALL_VALUE}>{tr('All services')}</SelectItem>
               {serviceOptions.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
                   {option.title}
@@ -147,16 +148,16 @@ export function Leads() {
             </SelectContent>
           </Select>
           <label className='flex items-center gap-1 text-sm'>
-            From
-            <Input type='date' className='w-auto' aria-label='Received from' value={from} max={to || undefined} onChange={filter(setFrom)} />
+            {tr('From')}
+            <Input type='date' className='w-auto' aria-label={tr('Received from')} value={from} max={to || undefined} onChange={filter(setFrom)} />
           </label>
           <label className='flex items-center gap-1 text-sm'>
-            To
-            <Input type='date' className='w-auto' aria-label='Received until' value={to} min={from || undefined} onChange={filter(setTo)} />
+            {tr('To')}
+            <Input type='date' className='w-auto' aria-label={tr('Received until')} value={to} min={from || undefined} onChange={filter(setTo)} />
           </label>
           {canExport && (
             <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-              <Download className='me-1 h-4 w-4' /> Export CSV
+              <Download className='me-1 h-4 w-4' />{' '}{tr('Export CSV')}
             </Button>
           )}
         </div>
@@ -164,7 +165,7 @@ export function Leads() {
         {outcome && (
           <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='lead-bulk-result'>
             <AlertDescription>
-              {outcome.updated} changed{outcome.failed.length ? `, ${outcome.failed.length} failed:` : '.'}
+              {tr('{count} changed', { count: outcome.updated })}{outcome.failed.length ? tr(', {count} failed:', { count: outcome.failed.length }) : '.'}
               {outcome.failed.map((item) => (
                 <span key={item.id} className='block'>
                   <bdi>{item.name}</bdi>: {item.error}
@@ -189,13 +190,13 @@ export function Leads() {
         ) : leads.error ? (
           <LoadError error={leads.error} onRetry={() => void leads.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState title='No inquiries found.' />
+          <EmptyState title={tr('No inquiries found.')} />
         ) : (
           <Card className='gap-0 py-0'>
             {access.update && (
               <label className='flex items-center gap-2 border-b px-4 py-2 text-sm'>
                 <Checkbox disabled={leads.isPlaceholderData} checked={items.every((lead) => chosen.has(lead.id))} onCheckedChange={(checked) => choose(items, checked === true)} />
-                Select all on this page
+                {tr('Select all on this page')}
               </label>
             )}
             <ul className='divide-y'>

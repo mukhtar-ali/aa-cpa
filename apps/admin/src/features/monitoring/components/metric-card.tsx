@@ -7,6 +7,7 @@
  * - Metric name and description
  * - Color-coded based on threshold
  */
+import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -37,9 +38,9 @@ function RatingBadge({ rating }: RatingBadgeProps) {
   }
 
   const label: Record<Rating, string> = {
-    good: 'Good',
-    'needs-improvement': 'Needs improvement',
-    poor: 'Poor',
+    good: tr('Good'),
+    'needs-improvement': tr('Needs improvement'),
+    poor: tr('Poor'),
   }
 
   return (
@@ -95,7 +96,7 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
           </div>
           {count !== undefined && count > 0 && (
             <div className='text-xs text-muted-foreground'>
-              ({count} samples)
+              {tr('({count} samples)', { count })}
             </div>
           )}
         </div>
@@ -162,8 +163,8 @@ export function EmptyMetricCard({ type, className }: EmptyMetricCardProps) {
       <CardContent>
         <div className='flex items-center justify-center py-6 text-muted-foreground'>
           <div className='text-center'>
-            <div className='text-sm'>No data available</div>
-            <div className='text-xs'>Waiting for metrics...</div>
+            <div className='text-sm'>{tr('No data available')}</div>
+            <div className='text-xs'>{tr('Waiting for metrics...')}</div>
           </div>
         </div>
       </CardContent>

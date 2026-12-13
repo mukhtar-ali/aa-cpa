@@ -1,3 +1,4 @@
+import { pickText, tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { SectorFormSchema, SectorsPageSectionSchema, SeoPage, type SectorAdmin } from '@repo/shared'
 import { ResourceManager, SectionEditor } from '@/components/cms/form'
@@ -21,12 +22,12 @@ export function Sectors() {
   const t = useT()
   const services = useServiceOptions()
   return (
-    <PageShell title='Sectors' description='The industries the firm serves and the page that lists them.'>
+    <PageShell title={tr('Sectors')} description={tr('The industries the firm serves and the page that lists them.')}>
       <Tabs defaultValue='list'>
         <TabsList>
-          <TabsTrigger value='list'>Sectors</TabsTrigger>
-          {showPageTab && <TabsTrigger value='page'>Listing page</TabsTrigger>}
-          {showSeoTab && <TabsTrigger value='seo'>SEO</TabsTrigger>}
+          <TabsTrigger value='list'>{tr('Sectors')}</TabsTrigger>
+          {showPageTab && <TabsTrigger value='page'>{tr('Listing page')}</TabsTrigger>}
+          {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
         </TabsList>
         <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
           <ResourceManager
@@ -39,7 +40,7 @@ export function Sectors() {
             create={createAdminSector}
             update={updateAdminSector}
             remove={deleteAdminSector}
-            itemTitle={(sector) => sector.title?.ar || sector.title?.en}
+            itemTitle={(sector) => pickText(sector.title)}
             itemDetail={(sector) => `/sectors/${sector.slug}`}
             itemActions={(sector) => <PreviewButton kind='sector' slug={sector.slug} />}
             reorder={{ title: t('reorder.titles.sectors'), save: reorderAdminSectors }}

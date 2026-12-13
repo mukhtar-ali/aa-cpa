@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { AxiosError } from 'axios'
@@ -14,6 +15,10 @@ import { FontProvider } from '@/context/font-provider'
 import { NotFoundError } from '@/features/errors/not-found-error'
 import { routeTree } from './routeTree.gen'
 import './styles/index.css'
+import { z } from 'zod'
+import { getLanguage } from '@/i18n/current'
+
+if (getLanguage() === 'ar') z.config(z.locales.ar())
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -30,7 +35,7 @@ const queryClient = new QueryClient({
             onError: (error) => {
                 handleServerError(error)
                 if (error instanceof AxiosError && error.response?.status === 304) {
-                    toast.error('Content not modified!')
+                    toast.error(tr('Content not modified!'))
                 }
             },
         },

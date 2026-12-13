@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/tr'
 import { useForm } from 'react-hook-form'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -69,9 +70,9 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>
-          <DialogTitle>Add new user</DialogTitle>
+          <DialogTitle>{tr('Add new user')}</DialogTitle>
           <DialogDescription>
-            Add a new user to the admin portal. Click save when you&apos;re done.
+            {tr('Add a new user to the admin portal. Click save when you\'re done.')}
           </DialogDescription>
         </DialogHeader>
         <div className='max-h-[60vh] overflow-y-auto py-1 px-0.5'>
@@ -86,16 +87,16 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                 name='fullName'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full name</FormLabel>
+                    <FormLabel>{tr('Full name')}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='John Doe'
+                        placeholder={tr('John Doe')}
                         autoComplete='name'
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      The user&apos;s display name.
+                      {tr('The user\'s display name.')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -107,17 +108,17 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
                 name='email'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{tr('Email')}</FormLabel>
                     <FormControl>
                       <Input
                         type='email'
-                        placeholder='john.doe@example.com'
+                        placeholder={tr('john.doe@example.com')}
                         autoComplete='email'
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      The user&apos;s email address (used for login).
+                      {tr('The user\'s email address (used for login).')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -141,7 +142,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
         <DialogFooter>
           <Button type='submit' form='user-form' disabled={isLoading}>
             {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
-            {isLoading ? 'Saving...' : 'Save changes'}
+            {isLoading ? tr('Saving...') : tr('Save changes')}
           </Button>
         </DialogFooter>
       </DialogContent>
