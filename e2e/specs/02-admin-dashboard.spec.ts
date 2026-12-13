@@ -23,7 +23,7 @@ test.describe('Module 2: Admin Dashboard & Layout Controls', () => {
 
     // Verify sidebar links
     const sidebar = page.locator('[data-sidebar="sidebar"]');
-    for (const name of ['Inquiries', 'Users', 'Services', 'Sectors', 'Articles & Insights', 'Careers & Jobs', 'Site Content & References', 'Fee Estimator', 'Home', 'About Page', 'Contact Page', 'Redirects']) {
+    for (const name of ['Inquiries', 'Users', 'Services', 'Sectors', 'Articles & insights', 'Careers', 'Site content & references', 'Fee estimator', 'Home page', 'About page', 'Contact page', 'Redirects']) {
       await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(sidebar.getByRole('button', { name: /system settings/i })).toBeVisible();

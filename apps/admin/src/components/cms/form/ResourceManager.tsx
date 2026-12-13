@@ -208,7 +208,7 @@ export function ResourceManager<T extends Item>({
             return (
               <li key={item.id} className='flex items-center justify-between gap-3 p-3'>
                 <div className='min-w-0'>
-                  <p className='truncate font-medium' dir='auto'>{itemTitle(item) || tr('(untitled)')}</p>
+                  <p className='truncate font-medium' dir='auto' data-content>{itemTitle(item) || tr('(untitled)')}</p>
                   {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
                 </div>
                 <div className='flex shrink-0 items-center gap-1'>

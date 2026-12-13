@@ -26,7 +26,6 @@ export function AppTitle() {
             <Link
               to='/'
               onClick={() => setOpenMobile(false)}
-              aria-label={tr('AlShubayshiri')}
               className='flex flex-1 items-center gap-2 overflow-hidden group-data-[collapsible=icon]:justify-center'
             >
               <img
@@ -44,7 +43,7 @@ export function AppTitle() {
                 height={24}
                 className='hidden size-6 shrink-0 object-contain dark:block'
               />
-              <span className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
+              <span className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:sr-only'>
                 <span className='truncate font-bold'>{tr('AlShubayshiri')}</span>
                 <span className='truncate text-xs'>{tr('Content management')}</span>
               </span>

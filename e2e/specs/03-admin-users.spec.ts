@@ -62,6 +62,9 @@ test.describe('Module 3: Admin Users Management', () => {
 
     await dialog.locator('input[name="fullName"]').fill(testName);
     await dialog.locator('input[name="email"]').fill(testEmail);
+    // Every user has a role (feature 006): take the first one offered.
+    await dialog.getByRole('combobox', { name: 'Role' }).click();
+    await page.getByRole('option').first().click();
 
     const submitBtn = dialog.getByRole('button', { name: /save|add|submit/i });
     await submitBtn.click();

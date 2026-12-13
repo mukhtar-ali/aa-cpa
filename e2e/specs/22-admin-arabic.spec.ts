@@ -36,14 +36,18 @@ function englishOnScreen(page: Page) {
   return page.evaluate(() => {
     const CONTENT = 'tbody, [data-content], [dir="ltr"], bdi, code, kbd, .ck-editor, input, textarea, [data-slot="dropdown-menu-shortcut"]';
     // "legend icon" is the chart library's own label on the legend swatches: it cannot be set from outside.
-    const ALLOWED = /\blegend icon\b|\b(SEO|SMTP|TLS|SSL|CSV|PDF|API|JSON|PDPL|LCP|FID|CLS|TTFB|INP|AR|EN|JS|JavaScript|Promise|HTML|URL|ID|GA4|GTM|Google|Analytics|Tag|Manager|Meta|Facebook|Open|Graph|Cloudflare|Turnstile|WhatsApp|LinkedIn|Canonical|noindex|English|Next\.js|TURNSTILE_SECRET|window\.onerror|Escape|Abdulrahman AlShubayshiri|Almarai|Inter|Manrope|index, follow|service|revenue|entities|books|alt\+T)\b/gi;
+    const ALLOWED = /\blegend icon\b|\b(SEO|SMTP|TLS|SSL|CSV|PDF|API|JSON|PDPL|LCP|FID|CLS|TTFB|INP|AR|EN|JS|JavaScript|ERP|Promise|HTML|URL|ID|GA4|GTM|Google|Analytics|Tag|Manager|Meta|Facebook|Open|Graph|Cloudflare|Turnstile|WhatsApp|LinkedIn|Canonical|noindex|English|Next\.js|TURNSTILE_SECRET|window\.onerror|Escape|Abdulrahman AlShubayshiri|Almarai|Inter|Manrope|index, follow|service|revenue|entities|books|alt\+T)\b/gi;
     // Records left in the test database by the other specs, shown in names and accessible labels.
-    const TEST_DATA = /q\d-mxl\w+(-team)?|Q\d mxl\w+( (person \d|Camelia|Badr|Amal))?|Please call me about an audit\.|senior-auditor|external-audit|insights|audit-assurance|Browser Tester|Candidate|Viewer|Lead( \d+)?/g;
+    const TEST_DATA = /q\d-mxl\w+(-team)?|Q\d mxl\w+( (person \d|Camelia|Badr|Amal))?|Please call me about an audit\.|senior-auditor|external-audit|insights|advisory|Applicant|Browser Tester|E2E admin|Candidate|Viewer|Lead( \d+)?/g;
     const found = new Set<string>();
+    // A record's title also appears inside its row's button names ("Edit <title>"); longest first.
+    const records = [...document.querySelectorAll('[data-content]')].map((node) => (node.textContent ?? '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+    // Slugs are addresses, the same in every language.
+    const SLUG = /\b[a-z0-9]+(?:-[a-z0-9]+)+\b/g;
     const check = (text: string | null) => {
       const value = (text ?? '').trim();
       // Example addresses, links and file paths are the same in every language.
-      const words = value.replace(/smtp\.example\.com|GTM-X+|G-X+|#quote|\S+@\S+|https?:\/\/\S*|\/[\w\-./]+|\{\w+\}/g, '').replace(TEST_DATA, '').replace(ALLOWED, '');
+      const words = records.reduce((rest, record) => rest.split(record).join(''), value).replace(/smtp\.example\.com|GTM-X+|G-X+|#quote|\S+@\S+|https?:\/\/\S*|\/[\w\-./]+|\{\w+\}/g, '').replace(SLUG, '').replace(TEST_DATA, '').replace(ALLOWED, '');
       if (/[A-Za-z]{3,}/.test(words)) found.add(value.slice(0, 120));
     };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -65,6 +69,24 @@ test.describe('Module 22: Arabic admin', () => {
     const page = await browser.newPage();
     await setLanguage(page, 'en');
     await page.close();
+  });
+
+  // First: the two tests below use up most of the API's per-minute request allowance.
+  test('the language is switched from the appearance panel and saved with the account', async ({ page }) => {
+    await setLanguage(page, 'ar');
+    await signIn(page);
+
+    await page.getByRole('button', { name: 'فتح إعدادات المظهر' }).click();
+    await page.getByRole('radio', { name: 'اختيار english' }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+
+    // Another browser with nothing remembered follows the account.
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await signIn(page);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   });
 
   test('every screen is in Arabic and right to left', async ({ page }) => {
@@ -114,22 +136,5 @@ test.describe('Module 22: Arabic admin', () => {
       await test.info().attach(route, { body: await page.screenshot(), contentType: 'image/png' });
     }
     expect(problems).toEqual({});
-  });
-
-  test('the language is switched from the appearance panel and saved with the account', async ({ page }) => {
-    await setLanguage(page, 'ar');
-    await signIn(page);
-
-    await page.getByRole('button', { name: 'فتح إعدادات المظهر' }).click();
-    await page.getByRole('radio', { name: 'اختيار english' }).click();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
-
-    // Another browser with nothing remembered follows the account.
-    await page.context().clearCookies();
-    await page.evaluate(() => localStorage.clear());
-    await signIn(page);
-    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   });
 });

@@ -65,16 +65,16 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
     // English Tab
     await page.getByRole('tab', { name: 'EN', exact: true }).click();
     await page.locator('input[name="title.en"]').fill(enTitle);
-    await page.locator('input[name="description.en"]').fill(enDesc);
+    await page.locator('[name="description.en"]').fill(enDesc);
     await page.locator('input[name="keywords.en"]').fill(enKeywords);
 
     // Arabic Tab
     await page.getByRole('tab', { name: 'AR', exact: true }).click();
     await page.locator('input[name="title.ar"]').fill(arTitle);
-    await page.locator('input[name="description.ar"]').fill(arDesc);
+    await page.locator('[name="description.ar"]').fill(arDesc);
     await page.locator('input[name="keywords.ar"]').fill(arKeywords);
 
-    const saveButton = page.getByRole('button', { name: /save changes/i });
+    const saveButton = page.getByRole('button', { name: /save seo for/i });
     await saveButton.click();
     await expect(saveButton).toBeEnabled({ timeout: 5000 });
 
@@ -107,15 +107,15 @@ test.describe('Module 10: System Settings Deep Testing (Bilingual English & Arab
 
     // English Tab
     await page.getByRole('tab', { name: 'EN', exact: true }).click();
-    await page.locator('input[name="metaTitleTemplate.en"]').fill(enTemplate);
-    await page.locator('input[name="metaDescription.en"]').fill(enDesc);
-    await page.locator('input[name="keywords.en"]').fill(enKeywords);
+    await page.locator('[name="metaTitleTemplate.en"]:visible').fill(enTemplate);
+    await page.locator('[name="metaDescription.en"]:visible').fill(enDesc);
+    await page.locator('[name="keywords.en"]:visible').fill(enKeywords);
 
     // Arabic Tab
     await page.getByRole('tab', { name: 'AR', exact: true }).click();
-    await page.locator('input[name="metaTitleTemplate.ar"]').fill(arTemplate);
-    await page.locator('input[name="metaDescription.ar"]').fill(arDesc);
-    await page.locator('input[name="keywords.ar"]').fill(arKeywords);
+    await page.locator('[name="metaTitleTemplate.ar"]:visible').fill(arTemplate);
+    await page.locator('[name="metaDescription.ar"]:visible').fill(arDesc);
+    await page.locator('[name="keywords.ar"]:visible').fill(arKeywords);
 
     // The button stays enabled until the request starts, so wait for the answer itself before moving on.
     const save = async (button: ReturnType<typeof page.getByRole>) => {

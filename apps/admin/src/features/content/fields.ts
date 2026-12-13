@@ -143,7 +143,13 @@ export const testimonialFields: FieldDef[] = [
     kind: 'multiselect',
     name: 'placement',
     label: tr('Pages (none selected shows it everywhere)'),
-    options: ['home', 'about', 'services', 'sectors', 'articles'].map((value) => ({ value, label: trAny(value) })),
+    options: [
+      { value: 'home', label: tr('Home page') },
+      { value: 'about', label: tr('About page') },
+      { value: 'services', label: tr('Services') },
+      { value: 'sectors', label: tr('Sectors') },
+      { value: 'articles', label: tr('Articles') },
+    ],
   },
   order(),
   toggle('isPublished', tr('Published'), true),
@@ -356,7 +362,12 @@ const contactType: FieldDef = {
   label: tr('Type'),
   required: true,
   initial: 'phone',
-  options: ['phone', 'email', 'whatsapp', 'hours'].map((value) => ({ value, label: trAny(value) })),
+  options: [
+    { value: 'phone', label: tr('Phone') },
+    { value: 'email', label: tr('Email') },
+    { value: 'whatsapp', label: tr('WhatsApp') },
+    { value: 'hours', label: tr('Opening hours') },
+  ],
 }
 
 export const siteChromeFields: FieldDef[] = [
@@ -374,7 +385,7 @@ export const siteChromeFields: FieldDef[] = [
     ml('copyright', tr('Copyright line')),
     { kind: 'list', name: 'registry', label: tr('Registration numbers'), item: 'ml', plainWhenSingle: true },
     list('socials', tr('Social links'), [
-      { kind: 'select', name: 'network', label: tr('Network'), required: true, initial: 'linkedin', options: ['linkedin', 'x', 'instagram', 'whatsapp'].map((value) => ({ value, label: trAny(value) })) },
+      { kind: 'select', name: 'network', label: tr('Network'), required: true, initial: 'linkedin', options: [{ value: 'linkedin', label: tr('LinkedIn') }, { value: 'x', label: tr('X') }, { value: 'instagram', label: tr('Instagram') }, { value: 'whatsapp', label: tr('WhatsApp') }] },
       text('href', tr('Link'), { required: true, maxLength: 500 }),
       ml('label', tr('Accessible name'), { required: true }),
     ]),

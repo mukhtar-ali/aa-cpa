@@ -28,6 +28,9 @@ async function openReorder(page: Page, screen: (typeof SCREENS)[number]): Promis
 
 const rowTexts = (dialog: Locator) => dialog.getByTestId(/^sortable-item-/).allInnerTexts();
 
+// Colours read while the dialog is still fading in come out a shade off (4.49 against 4.5 on the primary button).
+const settled = (dialog: Locator) => dialog.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((a) => a.finished)));
+
 test.describe('Module 16: Reorder collections (feature 005, Q2)', () => {
   for (const screen of SCREENS) {
     test(`${screen.tab ?? screen.path}: buttons move a row, Cancel keeps the saved order, axe is clean`, async ({ page }) => {
@@ -38,6 +41,7 @@ test.describe('Module 16: Reorder collections (feature 005, Q2)', () => {
 
       await dialog.getByTestId(/^move-up-/).last().click();
       expect(await rowTexts(dialog)).not.toEqual(before);
+      await settled(dialog);
       const axe = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
       expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 
@@ -57,18 +61,30 @@ test.describe('Module 16: Reorder collections (feature 005, Q2)', () => {
     // Keyboard: focus the last handle, Space to lift, arrow up to the top, Space to drop.
     const handles = dialog.getByTestId(/^drag-handle-/);
     await handles.last().focus();
-    await page.keyboard.press('Space');
-    for (let i = 0; i < before.length; i++) await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('Space');
+    // At a person's pace: the list needs a frame between keys to move the lifted row.
+    const press = async (key: string) => {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(150);
+    };
+    await press('Space');
+    for (let i = 0; i < before.length; i++) await press('ArrowUp');
+    await press('Space');
     await expect.poll(() => rowTexts(dialog)).not.toEqual(before);
     expect((await rowTexts(dialog))[0]).toBe(before[before.length - 1]);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
     // Drag by the handle, then save.
     dialog = await openReorder(page, screen);
-    await handles.last().dragTo(handles.first());
-    const moved = await rowTexts(dialog);
-    expect(moved[0]).toBe(before[before.length - 1]);
+    // In steps, as a hand moves: the list starts a drag after a few pixels and then follows the pointer.
+    await settled(dialog);
+    const to = (await handles.first().boundingBox())!;
+    await handles.last().hover();
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 20 });
+    await page.mouse.up();
+    // The drag library swallows the click that follows a drop for a moment.
+    await page.waitForTimeout(150);
+    await expect.poll(async () => (await rowTexts(dialog))[0]).toBe(before[before.length - 1]);
     await dialog.getByRole('button', { name: 'Save order' }).click();
     await expect(dialog).toBeHidden();
 

@@ -26,7 +26,7 @@ test.describe('Module 15: Audit Log (feature 005, Q1)', () => {
     await loginAsAdmin(page)
     const fromPath = `/audit-e2e-${Date.now()}`
     await page.goto(`${ADMIN_URL}/redirects`)
-    await page.getByRole('button', { name: /add redirect/i }).click()
+    await page.getByRole('button', { name: /add redirect/i }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel(/from/i).first().fill(fromPath)
     await dialog.getByLabel(/to/i).first().fill('/ar/about')
@@ -62,6 +62,8 @@ test.describe('Module 15: Audit Log (feature 005, Q1)', () => {
     test(`has no serious accessibility problems (${dir})`, async ({ page }) => {
       await loginAsAdmin(page)
       await openAuditLog(page, dir)
+      // Colours read while something is still fading in come out lighter than they end up.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
       const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       expect(serious.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([])

@@ -92,7 +92,7 @@ built in T013–T015 (Arabic and English both filled), and dates/numbers use `ap
 - [x] T036 [US1] Admin Audit Log screen `apps/admin/src/features/audit/index.tsx` and route `apps/admin/src/routes/_authenticated/audit/index.tsx`: filter bar (actor select from users, action select grouped by area, item type, item id/label search, date range), TanStack table (time, actor, action, item, summary), infinite "load more" by cursor, detail sheet showing `changes` as a from/to table and `meta`; Export CSV button only with `audit.export`; all text from the dictionaries, dates via `format.ts`
 - [x] T037 [US1] Add "Audit Log" to `apps/admin/src/components/layout/data/sidebar-data.ts` gated by `audit.view` (the existing `filter-nav-by-permissions.ts` hides it); label from the dictionaries
 - [x] T038 [P] [US1] Admin tests `apps/admin/src/features/audit/__tests__/audit-log.spec.tsx`: filters build the right query, detail shows from/to, export hidden without permission, renders in Arabic and English, axe clean in LTR and RTL
-- [ ] T039 [US1] Playwright `e2e/specs/15-admin-audit-log.spec.ts` covering quickstart Q1 (as users A and B)
+- [x] T039 [US1] Playwright `e2e/specs/15-admin-audit-log.spec.ts` covering quickstart Q1 (as users A and B)
 
 **Checkpoint**: US1 complete (Q1 passes) — B1 PR.
 
@@ -110,7 +110,7 @@ built in T013–T015 (Arabic and English both filled), and dates/numbers use `ap
 - [x] T045 [US2] Add missing client functions `reorderAdminServices`, `reorderAdminSectors`, `reorderAdminFaqs` (with `expected`) in `apps/admin/src/lib/` next to the existing `reorderAdmin*` functions in `reference-api.ts`, and pass `expected` from the existing ones
 - [x] T046 [US2] Wire `reorder` in `apps/admin/src/features/services/index.tsx`, `apps/admin/src/features/sectors/index.tsx` and the five `ResourceManager`s in `apps/admin/src/features/site-content/index.tsx`
 - [x] T047 [P] [US2] Admin tests `apps/admin/src/components/cms/__tests__/reorder-dialog.spec.tsx`: drag/keyboard/buttons reorder, unpublished items listed with a badge, cancel discards, 409 reloads and shows the message, axe clean LTR/RTL
-- [ ] T048 [US2] Playwright `e2e/specs/16-admin-reorder.spec.ts` covering Q2 including the public page check in both languages
+- [x] T048 [US2] Playwright `e2e/specs/16-admin-reorder.spec.ts` covering Q2 including the public page check in both languages
 
 **Checkpoint**: US2 complete — B2 PR. Pre-launch scope done.
 
@@ -230,9 +230,9 @@ Built 2026-12-13 with `tr()` over `i18n/phrases.ts` for the existing screens (se
 
 ## Phase 12: Polish & Cross-Cutting
 
-- [ ] T110 Update `docs/admin-guide/` with pages for Audit Log, Reorder, Preview (including the 30-minute shareable link), System controls, Leads follow-up, CV viewing, Media library, History, Language (Arabic and English)
-- [ ] T111 [P] Update `docs/STATUS.md` with the feature's status and `docs/compliance/` with the audit trail description (what is recorded, 5-year retention, append-only, no personal data)
-- [ ] T112 [P] In `docs/DEPLOY_VPS.md`: document the deploy steps (`audit:migrate-history` after B1, `media:backfill` after B7) (no database-level grant change is suggested: the prune job runs as the application's database user, so revoking DELETE would break it; append-only is enforced in code by T012)
+- [x] T110 Update `docs/admin-guide/` with pages for Audit Log, Reorder, Preview (including the 30-minute shareable link), System controls, Leads follow-up, CV viewing, Media library, History, Language (Arabic and English)
+- [x] T111 [P] Update `docs/STATUS.md` with the feature's status and `docs/compliance/` with the audit trail description (what is recorded, 5-year retention, append-only, no personal data)
+- [x] T112 [P] In `docs/DEPLOY_VPS.md`: document the deploy steps (`audit:migrate-history` after B1, `media:backfill` after B7) (no database-level grant change is suggested: the prune job runs as the application's database user, so revoking DELETE would break it; append-only is enforced in code by T012)
 - [ ] T113 Run quickstart Q1–Q10 on a clean checkout (fresh worktree build + all tests) and record results in `specs/005-admin-operations/reviews/validation.md`
 
 ---

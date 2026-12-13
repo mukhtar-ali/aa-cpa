@@ -1373,6 +1373,10 @@ export const AR = {
   'Email template error': 'خطأ في قالب البريد',
   'Interrupted while sending': 'انقطع الإرسال',
   'Sending failed': 'فشل الإرسال',
+  'Opening hours': 'ساعات العمل',
+  'LinkedIn': 'لينكدإن',
+  'X': 'إكس',
+  'Instagram': 'إنستغرام',
 } as const satisfies Record<string, string>
 
 export type Phrase = keyof typeof AR

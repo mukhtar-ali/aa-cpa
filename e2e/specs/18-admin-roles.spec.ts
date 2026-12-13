@@ -14,6 +14,8 @@ const stamp = Date.now().toString(36);
 const ROLE = { ar: `محرر الخدمات ${stamp}`, en: `Services editor ${stamp}` };
 
 const seriousViolations = async (page: Page, include?: string) => {
+  // Colours read while a dialog is still fading in come out lighter than they end up.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
   const builder = new AxeBuilder({ page });
   if (include) builder.include(include);
   const { violations } = await builder.analyze();

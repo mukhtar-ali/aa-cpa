@@ -76,7 +76,7 @@ export function SiteContent() {
             <TabsContent keepMounted value='faqs' className='mt-4 max-w-3xl'>
               <ResourceManager area='site_content' noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
                 list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
-                itemTitle={(faq) => pickText(faq.question)} itemDetail={(faq) => tr('Shown on: {scope}', { scope: faq.scope })}
+                itemTitle={(faq) => pickText(faq.question)} itemDetail={(faq) => tr('Shown on: {scope}', { scope: faqPageLabel(faqPage(faq)) })}
                 reorder={{ title: t('reorder.titles.faqs'), save: api.reorderAdminFaqs, scopeOf: faqPage, scopeLabel: faqPageLabel }} />
             </TabsContent>
             <TabsContent keepMounted value='testimonials' className='mt-4 max-w-3xl'>
