@@ -24,6 +24,10 @@ export const sessionGate = {
     }
     return pending
   },
+  /** Is the dialog on screen to be opened? It is not while the signed-in layout is still loading, or outside it. */
+  hasDialog(): boolean {
+    return listeners.size > 0
+  },
   complete(token: string) {
     finish(token)
   },

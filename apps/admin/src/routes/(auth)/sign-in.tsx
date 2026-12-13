@@ -1,9 +1,7 @@
-import { z } from 'zod'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { SignIn } from '@/features/auth/sign-in'
-
-const searchSchema = z.object({ redirect: z.string().optional(), expired: z.string().optional() })
+import { signInSearchSchema } from '@/lib/session-expiry'
 
 export const Route = createFileRoute('/(auth)/sign-in')({
     beforeLoad: () => {
@@ -11,5 +9,5 @@ export const Route = createFileRoute('/(auth)/sign-in')({
         if (accessToken) throw redirect({ to: '/' })
     },
     component: SignIn,
-    validateSearch: searchSchema,
+    validateSearch: signInSearchSchema,
 })

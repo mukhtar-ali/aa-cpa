@@ -94,10 +94,11 @@ async function silentRefresh(): Promise<string | null> {
 
 /**
  * The session could not be renewed: ask for the password in a dialog on top of the page and carry on with the request
- * that failed, so nothing typed is lost (ADM-31). Null when there is no page to keep (sign-in) or the user gave up.
+ * that failed, so nothing typed is lost (ADM-31). Null when there is no page to keep (sign-in, or a fresh load whose
+ * layout, and so the dialog, is not up yet: waiting for it would leave a blank screen) or the user gave up.
  */
 async function recoverSession(): Promise<string | null> {
-    if (window.location.pathname === '/sign-in') return null
+    if (window.location.pathname === '/sign-in' || !sessionGate.hasDialog()) return null
     return sessionGate.request()
 }
 

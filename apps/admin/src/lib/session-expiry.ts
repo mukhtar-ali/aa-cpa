@@ -1,3 +1,8 @@
+import { z } from 'zod'
+
+/** What the sign-in address may carry. The router reads `expired=1` as the number 1, so both forms are accepted. */
+export const signInSearchSchema = z.object({ redirect: z.string().optional(), expired: z.union([z.string(), z.number()]).optional() })
+
 /**
  * Where to send a user whose session ended: the sign-in page, which says why, and the page they were on so signing in
  * brings them back (ADM-31). Only a path on this site is kept as the return address.

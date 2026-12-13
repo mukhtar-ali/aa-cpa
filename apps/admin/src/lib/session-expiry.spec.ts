@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { signInUrlAfterExpiry } from './session-expiry'
+import { signInSearchSchema, signInUrlAfterExpiry } from './session-expiry'
 
 // ADM-31: a session that ended during a save landed on sign-in with no message and no way back.
 describe('signInUrlAfterExpiry', () => {
@@ -10,6 +10,12 @@ describe('signInUrlAfterExpiry', () => {
     expect(url.pathname).toBe('/sign-in')
     expect(url.searchParams.get('redirect')).toBe('/news?page=2&status=draft#top')
     expect(url.searchParams.get('expired')).toBe('1')
+  })
+
+  // The router turns `expired=1` into the number 1; refusing it crashed the sign-in page.
+  it('accepts its own flag as the router reads it', () => {
+    expect(signInSearchSchema.parse({ expired: 1, redirect: '/news' })).toEqual({ expired: 1, redirect: '/news' })
+    expect(signInSearchSchema.parse({})).toEqual({})
   })
 
   it('has no return address from the sign-in page itself, so it cannot loop', () => {

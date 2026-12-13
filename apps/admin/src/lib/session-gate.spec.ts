@@ -22,6 +22,14 @@ describe('sessionGate', () => {
     expect(await again).toBe('t')
   })
 
+  it('knows whether a dialog is there to show', () => {
+    expect(sessionGate.hasDialog()).toBe(false)
+    const off = sessionGate.subscribe(() => {})
+    expect(sessionGate.hasDialog()).toBe(true)
+    off()
+    expect(sessionGate.hasDialog()).toBe(false)
+  })
+
   it('tells listeners when it opens and closes', () => {
     const seen: boolean[] = []
     const off = sessionGate.subscribe(() => seen.push(sessionGate.isOpen()))

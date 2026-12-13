@@ -6,7 +6,7 @@ import { AuthLayout } from './auth-layout'
 import { UserAuthForm } from './user-auth-form'
 
 export function SignIn() {
-    const search = useSearch({ strict: false }) as { redirect?: string; expired?: string }
+    const search = useSearch({ strict: false }) as { redirect?: string; expired?: string | number }
     return (
         <AuthLayout>
             <Card className='max-w-sm gap-4'>
