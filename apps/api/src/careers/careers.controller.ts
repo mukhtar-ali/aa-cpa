@@ -256,7 +256,11 @@ export class CareersController {
     @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
     @Post('/api/jobs/:slug/apply')
     @HttpCode(HttpStatus.CREATED)
-    @UseInterceptors(FileInterceptor('resume'))
+    @UseInterceptors(
+        FileInterceptor('resume', {
+            limits: { fileSize: MAX_RESUME_SIZE_BYTES, files: 1 },
+        }),
+    )
     async applyToJobBySlug(
         @Param('slug') slug: string,
         @Body() body: Record<string, any>,

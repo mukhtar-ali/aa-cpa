@@ -58,6 +58,16 @@ describe('UsersService deleted-account handling (MUK-465)', () => {
             expect(JSON.stringify(audit.record.mock.calls)).not.toContain('person@example.com');
         });
 
+        it('rejects an already deleted user without overwriting deletedAt or auditing again', async () => {
+            prisma.user.findUnique.mockResolvedValue({ ...activeUser, isDeleted: true });
+
+            await expect(service.deleteUser(ALL, 'user-1')).rejects.toThrow(NotFoundException);
+
+            expect(prisma.$transaction).not.toHaveBeenCalled();
+            expect(prisma.user.update).not.toHaveBeenCalled();
+            expect(audit.record).not.toHaveBeenCalled();
+        });
+
         it('does not touch anything when the user does not exist', async () => {
             prisma.user.findUnique.mockResolvedValue(null);
 

@@ -215,6 +215,7 @@ export class UsersService {
 
     async deleteUser(actorPermissions: PermissionEnum[], id: string) {
         const target = await this.getById(id);
+        if (target.isDeleted) throw new NotFoundException('User not found');
         this.assertCanManage(actorPermissions, target);
         const now = new Date();
         // Deactivate as well as soft-delete, and revoke every refresh token, so the account cannot

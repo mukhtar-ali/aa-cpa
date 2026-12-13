@@ -219,5 +219,24 @@ describe('Service Actions', () => {
                 }),
             );
         });
+
+        it('drops the redirect at the new path first so renaming back cannot create a self-redirect', async () => {
+            mockPrisma.service.findUnique.mockImplementation(({ where }: any) =>
+                Promise.resolve(where.slug ? null : { id: 's-1', slug: 'audit-v2' }),
+            );
+            mockPrisma.service.update.mockResolvedValue({ id: 's-1', slug: 'audit', translations: [] });
+
+            const service = new UpdateServiceService(mockPrisma, passThroughContentAudit(mockPrisma));
+            await service.update('s-1', {
+                slug: 'audit',
+                title: { ar: 'عنوان', en: 'Title' },
+                summary: { ar: 'ملخص', en: 'Summary' },
+            } as any);
+
+            expect(mockPrisma.redirect.deleteMany).toHaveBeenCalledWith({ where: { fromPath: '/services/audit' } });
+            expect(mockPrisma.redirect.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+                mockPrisma.redirect.updateMany.mock.invocationCallOrder[0],
+            );
+        });
     });
 });

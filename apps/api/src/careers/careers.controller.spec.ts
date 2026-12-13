@@ -308,6 +308,19 @@ describe('CareersController & CreateJobApplicationService (public jobs/apply upl
             );
         });
 
+        it('configures FileInterceptor on applyToJobBySlug with the same size and single-file limit', () => {
+            const interceptors = Reflect.getMetadata(
+                INTERCEPTORS_METADATA,
+                CareersController.prototype.applyToJobBySlug,
+            ) as Array<new () => { multer?: { limits?: { fileSize?: number; files?: number } } }>;
+
+            const interceptorInstance = new interceptors[0]();
+            expect(interceptorInstance.multer?.limits).toEqual({
+                fileSize: 5 * 1024 * 1024,
+                files: 1,
+            });
+        });
+
         it('configures FileInterceptor on applyToJob with a 5 MB fileSize limit and single-file limit', () => {
             const interceptors = Reflect.getMetadata(
                 INTERCEPTORS_METADATA,

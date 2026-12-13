@@ -36,6 +36,9 @@ export class UpdateSectorService {
                 const fromPath = `/sectors/${existing.slug}`;
                 const toPath = `/sectors/${data.slug}`;
 
+                // Revert case (A to B to A): drop the row at the new path first, or it would become a self-redirect.
+                await tx.redirect.deleteMany({ where: { fromPath: toPath } });
+
                 await tx.redirect.updateMany({
                     where: { toPath: fromPath },
                     data: { toPath },

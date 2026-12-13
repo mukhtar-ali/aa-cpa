@@ -39,6 +39,9 @@ export class UpdateJobService {
                 const fromPath = `/careers/${existing.slug}`;
                 const toPath = `/careers/${data.slug}`;
 
+                // Revert case (A to B to A): drop the row at the new path first, or it would become a self-redirect.
+                await this.prisma.redirect.deleteMany({ where: { fromPath: toPath } });
+
                 await this.prisma.redirect.updateMany({
                     where: { toPath: fromPath },
                     data: { toPath },

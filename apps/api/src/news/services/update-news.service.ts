@@ -51,6 +51,9 @@ export class UpdateNewsService {
                     const fromPath = `/articles/${existing.slug}`;
                     const toPath = `/articles/${data.slug}`;
 
+                    // Revert case (A to B to A): drop the row at the new path first, or it would become a self-redirect.
+                    await tx.redirect.deleteMany({ where: { fromPath: toPath } });
+
                     await tx.redirect.updateMany({
                         where: { toPath: fromPath },
                         data: { toPath },
