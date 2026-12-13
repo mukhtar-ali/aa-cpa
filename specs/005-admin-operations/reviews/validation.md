@@ -76,8 +76,8 @@ Run on new local databases, with a real Chrome browser for the public pages.
 
 - FAQs saved with the "General" scope appear on no public page. The website reads only service and contact-page FAQs.
 - The Arabic admin mixes digit styles: translated text with numbers uses 0-9, dates and formatted numbers use Arabic-Indic.
-- The `reference-home` Linux screenshots date from 2026-12-02 and the page has changed since, so CI on a pull request to
-  `main` may fail on them until they are regenerated on Linux.
+- The `reference-home` Linux screenshots date from 2026-12-02 and the page has changed since. They are compared only in the
+  manual CI browser run (`run_e2e`), not on a pull request; regenerate them on Linux before using that run.
 
 ## Before release
 
