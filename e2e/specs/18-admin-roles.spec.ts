@@ -85,6 +85,8 @@ test.describe('Module 18: Roles and permissions (feature 006)', () => {
 
   test('Q6: the Roles screen reads right to left and the grid works from the keyboard', async ({ page }) => {
     await loginAsAdmin(page);
+    // Leave the open screen first: on seeing the new language it reloads itself, which cuts off the next navigation.
+    await page.goto('about:blank');
     await useAdminLanguage(page, 'ar');
     await page.goto(`${ADMIN_URL}/roles`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

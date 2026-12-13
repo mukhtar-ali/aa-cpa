@@ -38,7 +38,7 @@ function englishOnScreen(page: Page) {
     // "legend icon" is the chart library's own label on the legend swatches: it cannot be set from outside.
     const ALLOWED = /\blegend icon\b|\b(SEO|SMTP|TLS|SSL|CSV|PDF|API|JSON|PDPL|LCP|FID|CLS|TTFB|INP|AR|EN|JS|JavaScript|ERP|Promise|HTML|URL|ID|GA4|GTM|Google|Analytics|Tag|Manager|Meta|Facebook|Open|Graph|Cloudflare|Turnstile|WhatsApp|LinkedIn|Canonical|noindex|English|Next\.js|TURNSTILE_SECRET|window\.onerror|Escape|Abdulrahman AlShubayshiri|Almarai|Inter|Manrope|index, follow|service|revenue|entities|books|alt\+T)\b/gi;
     // Records left in the test database by the other specs, shown in names and accessible labels.
-    const TEST_DATA = /q\d-mxl\w+(-team)?|Q\d mxl\w+( (person \d|Camelia|Badr|Amal))?|Please call me about an audit\.|senior-auditor|external-audit|insights|advisory|Applicant|Browser Tester|E2E admin|Candidate|Viewer|Lead( \d+)?/g;
+    const TEST_DATA = /q\d-mxl\w+(-team)?|Q\d mxl\w+( (person \d|Camelia|Badr|Amal))?|Please call me about an audit\.|senior-auditor|external-audit|insights|advisory|Applicant|Browser Tester|E2E admin|Candidate|Viewer|Client \d+|(?<=محرر الخدمات )[a-z0-9]+|Lead( \d+)?/g;
     const found = new Set<string>();
     // A record's title also appears inside its row's button names ("Edit <title>"); longest first.
     const records = [...document.querySelectorAll('[data-content]')].map((node) => (node.textContent ?? '').trim()).filter(Boolean).sort((a, b) => b.length - a.length);

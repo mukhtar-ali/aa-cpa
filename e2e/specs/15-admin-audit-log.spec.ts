@@ -11,6 +11,8 @@ const LIMITED_EMAIL = process.env.E2E_LIMITED_EMAIL;
 const LIMITED_PASSWORD = process.env.E2E_LIMITED_PASSWORD;
 
 async function openAuditLog(page: Page, lang: 'ltr' | 'rtl' = 'ltr') {
+  // Leave the open screen first: on seeing the new language it reloads itself, which cuts off the next navigation.
+  await page.goto('about:blank')
   await useAdminLanguage(page, lang === 'rtl' ? 'ar' : 'en')
   await page.goto(`${ADMIN_URL}/audit`)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(lang === 'rtl' ? 'سجل التدقيق' : 'Audit log')

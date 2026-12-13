@@ -172,7 +172,10 @@ test.describe('Module 5: Reviewing applications (feature 005, Q6)', () => {
     }
 
     await page.goto(`${ADMIN_URL}/careers?tab=applications`);
+    // The search applies a moment after typing and clears any selection, so wait for its answer before going on.
+    const searched = page.waitForResponse((res) => res.url().includes('/api/admin/applications?q='));
     await page.getByLabel('Search applications').fill(tag);
+    await searched;
     for (const person of people) await expect(page.getByRole('checkbox', { name: `Select ${person.name}` })).toBeVisible();
     await expect(page.getByRole('button', { name: `View CV of ${people[1].name}` })).toHaveCount(0);
     await expect(page.getByRole('button', { name: `Download CV of ${people[1].name}` })).toBeVisible();

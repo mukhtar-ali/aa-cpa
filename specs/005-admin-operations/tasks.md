@@ -233,7 +233,7 @@ Built 2026-12-13 with `tr()` over `i18n/phrases.ts` for the existing screens (se
 - [x] T110 Update `docs/admin-guide/` with pages for Audit Log, Reorder, Preview (including the 30-minute shareable link), System controls, Leads follow-up, CV viewing, Media library, History, Language (Arabic and English)
 - [x] T111 [P] Update `docs/STATUS.md` with the feature's status and `docs/compliance/` with the audit trail description (what is recorded, 5-year retention, append-only, no personal data)
 - [x] T112 [P] In `docs/DEPLOY_VPS.md`: document the deploy steps (`audit:migrate-history` after B1, `media:backfill` after B7) (no database-level grant change is suggested: the prune job runs as the application's database user, so revoking DELETE would break it; append-only is enforced in code by T012)
-- [ ] T113 Run quickstart Q1–Q10 on a clean checkout (fresh worktree build + all tests) and record results in `specs/005-admin-operations/reviews/validation.md`
+- [x] T113 Run quickstart Q1–Q10 on a clean checkout (fresh worktree build + all tests) and record results in `specs/005-admin-operations/reviews/validation.md`
 
 ---
 
