@@ -4,6 +4,7 @@ name: Deploy to VPS
 # so pushes deployed by Coolify are not affected.
 #
 #   main passes CI  -> staging (automatic) -> production (waits for approval by the environment's required reviewers)
+#                      (only for CI runs started by a push to this repository, never for a pull request)
 #   Run workflow    -> choose environment, optionally a SHA tag to roll back to (rollback skips the build)
 #
 # Each environment has its own images, secrets and variables; see deploy-vps-env.yml for the names.
@@ -33,7 +34,8 @@ jobs:
   staging:
     if: >-
       vars.VPS_DEPLOY_ENABLED == 'true' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository) ||
        (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'))
     uses: ./.github/workflows/deploy-vps-env.yml
     with:
@@ -46,7 +48,8 @@ jobs:
     needs: staging
     if: >-
       vars.VPS_DEPLOY_ENABLED == 'true' &&
-      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     uses: ./.github/workflows/deploy-vps-env.yml
     with:
       environment: production

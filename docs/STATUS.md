@@ -46,7 +46,7 @@ Core implementation, the 14 initial audit gaps, all 17 Wujud parity features, an
 - **005 Admin operations, done**: audit log (append-only, 5-year retention), drag and button reordering, preview of unsaved pages with a 30-minute shareable link, maintenance mode and content refresh, lead follow-up (priority, assignee, bulk actions), CV viewing in the browser, media library, saved versions of the legal pages and pricing with comparison and restore, and the whole admin in Arabic or English.
 - **006 Roles and permissions, done**: roles with view/create/edit/publish/delete per area, one role per user, existing users converted without gaining or losing access.
 - **Validated** 2026-12-13 on a clean copy; results and what was not checked: `specs/005-admin-operations/reviews/validation.md`.
-- **Deploy**: `pnpm --filter @repo/api db:deploy`, then `audit:migrate-history`, `pnpm seed` and `media:backfill` once. See `docs/DEPLOY_VPS.md`. Not yet pushed or deployed.
+- **Deploy**: `pnpm --filter @repo/api db:deploy`, then `audit:migrate-history`, `pnpm seed` and `media:backfill` once. See `docs/DEPLOY_VPS.md`. Pushed to `staging`; not yet merged to `main` or deployed.
 - **Admin browser tests** (`e2e/specs/00`-`22`): run one file at a time against a content-seeded test database (`pnpm seed --content`). Specs 11, 15, 18 and 19 need a second account in `E2E_LIMITED_EMAIL`/`E2E_LIMITED_PASSWORD`. On the Windows development machine, a whole-suite run and spec 19 can hang while Chrome closes.
 - **Worth knowing**: the API allows 60 requests a minute per route and address. An office that shares one address could reach it on `/api/auth/me` with several staff reloading screens, and a refused profile request on a fresh load signs the user out.
 
