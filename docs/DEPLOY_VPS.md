@@ -6,7 +6,7 @@ Two supported ways to run this project in production. They do not interfere with
 |---|---|---|
 | Uses | the root `docker-compose.yml` (Coolify builds the images itself) | `deploy/vps/docker-compose.prod.yml` (pulls images built by GitHub Actions; one stack per environment) |
 | HTTPS / domains | Coolify (Traefik) | Caddy, from `deploy/vps/Caddyfile` |
-| Deploy trigger | Coolify's GitHub webhook on push | `.github/workflows/deploy-vps.yml` after CI passes on `main`: **staging** automatically, then **production** after approval |
+| Deploy trigger | Coolify's GitHub webhook on push | `.github/workflows/deploy-vps.yml` after CI passes on `main`: **production** after approval (staging only by hand: Run workflow) |
 | Builds on the server | yes | no (built in Actions, pulled from GHCR) |
 | Rollback | Coolify UI | automatic if the health gate fails; or run the workflow with `rollback_tag` (see below) |
 | Extra RAM on the server | ~0.5–1 GB for Coolify | none |

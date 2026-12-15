@@ -1,21 +1,16 @@
 name: Lighthouse (staging)
 
 # Feature 004 (SC-004): mobile Lighthouse budgets against the deployed staging site, using the same budgets as
-# lighthouserc.json. Run after a staging deploy; the production run is part of go-live (docs/launch/go-live-checklist.md).
+# lighthouserc.json. Run by hand after a staging deploy (a push to main no longer deploys staging); the production run is part of go-live (docs/launch/go-live-checklist.md).
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [Deploy to VPS]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   lhci:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging

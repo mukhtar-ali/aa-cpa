@@ -68,6 +68,11 @@ RUN CI=true pnpm prune --prod
 # ---------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS runtime
 
+# Pick up the Debian security fixes published since the node image was last built (util-linux, glibc, zlib, zstd, pam).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 ENV NODE_ENV=production
