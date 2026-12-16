@@ -1,6 +1,7 @@
 import { Images } from 'lucide-react'
 import type { MediaAssetModel } from '@repo/shared'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { LoadError } from '@/components/load-error'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,27 +23,28 @@ export function MediaGrid({ browser, onSelect, actionLabel }: Props) {
   const { search, setSearch, unused, setUnused, query, items, total } = browser
   return (
     <div className='flex flex-col gap-3'>
-      <div className='flex flex-wrap items-center gap-3'>
+      <ListToolbar
+        end={
+          total !== undefined && (
+            <span className='text-sm text-muted-foreground' role='status'>
+              {t('media.total', { count: total })}
+            </span>
+          )
+        }
+      >
         <SearchInput placeholder={t('media.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <label className='flex items-center gap-2 text-sm'>
           <Checkbox checked={unused} onCheckedChange={(checked) => setUnused(checked === true)} />
           {t('media.unusedOnly')}
         </label>
-        {total !== undefined && (
-          <span className='ms-auto text-sm text-muted-foreground' role='status'>
-            {t('media.total', { count: total })}
-          </span>
-        )}
-      </div>
+      </ListToolbar>
 
       {query.isLoading ? (
         <Skeleton className='h-48 w-full' />
       ) : query.error ? (
         <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
-        <div className='rounded-md border'>
-          <EmptyState icon={Images} title={t('media.empty')} />
-        </div>
+        <ListEmpty icon={Images} title={t('media.empty')} />
       ) : (
         <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
           {items.map((asset) => (

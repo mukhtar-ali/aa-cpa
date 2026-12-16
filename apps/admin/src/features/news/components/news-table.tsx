@@ -1,4 +1,7 @@
-import { tr } from '@/i18n/tr'
+import { useAreaAccess } from '@/hooks/use-area-access'
+import { Button } from '@/components/ui/button'
+import { useNewsContext } from './news-provider'
+import { tr, trAny } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import {
   type SortingState,
@@ -15,9 +18,9 @@ import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { NewsModel } from '@repo/shared'
-import { Newspaper } from 'lucide-react'
+import { Newspaper, Plus } from 'lucide-react'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
 import { NewsBulkActions } from './news-bulk-actions'
 import { newsColumns as columns } from './news-columns'
 
@@ -84,12 +87,15 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
+  const { setOpen } = useNewsContext()
+  const canCreate = useAreaAccess('news').create
+
   useEffect(() => {
     ensurePageInRange(table.getPageCount())
   }, [table, ensurePageInRange])
 
   return (
-    <div className={cn('max-sm:has-[div[role="toolbar"]]:mb-16', 'flex flex-1 flex-col gap-4')}>
+    <div className={cn('max-sm:has-[div[role="toolbar"]]:mb-16', 'flex flex-col gap-4')}>
       <DataTableToolbar
         table={table}
         searchPlaceholder={tr('Search by title...')}
@@ -105,30 +111,30 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
           },
         ]}
       />
-      <div className='overflow-hidden rounded-md border'>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className='group/row'>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    className={cn(
-                      'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                      header.column.columnDef.meta?.className,
-                      header.column.columnDef.meta?.thClassName
-                    )}
-                  >
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+      {table.getRowModel().rows.length ? (
+        <div className='overflow-hidden rounded-md border'>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className='group/row'>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      className={cn(
+                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                        header.column.columnDef.meta?.className,
+                        header.column.columnDef.meta?.thClassName
+                      )}
+                    >
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'} className='group/row'>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
@@ -143,18 +149,27 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
                     </TableCell>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className='p-0'>
-                  <EmptyState icon={Newspaper} title={tr('No articles yet')} description={tr('Articles you add show up here. Use “Add Article” to create the first one.')} />
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <DataTablePagination table={table} className='mt-auto' />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <ListEmpty
+          filtered={table.getState().columnFilters.length > 0 || Boolean(table.getState().globalFilter)}
+          icon={Newspaper}
+          title={tr('No articles yet')}
+          description={tr('Add your first {noun} to get started.', { noun: trAny('article') })}
+          action={
+            canCreate && (
+              <Button size='sm' onClick={() => setOpen('add')}>
+                <Plus className='size-4' />
+                {tr('Add article')}
+              </Button>
+            )
+          }
+        />
+      )}
+      <DataTablePagination table={table} />
       <NewsBulkActions table={table} />
     </div>
   )

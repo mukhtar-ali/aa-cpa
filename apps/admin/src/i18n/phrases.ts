@@ -38,6 +38,7 @@ export const AR = {
   'No matches': 'لا توجد نتائج مطابقة',
   'Delete {noun}': 'حذف {noun}',
   'job posting': 'وظيفة',
+  'user': 'مستخدم',
   'Add your first {noun} to get started.': 'ابدأ بإضافة {noun}.',
   '(untitled)': '(بلا عنوان)',
   'Edit {value}': 'تعديل {value}',

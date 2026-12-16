@@ -3,10 +3,11 @@ import { tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpDown, Inbox, Loader2, Pencil, Plus, SearchX, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Inbox, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { LoadError } from '@/components/load-error'
 import { PageActions } from '@/components/layout/page-actions'
 import { RowAction } from '@/components/row-action'
@@ -188,36 +189,31 @@ export function ResourceManager<T extends Item>({
         )}
       </PageActions>
 
-      <div className='flex flex-wrap items-center justify-between gap-2'>
+      <ListToolbar
+        end={!isLoading && items ? <p className='text-sm text-muted-foreground'>{tr('{count} total', { count: items.length })}</p> : null}
+      >
         <SearchInput placeholder={tr('Search…')} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <p className='text-sm text-muted-foreground'>
-          {!isLoading && items ? tr('{count} total', { count: items.length }) : ''}
-        </p>
-      </div>
+      </ListToolbar>
 
       {isLoading ? (
         <TableSkeleton columnCount={3} showPagination={false} />
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
-      ) : !items?.length ? (
-        <div className='rounded-md border'>
-          <EmptyState
-            icon={Inbox}
-            title={tr('Nothing here yet')}
-            description={access.create ? tr('Add your first {noun} to get started.', { noun: trAny(noun) }) : ''}
-          >
-            {access.create && (
+      ) : !matches.length ? (
+        <ListEmpty
+          filtered={Boolean(items?.length)}
+          icon={Inbox}
+          title={tr('Nothing here yet')}
+          description={access.create ? tr('Add your first {noun} to get started.', { noun: trAny(noun) }) : ''}
+          action={
+            access.create && (
               <Button size='sm' onClick={() => open(null)}>
                 <Plus className='size-4' />
                 {tr('Add {noun}', { noun: trAny(noun) })}
               </Button>
-            )}
-          </EmptyState>
-        </div>
-      ) : !matches.length ? (
-        <div className='rounded-md border'>
-          <EmptyState icon={SearchX} title={tr('No matches')} description={tr('Try a different search or clear the filters.')} />
-        </div>
+            )
+          }
+        />
       ) : (
         <div className='rounded-md border' data-testid={`list-${queryKey}`}>
           <Table>

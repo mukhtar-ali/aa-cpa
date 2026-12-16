@@ -18,7 +18,8 @@ import {
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
 import { TableSkeleton } from '@/components/table-skeleton'
@@ -181,8 +182,18 @@ export function Redirects() {
       }
     >
       <div className='flex flex-col gap-4'>
-          {/* Filters & Search */}
-          <div className='flex flex-col gap-3 sm:flex-row'>
+          <ListToolbar
+            onClear={
+              hasActiveFilters || search
+                ? () => {
+                    setSearch('')
+                    setTypeFilter('all')
+                    setSourceFilter('all')
+                    setPage(1)
+                  }
+                : undefined
+            }
+          >
             <SearchInput
               aria-label={tr('Search redirects')}
               placeholder={tr('Search by from or to path...')}
@@ -190,7 +201,6 @@ export function Redirects() {
               onChange={(e) => setSearch(e.target.value)}
             />
 
-            <div className='ms-auto flex gap-2'>
               <Select
                 value={typeFilter}
                 onValueChange={(val) => {
@@ -232,8 +242,7 @@ export function Redirects() {
                   </SelectGroup>
                 </SelectContent>
               </Select>
-            </div>
-          </div>
+          </ListToolbar>
 
           {/* Table / Loading / Error / Empty */}
           {isLoading ? (
@@ -241,24 +250,20 @@ export function Redirects() {
           ) : error ? (
             <LoadError error={error} onRetry={() => void refetch()} />
           ) : items.length === 0 ? (
-            <div className='rounded-md border'>
-              <EmptyState
-                icon={ArrowRightLeft}
-                title={tr('No redirects found')}
-                description={
-                  hasActiveFilters
-                    ? tr('Try adjusting your search or filters.')
-                    : tr('Create your first redirect rule or import them from a CSV file.')
-                }
-              >
-                {!hasActiveFilters && access.create && (
+            <ListEmpty
+              filtered={hasActiveFilters}
+              icon={ArrowRightLeft}
+              title={tr('No redirects found')}
+              description={tr('Create your first redirect rule or import them from a CSV file.')}
+              action={
+                access.create && (
                   <Button size='sm' onClick={openCreateDialog}>
                     <Plus className='size-4' />
                     {tr('Add redirect')}
                   </Button>
-                )}
-              </EmptyState>
-            </div>
+                )
+              }
+            />
           ) : (
             <>
               <div className='rounded-md border'>

@@ -142,7 +142,6 @@ export const en = {
     delete: 'Delete',
     actionsColumn: 'Actions',
     search: 'Search roles',
-    noMatches: 'No roles match your search',
     createTitle: 'New role',
     editTitle: 'Edit role',
     viewTitle: 'Role',

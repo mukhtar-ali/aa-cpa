@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum, type RoleViewModel } from '@repo/shared'
-import { Copy, Eye, Pencil, Plus, SearchX, Trash2 } from 'lucide-react'
+import { Copy, Eye, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
 import { RowAction } from '@/components/row-action'
@@ -79,7 +80,24 @@ export function Roles() {
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : (
         <div className='flex flex-col gap-4'>
-          <SearchInput aria-label={t('roles.search')} placeholder={t('roles.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <ListToolbar>
+            <SearchInput placeholder={t('roles.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          </ListToolbar>
+          {!matches.length ? (
+            <ListEmpty
+              filtered={Boolean(data?.length)}
+              icon={ShieldCheck}
+              title={t('roles.title')}
+              action={
+                canCreate && (
+                  <Button size='sm' onClick={() => setDraft(BLANK)}>
+                    <Plus className='size-4' />
+                    {t('roles.new')}
+                  </Button>
+                )
+              }
+            />
+          ) : (
           <div className='overflow-x-auto rounded-md border'>
           <Table>
             <TableHeader>
@@ -123,8 +141,8 @@ export function Roles() {
               })}
             </TableBody>
           </Table>
-          {!matches.length && <EmptyState icon={SearchX} title={t('roles.noMatches')} />}
           </div>
+          )}
         </div>
       )}
 

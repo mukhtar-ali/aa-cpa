@@ -24,8 +24,7 @@ export function DataTableViewOptions<TData>({
       <DropdownMenuTrigger asChild>
         <Button
           variant='outline'
-          size='sm'
-          className='ms-auto hidden h-8 lg:flex'
+          className='hidden lg:flex'
         >
           <MixerHorizontalIcon className='size-4' />
           {tr('View')}

@@ -1,4 +1,8 @@
-import { tr } from '@/i18n/tr'
+import { Plus, Users } from 'lucide-react'
+import { useHasPermission } from '@/hooks/use-has-permission'
+import { Button } from '@/components/ui/button'
+import { useUsers as useUsersContext } from './users-provider'
+import { tr, trAny } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import {
   type SortingState,
@@ -21,10 +25,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import type { AdminViewUserModel } from '@repo/shared'
-import { SearchX } from 'lucide-react'
+import { PermissionEnum, type AdminViewUserModel } from '@repo/shared'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { usersColumns as columns } from './users-columns'
 
@@ -101,6 +104,9 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
+  const { setOpen } = useUsersContext()
+  const canCreate = useHasPermission(PermissionEnum.AdminPortalUsersCreate)
+
   useEffect(() => {
     ensurePageInRange(table.getPageCount())
   }, [table, ensurePageInRange])
@@ -117,40 +123,36 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
         searchPlaceholder={tr('Search by name or email...')}
         filters={[]}
       />
-      <div className='overflow-hidden rounded-md border'>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className='group/row'>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    className={cn(
-                      'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                      header.column.columnDef.meta?.className,
-                      header.column.columnDef.meta?.thClassName
-                    )}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
-                >
+      {table.getRowModel().rows.length ? (
+        <div className='overflow-hidden rounded-md border'>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className='group/row'>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      className={cn(
+                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                        header.column.columnDef.meta?.className,
+                        header.column.columnDef.meta?.thClassName
+                      )}
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'} className='group/row'>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
@@ -164,17 +166,26 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
                     </TableCell>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className='p-0'>
-                  <EmptyState icon={SearchX} title={tr('No users found')} description={tr('Try a different search or clear the filters.')} />
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <ListEmpty
+          filtered={table.getState().columnFilters.length > 0 || Boolean(table.getState().globalFilter)}
+          icon={Users}
+          title={tr('No users found')}
+          description={tr('Add your first {noun} to get started.', { noun: trAny('user') })}
+          action={
+            canCreate && (
+              <Button size='sm' onClick={() => setOpen('add')}>
+                <Plus className='size-4' />
+                {tr('Add user')}
+              </Button>
+            )
+          }
+        />
+      )}
       <DataTablePagination table={table} />
       <DataTableBulkActions table={table} />
     </div>

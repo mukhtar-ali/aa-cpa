@@ -20,7 +20,8 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { SearchInput } from '@/components/search-input'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
@@ -119,7 +120,21 @@ export function Leads() {
       }
     >
       <div className='flex flex-col gap-4' data-testid='leads-feature'>
-        <div className='flex flex-wrap items-center gap-2'>
+        <ListToolbar
+          onClear={
+            status || source || search || serviceId || from || to
+              ? () => {
+                  setStatus('')
+                  setSource('')
+                  setSearch('')
+                  setServiceId('')
+                  setFrom('')
+                  setTo('')
+                  setPage(1)
+                }
+              : undefined
+          }
+        >
           <SearchInput aria-label={tr('Search inquiries')} placeholder={tr('Search name, email, mobile…')} value={search} onChange={filter(setSearch)} />
           <Select value={status || ALL_VALUE} onValueChange={selectFilter(setStatus)}>
             <SelectTrigger aria-label={tr('Filter by status')}>
@@ -174,7 +189,7 @@ export function Leads() {
             {tr('To')}
             <Input type='date' className='w-auto' aria-label={tr('Received until')} value={to} min={from || undefined} onChange={filter(setTo)} />
           </label>
-        </div>
+        </ListToolbar>
 
         {outcome && (
           <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='lead-bulk-result'>
@@ -204,9 +219,7 @@ export function Leads() {
         ) : leads.error ? (
           <LoadError error={leads.error} onRetry={() => void leads.refetch()} />
         ) : items.length === 0 ? (
-          <div className='rounded-md border'>
-            <EmptyState icon={Inbox} title={tr('No inquiries found.')} />
-          </div>
+          <ListEmpty filtered={Boolean(filters.status || filters.source || filters.q || filters.serviceId || filters.from || filters.to)} icon={Inbox} title={tr('No inquiries found.')} />
         ) : (
           <Card className='gap-0 py-0'>
             {access.update && (

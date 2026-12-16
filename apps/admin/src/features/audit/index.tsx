@@ -3,7 +3,8 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Download, History } from 'lucide-react'
 import { AUDIT_TARGET_TYPES, PermissionEnum, type AuditEvent } from '@repo/shared'
 import { toast } from 'sonner'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
 import { TableSkeleton } from '@/components/table-skeleton'
@@ -98,16 +99,15 @@ export function AuditLog() {
       }
     >
       <div className='flex flex-col gap-4'>
-          <div className='grid gap-3 md:grid-cols-3 xl:grid-cols-6'>
+          <ListToolbar onClear={hasFilters ? clearFilters : undefined}>
             <SearchInput
-              className='max-w-none md:col-span-3 xl:col-span-2'
               placeholder={t('audit.filters.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             {canListUsers && (
               <Select value={actorId} onValueChange={setActorId}>
-                <SelectTrigger aria-label={t('audit.filters.actor')} className='w-full'>
+                <SelectTrigger aria-label={t('audit.filters.actor')} className='max-w-56'>
                   <SelectValue placeholder={t('audit.filters.anyActor')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -123,7 +123,7 @@ export function AuditLog() {
               </Select>
             )}
             <Select value={action} onValueChange={setAction}>
-              <SelectTrigger aria-label={t('audit.filters.action')} className='w-full'>
+              <SelectTrigger aria-label={t('audit.filters.action')} className='max-w-56'>
                 <SelectValue placeholder={t('audit.filters.anyAction')} />
               </SelectTrigger>
               <SelectContent>
@@ -143,7 +143,7 @@ export function AuditLog() {
               </SelectContent>
             </Select>
             <Select value={targetType} onValueChange={setTargetType}>
-              <SelectTrigger aria-label={t('audit.filters.targetType')} className='w-full'>
+              <SelectTrigger aria-label={t('audit.filters.targetType')} className='max-w-56'>
                 <SelectValue placeholder={t('audit.filters.anyTargetType')} />
               </SelectTrigger>
               <SelectContent>
@@ -157,7 +157,6 @@ export function AuditLog() {
                 </SelectGroup>
               </SelectContent>
             </Select>
-            <div className='flex gap-2 md:col-span-3 xl:col-span-6'>
               <label className='flex items-center gap-2 text-sm'>
                 <span className='text-muted-foreground'>{t('audit.filters.fromDate')}</span>
                 <Input type='date' value={fromDate} max={toDate || undefined} onChange={(e) => setFromDate(e.target.value)} className='w-auto' />
@@ -166,26 +165,14 @@ export function AuditLog() {
                 <span className='text-muted-foreground'>{t('audit.filters.toDate')}</span>
                 <Input type='date' value={toDate} min={fromDate || undefined} onChange={(e) => setToDate(e.target.value)} className='w-auto' />
               </label>
-              {hasFilters && (
-                <Button variant='ghost' size='sm' className='ms-auto' onClick={clearFilters}>
-                  {t('common.clearFilters')}
-                </Button>
-              )}
-            </div>
-          </div>
+          </ListToolbar>
 
           {events.isLoading ? (
             <TableSkeleton columnCount={5} rowCount={6} showPagination={false} />
           ) : events.error ? (
             <LoadError error={events.error} onRetry={() => void events.refetch()} />
           ) : items.length === 0 ? (
-            <div className='rounded-md border'>
-              <EmptyState
-                icon={History}
-                title={t('audit.empty.title')}
-                description={hasFilters ? t('audit.empty.filtered') : t('audit.empty.none')}
-              />
-            </div>
+            <ListEmpty icon={History} title={t('audit.empty.title')} description={hasFilters ? t('audit.empty.filtered') : t('audit.empty.none')} />
           ) : (
             <>
               <div className='rounded-md border'>
