@@ -1,14 +1,8 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { Outlet } from '@tanstack/react-router'
 import { Palette, Wrench, UserCog } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { PageHeader } from '@/components/layout/page-header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { SidebarNav } from '../settings/components/sidebar-nav' // Correct relative path
 
 const sidebarNavGroups = [
@@ -38,15 +32,7 @@ const sidebarNavGroups = [
 export function UserFeatures() {
   return (
     <>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main fixed>
-        <PageHeader title={tr('User preferences')} description={tr('Manage your personal account settings and preferences.')} />
+      <PageShell title={tr('User preferences')} description={tr('Manage your personal account settings and preferences.')} fixed>
         <Separator className='my-4 lg:my-6' />
         <div className='flex flex-1 flex-col gap-2 overflow-hidden lg:flex-row lg:gap-12'>
           <aside className='top-0 lg:sticky lg:w-1/5 lg:min-w-60'>
@@ -56,7 +42,7 @@ export function UserFeatures() {
             <Outlet />
           </div>
         </div>
-      </Main>
+      </PageShell>
     </>
   )
 }

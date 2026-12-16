@@ -1,14 +1,8 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { getRouteApi } from '@tanstack/react-router'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { Search } from '@/components/search'
-import { PageHeader } from '@/components/layout/page-header'
 import { LoadError } from '@/components/load-error'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SectionEditor } from '@/components/cms/form'
@@ -47,17 +41,9 @@ export function News() {
 
   return (
     <NewsProvider>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title={tr('Articles & insights')} description={data ? tr('{count} total', { count: data.totalCount }) : tr('Manage articles and insights.')}>
+      <PageShell title={tr('Articles & insights')} description={tr('Manage articles and insights.')} actions={<>
           {tab === 'list' && <NewsPrimaryButtons />}
-        </PageHeader>
+</>}>
         <Tabs value={tab} onValueChange={(value) => navigate({ search: { tab: value as 'list' | 'page' | 'seo' } })}>
           <TabsList>
             <TabsTrigger value='list'>{tr('Articles')}</TabsTrigger>
@@ -92,7 +78,7 @@ export function News() {
             </TabsContent>
           )}
         </Tabs>
-      </Main>
+      </PageShell>
 
       <NewsDialogs />
     </NewsProvider>

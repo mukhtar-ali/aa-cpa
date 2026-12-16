@@ -5,6 +5,10 @@ import { cn } from '@/lib/utils'
 // The selected tab, so a trigger knows whether it is the active one (see TabsTrigger).
 const ActiveTabContext = React.createContext<string | undefined>(undefined)
 
+// Whether the content around is on screen: kept-mounted tabs are hidden, and portals out of them must know.
+const TabShownContext = React.createContext(true)
+const useIsTabShown = () => React.useContext(TabShownContext)
+
 function Tabs({
   className,
   value,
@@ -85,14 +89,18 @@ function TabsContent({
   /** Keeps the content (and anything typed in it) while another tab is shown (ADM-14); hidden, not removed. */
   keepMounted?: boolean
 }) {
+  const parentShown = useIsTabShown()
+  const active = React.useContext(ActiveTabContext)
   return (
-    <TabsPrimitive.Content
-      data-slot='tabs-content'
-      className={cn('flex-1 outline-none', keepMounted && 'data-[state=inactive]:hidden', className)}
-      {...(keepMounted ? { forceMount: true as const } : {})}
-      {...props}
-    />
+    <TabShownContext.Provider value={parentShown && (active === undefined || active === props.value)}>
+      <TabsPrimitive.Content
+        data-slot='tabs-content'
+        className={cn('flex-1 outline-none', keepMounted && 'data-[state=inactive]:hidden', className)}
+        {...(keepMounted ? { forceMount: true as const } : {})}
+        {...props}
+      />
+    </TabShownContext.Provider>
   )
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+export { Tabs, TabsList, TabsTrigger, TabsContent, useIsTabShown }

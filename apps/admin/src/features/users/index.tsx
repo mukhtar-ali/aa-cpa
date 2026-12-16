@@ -1,13 +1,7 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { getRouteApi } from '@tanstack/react-router'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { PageHeader } from '@/components/layout/page-header'
 import { LoadError } from '@/components/load-error'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
@@ -31,17 +25,9 @@ export function Users() {
 
   return (
     <UsersProvider>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title={tr('Users')} description={tr('Manage your users and their roles here.')}>
+      <PageShell title={tr('Users')} description={tr('Manage your users and their roles here.')} actions={<>
           <UsersPrimaryButtons />
-        </PageHeader>
+</>}>
         {isLoading ? (
           <TableSkeleton columnCount={4} />
         ) : error ? (
@@ -54,7 +40,7 @@ export function Users() {
             pageCount={data?.totalPages ?? 1}
           />
         )}
-      </Main>
+      </PageShell>
 
       <UsersDialogs />
     </UsersProvider>

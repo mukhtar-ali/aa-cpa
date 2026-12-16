@@ -1,14 +1,8 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { Outlet } from '@tanstack/react-router'
 import { Bell, MailWarning, Search as SearchIcon, Radar, Send, Shield, Wrench } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { PageHeader } from '@/components/layout/page-header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { useT } from '@/i18n/use-t'
 import { SETTINGS_PAGES } from '@/lib/page-permissions'
 import { useAuthStore } from '@/stores/auth-store'
@@ -79,16 +73,7 @@ export function Settings() {
     .filter((group) => group.items.length > 0)
   return (
     <>
-      {/* ===== Top Heading ===== */}
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main fixed>
-        <PageHeader title={tr('System settings')} description={tr('Configure SEO defaults, tracking, email, notifications, and spam protection.')} />
+      <PageShell title={tr('System settings')} description={tr('Configure SEO defaults, tracking, email, notifications, and spam protection.')} fixed>
         <Separator className='my-4 lg:my-6' />
         <div className='flex flex-1 flex-col gap-2 overflow-hidden lg:flex-row lg:gap-12'>
           <aside className='top-0 lg:sticky lg:w-1/5 lg:min-w-60'>
@@ -98,7 +83,7 @@ export function Settings() {
             <Outlet />
           </div>
         </div>
-      </Main>
+      </PageShell>
     </>
   )
 }

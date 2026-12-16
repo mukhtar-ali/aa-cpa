@@ -1,16 +1,10 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { Search } from '@/components/search'
-import { PageHeader } from '@/components/layout/page-header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { PageSeoForm } from '@/components/page-seo-form'
@@ -86,17 +80,9 @@ export function Careers() {
 
   return (
     <JobsProvider>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <PageHeader title={tr('Careers')} description={tr('Manage job postings and review applications.')}>
+      <PageShell title={tr('Careers')} description={tr('Manage job postings and review applications.')} actions={<>
           {tab === 'jobs' && <JobsPrimaryButtons />}
-        </PageHeader>
+</>}>
 
         <Tabs
           value={tab}
@@ -189,7 +175,7 @@ export function Careers() {
             </TabsContent>
           )}
         </Tabs>
-      </Main>
+      </PageShell>
 
       <JobsDialogs />
     </JobsProvider>

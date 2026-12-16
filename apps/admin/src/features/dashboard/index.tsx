@@ -1,14 +1,8 @@
 import { tr } from '@/i18n/tr'
+import { PageShell } from '@/components/layout/page-shell'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { PageHeader } from '@/components/layout/page-header'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { useQueryClient } from '@tanstack/react-query'
 import { Analytics } from './components/analytics'
 import { ActivityTimeline } from './components/activity-timeline'
@@ -25,24 +19,14 @@ export function Dashboard() {
 
   return (
     <>
-      {/* ===== Top Heading ===== */}
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      {/* ===== Main ===== */}
-      <Main>
-        <PageHeader title={tr('Dashboard')} description={tr('What needs your attention and how your content is doing.')} className='mb-4'>
+      <PageShell title={tr('Dashboard')} description={tr('What needs your attention and how your content is doing.')} actions={<>
           <Button
             variant='outline'
             onClick={() => queryClient.invalidateQueries({ queryKey: ['dashboard'] })}
           >
             <RefreshCw className='size-4' />{' '}{tr('Refresh')}
           </Button>
-        </PageHeader>
+</>}>
         <Tabs defaultValue='overview' className='gap-6'>
           <div className='w-full overflow-x-auto pb-2'>
             <TabsList>
@@ -74,7 +58,7 @@ export function Dashboard() {
             <Analytics stats={stats} isLoading={isLoadingStats} />
           </TabsContent>
         </Tabs>
-      </Main>
+      </PageShell>
     </>
   )
 }
