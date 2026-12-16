@@ -29,7 +29,7 @@ export function Sectors() {
           {showPageTab && <TabsTrigger value='page'>{tr('Listing page')}</TabsTrigger>}
           {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
         </TabsList>
-        <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='list' className='mt-4'>
           <ResourceManager
             noun='sector'
             area='sectors'

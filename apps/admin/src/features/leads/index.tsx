@@ -3,7 +3,7 @@ import { useAreaAccess } from '@/hooks/use-area-access'
 import { useState } from 'react'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
+import { Download, Inbox } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -21,6 +21,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
 import { EmptyState } from '@/components/empty-state'
+import { SearchInput } from '@/components/search-input'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -105,10 +106,21 @@ export function Leads() {
   )
 
   return (
-    <PageShell title={tr('Inquiries')} description={tr('Quote requests and contact messages sent from the website, with privacy (PDPL) tools.')}>
+    <PageShell
+      title={tr('Inquiries')}
+      description={tr('Quote requests and contact messages sent from the website, with privacy (PDPL) tools.')}
+      actions={
+        canExport && (
+          <Button variant='outline' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
+            <Download className='size-4' />
+            {tr('Export CSV')}
+          </Button>
+        )
+      }
+    >
       <div className='flex flex-col gap-4' data-testid='leads-feature'>
         <div className='flex flex-wrap items-center gap-2'>
-          <Input className='max-w-xs' aria-label={tr('Search inquiries')} placeholder={tr('Search name, email, mobile…')} value={search} onChange={filter(setSearch)} />
+          <SearchInput aria-label={tr('Search inquiries')} placeholder={tr('Search name, email, mobile…')} value={search} onChange={filter(setSearch)} />
           <Select value={status || ALL_VALUE} onValueChange={selectFilter(setStatus)}>
             <SelectTrigger aria-label={tr('Filter by status')}>
               <SelectValue />
@@ -162,11 +174,6 @@ export function Leads() {
             {tr('To')}
             <Input type='date' className='w-auto' aria-label={tr('Received until')} value={to} min={from || undefined} onChange={filter(setTo)} />
           </label>
-          {canExport && (
-            <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-              <Download className='size-4' />{' '}{tr('Export CSV')}
-            </Button>
-          )}
         </div>
 
         {outcome && (
@@ -197,7 +204,9 @@ export function Leads() {
         ) : leads.error ? (
           <LoadError error={leads.error} onRetry={() => void leads.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState title={tr('No inquiries found.')} />
+          <div className='rounded-md border'>
+            <EmptyState icon={Inbox} title={tr('No inquiries found.')} />
+          </div>
         ) : (
           <Card className='gap-0 py-0'>
             {access.update && (

@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PermissionEnum, type RoleViewModel } from '@repo/shared'
-import { Copy, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Copy, Eye, Pencil, Plus, SearchX, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/empty-state'
 import { PageShell } from '@/components/layout/page-shell'
 import { LoadError } from '@/components/load-error'
+import { RowAction } from '@/components/row-action'
+import { SearchInput } from '@/components/search-input'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,6 +32,7 @@ export function Roles() {
   const canDelete = useHasPermission(PermissionEnum.AdminPortalRolesDelete)
   const [draft, setDraft] = useState<RoleDraft | null>(null)
   const [deleting, setDeleting] = useState<RoleViewModel | null>(null)
+  const [search, setSearch] = useState('')
   const { data, isLoading, error, refetch } = useQuery({ queryKey: ['roles'], queryFn: getRoles })
 
   const remove = useMutation({
@@ -53,6 +57,9 @@ export function Roles() {
       superAdmin: role.isSuperAdmin,
     })
 
+  const term = search.trim().toLocaleLowerCase()
+  const matches = (data ?? []).filter((role) => !term || `${roleName(role)} ${role.description ?? ''}`.toLocaleLowerCase().includes(term))
+
   return (
     <PageShell
       title={t('roles.title')}
@@ -71,7 +78,9 @@ export function Roles() {
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : (
-        <div className='overflow-x-auto rounded-md border'>
+        <div className='flex flex-col gap-4'>
+          <SearchInput aria-label={t('roles.search')} placeholder={t('roles.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className='overflow-x-auto rounded-md border'>
           <Table>
             <TableHeader>
               <TableRow>
@@ -81,7 +90,7 @@ export function Roles() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data?.map((role) => {
+              {matches.map((role) => {
                 const name = roleName(role)
                 const editable = role.editable && canUpdate
                 return (
@@ -101,23 +110,12 @@ export function Roles() {
                     </TableCell>
                     <TableCell>{role.userCount}</TableCell>
                     <TableCell className='text-end whitespace-nowrap'>
-                      <Button
-                        variant='ghost'
-                        size='sm'
-                        onClick={() => open(role)}
-                        aria-label={`${editable ? t('roles.edit') : t('roles.view')}: ${name}`}
-                      >
-                        {editable ? <Pencil className='size-4' /> : <Eye className='size-4' />}
-                      </Button>
+                      <RowAction icon={editable ? Pencil : Eye} label={`${editable ? t('roles.edit') : t('roles.view')}: ${name}`} onClick={() => open(role)} />
                       {canCreate && role.assignable && (
-                        <Button variant='ghost' size='sm' onClick={() => setDraft(copyOf(role))} aria-label={`${t('roles.copy')}: ${name}`}>
-                          <Copy className='size-4' />
-                        </Button>
+                        <RowAction icon={Copy} label={`${t('roles.copy')}: ${name}`} onClick={() => setDraft(copyOf(role))} />
                       )}
                       {canDelete && role.editable && (
-                        <Button variant='ghost' size='sm' onClick={() => setDeleting(role)} aria-label={`${t('roles.delete')}: ${name}`}>
-                          <Trash2 className='size-4 text-destructive' />
-                        </Button>
+                        <RowAction icon={Trash2} destructive label={`${t('roles.delete')}: ${name}`} onClick={() => setDeleting(role)} />
                       )}
                     </TableCell>
                   </TableRow>
@@ -125,6 +123,8 @@ export function Roles() {
               })}
             </TableBody>
           </Table>
+          {!matches.length && <EmptyState icon={SearchX} title={t('roles.noMatches')} />}
+          </div>
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { tr } from '@/i18n/tr'
 import { Eye } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { RowAction } from '@/components/row-action'
 import { apiErrorMessage } from '@/lib/api-error'
 import { issuePreviewToken } from '@/lib/services-api'
 
@@ -23,9 +23,5 @@ export function PreviewButton({ kind, slug }: { kind: 'service' | 'sector' | 'ar
       toast.error(apiErrorMessage(err, tr('Could not open the preview')))
     }
   }
-  return (
-    <Button type='button' variant='outline' size='sm' aria-label={tr('Preview {slug}', { slug })} onClick={() => void open()}>
-      <Eye className='size-4' />
-    </Button>
-  )
+  return <RowAction icon={Eye} label={tr('Preview {slug}', { slug })} onClick={() => void open()} />
 }

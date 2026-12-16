@@ -3,11 +3,15 @@ import { tr, trAny } from '@/i18n/tr'
 import { useState } from 'react'
 import { snapshot, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpDown, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Inbox, Loader2, Pencil, Plus, SearchX, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { LoadError } from '@/components/load-error'
+import { PageActions } from '@/components/layout/page-actions'
+import { RowAction } from '@/components/row-action'
+import { SearchInput } from '@/components/search-input'
+import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useUploading } from '@/components/upload/upload-tracker'
 import { ReorderDialog } from '@/components/cms/ReorderDialog'
 import { PublishNote } from '@/components/publish-note'
@@ -87,6 +91,7 @@ export function ResourceManager<T extends Item>({
   const [editing, setEditing] = useState<{ id: string | null; value: FormValue } | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [deleting, setDeleting] = useState<T | null>(null)
+  const [search, setSearch] = useState('')
   // ADM-14: the record as opened, to tell whether the form has unsaved changes; and an Edit/Add/Cancel that would
   // throw those changes away, waiting for confirmation.
   const [opened, setOpened] = useState('')
@@ -157,39 +162,47 @@ export function ResourceManager<T extends Item>({
     save.mutate({ id: editing.id, payload: result.payload })
   }
 
+  const term = search.trim().toLocaleLowerCase()
+  const matches = (items ?? []).filter((item) => !term || `${itemTitle(item)} ${itemDetail?.(item) ?? ''}`.toLocaleLowerCase().includes(term))
+
+  const hasStatus = (items ?? []).some((item) => item.isPublished !== undefined)
+
   return (
     <div className='flex flex-col gap-4' data-testid={`resource-${queryKey}`}>
+      <PageActions>
+        {reorder && access.update && access.publish && (
+          <ReorderButton
+            config={reorder}
+            queryKey={queryKey}
+            list={list}
+            itemTitle={itemTitle}
+            disabled={!items?.length}
+            onSaved={() => void refresh()}
+          />
+        )}
+        {access.create && (
+          <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
+            <Plus className='size-4' />
+            {tr('Add {noun}', { noun: trAny(noun) })}
+          </Button>
+        )}
+      </PageActions>
+
       <div className='flex flex-wrap items-center justify-between gap-2'>
+        <SearchInput placeholder={tr('Search…')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <p className='text-sm text-muted-foreground'>
           {!isLoading && items ? tr('{count} total', { count: items.length }) : ''}
         </p>
-        <div className='ms-auto flex gap-2'>
-          {reorder && access.update && access.publish && (
-            <ReorderButton
-              config={reorder}
-              queryKey={queryKey}
-              list={list}
-              itemTitle={itemTitle}
-              disabled={!items?.length}
-              onSaved={() => void refresh()}
-            />
-          )}
-          {access.create && (
-            <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
-              <Plus className='size-4' />
-              {tr('Add {noun}', { noun: trAny(noun) })}
-            </Button>
-          )}
-        </div>
       </div>
 
       {isLoading ? (
-        <Skeleton className='h-32 w-full' />
+        <TableSkeleton columnCount={3} showPagination={false} />
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : !items?.length ? (
         <div className='rounded-md border'>
           <EmptyState
+            icon={Inbox}
             title={tr('Nothing here yet')}
             description={access.create ? tr('Add your first {noun} to get started.', { noun: trAny(noun) }) : ''}
           >
@@ -201,42 +214,49 @@ export function ResourceManager<T extends Item>({
             )}
           </EmptyState>
         </div>
+      ) : !matches.length ? (
+        <div className='rounded-md border'>
+          <EmptyState icon={SearchX} title={tr('No matches')} description={tr('Try a different search or clear the filters.')} />
+        </div>
       ) : (
-        <ul className='divide-y rounded-md border' data-testid={`list-${queryKey}`}>
-          {items.map((item) => {
-            const status = item.isPublished !== undefined ? publicationStatus(item) : null
-            return (
-              <li key={item.id} className='flex items-center justify-between gap-3 p-3'>
-                <div className='min-w-0'>
-                  <p className='truncate font-medium' dir='auto' data-content>{itemTitle(item) || tr('(untitled)')}</p>
-                  {itemDetail && <p className='truncate text-xs text-muted-foreground' dir='auto'>{itemDetail(item)}</p>}
-                </div>
-                <div className='flex shrink-0 items-center gap-1'>
-                  {status && (
-                    <Badge variant={statusVariant(status)} className='me-1'>{publicationLabel[status]}</Badge>
-                  )}
-                  {itemActions?.(item)}
-                  {access.update && (
-                    <Button variant='ghost' size='icon' aria-label={tr('Edit {value}', { value: itemTitle(item) })} onClick={() => open(item)}>
-                      <Pencil className='size-4' />
-                    </Button>
-                  )}
-                  {access.delete && access.canChange(isLive(item)) && (
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      aria-label={tr('Delete {value}', { value: itemTitle(item) })}
-                      className='text-destructive hover:text-destructive'
-                      onClick={() => setDeleting(item)}
-                    >
-                      <Trash2 className='size-4' />
-                    </Button>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <div className='rounded-md border' data-testid={`list-${queryKey}`}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{tr('Name')}</TableHead>
+                {hasStatus && <TableHead className='w-32'>{tr('Status')}</TableHead>}
+                <TableHead className='w-36 text-end'>{tr('Actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {matches.map((item) => {
+                const status = item.isPublished !== undefined ? publicationStatus(item) : null
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className='w-full max-w-0 whitespace-normal'>
+                      <p className='truncate font-medium' data-content><bdi>{itemTitle(item) || tr('(untitled)')}</bdi></p>
+                      {itemDetail && <p className='truncate text-xs text-muted-foreground'><bdi>{itemDetail(item)}</bdi></p>}
+                    </TableCell>
+                    {hasStatus && (
+                      <TableCell>{status && <Badge variant={statusVariant(status)}>{publicationLabel[status]}</Badge>}</TableCell>
+                    )}
+                    <TableCell>
+                      <div className='flex justify-end gap-1'>
+                        {itemActions?.(item)}
+                        {access.update && (
+                          <RowAction icon={Pencil} label={tr('Edit {value}', { value: itemTitle(item) })} onClick={() => open(item)} />
+                        )}
+                        {access.delete && access.canChange(isLive(item)) && (
+                          <RowAction icon={Trash2} destructive label={tr('Delete {value}', { value: itemTitle(item) })} onClick={() => setDeleting(item)} />
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <Dialog

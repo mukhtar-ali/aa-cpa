@@ -30,7 +30,7 @@ export function Services() {
           {showPageTab && <TabsTrigger value='shared'>{tr('Service page cards')}</TabsTrigger>}
           {showSeoTab && <TabsTrigger value='seo'>{tr('SEO')}</TabsTrigger>}
         </TabsList>
-        <TabsContent keepMounted value='list' className='mt-4 max-w-3xl'>
+        <TabsContent keepMounted value='list' className='mt-4'>
           <ResourceManager
             noun='service'
             area='services'

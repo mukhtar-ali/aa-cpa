@@ -67,31 +67,31 @@ export function SiteContent() {
 
         {showLists && (
           <>
-            <TabsContent keepMounted value='offices' className='mt-4 max-w-3xl'>
+            <TabsContent keepMounted value='offices' className='mt-4'>
               <ResourceManager area='site_content' noun='office' queryKey='admin-offices' fields={officeFields} schema={OfficeFormSchema}
                 list={api.getAdminOffices} create={api.createAdminOffice} update={api.updateAdminOffice} remove={api.deleteAdminOffice}
                 itemTitle={(office) => pickText(office.city)} itemDetail={(office) => pickText(office.address)}
                 reorder={{ title: t('reorder.titles.offices'), save: api.reorderAdminOffices }} />
             </TabsContent>
-            <TabsContent keepMounted value='faqs' className='mt-4 max-w-3xl'>
+            <TabsContent keepMounted value='faqs' className='mt-4'>
               <ResourceManager area='site_content' noun='question' queryKey='admin-faqs' fields={faqFields(services)} schema={FaqItemFormSchema}
                 list={listFaqs} create={api.createAdminFaq} update={api.updateAdminFaq} remove={api.deleteAdminFaq}
                 itemTitle={(faq) => pickText(faq.question)} itemDetail={(faq) => tr('Shown on: {scope}', { scope: faqPageLabel(faqPage(faq)) })}
                 reorder={{ title: t('reorder.titles.faqs'), save: api.reorderAdminFaqs, scopeOf: faqPage, scopeLabel: faqPageLabel }} />
             </TabsContent>
-            <TabsContent keepMounted value='testimonials' className='mt-4 max-w-3xl'>
+            <TabsContent keepMounted value='testimonials' className='mt-4'>
               <ResourceManager area='site_content' noun='testimonial' queryKey='admin-testimonials' fields={testimonialFields} schema={TestimonialFormSchema}
                 list={api.getAdminTestimonials} create={api.createAdminTestimonial} update={api.updateAdminTestimonial} remove={api.deleteAdminTestimonial}
                 itemTitle={(item) => pickText(item.name)} itemDetail={(item) => pickText(item.quote)}
                 reorder={{ title: t('reorder.titles.testimonials'), save: api.reorderAdminTestimonials }} />
             </TabsContent>
-            <TabsContent keepMounted value='logos' className='mt-4 max-w-3xl'>
+            <TabsContent keepMounted value='logos' className='mt-4'>
               <ResourceManager area='site_content' noun='client logo' queryKey='admin-client-logos' fields={clientLogoFields} schema={ClientLogoFormSchema}
                 list={api.getAdminClientLogos} create={api.createAdminClientLogo} update={api.updateAdminClientLogo} remove={api.deleteAdminClientLogo}
                 itemTitle={(logo) => logo.name}
                 reorder={{ title: t('reorder.titles.clientLogos'), save: api.reorderAdminClientLogos, scopeOf: (logo) => String(logo.row ?? 1), scopeLabel: (row) => t('reorder.logoRow', { row: Number(row) }) }} />
             </TabsContent>
-            <TabsContent keepMounted value='credentials' className='mt-4 max-w-3xl'>
+            <TabsContent keepMounted value='credentials' className='mt-4'>
               <ResourceManager area='site_content' noun='credential' queryKey='admin-credentials' fields={credentialFields} schema={CredentialFormSchema}
                 list={api.getAdminCredentials} create={api.createAdminCredential} update={api.updateAdminCredential} remove={api.deleteAdminCredential}
                 itemTitle={(item) => pickText(item.name)}

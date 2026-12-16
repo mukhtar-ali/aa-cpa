@@ -8,7 +8,6 @@ import {
   Download,
   Pencil,
   Trash2,
-  Search,
   ArrowRightLeft,
 } from 'lucide-react'
 import {
@@ -25,14 +24,8 @@ import { LoadError } from '@/components/load-error'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { RowAction } from '@/components/row-action'
+import { SearchInput } from '@/components/search-input'
 import {
   Select,
   SelectContent,
@@ -162,14 +155,13 @@ export function Redirects() {
       description={tr('Manage 308 permanent and 307 temporary redirects, legacy URL mappings, and CSV import/export.')}
       actions={
         <>
-          <Button variant='outline' size='sm' onClick={handleExport}>
+          <Button variant='outline' onClick={handleExport}>
             <Download className='size-4' />
             {tr('Export CSV')}
           </Button>
           {access.create && (
             <Button
               variant='outline'
-              size='sm'
               onClick={() => {
                 setImportSession((n) => n + 1)
                 setIsImportOpen(true)
@@ -180,7 +172,7 @@ export function Redirects() {
             </Button>
           )}
           {access.create && (
-            <Button size='sm' onClick={openCreateDialog}>
+            <Button onClick={openCreateDialog}>
               <Plus className='size-4' />
               {tr('Add redirect')}
             </Button>
@@ -188,28 +180,17 @@ export function Redirects() {
         </>
       }
     >
-      <Card>
-        <CardHeader className='pb-3'>
-          <CardTitle>{tr('Redirect rules ({total})', { total })}</CardTitle>
-          <CardDescription>
-            {tr('All redirects are cached at the edge and resolved by the Next.js web proxy.')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <div className='flex flex-col gap-4'>
           {/* Filters & Search */}
-          <div className='mb-4 flex flex-col gap-3 sm:flex-row'>
-            <div className='relative flex-1'>
-              <Search className='pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground' />
-              <Input
-                aria-label={tr('Search redirects')}
-                placeholder={tr('Search by from or to path...')}
-                className='ps-8'
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
+          <div className='flex flex-col gap-3 sm:flex-row'>
+            <SearchInput
+              aria-label={tr('Search redirects')}
+              placeholder={tr('Search by from or to path...')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
 
-            <div className='flex gap-2'>
+            <div className='ms-auto flex gap-2'>
               <Select
                 value={typeFilter}
                 onValueChange={(val) => {
@@ -331,31 +312,18 @@ export function Redirects() {
                         <TableCell className='text-end'>
                           <div className='flex justify-end gap-1'>
                             {access.update && (
-                              <Button
-                                variant='ghost'
-                                size='icon'
-                                aria-label={tr('Edit redirect {fromPath}', { fromPath: item.fromPath })}
-                                onClick={() => {
+                              <RowAction
+ icon={Pencil}
+ label={tr('Edit redirect {fromPath}', { fromPath: item.fromPath })}
+ onClick={() => {
                                   setEditingItem(item)
                                   setDialogSession((n) => n + 1)
                                   setIsDialogOpen(true)
                                 }}
-                              >
-                                <Pencil className='size-4' />
-                              </Button>
+ />
                             )}
                             {access.delete && (
-                              <Button
-                                variant='ghost'
-                                size='icon'
-                                aria-label={tr('Delete redirect {fromPath}', { fromPath: item.fromPath })}
-                                className='text-destructive hover:text-destructive'
-                                onClick={() =>
-                                  handleDelete(item.id, item.fromPath)
-                                }
-                              >
-                                <Trash2 className='size-4' />
-                              </Button>
+                              <RowAction icon={Trash2} destructive label={tr('Delete redirect {fromPath}', { fromPath: item.fromPath })} onClick={() => handleDelete(item.id, item.fromPath)} />
                             )}
                           </div>
                         </TableCell>
@@ -367,7 +335,6 @@ export function Redirects() {
 
               {(total > 0 || page > 1) && (
                 <ServerSidePagination
-                  className='mt-4'
                   currentPage={page}
                   totalPages={totalPages}
                   total={total}
@@ -383,8 +350,7 @@ export function Redirects() {
               )}
             </>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       {/* Dialogs */}
       <RedirectDialog

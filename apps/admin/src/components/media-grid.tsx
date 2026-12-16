@@ -1,10 +1,11 @@
+import { Images } from 'lucide-react'
 import type { MediaAssetModel } from '@repo/shared'
 import { EmptyState } from '@/components/empty-state'
 import { LoadError } from '@/components/load-error'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+import { SearchInput } from '@/components/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { MediaBrowser } from '@/hooks/use-media-browser'
 import { useT } from '@/i18n/use-t'
@@ -22,7 +23,7 @@ export function MediaGrid({ browser, onSelect, actionLabel }: Props) {
   return (
     <div className='flex flex-col gap-3'>
       <div className='flex flex-wrap items-center gap-3'>
-        <Input className='max-w-xs' aria-label={t('media.search')} placeholder={t('media.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <SearchInput placeholder={t('media.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <label className='flex items-center gap-2 text-sm'>
           <Checkbox checked={unused} onCheckedChange={(checked) => setUnused(checked === true)} />
           {t('media.unusedOnly')}
@@ -39,7 +40,9 @@ export function MediaGrid({ browser, onSelect, actionLabel }: Props) {
       ) : query.error ? (
         <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState title={t('media.empty')} />
+        <div className='rounded-md border'>
+          <EmptyState icon={Images} title={t('media.empty')} />
+        </div>
       ) : (
         <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
           {items.map((asset) => (

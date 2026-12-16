@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Download, History, Search } from 'lucide-react'
+import { Download, History } from 'lucide-react'
 import { AUDIT_TARGET_TYPES, PermissionEnum, type AuditEvent } from '@repo/shared'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/empty-state'
@@ -9,7 +9,7 @@ import { LoadError } from '@/components/load-error'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { SearchInput } from '@/components/search-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -90,26 +90,21 @@ export function AuditLog() {
       description={t('audit.description')}
       actions={
         canExport ? (
-          <Button variant='outline' size='sm' onClick={handleExport} disabled={exporting}>
+          <Button variant='outline' onClick={handleExport} disabled={exporting}>
             <Download className='size-4' />
             {t('audit.exportCsv')}
           </Button>
         ) : null
       }
     >
-      <Card>
-        <CardContent className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-4'>
           <div className='grid gap-3 md:grid-cols-3 xl:grid-cols-6'>
-            <div className='relative md:col-span-3 xl:col-span-2'>
-              <Search className='pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground' />
-              <Input
-                aria-label={t('audit.filters.search')}
-                placeholder={t('audit.filters.search')}
-                className='ps-8'
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
+            <SearchInput
+              className='max-w-none md:col-span-3 xl:col-span-2'
+              placeholder={t('audit.filters.search')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
             {canListUsers && (
               <Select value={actorId} onValueChange={setActorId}>
                 <SelectTrigger aria-label={t('audit.filters.actor')} className='w-full'>
@@ -244,8 +239,7 @@ export function AuditLog() {
               )}
             </>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       <AuditDetailSheet event={selected} onOpenChange={(open) => !open && setSelected(null)} />
     </PageShell>

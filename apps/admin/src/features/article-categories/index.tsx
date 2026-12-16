@@ -13,21 +13,19 @@ import {
 export function ArticleCategories() {
   return (
     <PageShell title={tr('Article categories')} description={tr('The groups articles are filtered by.')}>
-      <div className='max-w-3xl'>
-        <ResourceManager
-          noun='category'
-          area='news'
-          queryKey='admin-article-categories'
-          fields={articleCategoryFields}
-          schema={ArticleCategoryFormSchema}
-          list={getAdminArticleCategories}
-          create={createAdminArticleCategory}
-          update={updateAdminArticleCategory}
-          remove={deleteAdminArticleCategory}
-          itemTitle={(category) => pickText(category.name)}
-          itemDetail={(category) => category.slug}
-        />
-      </div>
+      <ResourceManager
+        noun='category'
+        area='news'
+        queryKey='admin-article-categories'
+        fields={articleCategoryFields}
+        schema={ArticleCategoryFormSchema}
+        list={getAdminArticleCategories}
+        create={createAdminArticleCategory}
+        update={updateAdminArticleCategory}
+        remove={deleteAdminArticleCategory}
+        itemTitle={(category) => pickText(category.name)}
+        itemDetail={(category) => category.slug}
+      />
     </PageShell>
   )
 }

@@ -48,7 +48,8 @@ describe('ResourceManager publication status badges', () => {
       </QueryClientProvider>
     )
 
-    const rowMatches = [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0])
+    // the first table row is the header
+    const rowMatches = [...html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].map((m) => m[0]).slice(1)
     expect(rowMatches).toHaveLength(3)
 
     expect(rowMatches[0]).toContain('Scheduled item')

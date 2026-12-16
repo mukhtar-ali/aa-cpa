@@ -8,21 +8,19 @@ import { createAdminAuthor, deleteAdminAuthor, getAdminAuthors, updateAdminAutho
 export function Authors() {
   return (
     <PageShell title={tr('Authors')} description={tr('People who sign articles.')}>
-      <div className='max-w-3xl'>
-        <ResourceManager
-          noun='author'
-          area='news'
-          queryKey='admin-authors'
-          fields={authorFields}
-          schema={AuthorFormSchema}
-          list={getAdminAuthors}
-          create={createAdminAuthor}
-          update={updateAdminAuthor}
-          remove={deleteAdminAuthor}
-          itemTitle={(author) => pickText(author.name)}
-          itemDetail={(author) => pickText(author.role)}
-        />
-      </div>
+      <ResourceManager
+        noun='author'
+        area='news'
+        queryKey='admin-authors'
+        fields={authorFields}
+        schema={AuthorFormSchema}
+        list={getAdminAuthors}
+        create={createAdminAuthor}
+        update={updateAdminAuthor}
+        remove={deleteAdminAuthor}
+        itemTitle={(author) => pickText(author.name)}
+        itemDetail={(author) => pickText(author.role)}
+      />
     </PageShell>
   )
 }

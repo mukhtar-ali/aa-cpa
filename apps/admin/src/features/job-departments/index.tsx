@@ -13,21 +13,19 @@ import {
 export function JobDepartments() {
   return (
     <PageShell title={tr('Job departments')} description={tr('The teams job openings belong to.')}>
-      <div className='max-w-3xl'>
-        <ResourceManager
-          noun='department'
-          area='careers'
-          queryKey='admin-job-departments'
-          fields={jobDepartmentFields}
-          schema={JobDepartmentFormSchema}
-          list={getAdminJobDepartments}
-          create={createAdminJobDepartment}
-          update={updateAdminJobDepartment}
-          remove={deleteAdminJobDepartment}
-          itemTitle={(department) => pickText(department.name)}
-          itemDetail={(department) => department.slug}
-        />
-      </div>
+      <ResourceManager
+        noun='department'
+        area='careers'
+        queryKey='admin-job-departments'
+        fields={jobDepartmentFields}
+        schema={JobDepartmentFormSchema}
+        list={getAdminJobDepartments}
+        create={createAdminJobDepartment}
+        update={updateAdminJobDepartment}
+        remove={deleteAdminJobDepartment}
+        itemTitle={(department) => pickText(department.name)}
+        itemDetail={(department) => department.slug}
+      />
     </PageShell>
   )
 }

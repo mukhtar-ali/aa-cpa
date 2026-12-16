@@ -139,6 +139,8 @@ export const ar = {
     copy: 'نسخ',
     delete: 'حذف',
     actionsColumn: 'الإجراءات',
+    search: 'البحث في الأدوار',
+    noMatches: 'لا توجد أدوار تطابق بحثك',
     createTitle: 'دور جديد',
     editTitle: 'تعديل الدور',
     viewTitle: 'الدور',
