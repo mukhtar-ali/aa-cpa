@@ -69,12 +69,14 @@ export function ProfileDropdown() {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
-            {tr('Sign out')}
-            <DropdownMenuShortcut className='text-current'>
-              {'⇧⌘Q'}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
+              {tr('Sign out')}
+              <DropdownMenuShortcut className='text-current'>
+                {'⇧⌘Q'}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
 

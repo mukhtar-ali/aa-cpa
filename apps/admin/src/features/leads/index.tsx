@@ -16,6 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
@@ -113,12 +114,14 @@ export function Leads() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
-              {LEAD_STATUSES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {value}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
+                {LEAD_STATUSES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {value}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <Select value={source || ALL_VALUE} onValueChange={selectFilter(setSource)}>
@@ -126,12 +129,14 @@ export function Leads() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>{tr('All sources')}</SelectItem>
-              {SOURCES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {SOURCE_LABELS[value]}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                <SelectItem value={ALL_VALUE}>{tr('All sources')}</SelectItem>
+                {SOURCES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {SOURCE_LABELS[value]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <Select value={serviceId || ALL_VALUE} onValueChange={selectFilter(setServiceId)}>
@@ -139,12 +144,14 @@ export function Leads() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_VALUE}>{tr('All services')}</SelectItem>
-              {serviceOptions.map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.title}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                <SelectItem value={ALL_VALUE}>{tr('All services')}</SelectItem>
+                {serviceOptions.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.title}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <label className='flex items-center gap-1 text-sm'>

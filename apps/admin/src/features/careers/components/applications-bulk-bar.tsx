@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { canMoveApplicationStatus, type BulkApplicationUpdateModel, type BulkResultModel } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
 import { bulkUpdateAdminApplications } from '@/lib/careers-api'
 import { APPLICATION_STATUS_OPTIONS, applicationStatusLabel } from './application-status'
@@ -71,11 +71,13 @@ export function ApplicationsBulkBar({ selected, onClear, onDone }: Props) {
           <SelectValue placeholder={tr('Another status')} />
         </SelectTrigger>
         <SelectContent>
-          {APPLICATION_STATUS_OPTIONS.map((s) => (
-            <SelectItem key={s.value} value={s.value}>
-              {s.label}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {APPLICATION_STATUS_OPTIONS.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       <Button size='sm' variant='outline' disabled={!other || count > 200} onClick={() => setTarget(other as Status)}>

@@ -11,6 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { useHasPermission } from '@/hooks/use-has-permission'
 import { apiErrorMessage } from '@/lib/api-error'
@@ -59,12 +60,14 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>{tr('All jobs')}</SelectItem>
-          {(jobs.data?.items ?? []).map((job) => (
-            <SelectItem key={job.id} value={job.id}>
-              {pickText(job.title) || job.slug}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            <SelectItem value={ALL_VALUE}>{tr('All jobs')}</SelectItem>
+            {(jobs.data?.items ?? []).map((job) => (
+              <SelectItem key={job.id} value={job.id}>
+                {pickText(job.title) || job.slug}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       <Select value={status || ALL_VALUE} onValueChange={(next) => onStatus(next === ALL_VALUE ? '' : next)}>
@@ -72,12 +75,14 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
-          {APPLICATION_STATUS_OPTIONS.map((s) => (
-            <SelectItem key={s.value} value={s.value}>
-              {s.label}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            <SelectItem value={ALL_VALUE}>{tr('All statuses')}</SelectItem>
+            {APPLICATION_STATUS_OPTIONS.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       {canExport && (

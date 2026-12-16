@@ -33,6 +33,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAnalytics, useAnalyticsOverview } from '../hooks/use-analytics'
@@ -220,9 +221,11 @@ export function AnalyticsDashboard() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='7'>{tr('Last 7 days')}</SelectItem>
-                  <SelectItem value='14'>{tr('Last 14 days')}</SelectItem>
-                  <SelectItem value='30'>{tr('Last 30 days')}</SelectItem>
+                  <SelectGroup>
+                    <SelectItem value='7'>{tr('Last 7 days')}</SelectItem>
+                    <SelectItem value='14'>{tr('Last 14 days')}</SelectItem>
+                    <SelectItem value='30'>{tr('Last 30 days')}</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </div>

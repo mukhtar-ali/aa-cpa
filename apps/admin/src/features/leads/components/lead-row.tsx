@@ -19,6 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
 import { addAdminLeadNote, getAdminLeadActivity, getAdminLeadById, logAdminLeadFollowUp, updateAdminLead } from '@/lib/leads-api'
@@ -132,11 +133,13 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {LEAD_STATUSES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {trAny(value)}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {LEAD_STATUSES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {trAny(value)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           )}

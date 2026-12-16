@@ -8,6 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 
 type SelectDropdownProps = {
@@ -42,21 +43,23 @@ export function SelectDropdown({
         </SelectTrigger>
       </FormControl>
       <SelectContent>
-        {isPending ? (
-          <SelectItem disabled value='loading' className='h-14'>
-            <div className='flex items-center justify-center gap-2'>
-              <Loader className='size-5 animate-spin' />
-              {'  '}
-              {tr('Loading...')}
-            </div>
-          </SelectItem>
-        ) : (
-          items?.map(({ label, value }) => (
-            <SelectItem key={value} value={value}>
-              {label}
+        <SelectGroup>
+          {isPending ? (
+            <SelectItem disabled value='loading' className='h-14'>
+              <div className='flex items-center justify-center gap-2'>
+                <Loader className='size-5 animate-spin' />
+                {'  '}
+                {tr('Loading...')}
+              </div>
             </SelectItem>
-          ))
-        )}
+          ) : (
+            items?.map(({ label, value }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))
+          )}
+        </SelectGroup>
       </SelectContent>
     </Select>
   )

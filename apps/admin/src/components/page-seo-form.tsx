@@ -31,6 +31,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LANGUAGES, LanguageTabs, type LanguageCode } from '@/components/language-tabs'
@@ -103,11 +104,13 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                 <SelectValue placeholder={tr('Select page')} />
               </SelectTrigger>
               <SelectContent>
-                {PAGE_KEYS.map((page) => (
-                  <SelectItem key={page.key} value={page.key}>
-                    {page.label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {PAGE_KEYS.map((page) => (
+                    <SelectItem key={page.key} value={page.key}>
+                      {page.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           </div>

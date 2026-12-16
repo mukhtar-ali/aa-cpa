@@ -23,6 +23,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 
 const appearanceFormSchema = z.object({
@@ -69,11 +70,13 @@ export function AppearanceForm() {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {fonts.map((font) => (
-                    <SelectItem key={font} value={font} className='capitalize'>
-                      {font === 'system' ? tr('System') : font}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {fonts.map((font) => (
+                      <SelectItem key={font} value={font} className='capitalize'>
+                        {font === 'system' ? tr('System') : font}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               <FormDescription>

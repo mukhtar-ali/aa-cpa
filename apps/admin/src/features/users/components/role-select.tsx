@@ -1,6 +1,6 @@
 import type { RoleViewModel } from '@repo/shared'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { useT } from '@/i18n/use-t'
 import { useRoleName } from '@/lib/role-name'
 
@@ -22,11 +22,13 @@ export function RoleSelect({ id, roles, value, onChange }: Props) {
           <SelectValue placeholder={t('users.chooseRole')} />
         </SelectTrigger>
         <SelectContent>
-          {roles.map((role) => (
-            <SelectItem key={role.id} value={role.id}>
-              {roleName(role)}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {roles.map((role) => (
+              <SelectItem key={role.id} value={role.id}>
+                {roleName(role)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
     </div>

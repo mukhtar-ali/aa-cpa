@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { useSingleFlight } from '@/hooks/use-single-flight'
 import { apiErrorMessage } from '@/lib/api-error'
 import { useT } from '@/i18n/use-t'
@@ -115,11 +115,13 @@ function Body<T extends ReorderItem>({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {scopes.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {scopeLabel ? scopeLabel(value) : value}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {scopes.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {scopeLabel ? scopeLabel(value) : value}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>

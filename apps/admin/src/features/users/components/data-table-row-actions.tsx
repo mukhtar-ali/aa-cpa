@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu'
 import { PermissionEnum, type AdminViewUserModel } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
@@ -48,46 +49,48 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-[200px]'>
-        {canChangeRole && (
-          <DropdownMenuItem
-            onClick={() => {
-              setCurrentRow(row.original)
-              setOpen('role')
-            }}
-          >
-            {t('users.changeRole')}
-            <DropdownMenuShortcut>
-              <ShieldCheck size={16} />
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-        )}
-        {canToggleActive && (
-          <DropdownMenuItem
-            onClick={() => {
-              setCurrentRow(row.original)
-              setOpen('status')
-            }}
-          >
-            {isActive ? tr('Deactivate') : tr('Activate')}
-            <DropdownMenuShortcut>
-              {isActive ? <UserX size={16} /> : <UserCheck size={16} />}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-        )}
-        {canDelete && (
-          <DropdownMenuItem
-            onClick={() => {
-              setCurrentRow(row.original)
-              setOpen('delete')
-            }}
-            className='text-destructive!'
-          >
-            {tr('Delete')}
-            <DropdownMenuShortcut>
-              <Trash2 size={16} />
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuGroup>
+          {canChangeRole && (
+            <DropdownMenuItem
+              onClick={() => {
+                setCurrentRow(row.original)
+                setOpen('role')
+              }}
+            >
+              {t('users.changeRole')}
+              <DropdownMenuShortcut>
+                <ShieldCheck size={16} />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {canToggleActive && (
+            <DropdownMenuItem
+              onClick={() => {
+                setCurrentRow(row.original)
+                setOpen('status')
+              }}
+            >
+              {isActive ? tr('Deactivate') : tr('Activate')}
+              <DropdownMenuShortcut>
+                {isActive ? <UserX size={16} /> : <UserCheck size={16} />}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {canDelete && (
+            <DropdownMenuItem
+              onClick={() => {
+                setCurrentRow(row.original)
+                setOpen('delete')
+              }}
+              className='text-destructive!'
+            >
+              {tr('Delete')}
+              <DropdownMenuShortcut>
+                <Trash2 size={16} />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

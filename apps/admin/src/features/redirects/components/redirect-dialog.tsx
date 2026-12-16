@@ -22,6 +22,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 
 interface RedirectDialogProps {
@@ -144,8 +145,10 @@ export function RedirectDialog({
                                     <SelectValue placeholder={tr('Select type')} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="permanent">{tr('Permanent (308)')}</SelectItem>
-                                    <SelectItem value="temporary">{tr('Temporary (307)')}</SelectItem>
+                                    <SelectGroup>
+                                      <SelectItem value="permanent">{tr('Permanent (308)')}</SelectItem>
+                                      <SelectItem value="temporary">{tr('Temporary (307)')}</SelectItem>
+                                    </SelectGroup>
                                 </SelectContent>
                             </Select>
                             {errors.type && (

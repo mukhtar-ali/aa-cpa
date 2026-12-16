@@ -16,6 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { canMoveApplicationStatus, PermissionEnum, type JobApplicationModel } from '@repo/shared'
@@ -129,11 +130,13 @@ function ApplicationRow({
               </SelectTrigger>
               <SelectContent>
                 {/* Only the current status and the moves the API accepts (ADM-09). */}
-                {APPLICATION_STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {APPLICATION_STATUS_OPTIONS.filter((s) => canMoveApplicationStatus(application.status, s.value)).map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           )}

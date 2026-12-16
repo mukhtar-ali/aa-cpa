@@ -10,6 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 
 type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
@@ -44,14 +45,16 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
             <SelectValue placeholder={tr('Theme')} />
           </SelectTrigger>
           <SelectContent>
-            {allItems.map((item) => (
-              <SelectItem key={item.href} value={item.href}>
-                <div className='flex gap-x-4 px-2 py-1'>
-                  <span className='scale-125'>{item.icon}</span>
-                  <span className='text-md'>{item.title}</span>
-                </div>
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {allItems.map((item) => (
+                <SelectItem key={item.href} value={item.href}>
+                  <div className='flex gap-x-4 px-2 py-1'>
+                    <span className='scale-125'>{item.icon}</span>
+                    <span className='text-md'>{item.title}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>

@@ -6,6 +6,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { getAssignableStaff } from '@/lib/staff-api'
 
@@ -36,13 +37,15 @@ export function AssigneeSelect({ area, value, currentName, disabled, label, onCh
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
-        {missing && <SelectItem value={value}>{currentName || tr('Current assignee')}</SelectItem>}
-        {options.map((s) => (
-          <SelectItem key={s.id} value={s.id}>
-            {s.name}
-          </SelectItem>
-        ))}
+        <SelectGroup>
+          <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
+          {missing && <SelectItem value={value}>{currentName || tr('Current assignee')}</SelectItem>}
+          {options.map((s) => (
+            <SelectItem key={s.id} value={s.id}>
+              {s.name}
+            </SelectItem>
+          ))}
+        </SelectGroup>
       </SelectContent>
     </Select>
   )

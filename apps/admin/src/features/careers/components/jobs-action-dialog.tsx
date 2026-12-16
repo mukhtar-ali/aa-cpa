@@ -31,7 +31,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { RichTextEditor } from '@/components/rich-text/rich-text-editor'
 import { LANGUAGES, LanguageTabs } from '@/components/language-tabs'
 import { SearchSnippetPreview } from '@/components/cms/search-snippet-preview'
@@ -343,11 +343,13 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {departments.map((d) => (
-                              <SelectItem key={d.id} value={d.id}>
-                                {pickText(d.name) || d.slug}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {departments.map((d) => (
+                                <SelectItem key={d.id} value={d.id}>
+                                  {pickText(d.name) || d.slug}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -368,11 +370,13 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {offices.map((o) => (
-                              <SelectItem key={o.id} value={o.id}>
-                                {pickText(o.city)}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {offices.map((o) => (
+                                <SelectItem key={o.id} value={o.id}>
+                                  {pickText(o.city)}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -393,11 +397,13 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {EMPLOYMENT_TYPES.map((t) => (
-                              <SelectItem key={t.value} value={t.value}>
-                                {t.label}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {EMPLOYMENT_TYPES.map((t) => (
+                                <SelectItem key={t.value} value={t.value}>
+                                  {t.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormMessage />

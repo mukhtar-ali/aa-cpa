@@ -116,12 +116,14 @@ export function AuditLog() {
                   <SelectValue placeholder={t('audit.filters.anyActor')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ANY}>{t('audit.filters.anyActor')}</SelectItem>
-                  {(users.data?.items ?? []).map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {user.fullName || user.username}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    <SelectItem value={ANY}>{t('audit.filters.anyActor')}</SelectItem>
+                    {(users.data?.items ?? []).map((user) => (
+                      <SelectItem key={user.id} value={user.id}>
+                        {user.fullName || user.username}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             )}
@@ -130,17 +132,19 @@ export function AuditLog() {
                 <SelectValue placeholder={t('audit.filters.anyAction')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ANY}>{t('audit.filters.anyAction')}</SelectItem>
-                {(Object.keys(AUDIT_ACTION_GROUPS) as AuditActionGroup[]).map((group) => (
-                  <SelectGroup key={group}>
-                    <SelectLabel>{t(`audit.groups.${group}`)}</SelectLabel>
-                    {AUDIT_ACTION_GROUPS[group].map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {t(`audit.actions.${value}` as never)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                ))}
+                <SelectGroup>
+                  <SelectItem value={ANY}>{t('audit.filters.anyAction')}</SelectItem>
+                  {(Object.keys(AUDIT_ACTION_GROUPS) as AuditActionGroup[]).map((group) => (
+                    <SelectGroup key={group}>
+                      <SelectLabel>{t(`audit.groups.${group}`)}</SelectLabel>
+                      {AUDIT_ACTION_GROUPS[group].map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {t(`audit.actions.${value}` as never)}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
             <Select value={targetType} onValueChange={setTargetType}>
@@ -148,12 +152,14 @@ export function AuditLog() {
                 <SelectValue placeholder={t('audit.filters.anyTargetType')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ANY}>{t('audit.filters.anyTargetType')}</SelectItem>
-                {AUDIT_TARGET_TYPES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`audit.targetTypes.${value}` as never)}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  <SelectItem value={ANY}>{t('audit.filters.anyTargetType')}</SelectItem>
+                  {AUDIT_TARGET_TYPES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t(`audit.targetTypes.${value}` as never)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
             <div className='flex gap-2 md:col-span-3 xl:col-span-6'>

@@ -35,7 +35,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { ImageInput } from '@/components/cms/form/ImageInput'
 import { useUploading } from '@/components/upload/upload-tracker'
 import { RichTextEditor } from '@/components/rich-text/rich-text-editor'
@@ -316,11 +316,13 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {categories.map((cat) => (
-                              <SelectItem key={cat.id} value={cat.id}>
-                                {pickText(cat.name) || cat.slug}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.id}>
+                                  {pickText(cat.name) || cat.slug}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -341,11 +343,13 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {authors.map((auth) => (
-                              <SelectItem key={auth.id} value={auth.id}>
-                                {pickText(auth.name)}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {authors.map((auth) => (
+                                <SelectItem key={auth.id} value={auth.id}>
+                                  {pickText(auth.name)}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormMessage />

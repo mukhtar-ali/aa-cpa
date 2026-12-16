@@ -20,6 +20,7 @@ vi.mock('@/components/ui/select', () => ({
   ),
   SelectTrigger: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   SelectValue: ({ placeholder }: { placeholder?: string }) => <span>{placeholder}</span>,
+  SelectGroup: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   SelectContent: ({ children }: { children?: ReactNode }) => <div role='listbox'>{children}</div>,
   SelectItem: ({ value, children }: { value: string; children?: ReactNode }) => (
     <div role='option' data-value={value}>

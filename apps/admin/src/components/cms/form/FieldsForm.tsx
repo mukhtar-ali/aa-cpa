@@ -11,6 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -139,14 +140,16 @@ function Field({
               <SelectValue placeholder={field.emptyLabel ?? tr('Choose…')} />
             </SelectTrigger>
             <SelectContent>
-              {hasEmptyOption && (
-                <SelectItem value={EMPTY_SELECT_VALUE}>{field.emptyLabel}</SelectItem>
-              )}
-              {field.options.map((option) => (
-                <SelectItem key={option.value} value={option.value || EMPTY_SELECT_VALUE}>
-                  {option.label}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {hasEmptyOption && (
+                  <SelectItem value={EMPTY_SELECT_VALUE}>{field.emptyLabel}</SelectItem>
+                )}
+                {field.options.map((option) => (
+                  <SelectItem key={option.value} value={option.value || EMPTY_SELECT_VALUE}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           {help}

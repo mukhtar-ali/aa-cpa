@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import type { BulkResultModel, LeadStatus } from '@repo/shared'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
 import { bulkUpdateAdminLeads } from '@/lib/leads-api'
 import { getAssignableStaff } from '@/lib/staff-api'
@@ -64,12 +64,14 @@ export function BulkBar({ selected, onClear, onDone }: Props) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={KEEP}>{tr('Keep status')}</SelectItem>
-          {LEAD_STATUSES.map((value) => (
-            <SelectItem key={value} value={value}>
-              {trAny(value)}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            <SelectItem value={KEEP}>{tr('Keep status')}</SelectItem>
+            {LEAD_STATUSES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {trAny(value)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       <Select value={assignee} onValueChange={setAssignee}>
@@ -77,13 +79,15 @@ export function BulkBar({ selected, onClear, onDone }: Props) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={KEEP}>{tr('Keep assignee')}</SelectItem>
-          <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
-          {(staff.data ?? []).map((s) => (
-            <SelectItem key={s.id} value={s.id}>
-              {s.name}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            <SelectItem value={KEEP}>{tr('Keep assignee')}</SelectItem>
+            <SelectItem value={UNASSIGNED}>{tr('Unassigned')}</SelectItem>
+            {(staff.data ?? []).map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       <Button size='sm' disabled={changes.length === 0 || count > 200} onClick={() => setConfirming(true)}>

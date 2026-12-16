@@ -39,6 +39,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
 } from '@/components/ui/select'
 import {
   Table,
@@ -220,9 +221,11 @@ export function Redirects() {
                   <SelectValue placeholder={tr('Type')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>{tr('All types')}</SelectItem>
-                  <SelectItem value='permanent'>{tr('Permanent (308)')}</SelectItem>
-                  <SelectItem value='temporary'>{tr('Temporary (307)')}</SelectItem>
+                  <SelectGroup>
+                    <SelectItem value='all'>{tr('All types')}</SelectItem>
+                    <SelectItem value='permanent'>{tr('Permanent (308)')}</SelectItem>
+                    <SelectItem value='temporary'>{tr('Temporary (307)')}</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
 
@@ -240,10 +243,12 @@ export function Redirects() {
                   <SelectValue placeholder={tr('Source')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>{tr('All sources')}</SelectItem>
-                  <SelectItem value='manual'>{tr('Manual')}</SelectItem>
-                  <SelectItem value='legacy_import'>{tr('Legacy import')}</SelectItem>
-                  <SelectItem value='slug_change'>{tr('Slug change')}</SelectItem>
+                  <SelectGroup>
+                    <SelectItem value='all'>{tr('All sources')}</SelectItem>
+                    <SelectItem value='manual'>{tr('Manual')}</SelectItem>
+                    <SelectItem value='legacy_import'>{tr('Legacy import')}</SelectItem>
+                    <SelectItem value='slug_change'>{tr('Slug change')}</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
