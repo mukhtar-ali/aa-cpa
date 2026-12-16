@@ -10,8 +10,9 @@ export function NewsPrimaryButtons() {
   if (!access.create) return null
   return (
     <div className='flex gap-2'>
-      <Button className='gap-1' onClick={() => setOpen('add')}>
-        <span>{tr('Add article')}</span> <Plus size={18} />
+      <Button onClick={() => setOpen('add')}>
+        <Plus className='size-4' />
+        {tr('Add article')}
       </Button>
     </div>
   )

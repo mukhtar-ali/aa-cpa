@@ -18,13 +18,15 @@ export function JobsPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       {canReorder && (
-        <Button variant='outline' className='gap-1' onClick={() => setReorderOpen(true)}>
-          <span>{tr('Reorder')}</span> <ArrowUpDown size={16} />
+        <Button variant='outline' onClick={() => setReorderOpen(true)}>
+          <ArrowUpDown className='size-4' />
+        {tr('Reorder')}
         </Button>
       )}
       {canCreate && (
-        <Button className='gap-1' onClick={() => setOpen('add')}>
-          <span>{tr('Add job posting')}</span> <Plus size={18} />
+        <Button onClick={() => setOpen('add')}>
+          <Plus className='size-4' />
+        {tr('Add job posting')}
         </Button>
       )}
       {canReorder && <JobsReorderDialog open={reorderOpen} onOpenChange={setReorderOpen} />}

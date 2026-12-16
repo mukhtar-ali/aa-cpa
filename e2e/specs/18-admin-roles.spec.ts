@@ -50,8 +50,7 @@ test.describe('Module 18: Roles and permissions (feature 006)', () => {
     await loginAsAdmin(page);
     await page.goto(`${ADMIN_URL}/users`);
     const row = page.getByRole('row').filter({ hasText: LIMITED_EMAIL! });
-    await row.getByRole('button', { name: 'Open user actions menu' }).click();
-    await page.getByRole('menuitem', { name: 'Change role' }).click();
+    await row.getByRole('button', { name: 'Change role' }).click();
     await page.getByRole('dialog').getByRole('combobox').click();
     await page.getByRole('option', { name: ROLE.en }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();

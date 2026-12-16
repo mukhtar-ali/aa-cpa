@@ -1,16 +1,7 @@
 import { tr } from '@/i18n/tr'
-import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-  DropdownMenuGroup,
-} from '@/components/ui/dropdown-menu'
+import { RowAction } from '@/components/row-action'
 import { PermissionEnum, type AdminViewUserModel } from '@repo/shared'
 import { useAuthStore } from '@/stores/auth-store'
 import { useT } from '@/i18n/use-t'
@@ -33,65 +24,42 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const canDelete = !isSelf && permissions.includes(PermissionEnum.AdminPortalUsersDelete)
   const isActive = row.original.isActive !== false
 
-  // Nothing to offer (your own row, or no permission): no menu at all rather than an empty or misleading one (ADM-40).
+  // Nothing to offer (your own row, or no permission): no buttons at all (ADM-40).
   if (!canChangeRole && !canToggleActive && !canDelete) return null
 
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant='ghost'
-          className='flex size-8 p-0 data-[state=open]:bg-muted'
-          aria-label={tr('Open user actions menu')}
-        >
-          <DotsHorizontalIcon className='size-4' />
-          <span className='sr-only'>{tr('Open menu')}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-[200px]'>
-        <DropdownMenuGroup>
-          {canChangeRole && (
-            <DropdownMenuItem
-              onClick={() => {
-                setCurrentRow(row.original)
-                setOpen('role')
-              }}
-            >
-              {t('users.changeRole')}
-              <DropdownMenuShortcut>
-                <ShieldCheck size={16} />
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-          )}
-          {canToggleActive && (
-            <DropdownMenuItem
-              onClick={() => {
-                setCurrentRow(row.original)
-                setOpen('status')
-              }}
-            >
-              {isActive ? tr('Deactivate') : tr('Activate')}
-              <DropdownMenuShortcut>
-                {isActive ? <UserX size={16} /> : <UserCheck size={16} />}
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-          )}
-          {canDelete && (
-            <DropdownMenuItem
-              onClick={() => {
-                setCurrentRow(row.original)
-                setOpen('delete')
-              }}
-              className='text-destructive!'
-            >
-              {tr('Delete')}
-              <DropdownMenuShortcut>
-                <Trash2 size={16} />
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className='flex justify-end gap-1'>
+      {canChangeRole && (
+        <RowAction
+          icon={ShieldCheck}
+          label={t('users.changeRole')}
+          onClick={() => {
+            setCurrentRow(row.original)
+            setOpen('role')
+          }}
+        />
+      )}
+      {canToggleActive && (
+        <RowAction
+          icon={isActive ? UserX : UserCheck}
+          label={isActive ? tr('Deactivate') : tr('Activate')}
+          onClick={() => {
+            setCurrentRow(row.original)
+            setOpen('status')
+          }}
+        />
+      )}
+      {canDelete && (
+        <RowAction
+          icon={Trash2}
+          destructive
+          label={tr('Delete')}
+          onClick={() => {
+            setCurrentRow(row.original)
+            setOpen('delete')
+          }}
+        />
+      )}
+    </div>
   )
 }

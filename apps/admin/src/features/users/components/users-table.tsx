@@ -109,7 +109,7 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
     <div
       className={cn(
         'max-sm:has-[div[role="toolbar"]]:mb-16',
-        'flex flex-1 flex-col gap-4'
+        'flex flex-col gap-4'
       )}
     >
       <DataTableToolbar
@@ -175,7 +175,7 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination table={table} className='mt-auto' />
+      <DataTablePagination table={table} />
       <DataTableBulkActions table={table} />
     </div>
   )

@@ -15,8 +15,9 @@ export function UsersPrimaryButtons() {
   if (!canCreate) return null
   return (
     <div className='flex gap-2'>
-      <Button className='gap-1' onClick={() => setOpen('add')}>
-        <span>{tr('Add user')}</span> <UserPlus size={18} />
+      <Button onClick={() => setOpen('add')}>
+        <UserPlus className='size-4' />
+        {tr('Add user')}
       </Button>
     </div>
   )
