@@ -76,12 +76,12 @@ export function UsersMultiDeleteDialog<TData>({
       }
       desc={
         <div className='flex flex-col gap-4'>
-          <p className='mb-2'>
+          <p>
             {tr('Are you sure you want to delete the selected users?')}{' '}<br />
             {tr('This action cannot be undone.')}
           </p>
 
-          <Label className='my-4 flex flex-col items-start gap-1.5'>
+          <Label className='flex flex-col items-start gap-1.5'>
             <span className=''>{tr('Confirm by typing "{CONFIRM_WORD}":', { CONFIRM_WORD })}</span>
             <Input
               value={value}

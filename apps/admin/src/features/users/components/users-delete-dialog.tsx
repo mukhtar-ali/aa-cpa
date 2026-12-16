@@ -58,15 +58,15 @@ export function UsersDeleteDialog({
         </span>
       }
       desc={
-        <div className='flex flex-col gap-4'>
-          <p className='mb-2'>
+        <div className='flex flex-col gap-2'>
+          <p>
             {tr('Are you sure you want to delete')}{' '}
             <span className='font-bold'>{currentRow.email}</span>?
             <br />
             {tr('This action will permanently remove the user from the system. This cannot be undone.')}
           </p>
 
-          <Label className='my-2'>
+          <Label>
             {tr('Type the email to confirm:')}
             <Input
               value={value}

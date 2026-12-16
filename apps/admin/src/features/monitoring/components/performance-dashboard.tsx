@@ -238,7 +238,7 @@ export function PerformanceDashboard() {
               )
             })}
           </div>
-          <div className='mt-4 rounded-lg bg-muted p-4 text-sm'>
+          <div className='rounded-lg bg-muted p-4 text-sm'>
             <p className='text-muted-foreground'>
               {tr('These metrics are collected from real user interactions and aggregated hourly/daily. The p75 value (75th percentile) represents the experience of most users, while p90 shows worst-case scenarios.')}
             </p>

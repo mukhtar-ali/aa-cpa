@@ -403,7 +403,7 @@ export function ErrorsDashboard() {
               </div>
             </div>
           </div>
-          <div className='mt-4 rounded-lg bg-muted p-4 text-sm'>
+          <div className='rounded-lg bg-muted p-4 text-sm'>
             <p className='text-muted-foreground'>
               {tr('Errors are aggregated by type and date in the background. The raw error data is retained for 30 days to help with debugging production issues.')}
             </p>

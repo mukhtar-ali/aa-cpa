@@ -73,7 +73,7 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
         >
           {groups.map((group) => (
             <div key={group.title} className='flex flex-col gap-1'>
-              <h4 className='mb-2 px-4 text-sm font-semibold tracking-tight text-muted-foreground'>
+              <h4 className='mb-1 px-4 text-sm font-semibold tracking-tight text-muted-foreground'>
                 {group.title}
               </h4>
               <div className='flex flex-col gap-1'>

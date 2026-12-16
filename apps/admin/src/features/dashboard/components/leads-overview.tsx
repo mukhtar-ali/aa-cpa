@@ -36,6 +36,10 @@ const SOURCE_LABELS: Record<string, { ar: string; en: string }> = {
   careers: { ar: 'طلبات التوظيف', en: tr('Job applications') },
 }
 
+// shadcn's default selected state (bg-accent) is too faint here to read as the chosen period.
+const SELECTED_PERIOD =
+  'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90 data-[state=on]:hover:text-primary-foreground'
+
 export function LeadsOverview() {
   const { dir } = useDirection()
   const isRtl = dir === 'rtl'
@@ -109,16 +113,16 @@ export function LeadsOverview() {
           onValueChange={(value) => value && setPreset(value as PeriodPreset)}
           aria-label={isRtl ? 'الفترة الزمنية' : tr('Period')}
         >
-          <ToggleGroupItem value='7d'>
+          <ToggleGroupItem value='7d' className={SELECTED_PERIOD}>
             {isRtl ? 'آخر 7 أيام' : tr('7 days')}
           </ToggleGroupItem>
-          <ToggleGroupItem value='30d'>
+          <ToggleGroupItem value='30d' className={SELECTED_PERIOD}>
             {isRtl ? 'آخر 30 يوم' : tr('30 days')}
           </ToggleGroupItem>
-          <ToggleGroupItem value='90d'>
+          <ToggleGroupItem value='90d' className={SELECTED_PERIOD}>
             {isRtl ? 'آخر 90 يوم' : tr('90 days')}
           </ToggleGroupItem>
-          <ToggleGroupItem value='custom'>
+          <ToggleGroupItem value='custom' className={SELECTED_PERIOD}>
             {isRtl ? 'مخصص' : tr('Custom')}
           </ToggleGroupItem>
         </ToggleGroup>

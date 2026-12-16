@@ -51,14 +51,14 @@ export function JobsDeleteDialog({ open, onOpenChange, currentRow }: JobsDeleteD
         </span>
       }
       desc={
-        <div className='flex flex-col gap-4'>
-          <p className='mb-2'>
+        <div className='flex flex-col gap-2'>
+          <p>
             {tr('Are you sure you want to delete')}{' '}<span className='font-bold'>{currentRow.title?.en || confirmSlug}</span>?
             <br />
             {tr('Existing applications for this posting will be kept. This action cannot be undone.')}
           </p>
 
-          <Label className='my-2'>
+          <Label>
             {tr('Type')}{' '}<span className='font-mono'>{confirmSlug}</span>{' '}{tr('to confirm:')}
             <Input
               value={value}

@@ -51,14 +51,14 @@ export function NewsDeleteDialog({ open, onOpenChange, currentRow }: NewsDeleteD
         </span>
       }
       desc={
-        <div className='flex flex-col gap-4'>
-          <p className='mb-2'>
+        <div className='flex flex-col gap-2'>
+          <p>
             {tr('Are you sure you want to delete')}{' '}<span className='font-bold'>{currentRow.title?.en || confirmSlug}</span>?
             <br />
             {tr('This action cannot be undone.')}
           </p>
 
-          <Label className='my-2'>
+          <Label>
             {tr('Type')}{' '}<span className='font-mono'>{confirmSlug}</span>{' '}{tr('to confirm:')}
             <Input
               value={value}
