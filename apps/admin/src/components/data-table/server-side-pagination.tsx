@@ -85,7 +85,7 @@ export function ServerSidePagination({
             disabled={currentPage === 1}
           >
             <span className='sr-only'>{tr('Go to first page')}</span>
-            <DoubleArrowLeftIcon className='h-4 w-4 rtl:rotate-180' />
+            <DoubleArrowLeftIcon className='size-4 rtl:rotate-180' />
           </Button>
           <Button
             variant='outline'
@@ -94,7 +94,7 @@ export function ServerSidePagination({
             disabled={currentPage === 1}
           >
             <span className='sr-only'>{tr('Go to previous page')}</span>
-            <ChevronLeftIcon className='h-4 w-4 rtl:rotate-180' />
+            <ChevronLeftIcon className='size-4 rtl:rotate-180' />
           </Button>
 
           {/* Page number buttons */}
@@ -122,7 +122,7 @@ export function ServerSidePagination({
             disabled={currentPage === totalPages}
           >
             <span className='sr-only'>{tr('Go to next page')}</span>
-            <ChevronRightIcon className='h-4 w-4 rtl:rotate-180' />
+            <ChevronRightIcon className='size-4 rtl:rotate-180' />
           </Button>
           <Button
             variant='outline'
@@ -131,7 +131,7 @@ export function ServerSidePagination({
             disabled={currentPage === totalPages}
           >
             <span className='sr-only'>{tr('Go to last page')}</span>
-            <DoubleArrowRightIcon className='h-4 w-4 rtl:rotate-180' />
+            <DoubleArrowRightIcon className='size-4 rtl:rotate-180' />
           </Button>
         </div>
       </div>

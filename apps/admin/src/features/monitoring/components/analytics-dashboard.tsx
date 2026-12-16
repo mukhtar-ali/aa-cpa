@@ -48,7 +48,7 @@ function OverviewCards() {
     return (
       <div className='grid gap-4 md:grid-cols-3'>
         <Card className='animate-pulse'>
-          <CardHeader className='space-y-1'>
+          <CardHeader className='gap-2.5'>
             <div className='h-4 w-24 rounded bg-muted' />
             <div className='h-3 w-32 rounded bg-muted' />
           </CardHeader>
@@ -71,11 +71,11 @@ function OverviewCards() {
     <div className='grid gap-4 md:grid-cols-3'>
       {/* Page Views Card */}
       <Card>
-        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+        <CardHeader className='flex flex-row items-center justify-between pb-2'>
           <CardTitle className='text-sm font-medium'>
             {tr('Page views today')}
           </CardTitle>
-          <Eye className='h-4 w-4 text-muted-foreground' />
+          <Eye className='size-4 text-muted-foreground' />
         </CardHeader>
         <CardContent>
           <div className='text-2xl font-bold'>
@@ -85,12 +85,12 @@ function OverviewCards() {
             <p className='flex items-center text-xs text-muted-foreground'>
               {pageviewsTrend > 0 ? (
                 <>
-                  <TrendingUp className='me-1 h-3 w-3 text-emerald-600 dark:text-emerald-400' />
+                  <TrendingUp className='me-1 size-3 text-emerald-600 dark:text-emerald-400' />
                   <span className='text-emerald-600 dark:text-emerald-400'>+{pageviewsTrend}%</span>
                 </>
               ) : (
                 <>
-                  <TrendingDown className='me-1 h-3 w-3 text-destructive' />
+                  <TrendingDown className='me-1 size-3 text-destructive' />
                   <span className='text-destructive'>{pageviewsTrend}%</span>
                 </>
               )}
@@ -105,9 +105,9 @@ function OverviewCards() {
 
       {/* Total Events Card */}
       <Card>
-        <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+        <CardHeader className='flex flex-row items-center justify-between pb-2'>
           <CardTitle className='text-sm font-medium'>{tr('Tracking status')}</CardTitle>
-          <BarChart3 className='h-4 w-4 text-muted-foreground' />
+          <BarChart3 className='size-4 text-muted-foreground' />
         </CardHeader>
         <CardContent>
           <div className='text-2xl font-bold text-emerald-600 dark:text-emerald-400'>{tr('Active')}</div>
@@ -138,7 +138,7 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
   if (isLoading) {
     return (
       <div className='flex items-center justify-center py-12'>
-        <Loader2 className='h-8 w-8 animate-spin text-muted-foreground' />
+        <Loader2 className='size-8 animate-spin text-muted-foreground' />
       </div>
     )
   }
@@ -162,7 +162,7 @@ function ChartsSection({ period, days }: ChartsSectionProps) {
   }
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {/* Page Views Chart */}
       <AnalyticsChart
         data={pageViews}
@@ -181,7 +181,7 @@ export function AnalyticsDashboard() {
   const [days, setDays] = useState(7)
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {/* Overview Cards */}
       <section>
         <h3 className='mb-4 text-lg font-semibold'>{tr('Overview')}</h3>
@@ -189,7 +189,7 @@ export function AnalyticsDashboard() {
       </section>
 
       {/* Charts Section */}
-      <section className='space-y-4'>
+      <section className='flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <h3 className='text-lg font-semibold'>{tr('Analytics trends')}</h3>
 

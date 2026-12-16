@@ -54,7 +54,7 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
   }
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <div
         className={[
           'group relative flex h-40 w-full items-center justify-center overflow-hidden rounded-lg border transition-colors',
@@ -75,15 +75,15 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
       >
         {isUploading ? (
           <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-6 w-6 animate-spin" />
+            <Loader2 className="size-6 animate-spin" />
             <span>{tr('Uploading')}{progress > 0 ? ` ${progress}%` : '...'}</span>
           </div>
         ) : value ? (
           <>
-            <img src={value} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+            <img src={value} alt="" className="size-full object-cover transition-transform group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
               <Button type="button" variant="secondary" size="sm" onClick={openPicker}>
-                <Upload className="h-4 w-4" />{' '}{tr('Change')}
+                <Upload className="size-4" />{' '}{tr('Change')}
               </Button>
               <Button
                 type="button"
@@ -94,13 +94,13 @@ export function ImageUploadField({ value, onChange, measure, disabled }: ImageUp
                   onChange('')
                 }}
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </Button>
             </div>
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <ImageIcon className="h-8 w-8" />
+            <ImageIcon className="size-8" />
             <p className="text-xs">{tr('Click or drag an image to upload')}</p>
           </div>
         )}

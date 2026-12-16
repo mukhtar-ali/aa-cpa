@@ -135,7 +135,7 @@ export function Careers() {
           <TabsContent keepMounted value='applications' className='mt-4'>
             {!canViewApplications ? (
               <Alert>
-                <AlertCircle className='h-4 w-4' />
+                <AlertCircle className='size-4' />
                 <AlertDescription>{tr('You do not have permission to view applications.')}</AlertDescription>
               </Alert>
             ) : applicationsQuery.error ? (

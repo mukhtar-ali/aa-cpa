@@ -80,7 +80,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
             <form
               id='user-form'
               onSubmit={form.handleSubmit(onSubmit)}
-              className='space-y-4'
+              className='flex flex-col gap-4'
             >
               <FormField
                 control={form.control}
@@ -141,7 +141,7 @@ export function UsersActionDialog({ open, onOpenChange }: UserActionDialogProps)
         </div>
         <DialogFooter>
           <Button type='submit' form='user-form' disabled={isLoading}>
-            {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            {isLoading && <Loader2 className='size-4 animate-spin' />}
             {isLoading ? tr('Saving...') : tr('Save changes')}
           </Button>
         </DialogFooter>

@@ -158,7 +158,7 @@ export function ResourceManager<T extends Item>({
   }
 
   return (
-    <div className='space-y-4' data-testid={`resource-${queryKey}`}>
+    <div className='flex flex-col gap-4' data-testid={`resource-${queryKey}`}>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <p className='text-sm text-muted-foreground'>
           {!isLoading && items ? tr('{count} total', { count: items.length }) : ''}
@@ -176,7 +176,7 @@ export function ResourceManager<T extends Item>({
           )}
           {access.create && (
             <Button data-testid={`add-${queryKey}`} onClick={() => open(null)}>
-              <Plus className='me-2 h-4 w-4' />
+              <Plus className='size-4' />
               {tr('Add {noun}', { noun: trAny(noun) })}
             </Button>
           )}
@@ -195,7 +195,7 @@ export function ResourceManager<T extends Item>({
           >
             {access.create && (
               <Button size='sm' onClick={() => open(null)}>
-                <Plus className='me-2 h-4 w-4' />
+                <Plus className='size-4' />
                 {tr('Add {noun}', { noun: trAny(noun) })}
               </Button>
             )}
@@ -218,7 +218,7 @@ export function ResourceManager<T extends Item>({
                   {itemActions?.(item)}
                   {access.update && (
                     <Button variant='ghost' size='icon' aria-label={tr('Edit {value}', { value: itemTitle(item) })} onClick={() => open(item)}>
-                      <Pencil className='h-4 w-4' />
+                      <Pencil className='size-4' />
                     </Button>
                   )}
                   {access.delete && access.canChange(isLive(item)) && (
@@ -229,7 +229,7 @@ export function ResourceManager<T extends Item>({
                       className='text-destructive hover:text-destructive'
                       onClick={() => setDeleting(item)}
                     >
-                      <Trash2 className='h-4 w-4' />
+                      <Trash2 className='size-4' />
                     </Button>
                   )}
                 </div>
@@ -256,7 +256,7 @@ export function ResourceManager<T extends Item>({
           {editing && (
             <>
               <div className='max-h-[70vh] overflow-y-auto px-0.5 py-1'>
-                <form id={formId} onSubmit={submit} noValidate className='space-y-4' data-testid={`form-${queryKey}`}>
+                <form id={formId} onSubmit={submit} noValidate className='flex flex-col gap-4' data-testid={`form-${queryKey}`}>
                   {!maySave && <PublishNote />}
                   {maySave && draftable && !access.publish && <PublishNote kind='draft' />}
                   <FieldsForm fields={shown} value={editing.value} errors={errors} onChange={(value) => setEditing({ ...editing, value })} />
@@ -269,7 +269,7 @@ export function ResourceManager<T extends Item>({
                 </Button>
                 {maySave && (
                   <Button type='submit' form={formId} disabled={save.isPending || uploading} data-testid={`save-${queryKey}`}>
-                    {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                    {save.isPending && <Loader2 className='size-4 animate-spin' />}
                     {tr('Save {noun}', { noun: trAny(noun) })}
                   </Button>
                 )}
@@ -329,7 +329,7 @@ function ReorderButton<T extends Item>({
   return (
     <>
       <Button variant='outline' data-testid={`reorder-${queryKey}`} disabled={disabled} onClick={() => setOpen(true)}>
-        <ArrowUpDown className='me-2 h-4 w-4' />
+        <ArrowUpDown className='size-4' />
         {t('reorder.button')}
       </Button>
       <ReorderDialog

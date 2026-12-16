@@ -35,7 +35,7 @@ export function RevisionHistory(props: Props) {
   return (
     <>
       <Button type='button' variant='outline' onClick={() => setOpen(true)} data-testid={`history-${props.type}`}>
-        <History className='me-2 h-4 w-4' />
+        <History className='size-4' />
         {t('history.button')}
       </Button>
       {open && <HistoryDialog {...props} onClose={() => setOpen(false)} />}
@@ -129,7 +129,7 @@ function HistoryDialog({ type, canRestore, unsaved, onRestored, onClose }: Props
           </ul>
         )}
 
-        <section className='space-y-3' aria-live='polite'>
+        <section className='flex flex-col gap-3' aria-live='polite'>
           {chosen.length < 2 ? (
             items.length > 1 && <p className='text-sm text-muted-foreground'>{t('history.pickTwo')}</p>
           ) : !changes ? (

@@ -46,7 +46,7 @@ export function FollowUpTemplatesForm() {
   })
 
   return (
-    <section className='mt-10 space-y-4' aria-labelledby='follow-up-heading' data-testid='follow-up-templates'>
+    <section className='mt-10 flex flex-col gap-4' aria-labelledby='follow-up-heading' data-testid='follow-up-templates'>
       <div>
         <h4 id='follow-up-heading' className='font-medium'>
           {tr('Follow-up messages')}
@@ -62,7 +62,7 @@ export function FollowUpTemplatesForm() {
         <Skeleton className='h-64 w-full' />
       ) : (
         <form
-          className='space-y-4'
+          className='flex flex-col gap-4'
           onSubmit={(e) => {
             e.preventDefault()
             const parsed = FollowUpTemplatesSchema.safeParse(value)
@@ -75,7 +75,7 @@ export function FollowUpTemplatesForm() {
             const Control = long ? Textarea : Input
             const error = invalid.includes(name)
             return (
-              <div key={name} className='space-y-1'>
+              <div key={name} className='flex flex-col gap-1'>
                 <Label htmlFor={`follow-up-${name}`}>{label}</Label>
                 <Control
                   id={`follow-up-${name}`}
@@ -95,7 +95,7 @@ export function FollowUpTemplatesForm() {
             )
           })}
           {canSave && (
-            <Button type='submit' disabled={!dirty || save.isPending}>
+            <Button className='self-start' type='submit' disabled={!dirty || save.isPending}>
               {tr('Save follow-up messages')}
             </Button>
           )}

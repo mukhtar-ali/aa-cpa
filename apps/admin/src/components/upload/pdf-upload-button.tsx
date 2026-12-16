@@ -29,8 +29,8 @@ export function PdfUploadButton({ onUploaded, name }: { onUploaded: (url: string
 
   return (
     <>
-      <Button type='button' variant='outline' size='sm' disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? <Loader2 className='me-1 h-4 w-4 animate-spin' /> : <Upload className='me-1 h-4 w-4' />}
+      <Button className='self-start' type='button' variant='outline' size='sm' disabled={busy} onClick={() => input.current?.click()}>
+        {busy ? <Loader2 className='size-4 animate-spin' /> : <Upload className='size-4' />}
         {tr('Upload a PDF')}
       </Button>
       <input

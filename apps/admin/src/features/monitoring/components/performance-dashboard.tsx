@@ -51,7 +51,7 @@ function OverviewCards() {
       <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-5'>
         {METRIC_TYPES.map((type) => (
           <Card key={type} className='animate-pulse'>
-            <CardHeader className='space-y-1'>
+            <CardHeader className='gap-2.5'>
               <div className='h-4 w-24 rounded bg-muted' />
               <div className='h-3 w-32 rounded bg-muted' />
             </CardHeader>
@@ -107,7 +107,7 @@ function MetricCharts({ period, days }: MetricChartsProps) {
   if (isLoading) {
     return (
       <div className='flex items-center justify-center py-12'>
-        <Loader2 className='h-8 w-8 animate-spin text-muted-foreground' />
+        <Loader2 className='size-8 animate-spin text-muted-foreground' />
       </div>
     )
   }
@@ -131,7 +131,7 @@ function MetricCharts({ period, days }: MetricChartsProps) {
   }
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {METRIC_TYPES.map((type) => (
         <VitalsChart key={type} data={metrics} type={type} />
       ))}
@@ -146,7 +146,7 @@ export function PerformanceDashboard() {
   const [days, setDays] = useState(7)
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {/* Header removed - moved to page layout */}
 
       {/* Overview Cards */}
@@ -158,7 +158,7 @@ export function PerformanceDashboard() {
       </section>
 
       {/* Charts Section */}
-      <section className='space-y-4'>
+      <section className='flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <h3 className='text-lg font-semibold'>{tr('Performance trends')}</h3>
 
@@ -210,12 +210,12 @@ export function PerformanceDashboard() {
             {tr('Understanding the metrics and their impact on user experience')}
           </CardDescription>
         </CardHeader>
-        <CardContent className='space-y-4'>
+        <CardContent className='flex flex-col gap-4'>
           <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
             {METRIC_TYPES.map((type) => {
               const config = METRIC_CONFIGS[type]
               return (
-                <div key={type} className='space-y-2'>
+                <div key={type} className='flex flex-col gap-2'>
                   <div className='font-medium'>{config.name}</div>
                   <div className='text-sm text-muted-foreground'>
                     {config.description}

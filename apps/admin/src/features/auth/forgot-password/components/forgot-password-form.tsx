@@ -82,12 +82,12 @@ export function ForgotPasswordForm({
           {isLoading ? (
             <>
               {tr('Sending email')}
-              <Loader2 className='ms-2 h-4 w-4 animate-spin' />
+              <Loader2 className='size-4 animate-spin' />
             </>
           ) : (
             <>
               {tr('Continue')}
-              <ArrowRight className='ms-2 h-4 w-4 rtl:rotate-180' />
+              <ArrowRight className='size-4 rtl:rotate-180' />
             </>
           )}
         </Button>

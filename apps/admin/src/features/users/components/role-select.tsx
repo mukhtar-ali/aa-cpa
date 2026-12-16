@@ -15,7 +15,7 @@ export function RoleSelect({ id, roles, value, onChange }: Props) {
   const t = useT()
   const roleName = useRoleName()
   return (
-    <div className='space-y-2'>
+    <div className='flex flex-col gap-2'>
       <Label htmlFor={id}>{t('users.role')}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger id={id} className='w-full'>

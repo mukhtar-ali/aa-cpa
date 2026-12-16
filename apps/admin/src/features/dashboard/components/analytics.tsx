@@ -23,7 +23,7 @@ function TrendBadge({ trend }: { trend: number }) {
   const colorClass = isUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
   return (
     <span className={`flex items-center gap-1 text-xs ${colorClass}`}>
-      <Icon className='h-3 w-3' />
+      <Icon className='size-3' />
       {Math.abs(trend).toFixed(0)}{tr('% vs yesterday')}
     </span>
   )
@@ -45,12 +45,12 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
   }))
 
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-4'>
       <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardHeader className='flex flex-row items-center justify-between pb-2'>
             <CardTitle className='text-sm font-medium'>{tr('Pageviews today')}</CardTitle>
-            <Eye className='h-4 w-4 text-muted-foreground' />
+            <Eye className='size-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{isLoading ? '-' : stats?.activity.pageviewsToday ?? 0}</div>
@@ -58,9 +58,9 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+          <CardHeader className='flex flex-row items-center justify-between pb-2'>
             <CardTitle className='text-sm font-medium'>{tr('Errors today')}</CardTitle>
-            <AlertCircle className='h-4 w-4 text-muted-foreground' />
+            <AlertCircle className='size-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>{isLoading ? '-' : stats?.activity.errorsToday ?? 0}</div>
@@ -117,7 +117,7 @@ export function Analytics({ stats, isLoading }: AnalyticsProps) {
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-5'>
             {METRIC_TYPES.map((type) => (
               <Card key={type} className='animate-pulse'>
-                <CardHeader className='space-y-1'>
+                <CardHeader className='gap-2.5'>
                   <div className='h-4 w-24 rounded bg-muted' />
                 </CardHeader>
                 <CardContent>

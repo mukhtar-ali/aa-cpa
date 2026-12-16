@@ -21,7 +21,7 @@ function sentence(entry: LeadActivityModel) {
 export function LeadTimeline({ entries }: { entries: LeadActivityModel[] }) {
   if (entries.length === 0) return <p className='text-muted-foreground'>{tr('No history yet.')}</p>
   return (
-    <ol className='space-y-1' aria-label={tr('History')}>
+    <ol className='flex flex-col gap-1' aria-label={tr('History')}>
       {entries.map((entry) => (
         <li key={entry.id} dir='auto'>
           {formatDateTime(entry.at, getLanguage())} · {entry.actorName}: {sentence(entry)}

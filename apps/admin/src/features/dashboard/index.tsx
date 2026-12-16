@@ -40,10 +40,10 @@ export function Dashboard() {
             variant='outline'
             onClick={() => queryClient.invalidateQueries({ queryKey: ['dashboard'] })}
           >
-            <RefreshCw className='me-2 h-4 w-4' />{' '}{tr('Refresh')}
+            <RefreshCw className='size-4' />{' '}{tr('Refresh')}
           </Button>
         </PageHeader>
-        <Tabs defaultValue='overview' className='space-y-4'>
+        <Tabs defaultValue='overview' className='gap-6'>
           <div className='w-full overflow-x-auto pb-2'>
             <TabsList>
               <TabsTrigger value='overview'>{tr('Overview')}</TabsTrigger>
@@ -52,7 +52,7 @@ export function Dashboard() {
             </TabsList>
           </div>
 
-          <TabsContent value='overview' className='space-y-4'>
+          <TabsContent value='overview' className='flex flex-col gap-4'>
             <QuickActionCards stats={stats} isLoading={isLoadingStats} />
             <div className='grid gap-4 sm:grid-cols-1 lg:grid-cols-3'>
               <div className='lg:col-span-2'>
@@ -66,11 +66,11 @@ export function Dashboard() {
             <ActivityTimeline items={stats?.recentActivity ?? []} isLoading={isLoadingStats} />
           </TabsContent>
 
-          <TabsContent value='content' className='space-y-4'>
+          <TabsContent value='content' className='flex flex-col gap-4'>
             <ContentPipeline stats={stats} isLoading={isLoadingStats} />
           </TabsContent>
 
-          <TabsContent value='analytics' className='space-y-4'>
+          <TabsContent value='analytics' className='flex flex-col gap-4'>
             <Analytics stats={stats} isLoading={isLoadingStats} />
           </TabsContent>
         </Tabs>

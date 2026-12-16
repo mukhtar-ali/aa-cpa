@@ -28,7 +28,7 @@ export function PublishToggle({
   const blocked = !isPublished && !allowed
 
   return (
-    <div className='space-y-1' data-testid='publish-toggle-container'>
+    <div className='flex flex-col gap-1' data-testid='publish-toggle-container'>
       <div className='flex items-center gap-2'>
         <Switch
           checked={isPublished}

@@ -91,17 +91,17 @@ export function AuditLog() {
       actions={
         canExport ? (
           <Button variant='outline' size='sm' onClick={handleExport} disabled={exporting}>
-            <Download className='me-2 h-4 w-4' />
+            <Download className='size-4' />
             {t('audit.exportCsv')}
           </Button>
         ) : null
       }
     >
       <Card>
-        <CardContent className='space-y-4'>
+        <CardContent className='flex flex-col gap-4'>
           <div className='grid gap-3 md:grid-cols-3 xl:grid-cols-6'>
             <div className='relative md:col-span-3 xl:col-span-2'>
-              <Search className='pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground' />
+              <Search className='pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground' />
               <Input
                 aria-label={t('audit.filters.search')}
                 placeholder={t('audit.filters.search')}

@@ -61,7 +61,7 @@ export function EmailDeliveryFeature() {
 
   return (
     <ContentSection title={tr('Email delivery')} desc={tr('Emails the website sends (receipts, staff notifications, password resets) and the ones that failed.')}>
-      <div className='space-y-4' data-testid='email-delivery-feature'>
+      <div className='flex flex-col gap-4' data-testid='email-delivery-feature'>
         <div className='flex flex-wrap gap-2' role='group' aria-label={tr('Show emails by status')}>
           {STATUSES.map((option) => (
             <Button
@@ -87,7 +87,7 @@ export function EmailDeliveryFeature() {
           <ul className='divide-y rounded-md border'>
             {items.map((item) => (
               <li key={item.id} className='flex flex-wrap items-start justify-between gap-3 p-3 text-sm [overflow-wrap:anywhere]'>
-                <div className='min-w-0 space-y-1'>
+                <div className='min-w-0 flex flex-col gap-1'>
                   <p className='font-medium' dir='auto'>
                     {trAny(item.type)}
                   </p>
@@ -101,7 +101,7 @@ export function EmailDeliveryFeature() {
                   <Badge variant={BADGE[item.status]}>{trAny(item.status)}</Badge>
                   {canRetry && (item.status === 'failed' || item.status === 'pending') && (
                       <Button variant='outline' size='sm' disabled={retry.isPending} onClick={() => retry.mutate(item.id)}>
-                        <RotateCw className='me-1 h-4 w-4' />{' '}{tr('Retry')}
+                        <RotateCw className='size-4' />{' '}{tr('Retry')}
                       </Button>
                   )}
                 </div>

@@ -139,7 +139,7 @@ export function ResetPasswordForm({
           {isLoading ? (
             <>
               {tr('Resetting password')}
-              <Loader2 className='ms-2 h-4 w-4 animate-spin' />
+              <Loader2 className='size-4 animate-spin' />
             </>
           ) : (
             tr('Reset password')

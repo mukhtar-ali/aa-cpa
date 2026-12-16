@@ -14,7 +14,7 @@ export function SignIn() {
                     <CardTitle className="text-lg tracking-tight">{tr('Sign in')}</CardTitle>
                     <CardDescription>{tr('Enter your email and password to access the admin panel')}</CardDescription>
                 </CardHeader>
-                <CardContent className='space-y-4'>
+                <CardContent className='flex flex-col gap-4'>
                     {search.expired && (
                         <Alert role='status'>
                             <AlertDescription>{tr('Your session has ended. Sign in again to continue where you were.')}</AlertDescription>

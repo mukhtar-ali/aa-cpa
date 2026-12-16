@@ -80,8 +80,8 @@ export function MetricCard({ type, value, count, className }: MetricCardProps) {
 
   return (
     <Card className={className}>
-      <CardHeader className='flex flex-row items-start justify-between space-y-0 pb-2'>
-        <div className='space-y-1'>
+      <CardHeader className='flex flex-row items-start justify-between pb-2'>
+        <div className='flex flex-col gap-1'>
           <CardTitle className='text-sm font-medium'>{config.name}</CardTitle>
           <CardDescription className='text-xs'>
             {config.description}
@@ -154,7 +154,7 @@ export function EmptyMetricCard({ type, className }: EmptyMetricCardProps) {
 
   return (
     <Card className={className}>
-      <CardHeader className='space-y-1'>
+      <CardHeader className='gap-2.5'>
         <CardTitle className='text-sm font-medium'>{config.name}</CardTitle>
         <CardDescription className='text-xs'>
           {config.description}

@@ -60,7 +60,7 @@ export function Roles() {
       actions={
         canCreate && (
           <Button onClick={() => setDraft(BLANK)}>
-            <Plus className='me-1 h-4 w-4' />
+            <Plus className='size-4' />
             {t('roles.new')}
           </Button>
         )
@@ -107,16 +107,16 @@ export function Roles() {
                         onClick={() => open(role)}
                         aria-label={`${editable ? t('roles.edit') : t('roles.view')}: ${name}`}
                       >
-                        {editable ? <Pencil className='h-4 w-4' /> : <Eye className='h-4 w-4' />}
+                        {editable ? <Pencil className='size-4' /> : <Eye className='size-4' />}
                       </Button>
                       {canCreate && role.assignable && (
                         <Button variant='ghost' size='sm' onClick={() => setDraft(copyOf(role))} aria-label={`${t('roles.copy')}: ${name}`}>
-                          <Copy className='h-4 w-4' />
+                          <Copy className='size-4' />
                         </Button>
                       )}
                       {canDelete && role.editable && (
                         <Button variant='ghost' size='sm' onClick={() => setDeleting(role)} aria-label={`${t('roles.delete')}: ${name}`}>
-                          <Trash2 className='h-4 w-4 text-destructive' />
+                          <Trash2 className='size-4 text-destructive' />
                         </Button>
                       )}
                     </TableCell>

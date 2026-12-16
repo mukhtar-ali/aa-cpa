@@ -33,17 +33,17 @@ export function ActivityTimeline({ items, isLoading }: ActivityTimelineProps) {
         ) : items.length === 0 ? (
           <p className='text-sm text-muted-foreground'>{tr('No recent activity yet.')}</p>
         ) : (
-          <ul className='space-y-4'>
+          <ul className='flex flex-col gap-4'>
             {items.map((item) => {
               const config = TYPE_CONFIG[item.type]
               const Icon = config.icon
               return (
                 <li key={`${item.type}-${item.id}`} className='flex items-center gap-4'>
-                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${config.chipClass}`}>
-                    <Icon className={`h-4 w-4 ${config.iconClass}`} />
+                  <div className={`flex size-9 shrink-0 items-center justify-center rounded-full ${config.chipClass}`}>
+                    <Icon className={`size-4 ${config.iconClass}`} />
                   </div>
                   <div className='flex flex-1 flex-wrap items-center justify-between gap-2'>
-                    <div className='space-y-1'>
+                    <div className='flex flex-col gap-1'>
                       <p className='text-sm leading-none font-medium'>{trAny(item.label)}</p>
                       <p className='text-sm text-muted-foreground'>{trAny(item.subLabel)}</p>
                     </div>

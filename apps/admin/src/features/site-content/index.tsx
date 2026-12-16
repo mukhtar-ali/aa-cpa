@@ -112,12 +112,12 @@ export function SiteContent() {
                   ))}
                 </TabsList>
                 {LEGAL.map((page) => (
-                  <TabsContent keepMounted key={page.type} value={page.type} className='mt-4 space-y-6'>
+                  <TabsContent keepMounted key={page.type} value={page.type} className='mt-4 flex flex-col gap-6'>
                     <SectionEditor type={page.type} fields={legalPageFields} schema={LegalPageSectionSchema} initial={{ version: '1.0' }} />
                     {canEditSeo && (
                       <>
                         <Separator />
-                        <div className='space-y-4'>
+                        <div className='flex flex-col gap-4'>
                           <h3 className='text-sm font-medium'>{tr('SEO')}</h3>
                           <PageSeoForm pageKey={page.seoKey} />
                         </div>

@@ -25,7 +25,7 @@ export function PreviewButton({ kind, slug }: { kind: 'service' | 'sector' | 'ar
   }
   return (
     <Button type='button' variant='outline' size='sm' aria-label={tr('Preview {slug}', { slug })} onClick={() => void open()}>
-      <Eye className='h-4 w-4' />
+      <Eye className='size-4' />
     </Button>
   )
 }

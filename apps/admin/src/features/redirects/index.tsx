@@ -162,7 +162,7 @@ export function Redirects() {
       actions={
         <>
           <Button variant='outline' size='sm' onClick={handleExport}>
-            <Download className='me-2 h-4 w-4' />
+            <Download className='size-4' />
             {tr('Export CSV')}
           </Button>
           {access.create && (
@@ -174,13 +174,13 @@ export function Redirects() {
                 setIsImportOpen(true)
               }}
             >
-              <Upload className='me-2 h-4 w-4' />
+              <Upload className='size-4' />
               {tr('Import CSV')}
             </Button>
           )}
           {access.create && (
             <Button size='sm' onClick={openCreateDialog}>
-              <Plus className='me-2 h-4 w-4' />
+              <Plus className='size-4' />
               {tr('Add redirect')}
             </Button>
           )}
@@ -198,7 +198,7 @@ export function Redirects() {
           {/* Filters & Search */}
           <div className='mb-4 flex flex-col gap-3 sm:flex-row'>
             <div className='relative flex-1'>
-              <Search className='pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground' />
+              <Search className='pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground' />
               <Input
                 aria-label={tr('Search redirects')}
                 placeholder={tr('Search by from or to path...')}
@@ -267,7 +267,7 @@ export function Redirects() {
               >
                 {!hasActiveFilters && access.create && (
                   <Button size='sm' onClick={openCreateDialog}>
-                    <Plus className='me-2 h-4 w-4' />
+                    <Plus className='size-4' />
                     {tr('Add redirect')}
                   </Button>
                 )}
@@ -336,7 +336,7 @@ export function Redirects() {
                                   setIsDialogOpen(true)
                                 }}
                               >
-                                <Pencil className='h-4 w-4' />
+                                <Pencil className='size-4' />
                               </Button>
                             )}
                             {access.delete && (
@@ -349,7 +349,7 @@ export function Redirects() {
                                   handleDelete(item.id, item.fromPath)
                                 }
                               >
-                                <Trash2 className='h-4 w-4' />
+                                <Trash2 className='size-4' />
                               </Button>
                             )}
                           </div>

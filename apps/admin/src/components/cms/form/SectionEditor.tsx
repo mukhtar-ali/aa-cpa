@@ -142,15 +142,15 @@ export function SectionForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className='space-y-4' data-testid={`section-form-${type}`}>
+    <form onSubmit={submit} noValidate className='flex flex-col gap-4' data-testid={`section-form-${type}`}>
       {description && <p className='text-sm text-muted-foreground'>{description}</p>}
       <FieldsForm fields={current} value={value} onChange={setValue} errors={errors} />
       <ErrorSummary fields={current} errors={errors} />
       {/* A viewer may read the pages (and the legal ones) but not save them. */}
       {canEdit && !canSave && <PublishNote />}
       {canSave && (
-        <Button type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
-          {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+        <Button className='self-start' type='submit' disabled={save.isPending || uploading} data-testid={`section-save-${type}`}>
+          {save.isPending && <Loader2 className='size-4 animate-spin' />}
           {tr('Save')}
         </Button>
       )}

@@ -53,7 +53,7 @@ export function JobsMultiDeleteDialog({ open, onOpenChange, table }: JobsMultiDe
         </span>
       }
       desc={
-        <div className='space-y-4'>
+        <div className='flex flex-col gap-4'>
           <p className='mb-2'>
             {tr('Are you sure you want to delete the selected job postings?')}{' '}<br />
             {tr('Existing applications for these postings will be kept. This action cannot be undone.')}

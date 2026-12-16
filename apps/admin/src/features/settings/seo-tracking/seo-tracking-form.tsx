@@ -57,7 +57,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
 
   if (isLoading) {
     return (
-      <div className='space-y-4'>
+      <div className='flex flex-col gap-4'>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className='h-10 w-full' />
         ))}
@@ -70,7 +70,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
+      <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6'>
         {showDefaults && (
           <SearchSnippetPreview
             title={currentTitle}
@@ -83,7 +83,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         {showDefaults && (
           <>
         {LANGUAGES.map((l) => (
-          <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
+          <div key={l.code} className={l.code === lang ? 'flex flex-col gap-4' : 'hidden'}>
             <FormField
               control={form.control}
               name={`metaTitleTemplate.${l.code}`}
@@ -175,7 +175,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         )}
 
         {showTracking && (
-        <div className='space-y-4 rounded-md border p-4'>
+        <div className='flex flex-col gap-4 rounded-md border p-4'>
           <p className='text-sm font-medium text-muted-foreground'>{tr('Tracking & analytics')}</p>
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <FormField
@@ -259,7 +259,7 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         )}
 
         {showTracking && (
-          <div className='space-y-4 rounded-lg border p-4'>
+          <div className='flex flex-col gap-4 rounded-lg border p-4'>
             <div>
               <h3 className='text-lg font-semibold'>{tr('Cookie banner texts (optional)')}</h3>
               <p className='text-muted-foreground text-sm'>
@@ -288,8 +288,8 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
         )}
 
         {canSave && (
-          <Button type='submit' disabled={updateGlobalSeo.isPending}>
-            {updateGlobalSeo.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          <Button className='self-start' type='submit' disabled={updateGlobalSeo.isPending}>
+            {updateGlobalSeo.isPending && <Loader2 className='size-4 animate-spin' />}
             {updateGlobalSeo.isPending ? tr('Saving...') : tr('Save changes')}
           </Button>
         )}

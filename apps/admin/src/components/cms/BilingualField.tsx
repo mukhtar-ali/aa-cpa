@@ -72,7 +72,7 @@ export function BilingualField({
   const FieldComponent = isMultiline ? Textarea : Input
 
   return (
-    <div className='space-y-2' data-testid={`bilingual-field-${prefix}`}>
+    <div className='flex flex-col gap-2' data-testid={`bilingual-field-${prefix}`}>
       <div className='flex items-center justify-between'>
         <Label className='text-sm font-medium'>
           {label}
@@ -110,7 +110,7 @@ export function BilingualField({
         </div>
       </div>
 
-      <div className={activeTab === 'ar' ? 'space-y-1' : 'hidden'}>
+      <div className={activeTab === 'ar' ? 'flex flex-col gap-1' : 'hidden'}>
         <FieldComponent
           dir='rtl'
           aria-label={tr('{label} (AR)', { label })}
@@ -129,7 +129,7 @@ export function BilingualField({
         )}
       </div>
 
-      <div className={activeTab === 'en' ? 'space-y-1' : 'hidden'}>
+      <div className={activeTab === 'en' ? 'flex flex-col gap-1' : 'hidden'}>
         <FieldComponent
           dir='ltr'
           aria-label={tr('{label} (EN)', { label })}

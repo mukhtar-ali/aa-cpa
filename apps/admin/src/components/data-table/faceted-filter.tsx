@@ -114,14 +114,14 @@ export function DataTableFacetedFilter<TData, TValue>({
                           : 'opacity-50 [&_svg]:invisible'
                       )}
                     >
-                      <CheckIcon className={cn('h-4 w-4 text-background')} />
+                      <CheckIcon className={cn('size-4 text-background')} />
                     </div>
                     {option.icon && (
                       <option.icon className='size-4 text-muted-foreground' />
                     )}
                     <span>{option.label}</span>
                     {showCounts && facets?.get(option.value) && (
-                      <span className='ms-auto flex h-4 w-4 items-center justify-center font-mono text-xs'>
+                      <span className='ms-auto flex size-4 items-center justify-center font-mono text-xs'>
                         {facets.get(option.value)}
                       </span>
                     )}

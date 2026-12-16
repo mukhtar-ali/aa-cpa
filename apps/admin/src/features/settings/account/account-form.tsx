@@ -51,7 +51,7 @@ function ChangeUsernameCard() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-4'>
             <FormField
               control={form.control}
               name='newUsername'
@@ -78,8 +78,8 @@ function ChangeUsernameCard() {
                 </FormItem>
               )}
             />
-            <Button type='submit' disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            <Button className='self-start' type='submit' disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className='size-4 animate-spin' />}
               {isSubmitting ? tr('Saving...') : tr('Update username')}
             </Button>
           </form>
@@ -119,7 +119,7 @@ function ChangeEmailCard() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-4'>
             <FormField
               control={form.control}
               name='newEmail'
@@ -146,8 +146,8 @@ function ChangeEmailCard() {
                 </FormItem>
               )}
             />
-            <Button type='submit' disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            <Button className='self-start' type='submit' disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className='size-4 animate-spin' />}
               {isSubmitting ? tr('Saving...') : tr('Update email')}
             </Button>
           </form>
@@ -189,7 +189,7 @@ function ChangePasswordCard() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-4'>
             <FormField
               control={form.control}
               name='oldPassword'
@@ -229,8 +229,8 @@ function ChangePasswordCard() {
                 </FormItem>
               )}
             />
-            <Button type='submit' disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            <Button className='self-start' type='submit' disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className='size-4 animate-spin' />}
               {isSubmitting ? tr('Saving...') : tr('Change password')}
             </Button>
           </form>
@@ -242,7 +242,7 @@ function ChangePasswordCard() {
 
 export function AccountForm() {
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       <ChangeUsernameCard />
       <ChangeEmailCard />
       <ChangePasswordCard />

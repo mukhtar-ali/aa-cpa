@@ -90,7 +90,7 @@ function CustomTooltip({ active, payload, label, type }: CustomTooltipProps) {
         >
           <div className='flex items-center gap-2'>
             <div
-              className='h-2 w-2 rounded-full'
+              className='size-2 rounded-full'
               style={{ backgroundColor: entry.color }}
             />
             <span className='text-muted-foreground'>{entry.name}:</span>
@@ -206,19 +206,19 @@ export function VitalsChart({
         {/* Threshold reference */}
         <div className='mt-4 flex items-center gap-4 text-xs text-muted-foreground'>
           <div className='flex items-center gap-2'>
-            <div className='h-2 w-2 rounded-full bg-emerald-500' />
+            <div className='size-2 rounded-full bg-emerald-500' />
             <span>
               {tr('Good: ≤ {value}', { value: config.formatValue(config.thresholds.good * 1000) })}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-2 w-2 rounded-full bg-amber-500' />
+            <div className='size-2 rounded-full bg-amber-500' />
             <span>
               {tr('Needs improvement: ≤ {value}', { value: config.formatValue(config.thresholds.needsImprovement * 1000) })}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-2 w-2 rounded-full bg-destructive' />
+            <div className='size-2 rounded-full bg-destructive' />
             <span>
               {tr('Poor: > {value}', { value: config.formatValue(config.thresholds.needsImprovement * 1000) })}
             </span>

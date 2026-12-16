@@ -61,9 +61,9 @@ export function CvDialog({ applicationId, name, onClose }: { applicationId: stri
         {link.isLoading && <p className='text-sm'>{tr('Loading…')}</p>}
         {link.error && <p className='text-sm text-destructive'>{apiErrorMessage(link.error, tr('Could not open the CV'))}</p>}
         {expired ? (
-          <div className='space-y-2 text-sm'>
+          <div className='flex flex-col gap-2 text-sm'>
             <p>{tr('The link to this CV has expired.')}</p>
-            <Button size='sm' disabled={link.isFetching} onClick={() => void link.refetch()}>
+            <Button className='self-start' size='sm' disabled={link.isFetching} onClick={() => void link.refetch()}>
               {tr('Open again')}
             </Button>
           </div>
@@ -71,7 +71,7 @@ export function CvDialog({ applicationId, name, onClose }: { applicationId: stri
           url && <iframe title={tr('CV of {name}', { name })} src={url} className='h-[70vh] w-full rounded-md border' />
         )}
         <Button variant='outline' className='justify-self-start' onClick={() => void downloadResume(applicationId)}>
-          <Download className='me-1 h-4 w-4' />{' '}{tr('Download')}
+          <Download className='size-4' />{' '}{tr('Download')}
         </Button>
       </DialogContent>
     </Dialog>

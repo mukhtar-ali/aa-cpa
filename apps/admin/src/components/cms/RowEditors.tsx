@@ -14,7 +14,7 @@ function RowsHeader({ title, count, addLabel, onAdd }: { title: string; count: n
         {title} ({count})
       </Label>
       <Button type='button' variant='outline' size='sm' onClick={onAdd}>
-        <Plus className='me-1 h-3.5 w-3.5' />
+        <Plus className='' />
         {addLabel}
       </Button>
     </div>
@@ -24,7 +24,7 @@ function RowsHeader({ title, count, addLabel, onAdd }: { title: string; count: n
 function RemoveRow({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button type='button' variant='ghost' size='icon' className='text-destructive' aria-label={label} onClick={onClick}>
-      <Trash2 className='h-4 w-4' />
+      <Trash2 className='size-4' />
     </Button>
   )
 }
@@ -42,7 +42,7 @@ export function TagRows({
   errorFor: (index: number) => string | undefined
 }) {
   return (
-    <div className='space-y-2 rounded-lg border p-3' data-testid='article-tags'>
+    <div className='flex flex-col gap-2 rounded-lg border p-3' data-testid='article-tags'>
       <RowsHeader title={tr('Tags')} count={rows.length} addLabel={tr('Add tag')} onAdd={() => onChange([...rows, empty()])} />
       <p className='text-xs text-muted-foreground'>{tr('Shown at the foot of the article.')}</p>
       {rows.map((row, index) => (
@@ -80,12 +80,12 @@ export function BenefitRows({
 }) {
   const update = (index: number, patch: Partial<BenefitRow>) => onChange(rows.map((r, i) => (i === index ? { ...r, ...patch } : r)))
   return (
-    <div className='space-y-2 rounded-lg border p-3' data-testid='job-benefits'>
+    <div className='flex flex-col gap-2 rounded-lg border p-3' data-testid='job-benefits'>
       <RowsHeader title={tr('Benefits')} count={rows.length} addLabel={tr('Add benefit')} onAdd={() => onChange([...rows, { title: empty(), body: empty() }])} />
       <p className='text-xs text-muted-foreground'>{tr('Shown in the Benefits section of the job page.')}</p>
       {rows.map((row, index) => (
         <div key={index} className='flex items-start gap-2 rounded-md border p-2'>
-          <div className='flex-1 space-y-2'>
+          <div className='flex-1 flex flex-col gap-2'>
             <BilingualField
               name={`benefit-title-${index}`}
               label={tr('Benefit #{value} title', { value: index + 1 })}
@@ -133,8 +133,8 @@ export function RelatedChecklist({
   loadError?: boolean
 }) {
   return (
-    <fieldset className='space-y-2 rounded-lg border p-3' data-testid={`related-${title.toLowerCase().replace(/\s+/g, '-')}`}>
-      <legend className='px-1 text-sm font-medium'>
+    <fieldset className='flex flex-col gap-2 rounded-lg border p-3' data-testid={`related-${title.toLowerCase().replace(/\s+/g, '-')}`}>
+      <legend className='px-1 text-sm font-medium mb-2'>
         {title} ({selected.length})
       </legend>
       <p className='text-xs text-muted-foreground'>{help}</p>

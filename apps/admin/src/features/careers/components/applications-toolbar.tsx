@@ -82,7 +82,7 @@ export function ApplicationsToolbar({ search, jobId, status, applied, onSearch, 
       </Select>
       {canExport && (
         <Button variant='outline' className='ms-auto' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-          <Download className='me-1 h-4 w-4' />{' '}{tr('Export CSV')}
+          <Download className='size-4' />{' '}{tr('Export CSV')}
         </Button>
       )}
     </div>

@@ -34,10 +34,10 @@ export function ContentPipeline({ stats, isLoading }: ContentPipelineProps) {
         return (
           <div key={type} className={`rounded-xl border-2 ${config.headerClass}`}>
             <div className='flex items-center gap-2 border-b p-3'>
-              <Icon className='h-4 w-4' />
+              <Icon className='size-4' />
               <span className='text-sm font-semibold'>{config.label}</span>
             </div>
-            <div className='space-y-2 p-3'>
+            <div className='flex flex-col gap-2 p-3'>
               {isLoading ? (
                 <p className='text-sm text-muted-foreground'>{tr('Loading...')}</p>
               ) : items.length === 0 ? (
@@ -60,7 +60,7 @@ export function ContentPipeline({ stats, isLoading }: ContentPipelineProps) {
                         <Badge variant={item.isPublished ? 'success' : 'secondary'} className='text-xs'>
                           {item.isPublished ? tr('Published') : tr('Draft')}
                         </Badge>
-                        <Eye className='h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
+                        <Eye className='size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
                       </div>
                     </CardContent>
                   </Card>

@@ -58,7 +58,7 @@ export function UsersDeleteDialog({
         </span>
       }
       desc={
-        <div className='space-y-4'>
+        <div className='flex flex-col gap-4'>
           <p className='mb-2'>
             {tr('Are you sure you want to delete')}{' '}
             <span className='font-bold'>{currentRow.email}</span>?
@@ -87,7 +87,7 @@ export function UsersDeleteDialog({
       }
       confirmText={
         <>
-          {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          {isLoading && <Loader2 className='size-4 animate-spin' />}
           {isLoading ? tr('Deleting...') : tr('Delete')}
         </>
       }

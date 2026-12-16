@@ -14,7 +14,7 @@ export function PageHeader({ title, description, children, className }: PageHead
   usePageTitle(title)
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-3', className)}>
-      <div className='space-y-1'>
+      <div className='flex flex-col gap-1'>
         <h1 className='text-2xl font-bold tracking-tight'>{title}</h1>
         {description && <p className='text-muted-foreground'>{description}</p>}
       </div>

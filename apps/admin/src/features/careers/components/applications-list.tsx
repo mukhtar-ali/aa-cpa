@@ -92,7 +92,7 @@ function ApplicationRow({
   const isPdf = /\.pdf$/i.test(application.resumeName ?? '')
 
   return (
-    <Card className='space-y-3 p-4' data-testid={`application-row-${application.id}`}>
+    <Card className='gap-9 p-4' data-testid={`application-row-${application.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex min-w-0 items-start gap-3'>
           {onSelect && (
@@ -148,26 +148,26 @@ function ApplicationRow({
           {application.resumeName &&
             (isPdf ? (
               <Button variant='ghost' size='icon' title={tr('View CV')} aria-label={tr('View CV of {name}', { name })} onClick={() => setViewingCv(true)}>
-                <FileText className='h-4 w-4' />
+                <FileText className='size-4' />
               </Button>
             ) : (
               <Button variant='ghost' size='icon' title={tr('Download CV')} aria-label={tr('Download CV of {name}', { name })} onClick={() => void downloadResume(application.id)}>
-                <Download className='h-4 w-4' />
+                <Download className='size-4' />
               </Button>
             ))}
           {canErase && (
             <Button variant='ghost' size='icon' aria-label={tr('Delete the application of {name}', { name })} onClick={() => onDelete(application.id)}>
-              <Trash2 className='h-4 w-4 text-destructive' />
+              <Trash2 className='size-4 text-destructive' />
             </Button>
           )}
           <Button variant='outline' size='sm' aria-expanded={open} aria-label={tr('Details of {name}', { name })} onClick={() => setOpen(!open)}>
-            {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
+            {open ? <ChevronUp className='size-4' /> : <ChevronDown className='size-4' />}
           </Button>
         </div>
       </div>
 
       {open && (
-        <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
+        <div className='flex flex-col gap-3 rounded-md bg-muted/40 p-3 text-sm'>
           {detail.isLoading && <p>{tr('Loading…')}</p>}
           {detail.error && <p className='text-destructive'>{tr('Could not load the details. Close and open them again.')}</p>}
           {application.linkedinUrl && (
@@ -205,7 +205,7 @@ function ApplicationRow({
               {full.notes.length === 0 ? (
                 <p className='text-muted-foreground'>{tr('No notes yet.')}</p>
               ) : (
-                <ul className='space-y-1'>
+                <ul className='flex flex-col gap-1'>
                   {full.notes.map((entry, i) => (
                     <li key={`${String(entry.at)}-${i}`} dir='auto' className='[overflow-wrap:anywhere]'>
                       {formatDateTime(entry.at, getLanguage())} · {entry.authorName ?? tr('Staff')}: {entry.body}
@@ -261,7 +261,7 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
 
   if (isLoading) {
     return (
-      <div className='space-y-2'>
+      <div className='flex flex-col gap-2'>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className='h-20 w-full' />
         ))}
@@ -278,7 +278,7 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
   )
 
   return (
-    <div className='space-y-2'>
+    <div className='flex flex-col gap-2'>
       {outcome && (
         <Alert variant={outcome.failed.length ? 'destructive' : 'default'} data-testid='application-bulk-result'>
           <AlertDescription>
@@ -333,7 +333,7 @@ export function ApplicationsList({ items, isLoading, view = '', isStale = false 
           desc={tr('Delete the application from {value}, with their CV, consent record and the emails about it? This cannot be undone.', { value: applicantName(pendingDelete) })}
           confirmText={
             <>
-              {deleteApplication.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+              {deleteApplication.isPending && <Loader2 className='size-4 animate-spin' />}
               {deleteApplication.isPending ? tr('Deleting...') : tr('Delete')}
             </>
           }

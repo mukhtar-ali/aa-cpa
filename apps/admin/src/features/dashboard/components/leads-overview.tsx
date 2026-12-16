@@ -86,7 +86,7 @@ export function LeadsOverview() {
   }, [leadStats, isRtl])
 
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-4'>
       {/* Header & Period Filters */}
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div>
@@ -170,7 +170,7 @@ export function LeadsOverview() {
                 : tr('Server-side completion events recorded from the interactive cost estimator')}
             </CardDescription>
           </div>
-          <Calculator className='h-5 w-5 text-muted-foreground' />
+          <Calculator className='size-5 text-muted-foreground' />
         </CardHeader>
         <CardContent>
           <div className='h-56 w-full pt-2'>
@@ -215,13 +215,13 @@ export function LeadsOverview() {
               <CardTitle className='text-sm font-semibold'>
                 {isRtl ? 'حسب المصدر' : tr('Leads by source')}
               </CardTitle>
-              <Users className='h-4 w-4 text-muted-foreground' />
+              <Users className='size-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
               {isRtl ? `الإجمالي: ${totalLeadsBySource}` : tr('Total: {totalLeadsBySource}', { totalLeadsBySource })}
             </CardDescription>
           </CardHeader>
-          <CardContent className='space-y-3'>
+          <CardContent className='flex flex-col gap-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
                 {isRtl ? 'جاري التحميل...' : tr('Loading...')}
@@ -238,7 +238,7 @@ export function LeadsOverview() {
                 const pct =
                   totalLeadsBySource > 0 ? Math.round((item.count / totalLeadsBySource) * 100) : 0
                 return (
-                  <div key={item.source} className='space-y-1'>
+                  <div key={item.source} className='flex flex-col gap-1'>
                     <div className='flex items-center justify-between text-xs'>
                       <span className='flex items-center gap-1.5 font-medium'>
                         <span className='text-[10px] text-muted-foreground'>#{idx + 1}</span>
@@ -271,13 +271,13 @@ export function LeadsOverview() {
               <CardTitle className='text-sm font-semibold'>
                 {isRtl ? 'حسب الخدمة' : tr('Leads by service')}
               </CardTitle>
-              <Layers className='h-4 w-4 text-muted-foreground' />
+              <Layers className='size-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
               {isRtl ? `الإجمالي: ${totalLeadsByService}` : tr('Total: {totalLeadsByService}', { totalLeadsByService })}
             </CardDescription>
           </CardHeader>
-          <CardContent className='space-y-3'>
+          <CardContent className='flex flex-col gap-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
                 {isRtl ? 'جاري التحميل...' : tr('Loading...')}
@@ -291,7 +291,7 @@ export function LeadsOverview() {
                 const pct =
                   totalLeadsByService > 0 ? Math.round((item.count / totalLeadsByService) * 100) : 0
                 return (
-                  <div key={item.serviceId ?? 'unassigned'} className='space-y-1'>
+                  <div key={item.serviceId ?? 'unassigned'} className='flex flex-col gap-1'>
                     <div className='flex items-center justify-between text-xs'>
                       <span className='flex items-center gap-1.5 truncate font-medium'>
                         <span className='text-[10px] text-muted-foreground'>#{idx + 1}</span>
@@ -324,13 +324,13 @@ export function LeadsOverview() {
               <CardTitle className='text-sm font-semibold'>
                 {isRtl ? 'حسب صفحة الهبوط' : tr('Leads by landing page')}
               </CardTitle>
-              <Compass className='h-4 w-4 text-muted-foreground' />
+              <Compass className='size-4 text-muted-foreground' />
             </div>
             <CardDescription className='text-xs'>
               {isRtl ? `الإجمالي: ${totalLeadsByPath}` : tr('Total: {totalLeadsByPath}', { totalLeadsByPath })}
             </CardDescription>
           </CardHeader>
-          <CardContent className='space-y-3'>
+          <CardContent className='flex flex-col gap-3'>
             {isLoading ? (
               <div className='py-6 text-center text-xs text-muted-foreground'>
                 {isRtl ? 'جاري التحميل...' : tr('Loading...')}
@@ -344,7 +344,7 @@ export function LeadsOverview() {
                 const pct =
                   totalLeadsByPath > 0 ? Math.round((item.count / totalLeadsByPath) * 100) : 0
                 return (
-                  <div key={item.path} className='space-y-1'>
+                  <div key={item.path} className='flex flex-col gap-1'>
                     <div className='flex items-center justify-between text-xs'>
                       <span className='flex items-center gap-1.5 truncate font-medium font-mono text-[11px]'>
                         <span className='text-[10px] font-sans text-muted-foreground'>#{idx + 1}</span>

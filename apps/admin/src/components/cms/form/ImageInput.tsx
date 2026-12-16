@@ -69,8 +69,8 @@ export function ImageInput({
   }
 
   return (
-    <fieldset className='space-y-3 rounded-md border p-3' data-testid={`image-${name}`}>
-      <legend className='px-1 text-sm font-semibold'>{label}</legend>
+    <fieldset className='flex flex-col gap-3 rounded-md border p-3' data-testid={`image-${name}`}>
+      <legend className='px-1 text-sm font-semibold mb-3'>{label}</legend>
       <ImageUploadField
         value={current.url}
         measure={measure}
@@ -80,11 +80,11 @@ export function ImageInput({
           onChange(url === current.url ? { ...current, ...size } : withNewPicture(url, size))
         }}
       />
-      <Button type='button' variant='outline' size='sm' data-testid={`${name}-library`} onClick={() => setPicking(true)}>
-        <Images className='me-1 h-4 w-4' /> {t('media.choose')}
+      <Button className='self-start' type='button' variant='outline' size='sm' data-testid={`${name}-library`} onClick={() => setPicking(true)}>
+        <Images className='size-4' /> {t('media.choose')}
       </Button>
       {picking && <MediaPicker onPick={(asset) => void pick(asset)} onClose={() => setPicking(false)} />}
-      <div className='space-y-1'>
+      <div className='flex flex-col gap-1'>
         <Label htmlFor={`${name}-url`} className='text-xs'>
           {tr('Image address (filled in by the upload)')}
         </Label>
@@ -109,7 +109,7 @@ export function ImageInput({
             value={current.alt}
             onChange={(alt) => onChange({ ...current, alt })}
           />
-          <div className='space-y-1'>
+          <div className='flex flex-col gap-1'>
             <Label htmlFor={`${name}-license`} className='text-xs'>
               {tr('Licence / source')}
             </Label>

@@ -102,7 +102,7 @@ function Body<T extends ReorderItem>({
         <DialogDescription>{t('reorder.description')}</DialogDescription>
       </DialogHeader>
       {scopeOf && scopes.length > 0 && (
-        <div className='space-y-1.5'>
+        <div className='flex flex-col gap-1.5'>
           <Label htmlFor='reorder-scope'>{t('reorder.scope')}</Label>
           <Select
             value={scope ?? undefined}
@@ -155,7 +155,7 @@ function Body<T extends ReorderItem>({
           {t('common.cancel')}
         </Button>
         <Button type='button' disabled={!changed || saving} onClick={() => void submit()}>
-          {saving && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          {saving && <Loader2 className='size-4 animate-spin' />}
           {saving ? t('reorder.saving') : t('reorder.save')}
         </Button>
       </DialogFooter>

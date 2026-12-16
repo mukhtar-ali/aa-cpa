@@ -20,7 +20,7 @@ export function TableSkeleton({
   showPagination = true,
 }: TableSkeletonProps) {
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-4'>
       {/* Toolbar Skeleton */}
       <div className='flex items-center justify-between'>
         <div className='flex flex-1 items-center gap-2'>
@@ -72,10 +72,10 @@ export function TableSkeleton({
               <Skeleton className='h-4 w-[80px]' />
             </div>
             <div className='flex items-center gap-2'>
-              <Skeleton className='h-8 w-8' />
-              <Skeleton className='h-8 w-8' />
-              <Skeleton className='h-8 w-8' />
-              <Skeleton className='h-8 w-8' />
+              <Skeleton className='size-8' />
+              <Skeleton className='size-8' />
+              <Skeleton className='size-8' />
+              <Skeleton className='size-8' />
             </div>
           </div>
         </div>

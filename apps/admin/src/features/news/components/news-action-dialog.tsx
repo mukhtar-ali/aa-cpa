@@ -175,7 +175,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   setLang('ar')
                   toast.error(tr('Not saved: some fields need attention.'))
                 })}
-                className='space-y-4'
+                className='flex flex-col gap-4'
               >
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
@@ -189,7 +189,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
               />
 
                 {LANGUAGES.map((l) => (
-                  <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
+                  <div key={l.code} className={l.code === lang ? 'flex flex-col gap-4' : 'hidden'}>
                     <FormField
                       control={form.control}
                       name={`title.${l.code}`}
@@ -243,7 +243,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                     />
                     <div className='rounded-md border p-3'>
                       <p className='mb-2 text-xs font-medium text-muted-foreground'>{tr('SEO ({label})', { label: l.label })}</p>
-                      <div className='space-y-3'>
+                      <div className='flex flex-col gap-3'>
                         <FormField
                           control={form.control}
                           name={`metaTitle.${l.code}`}
@@ -528,7 +528,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
           <DialogFooter>
             {maySave && (
               <Button type='submit' form='news-form' disabled={isLoading || uploading}>
-                {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                {isLoading && <Loader2 className='size-4 animate-spin' />}
                 {isLoading ? tr('Saving...') : tr('Save changes')}
               </Button>
             )}

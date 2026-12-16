@@ -101,7 +101,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
   const email = canUpdate ? mailtoUrl(lead, templates) : null
 
   return (
-    <li className='space-y-3 p-4 [overflow-wrap:anywhere]' data-testid={`lead-row-${lead.id}`}>
+    <li className='flex flex-col gap-3 p-4 [overflow-wrap:anywhere]' data-testid={`lead-row-${lead.id}`}>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         {onSelect && (
           <Checkbox className='mt-1' disabled={selectDisabled} checked={selected} onCheckedChange={(checked) => onSelect(checked === true)} aria-label={tr('Select {fullName}', { fullName: lead.fullName })} />
@@ -150,7 +150,7 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
             onChange={(assignedToId) => assign.mutate(assignedToId)}
           />
           <Button variant='outline' size='sm' aria-expanded={open} aria-label={tr('Details of {fullName}', { fullName: lead.fullName })} onClick={() => setOpen(!open)}>
-            {open ? <ChevronUp className='h-4 w-4' /> : <ChevronDown className='h-4 w-4' />}
+            {open ? <ChevronUp className='size-4' /> : <ChevronDown className='size-4' />}
           </Button>
         </div>
       </div>
@@ -169,21 +169,21 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
           {whatsapp && (
             <Button asChild variant='outline' size='sm'>
               <a href={whatsapp} target='_blank' rel='noopener noreferrer' aria-label={tr('WhatsApp {fullName}', { fullName: lead.fullName })} onClick={() => followUp.mutate('whatsapp')}>
-                <MessageCircle className='h-4 w-4' />{' '}{tr('WhatsApp')}
+                <MessageCircle className='size-4' />{' '}{tr('WhatsApp')}
               </a>
             </Button>
           )}
           {email && (
             <Button asChild variant='outline' size='sm'>
               <a href={email} aria-label={tr('Email {fullName}', { fullName: lead.fullName })} onClick={() => followUp.mutate('email')}>
-                <Mail className='h-4 w-4' />{' '}{tr('Email')}
+                <Mail className='size-4' />{' '}{tr('Email')}
               </a>
             </Button>
           )}
         </div>
       )}
       {open && (
-        <div className='space-y-3 rounded-md bg-muted/40 p-3 text-sm'>
+        <div className='flex flex-col gap-3 rounded-md bg-muted/40 p-3 text-sm'>
           {lead.estimatedRange && (
             <p>
               {tr('Estimate: {value} to {value2} {currency}', { value: formatNumber(lead.estimatedRange.min, getLanguage()), value2: formatNumber(lead.estimatedRange.max, getLanguage()), currency: lead.estimatedRange.currency })}

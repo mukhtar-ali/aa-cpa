@@ -34,12 +34,12 @@ export function MonitoringShell({
       description={description}
       actions={
         <Button variant='outline' onClick={onRefresh}>
-          <RefreshCw className='me-2 h-4 w-4' />
+          <RefreshCw className='size-4' />
           {tr('Refresh')}
         </Button>
       }
     >
-      <Tabs value={activeTab} activationMode='manual' className='space-y-4'>
+      <Tabs value={activeTab} activationMode='manual' className='gap-6'>
         <div className='w-full overflow-x-auto pb-2'>
           <TabsList>
             {MONITORING_TABS.map((tab) => (

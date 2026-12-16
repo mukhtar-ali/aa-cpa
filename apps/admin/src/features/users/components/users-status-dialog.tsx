@@ -41,7 +41,7 @@ export function UsersStatusDialog({ open, onOpenChange, currentRow }: UsersStatu
       }
       confirmText={
         <>
-          {setUserActive.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          {setUserActive.isPending && <Loader2 className='size-4 animate-spin' />}
           {willActivate ? tr('Activate') : tr('Deactivate')}
         </>
       }

@@ -43,7 +43,7 @@ export function UsersRoleDialog({ open, onOpenChange, currentRow }: Props) {
         )}
         <DialogFooter>
           <Button onClick={() => void save()} disabled={setRole.isPending || !roleId || roleId === currentRow.role?.id}>
-            {setRole.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            {setRole.isPending && <Loader2 className='size-4 animate-spin' />}
             {t('users.save')}
           </Button>
         </DialogFooter>

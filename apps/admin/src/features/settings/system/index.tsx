@@ -63,7 +63,7 @@ function MaintenanceForm({ current }: { current: Maintenance }) {
   }
 
   return (
-    <form className='space-y-4' onSubmit={submit} noValidate>
+    <form className='flex flex-col gap-4' onSubmit={submit} noValidate>
       <div className='flex flex-wrap items-center gap-3'>
         <h4 className='font-medium'>{t('system.maintenance')}</h4>
         <Badge variant={current.enabled ? 'destructive' : 'secondary'}>{t(current.enabled ? 'system.on' : 'system.off')}</Badge>
@@ -78,16 +78,16 @@ function MaintenanceForm({ current }: { current: Maintenance }) {
         <Switch id='maintenance-enabled' checked={enabled} onCheckedChange={setEnabled} />
         <Label htmlFor='maintenance-enabled'>{t('system.switch')}</Label>
       </div>
-      <div className='space-y-2'>
+      <div className='flex flex-col gap-2'>
         <Label htmlFor='maintenance-message-ar'>{t('system.messageAr')}</Label>
         <Textarea id='maintenance-message-ar' dir='rtl' lang='ar' maxLength={500} value={messageAr} onChange={(e) => setMessageAr(e.target.value)} />
       </div>
-      <div className='space-y-2'>
+      <div className='flex flex-col gap-2'>
         <Label htmlFor='maintenance-message-en'>{t('system.messageEn')}</Label>
         <Textarea id='maintenance-message-en' dir='ltr' lang='en' maxLength={500} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} />
         <p className='text-xs text-muted-foreground'>{t('system.messageHelp')}</p>
       </div>
-      <div className='space-y-2'>
+      <div className='flex flex-col gap-2'>
         <Label htmlFor='maintenance-ends'>{t('system.endsAt')}</Label>
         <Input
           id='maintenance-ends'
@@ -106,7 +106,7 @@ function MaintenanceForm({ current }: { current: Maintenance }) {
           {t(endError ? 'system.endInPast' : 'system.endsAtHelp')}
         </p>
       </div>
-      <Button type='submit' disabled={save.isPending}>
+      <Button className='self-start' type='submit' disabled={save.isPending}>
         {t(save.isPending ? 'system.saving' : 'system.save')}
       </Button>
       <ConfirmDialog
@@ -133,11 +133,11 @@ function RefreshSite() {
     onError: (err) => toast.error(apiErrorMessage(err, t('system.refreshFailed'))),
   })
   return (
-    <div className='space-y-3'>
+    <div className='flex flex-col gap-3'>
       <h4 className='font-medium'>{t('system.refresh')}</h4>
       <p className='text-sm text-muted-foreground'>{t('system.refreshHelp')}</p>
-      <Button variant='outline' disabled={refresh.isPending} onClick={() => refresh.mutate()}>
-        <RefreshCw className={refresh.isPending ? 'me-1 h-4 w-4 animate-spin' : 'me-1 h-4 w-4'} />
+      <Button className='self-start' variant='outline' disabled={refresh.isPending} onClick={() => refresh.mutate()}>
+        <RefreshCw className={refresh.isPending ? 'size-4 animate-spin' : 'size-4'} />
         {t(refresh.isPending ? 'system.refreshing' : 'system.refresh')}
       </Button>
     </div>
@@ -151,7 +151,7 @@ export function SystemSettingsFeature() {
 
   return (
     <ContentSection title={t('system.title')} desc={t('system.description')}>
-      <div className='space-y-6'>
+      <div className='flex flex-col gap-6'>
         <RefreshSite />
         <Separator />
         {settings.isLoading ? (

@@ -45,9 +45,9 @@ export function ProfileForm() {
   }
 
   return (
-    <div className='space-y-8'>
+    <div className='flex flex-col gap-8'>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
+        <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-8'>
           <FormField
             control={form.control}
             name='fullName'
@@ -65,7 +65,7 @@ export function ProfileForm() {
             )}
           />
 
-          <div className='space-y-2'>
+          <div className='flex flex-col gap-2'>
             <Label>{tr('Username')}</Label>
             <Input value={user?.username ?? ''} disabled readOnly />
             <p className='text-sm text-muted-foreground'>
@@ -73,7 +73,7 @@ export function ProfileForm() {
             </p>
           </div>
 
-          <div className='space-y-2'>
+          <div className='flex flex-col gap-2'>
             <Label>{tr('Email')}</Label>
             <Input value={user?.email ?? ''} disabled readOnly />
             <p className='text-sm text-muted-foreground'>
@@ -81,8 +81,8 @@ export function ProfileForm() {
             </p>
           </div>
 
-          <Button type='submit' disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+          <Button className='self-start' type='submit' disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className='size-4 animate-spin' />}
             {isSubmitting ? tr('Saving...') : tr('Update profile')}
           </Button>
         </form>

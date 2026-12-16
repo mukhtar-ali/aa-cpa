@@ -63,18 +63,18 @@ export function RoleEditorDialog({ draft, onClose }: { draft: RoleDraft; onClose
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{draft.superAdmin ? t('roles.superAdminHint') : t('roles.hint')}</DialogDescription>
         </DialogHeader>
-        <form id='role-form' onSubmit={submit} noValidate className='space-y-4 overflow-y-auto px-0.5'>
+        <form id='role-form' onSubmit={submit} noValidate className='flex flex-col gap-4 overflow-y-auto px-0.5'>
           <div className='grid gap-4 sm:grid-cols-2'>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <Label htmlFor='role-name-ar'>{t('roles.nameAr')}</Label>
               <Input id='role-name-ar' dir='rtl' lang='ar' value={nameAr} onChange={(e) => setNameAr(e.target.value)} disabled={draft.readOnly} maxLength={80} />
             </div>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <Label htmlFor='role-name-en'>{t('roles.nameEn')}</Label>
               <Input id='role-name-en' dir='ltr' lang='en' value={nameEn} onChange={(e) => setNameEn(e.target.value)} disabled={draft.readOnly} maxLength={80} />
             </div>
           </div>
-          <div className='space-y-2'>
+          <div className='flex flex-col gap-2'>
             <Label htmlFor='role-description'>{t('roles.about')}</Label>
             <Input id='role-description' dir='auto' value={description} onChange={(e) => setDescription(e.target.value)} disabled={draft.readOnly} maxLength={300} />
           </div>
@@ -87,7 +87,7 @@ export function RoleEditorDialog({ draft, onClose }: { draft: RoleDraft; onClose
           </Button>
           {!draft.readOnly && (
             <Button type='submit' form='role-form' disabled={save.isPending}>
-              {save.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+              {save.isPending && <Loader2 className='size-4 animate-spin' />}
               {save.isPending ? t('roles.saving') : t('roles.save')}
             </Button>
           )}

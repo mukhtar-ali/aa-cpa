@@ -68,36 +68,36 @@ export function MediaDetail({ asset, onClose }: { asset: MediaAssetModel; onClos
         <img src={asset.url} alt={language === 'ar' ? asset.altAr : asset.altEn} className='max-h-64 w-full rounded-md bg-muted object-contain' />
 
         <form
-          className='space-y-3'
+          className='flex flex-col gap-3'
           onSubmit={(e) => {
             e.preventDefault()
             save.mutate()
           }}
         >
-          <div className='space-y-1'>
+          <div className='flex flex-col gap-1'>
             <Label htmlFor='media-alt-ar'>{t('media.altAr')}</Label>
             <Input id='media-alt-ar' dir='rtl' lang='ar' maxLength={255} readOnly={!access.update} value={altAr} onChange={(e) => setAltAr(e.target.value)} />
           </div>
-          <div className='space-y-1'>
+          <div className='flex flex-col gap-1'>
             <Label htmlFor='media-alt-en'>{t('media.altEn')}</Label>
             <Input id='media-alt-en' dir='ltr' lang='en' maxLength={255} readOnly={!access.update} value={altEn} onChange={(e) => setAltEn(e.target.value)} />
           </div>
           {access.update && (
             <>
               <p className='text-xs text-muted-foreground'>{t('media.altHelp')}</p>
-              <Button type='submit' size='sm' disabled={save.isPending}>
+              <Button className='self-start' type='submit' size='sm' disabled={save.isPending}>
                 {save.isPending ? t('media.saving') : t('media.save')}
               </Button>
             </>
           )}
         </form>
 
-        <section className='space-y-2 text-sm'>
+        <section className='flex flex-col gap-2 text-sm'>
           <h3 className='font-semibold'>{t('media.whereUsed')}</h3>
           {asset.usages.length === 0 ? (
             <p className='text-muted-foreground'>{t('media.notUsed')}</p>
           ) : (
-            <ul className='space-y-1'>
+            <ul className='flex flex-col gap-1'>
               {asset.usages.map((use) => (
                 <li key={`${use.entityType}-${use.entityId}-${use.fieldPath}`}>
                   {t(`media.types.${use.entityType}` as TranslationKey)}: <bdi>{use.label}</bdi>{' '}
@@ -116,7 +116,7 @@ export function MediaDetail({ asset, onClose }: { asset: MediaAssetModel; onClos
             <p className='text-sm text-muted-foreground'>{t('media.inUse')}</p>
           ) : (
             <Button variant='destructive' size='sm' className='justify-self-start' onClick={() => setConfirming(true)}>
-              <Trash2 className='me-1 h-4 w-4' /> {t('media.delete')}
+              <Trash2 className='size-4' /> {t('media.delete')}
             </Button>
           ))}
         <ConfirmDialog

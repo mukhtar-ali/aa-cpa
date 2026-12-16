@@ -105,7 +105,7 @@ export function Leads() {
 
   return (
     <PageShell title={tr('Inquiries')} description={tr('Quote requests and contact messages sent from the website, with privacy (PDPL) tools.')}>
-      <div className='space-y-4' data-testid='leads-feature'>
+      <div className='flex flex-col gap-4' data-testid='leads-feature'>
         <div className='flex flex-wrap items-center gap-2'>
           <Input className='max-w-xs' aria-label={tr('Search inquiries')} placeholder={tr('Search name, email, mobile…')} value={search} onChange={filter(setSearch)} />
           <Select value={status || ALL_VALUE} onValueChange={selectFilter(setStatus)}>
@@ -157,7 +157,7 @@ export function Leads() {
           </label>
           {canExport && (
             <Button variant='outline' className='ms-auto' data-testid='export-leads-csv' disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-              <Download className='me-1 h-4 w-4' />{' '}{tr('Export CSV')}
+              <Download className='size-4' />{' '}{tr('Export CSV')}
             </Button>
           )}
         </div>

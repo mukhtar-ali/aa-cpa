@@ -40,10 +40,10 @@ export function ImageField({
   }
 
   return (
-    <div className='space-y-3 rounded-md border p-3' data-testid={namePrefix}>
+    <div className='flex flex-col gap-3 rounded-md border p-3' data-testid={namePrefix}>
       <Label className='text-sm font-semibold'>{label}</Label>
       <div className='grid gap-3 sm:grid-cols-3'>
-        <div className='space-y-1 sm:col-span-1'>
+        <div className='flex flex-col gap-1 sm:col-span-1'>
           <Label className='text-xs'>{tr('Image URL')}</Label>
           <Input
             aria-label={tr('{label} URL', { label })}
@@ -58,7 +58,7 @@ export function ImageField({
             }
           />
         </div>
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <Label className='text-xs'>{tr('Width (px)')}</Label>
           <Input
             type='number'
@@ -73,7 +73,7 @@ export function ImageField({
             }
           />
         </div>
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <Label className='text-xs'>{tr('Height (px)')}</Label>
           <Input
             type='number'
@@ -100,7 +100,7 @@ export function ImageField({
           })
         }
       />
-      <div className='space-y-1'>
+      <div className='flex flex-col gap-1'>
         <Label className='text-xs'>{tr('License / source')}</Label>
         <Input
           aria-label={tr('{label} License / source', { label })}

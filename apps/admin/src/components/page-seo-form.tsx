@@ -84,7 +84,7 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
   const currentPageObj = PAGE_KEYS.find((p) => p.key === activePageKey)
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {pageKey ? (
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <p className='text-sm text-muted-foreground'>
@@ -120,14 +120,14 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
       {isError ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : isLoading ? (
-        <div className='space-y-4'>
+        <div className='flex flex-col gap-4'>
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className='h-10 w-full' />
           ))}
         </div>
       ) : (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6'>
             {/* Live Search Snippet Preview */}
             <SearchSnippetPreview
               title={currentTitle}
@@ -139,7 +139,7 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
 
             {/* Language-specific Fields */}
             {LANGUAGES.map((l) => (
-              <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
+              <div key={l.code} className={l.code === lang ? 'flex flex-col gap-4' : 'hidden'}>
                 <FormField
                   control={form.control}
                   name={`title.${l.code}`}
@@ -254,7 +254,7 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
                 name='noindex'
                 render={({ field }) => (
                   <FormItem className='flex flex-row items-center justify-between rounded-lg border p-3 sm:col-span-2 bg-card'>
-                    <div className='space-y-0.5'>
+                    <div className='flex flex-col gap-0.5'>
                       <FormLabel>{tr('Exclude from search (noindex)')}</FormLabel>
                       <FormDescription>
                         {tr('Instructs search engine crawlers not to index or display this page in results.')}
@@ -272,8 +272,8 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
             </div>
 
             {canSave && (
-              <Button type='submit' disabled={updateSeoMutation.isPending}>
-                {updateSeoMutation.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+              <Button className='self-start' type='submit' disabled={updateSeoMutation.isPending}>
+                {updateSeoMutation.isPending && <Loader2 className='size-4 animate-spin' />}
                 {updateSeoMutation.isPending ? tr('Saving...') : tr('Save SEO for {value}', { value: currentPageObj?.label ?? '' })}
               </Button>
             )}

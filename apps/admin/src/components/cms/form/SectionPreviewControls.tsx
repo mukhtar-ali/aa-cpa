@@ -18,7 +18,7 @@ export function SectionPreviewControls({ onPreview, disabled }: { onPreview: (la
     }
   }
   return (
-    <div className='space-y-1.5'>
+    <div className='flex flex-col gap-1.5'>
       <div role='group' aria-label={t('preview.label')} className='flex flex-wrap items-center gap-2'>
         <span className='text-sm font-medium'>{t('preview.label')}</span>
         {(['ar', 'en'] as const).map((lang) => (
@@ -31,7 +31,7 @@ export function SectionPreviewControls({ onPreview, disabled }: { onPreview: (la
             disabled={disabled || busy !== null}
             onClick={() => void run(lang)}
           >
-            {busy === lang ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Eye className='me-2 h-4 w-4' />}
+            {busy === lang ? <Loader2 className='size-4 animate-spin' /> : <Eye className='size-4' />}
             {t(lang === 'ar' ? 'preview.arabic' : 'preview.english')}
           </Button>
         ))}

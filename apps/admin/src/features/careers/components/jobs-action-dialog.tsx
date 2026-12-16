@@ -176,7 +176,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
               <form id='job-form' onSubmit={form.handleSubmit(onSubmit, () => {
                   setLang('ar')
                   toast.error(tr('Not saved: some fields need attention.'))
-                })} className='space-y-4'>
+                })} className='flex flex-col gap-4'>
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
                 <SearchSnippetPreview
@@ -189,7 +189,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                 />
 
                 {LANGUAGES.map((l) => (
-                  <div key={l.code} className={l.code === lang ? 'space-y-4' : 'hidden'}>
+                  <div key={l.code} className={l.code === lang ? 'flex flex-col gap-4' : 'hidden'}>
                     <FormField
                       control={form.control}
                       name={`title.${l.code}`}
@@ -270,7 +270,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
 
                     <div className='rounded-md border p-3 bg-muted/20'>
                       <p className='mb-2 text-xs font-medium text-muted-foreground'>{tr('SEO ({label})', { label: l.label })}</p>
-                      <div className='space-y-3'>
+                      <div className='flex flex-col gap-3'>
                         <FormField
                           control={form.control}
                           name={`metaTitle.${l.code}`}
@@ -479,7 +479,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                 </div>
 
                 {/* Responsibilities list */}
-                <div className='space-y-2 rounded-lg border p-3'>
+                <div className='flex flex-col gap-2 rounded-lg border p-3'>
                   <div className='flex items-center justify-between'>
                     <FormLabel>{tr('Responsibilities ({count})', { count: responsibilities.length })}</FormLabel>
                     <Button
@@ -490,7 +490,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         setList('responsibilities', [...responsibilities, { ar: '', en: '' }] as never)
                       }
                     >
-                      <Plus className='me-1 h-3.5 w-3.5' />
+                      <Plus className='' />
                       {tr('Add responsibility')}
                     </Button>
                   </div>
@@ -522,14 +522,14 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           )
                         }
                       >
-                        <Trash2 className='h-4 w-4' />
+                        <Trash2 className='size-4' />
                       </Button>
                     </div>
                   ))}
                 </div>
 
                 {/* Requirements list */}
-                <div className='space-y-2 rounded-lg border p-3'>
+                <div className='flex flex-col gap-2 rounded-lg border p-3'>
                   <div className='flex items-center justify-between'>
                     <FormLabel>{tr('Requirements ({count})', { count: requirements.length })}</FormLabel>
                     <Button
@@ -540,7 +540,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                         setList('requirements', [...requirements, { ar: '', en: '' }] as never)
                       }
                     >
-                      <Plus className='me-1 h-3.5 w-3.5' />
+                      <Plus className='' />
                       {tr('Add requirement')}
                     </Button>
                   </div>
@@ -572,7 +572,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                           )
                         }
                       >
-                        <Trash2 className='h-4 w-4' />
+                        <Trash2 className='size-4' />
                       </Button>
                     </div>
                   ))}
@@ -637,7 +637,7 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
           <DialogFooter>
             {maySave && (
               <Button type='submit' form='job-form' disabled={isLoading}>
-                {isLoading && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+                {isLoading && <Loader2 className='size-4 animate-spin' />}
                 {isLoading ? tr('Saving...') : tr('Save changes')}
               </Button>
             )}

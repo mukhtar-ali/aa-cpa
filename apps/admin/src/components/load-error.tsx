@@ -11,11 +11,11 @@ import { apiErrorMessage } from '@/lib/api-error'
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <Alert variant='destructive' data-testid='load-error'>
-      <AlertCircle className='h-4 w-4' />
+      <AlertCircle className='size-4' />
       <AlertDescription className='flex flex-wrap items-center gap-3'>
         <span>{apiErrorMessage(error, tr('Could not load the saved settings, so they cannot be edited right now.'))}</span>
         <Button type='button' variant='outline' size='sm' onClick={onRetry}>
-          <RotateCw className='me-2 h-4 w-4' />
+          <RotateCw className='size-4' />
           {tr('Try again')}
         </Button>
       </AlertDescription>

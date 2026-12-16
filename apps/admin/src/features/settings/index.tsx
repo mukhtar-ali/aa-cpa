@@ -90,7 +90,7 @@ export function Settings() {
       <Main fixed>
         <PageHeader title={tr('System settings')} description={tr('Configure SEO defaults, tracking, email, notifications, and spam protection.')} />
         <Separator className='my-4 lg:my-6' />
-        <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:gap-12'>
+        <div className='flex flex-1 flex-col gap-2 overflow-hidden lg:flex-row lg:gap-12'>
           <aside className='top-0 lg:sticky lg:w-1/5 lg:min-w-60'>
             <SidebarNav groups={groups} />
           </aside>

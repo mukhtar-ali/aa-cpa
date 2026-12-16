@@ -44,7 +44,7 @@ export function EmailSettingsForm() {
 
   if (isLoading) {
     return (
-      <div className='space-y-4'>
+      <div className='flex flex-col gap-4'>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className='h-10 w-full' />
         ))}
@@ -53,9 +53,9 @@ export function EmailSettingsForm() {
   }
 
   return (
-    <div className='space-y-8'>
+    <div className='flex flex-col gap-8'>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
+        <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6'>
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <FormField
               control={form.control}
@@ -152,8 +152,8 @@ export function EmailSettingsForm() {
           />
 
           {canSave && (
-            <Button type='submit' disabled={updateEmailSettings.isPending}>
-              {updateEmailSettings.isPending && <Loader2 className='me-2 h-4 w-4 animate-spin' />}
+            <Button className='self-start' type='submit' disabled={updateEmailSettings.isPending}>
+              {updateEmailSettings.isPending && <Loader2 className='size-4 animate-spin' />}
               {updateEmailSettings.isPending ? tr('Saving...') : tr('Save changes')}
             </Button>
           )}
@@ -161,7 +161,7 @@ export function EmailSettingsForm() {
       </Form>
 
       {canSave && (
-        <div className='space-y-2 rounded-md border p-4'>
+        <div className='flex flex-col gap-2 rounded-md border p-4'>
           <p className='text-sm font-medium'>{tr('Send a test email')}</p>
           <p className='text-sm text-muted-foreground'>
             {tr('Sends using the settings currently saved above (save first if you just changed them).')}
@@ -180,7 +180,7 @@ export function EmailSettingsForm() {
               disabled={!testEmailTo || sendTestEmail.isPending}
               onClick={() => sendTestEmail.mutate(testEmailTo)}
             >
-              {sendTestEmail.isPending ? <Loader2 className='me-2 h-4 w-4 animate-spin' /> : <Send className='me-2 h-4 w-4' />}
+              {sendTestEmail.isPending ? <Loader2 className='size-4 animate-spin' /> : <Send className='size-4' />}
               {tr('Send test')}
             </Button>
           </div>

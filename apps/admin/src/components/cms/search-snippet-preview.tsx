@@ -55,15 +55,15 @@ export function SearchSnippetPreview({
     .join(' › ')
 
   return (
-    <div className='rounded-lg border bg-card p-4 shadow-sm space-y-3 text-card-foreground'>
+    <div className='rounded-lg border bg-card p-4 shadow-sm flex flex-col gap-3 text-card-foreground'>
       <div className='flex items-center justify-between border-b pb-2 text-xs font-medium text-muted-foreground'>
         <span className='flex items-center gap-1.5'>
-          <Globe className='h-3.5 w-3.5' />
+          <Globe className='size-3.5' />
           {tr('Google search snippet preview ({lang})', { lang: lang.toUpperCase() })}
         </span>
         {noindex && (
           <span className='inline-flex items-center gap-1 rounded bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400'>
-            <AlertCircle className='h-3 w-3' />
+            <AlertCircle className='size-3' />
             {tr('noindex (hidden from search)')}
           </span>
         )}
@@ -102,7 +102,7 @@ export function SearchSnippetPreview({
             >
               {titleLen} / 60
             </span>
-            {titleStatus === 'optimal' && <CheckCircle2 className='h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400' />}
+            {titleStatus === 'optimal' && <CheckCircle2 className='size-3.5 text-emerald-600 dark:text-emerald-400' />}
             {titleStatus === 'warning' && (
               <span className='text-[10px] text-amber-600 dark:text-amber-400'>{tr('(>60 chars)')}</span>
             )}
@@ -126,7 +126,7 @@ export function SearchSnippetPreview({
             >
               {descLen} / 120–160
             </span>
-            {descStatus === 'optimal' && <CheckCircle2 className='h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400' />}
+            {descStatus === 'optimal' && <CheckCircle2 className='size-3.5 text-emerald-600 dark:text-emerald-400' />}
             {descStatus === 'short' && (
               <span className='text-[10px] text-amber-600 dark:text-amber-400'>(&lt;120)</span>
             )}

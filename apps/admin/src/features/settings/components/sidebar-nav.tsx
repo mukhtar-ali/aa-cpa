@@ -63,17 +63,17 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
       >
         <nav
           className={cn(
-            'flex flex-col space-y-4',
+            'flex flex-col gap-4',
             className
           )}
           {...props}
         >
           {groups.map((group) => (
-            <div key={group.title} className='space-y-1'>
+            <div key={group.title} className='flex flex-col gap-1'>
               <h4 className='mb-2 px-4 text-sm font-semibold tracking-tight text-muted-foreground'>
                 {group.title}
               </h4>
-              <div className='space-y-1'>
+              <div className='flex flex-col gap-1'>
                 {group.items.map((item) => (
                   <Link
                     key={item.href}
@@ -86,7 +86,7 @@ export function SidebarNav({ className, groups, ...props }: SidebarNavProps) {
                       'h-auto min-h-9 w-full justify-start text-start whitespace-normal'
                     )}
                   >
-                    <span className='me-2'>{item.icon}</span>
+                    <span>{item.icon}</span>
                     {item.title}
                   </Link>
                 ))}

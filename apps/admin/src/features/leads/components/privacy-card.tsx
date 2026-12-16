@@ -63,7 +63,7 @@ export function PrivacyCard() {
       <CardHeader>
         <CardTitle>{tr('Personal data requests (PDPL)')}</CardTitle>
       </CardHeader>
-      <CardContent className='space-y-3'>
+      <CardContent className='flex flex-col gap-3'>
         <div className='flex flex-wrap gap-2'>
           <Input type='email' className='max-w-xs' aria-label={tr('Email address of the person')} placeholder={tr('person@example.com')} data-testid='pdpl-email-input' value={email} onChange={(e) => setEmail(e.target.value)} />
           <Button type='button' variant='secondary' data-testid='pdpl-export-btn' disabled={exportData.isPending} onClick={() => check() && exportData.mutate(email.trim())}>

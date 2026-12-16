@@ -77,10 +77,10 @@ export function QuickActionCards({ stats, isLoading }: QuickActionCardsProps) {
               hasAction && 'border-l-4 border-l-primary',
             )}
           >
-            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+            <CardHeader className='flex flex-row items-center justify-between pb-2'>
               <CardTitle className='text-sm font-medium'>{card.title}</CardTitle>
               <div className={cn('rounded-lg p-2', card.chipClass)}>
-                <Icon className={cn('h-4 w-4', card.iconClass)} />
+                <Icon className={cn('size-4', card.iconClass)} />
               </div>
             </CardHeader>
             <CardContent>

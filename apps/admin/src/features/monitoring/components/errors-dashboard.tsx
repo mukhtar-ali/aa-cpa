@@ -49,11 +49,11 @@ import type { ErrorType, MonitoringError } from '../types'
 function getErrorIcon(type: ErrorType) {
   switch (type) {
     case 'error':
-      return <Bug className='h-4 w-4' />
+      return <Bug className='size-4' />
     case 'unhandledrejection':
-      return <AlertTriangle className='h-4 w-4' />
+      return <AlertTriangle className='size-4' />
     case 'api':
-      return <ExternalLink className='h-4 w-4' />
+      return <ExternalLink className='size-4' />
   }
 }
 
@@ -114,7 +114,7 @@ function ErrorList({
   const totalPages = Math.max(1, data.totalPages)
 
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-4'>
       {/* Error List */}
       <div className='rounded-md border'>
         <Table>
@@ -157,7 +157,7 @@ function ErrorList({
                   </TableCell>
                   <TableCell className='text-xs text-muted-foreground'>
                     <span className='inline-flex items-center gap-1'>
-                      <Clock className='h-3 w-3 shrink-0' />
+                      <Clock className='size-3 shrink-0' />
                       {formatTime(item.timestamp, getLanguage())}
                     </span>
                   </TableCell>
@@ -165,11 +165,11 @@ function ErrorList({
                     <Button
                       variant='ghost'
                       size='icon'
-                      className='h-7 w-7'
+                      className='size-7'
                       aria-label={tr('View details for {label}', { label })}
                       onClick={() => onErrorSelect(item)}
                     >
-                      <ExternalLink className='h-3.5 w-3.5' />
+                      <ExternalLink className='' />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -218,7 +218,7 @@ function ErrorDetailModal({ error, open, onClose }: ErrorDetailModalProps) {
           <DialogDescription>{tr('Error ID: {id}', { id: error.id })}</DialogDescription>
         </DialogHeader>
 
-        <div className='space-y-4'>
+        <div className='flex flex-col gap-4'>
           {/* Error Type */}
           <div>
             <div className='text-sm font-medium text-muted-foreground'>
@@ -331,7 +331,7 @@ export function ErrorsDashboard() {
   }
 
   return (
-    <div className='space-y-6'>
+    <div className='flex flex-col gap-6'>
       {/* Type Filter */}
       <div className='flex items-center justify-between'>
         <h2 className='text-lg font-semibold'>{tr('Error log')}</h2>
@@ -382,21 +382,21 @@ export function ErrorsDashboard() {
             {tr('Understanding how errors are captured and displayed')}
           </CardDescription>
         </CardHeader>
-        <CardContent className='space-y-4'>
+        <CardContent className='flex flex-col gap-4'>
           <div className='grid gap-4 md:grid-cols-3'>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <div className='font-medium'>{tr('JavaScript errors')}</div>
               <div className='text-sm text-muted-foreground'>
                 {tr('Automatically captured from window.onerror. Includes full stack trace and contextual information.')}
               </div>
             </div>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <div className='font-medium'>{tr('API errors')}</div>
               <div className='text-sm text-muted-foreground'>
                 {tr('Captured from failed API calls. Includes endpoint URL, status code, and response data.')}
               </div>
             </div>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <div className='font-medium'>{tr('Unhandled rejections')}</div>
               <div className='text-sm text-muted-foreground'>
                 {tr('Captured from unhandled Promise rejections. Helps catch async errors that would otherwise be silent.')}

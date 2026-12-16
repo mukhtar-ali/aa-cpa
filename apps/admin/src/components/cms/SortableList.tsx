@@ -64,7 +64,7 @@ export function SortableList<T extends SortableItemBase>({ items, onReorder, ren
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-        <div className='space-y-2' data-testid='sortable-list'>
+        <div className='flex flex-col gap-2' data-testid='sortable-list'>
           {items.map((item, idx) => (
             <SortableRow
               key={item.id}
@@ -116,7 +116,7 @@ function SortableRow({
         data-testid={`drag-handle-${id}`}
         className='shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing'
       >
-        <GripVertical className='h-4 w-4' />
+        <GripVertical className='size-4' />
       </button>
       <div className='min-w-0 flex-1'>{children}</div>
       <div className='flex items-center gap-1'>
@@ -129,7 +129,7 @@ function SortableRow({
           data-testid={`move-up-${id}`}
           onClick={() => onMove(index, index - 1)}
         >
-          <ArrowUp className='h-4 w-4' />
+          <ArrowUp className='size-4' />
         </Button>
         <Button
           type='button'
@@ -140,7 +140,7 @@ function SortableRow({
           data-testid={`move-down-${id}`}
           onClick={() => onMove(index, index + 1)}
         >
-          <ArrowDown className='h-4 w-4' />
+          <ArrowDown className='size-4' />
         </Button>
       </div>
     </div>

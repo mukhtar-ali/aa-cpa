@@ -52,7 +52,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
         <CardTitle>{tr('Pending actions')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ul className='space-y-2'>
+        <ul className='flex flex-col gap-2'>
           {items.map((item) => {
             const Icon = item.icon
             const done = !isLoading && item.count === 0
@@ -71,7 +71,7 @@ export function PendingActions({ stats, isLoading }: PendingActionsProps) {
                   >
                     {done && <Check className='size-3' aria-label={tr('Nothing waiting')} />}
                   </span>
-                  <Icon className='h-4 w-4 shrink-0 text-muted-foreground' />
+                  <Icon className='size-4 shrink-0 text-muted-foreground' />
                   <span className={cn('flex-1 text-sm', done && 'text-muted-foreground')}>
                     {item.label}
                   </span>

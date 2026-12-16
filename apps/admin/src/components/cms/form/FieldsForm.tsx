@@ -31,7 +31,7 @@ interface Props {
 
 export function FieldsForm({ fields, value, onChange, errors = {}, prefix = '' }: Props) {
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-4'>
       {fields.map((field) => (
         <Field
           key={field.name}
@@ -82,7 +82,7 @@ function Field({
     case 'number': {
       const Control = field.kind === 'textarea' ? Textarea : Input
       return (
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <Label htmlFor={id}>
             {field.label}
             {star}
@@ -106,7 +106,7 @@ function Field({
     }
     case 'switch':
       return (
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <div className='flex items-center gap-2'>
             <Switch id={id} data-testid={`field-${name}`} checked={Boolean(value)} onCheckedChange={onChange} />
             <Label htmlFor={id}>{field.label}</Label>
@@ -121,7 +121,7 @@ function Field({
       const hasEmptyOption = field.emptyLabel !== undefined && !hasExplicitEmpty
       const selectValue = hasEmptyOption || hasExplicitEmpty ? (strValue || EMPTY_SELECT_VALUE) : strValue
       return (
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <Label htmlFor={id}>
             {field.label}
             {star}
@@ -157,8 +157,8 @@ function Field({
     case 'multiselect': {
       const selected = (value as string[]) ?? []
       return (
-        <fieldset className='space-y-2' data-testid={`field-${name}`}>
-          <legend className='text-sm font-medium'>{field.label}</legend>
+        <fieldset className='flex flex-col gap-2' data-testid={`field-${name}`}>
+          <legend className='text-sm font-medium mb-2'>{field.label}</legend>
           {field.options.length === 0 && <p className='text-xs text-muted-foreground'>{tr('Nothing to choose yet.')}</p>}
           <div className='flex flex-wrap gap-x-4 gap-y-2'>
             {field.options.map((option) => (
@@ -182,7 +182,7 @@ function Field({
     }
     case 'ml':
       return (
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           <BilingualField
             label={field.label}
             namePrefix={name}
@@ -207,7 +207,7 @@ function Field({
         />
       )
       return help ? (
-        <div className='space-y-1'>
+        <div className='flex flex-col gap-1'>
           {input}
           {help}
         </div>
@@ -217,8 +217,8 @@ function Field({
     }
     case 'group':
       return (
-        <fieldset className='space-y-3 rounded-md border p-3' data-testid={`group-${name}`}>
-          <legend className='px-1 text-sm font-semibold'>
+        <fieldset className='flex flex-col gap-3 rounded-md border p-3' data-testid={`group-${name}`}>
+          <legend className='px-1 text-sm font-semibold mb-3'>
             {field.label}
             {field.optional && <span className='ms-1 font-normal text-muted-foreground'>{tr('(optional)')}</span>}
           </legend>
@@ -253,23 +253,23 @@ function Field({
         onChange([...rows, blank])
       }
       return (
-        <fieldset className='space-y-3 rounded-md border p-3' data-testid={`list-${name}`}>
-          <legend className='px-1 text-sm font-semibold'>{field.label}</legend>
+        <fieldset className='flex flex-col gap-3 rounded-md border p-3' data-testid={`list-${name}`}>
+          <legend className='px-1 text-sm font-semibold mb-3'>{field.label}</legend>
           {help}
           {rows.map((row, index) => (
             // Rows have no identity of their own; the order buttons move values, not components.
-            <div key={index} className='space-y-3 rounded-md bg-muted/40 p-3'>
+            <div key={index} className='flex flex-col gap-3 rounded-md bg-muted/40 p-3'>
               <div className='flex items-center justify-between'>
                 <span className='text-xs font-medium text-muted-foreground'>#{index + 1}</span>
                 <div className='flex gap-1'>
                   <Button type='button' variant='ghost' size='icon' disabled={uploading || index === 0} aria-label={tr('Move {label} {value} up', { label: field.label, value: index + 1 })} onClick={() => move(index, index - 1)}>
-                    <ArrowUp className='h-4 w-4' />
+                    <ArrowUp className='size-4' />
                   </Button>
                   <Button type='button' variant='ghost' size='icon' disabled={uploading || index === rows.length - 1} aria-label={tr('Move {label} {value} down', { label: field.label, value: index + 1 })} onClick={() => move(index, index + 1)}>
-                    <ArrowDown className='h-4 w-4' />
+                    <ArrowDown className='size-4' />
                   </Button>
                   <Button type='button' variant='ghost' size='icon' disabled={uploading} aria-label={tr('Remove {label} {value}', { label: field.label, value: index + 1 })} onClick={() => onChange(rows.filter((_, i) => i !== index))}>
-                    <Trash2 className='h-4 w-4' />
+                    <Trash2 className='size-4' />
                   </Button>
                 </div>
               </div>
@@ -298,8 +298,8 @@ function Field({
               )}
             </div>
           ))}
-          <Button type='button' variant='outline' size='sm' data-testid={`add-${name}`} onClick={add}>
-            <Plus className='me-1 h-4 w-4' />{' '}{tr('Add')}
+          <Button className='self-start' type='button' variant='outline' size='sm' data-testid={`add-${name}`} onClick={add}>
+            <Plus className='size-4' />{' '}{tr('Add')}
           </Button>
           <FieldError message={error} />
         </fieldset>
@@ -308,13 +308,13 @@ function Field({
     case 'numberMap': {
       const map = (value ?? {}) as Record<string, unknown>
       return (
-        <fieldset className='space-y-2 rounded-md border p-3' data-testid={`field-${name}`}>
-          <legend className='px-1 text-sm font-semibold'>{field.label}</legend>
+        <fieldset className='flex flex-col gap-2 rounded-md border p-3' data-testid={`field-${name}`}>
+          <legend className='px-1 text-sm font-semibold mb-2'>{field.label}</legend>
           {help}
           {field.keys.length === 0 && <p className='text-xs text-muted-foreground'>{tr('Add the answers to the matching question first.')}</p>}
           <div className='grid gap-3 sm:grid-cols-2'>
             {field.keys.map((key) => (
-              <label key={key.value} className='space-y-1 text-sm'>
+              <label key={key.value} className='flex flex-col gap-1 text-sm'>
                 <span>{key.label}</span>
                 <Input
                   type='number'

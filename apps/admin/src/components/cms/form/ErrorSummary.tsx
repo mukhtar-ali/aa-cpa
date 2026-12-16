@@ -9,7 +9,7 @@ export function ErrorSummary({ fields, errors }: { fields: FieldDef[]; errors: F
   if (entries.length === 0) return null
   return (
     <Alert variant='destructive' data-testid='form-error-summary' role='alert'>
-      <AlertCircle className='h-4 w-4' />
+      <AlertCircle className='size-4' />
       <AlertTitle>{tr('Not saved. Please correct the following:')}</AlertTitle>
       <AlertDescription>
         <ul className='list-disc ps-4'>

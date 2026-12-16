@@ -28,8 +28,8 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
       <CardContent>
         <div className='grid gap-6 sm:grid-cols-2'>
           <div className='flex flex-col items-center justify-center gap-3'>
-            <div className='relative h-32 w-32'>
-              <svg viewBox='0 0 36 36' className='h-32 w-32 -rotate-90'>
+            <div className='relative size-32'>
+              <svg viewBox='0 0 36 36' className='size-32 -rotate-90'>
                 <circle cx='18' cy='18' r='15.9155' fill='none' stroke='var(--muted)' strokeWidth='3' />
                 {!isLoading && totalAll > 0 && (
                   <circle
@@ -51,15 +51,15 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
             </div>
             <div className='flex items-center gap-4 text-xs text-muted-foreground'>
               <span className='flex items-center gap-1.5'>
-                <span className='h-2 w-2 rounded-full bg-primary' />{' '}{tr('Published ({totalPublished})', { totalPublished })}
+                <span className='size-2 rounded-full bg-primary' />{' '}{tr('Published ({totalPublished})', { totalPublished })}
               </span>
               <span className='flex items-center gap-1.5'>
-                <span className='h-2 w-2 rounded-full bg-muted' />{' '}{tr('Draft ({count})', { count: totalAll - totalPublished })}
+                <span className='size-2 rounded-full bg-muted' />{' '}{tr('Draft ({count})', { count: totalAll - totalPublished })}
               </span>
             </div>
           </div>
 
-          <div className='space-y-4'>
+          <div className='flex flex-col gap-4'>
             <p className='text-xs font-medium text-muted-foreground'>{tr('Content by type')}</p>
             {stats?.contentByType.map((item) => {
               const config = TYPE_CONFIG[item.type]
@@ -67,11 +67,11 @@ export function ContentOverview({ stats, isLoading }: ContentOverviewProps) {
               const draft = item.total - item.published
               const width = item.total > 0 ? `${Math.round((item.published / item.total) * 100)}%` : '0%'
               return (
-                <div key={item.type} className='space-y-1.5'>
+                <div key={item.type} className='flex flex-col gap-1.5'>
                   <div className='flex items-center justify-between gap-2'>
                     <div className='flex items-center gap-2'>
                       <div className={`rounded-md p-1 ${config.chipClass}`}>
-                        <Icon className={`h-3.5 w-3.5 ${config.iconClass}`} />
+                        <Icon className={`size-3.5 ${config.iconClass}`} />
                       </div>
                       <span className='text-sm'>{config.label}</span>
                     </div>
