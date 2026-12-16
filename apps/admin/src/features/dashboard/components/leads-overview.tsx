@@ -13,9 +13,9 @@ import {
 } from 'recharts'
 import { Calculator, Compass, Layers, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useDirection } from '@/context/direction-provider'
 import { useLeadStats } from '../hooks/use-lead-stats'
 
@@ -100,36 +100,28 @@ export function LeadsOverview() {
           </p>
         </div>
 
-        <div className='flex flex-wrap items-center gap-1.5'>
-          <Button
-            size='sm'
-            variant={preset === '7d' ? 'default' : 'outline'}
-            onClick={() => setPreset('7d')}
-          >
+        <ToggleGroup
+          type='single'
+          variant='outline'
+          size='sm'
+          value={preset}
+          // Radix sends '' when the active item is clicked again; a period stays selected.
+          onValueChange={(value) => value && setPreset(value as PeriodPreset)}
+          aria-label={isRtl ? 'الفترة الزمنية' : tr('Period')}
+        >
+          <ToggleGroupItem value='7d'>
             {isRtl ? 'آخر 7 أيام' : tr('7 days')}
-          </Button>
-          <Button
-            size='sm'
-            variant={preset === '30d' ? 'default' : 'outline'}
-            onClick={() => setPreset('30d')}
-          >
+          </ToggleGroupItem>
+          <ToggleGroupItem value='30d'>
             {isRtl ? 'آخر 30 يوم' : tr('30 days')}
-          </Button>
-          <Button
-            size='sm'
-            variant={preset === '90d' ? 'default' : 'outline'}
-            onClick={() => setPreset('90d')}
-          >
+          </ToggleGroupItem>
+          <ToggleGroupItem value='90d'>
             {isRtl ? 'آخر 90 يوم' : tr('90 days')}
-          </Button>
-          <Button
-            size='sm'
-            variant={preset === 'custom' ? 'default' : 'outline'}
-            onClick={() => setPreset('custom')}
-          >
+          </ToggleGroupItem>
+          <ToggleGroupItem value='custom'>
             {isRtl ? 'مخصص' : tr('Custom')}
-          </Button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {preset === 'custom' && (

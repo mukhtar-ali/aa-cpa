@@ -825,6 +825,7 @@ export const AR = {
   'Page views trend': 'اتجاه مشاهدات الصفحات',
   'Number of page views over time': 'عدد مشاهدات الصفحات مع الوقت',
   'Analytics trends': 'اتجاهات التحليلات',
+  'Period': 'الفترة',
   'Period:': 'الفترة:',
   'Daily': 'يومي',
   'Hourly': 'كل ساعة',
