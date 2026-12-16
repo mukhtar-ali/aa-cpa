@@ -7,7 +7,6 @@ import { Download, Inbox } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,7 +17,8 @@ import {
   SelectValue,
   SelectGroup,
 } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { TableSkeleton } from '@/components/table-skeleton'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
 import { ListEmpty } from '@/components/list-empty'
 import { ListToolbar } from '@/components/list-toolbar'
@@ -215,33 +215,48 @@ export function Leads() {
         )}
 
         {leads.isLoading ? (
-          <Skeleton className='h-48 w-full' />
+          <TableSkeleton columnCount={5} showPagination={false} />
         ) : leads.error ? (
           <LoadError error={leads.error} onRetry={() => void leads.refetch()} />
         ) : items.length === 0 ? (
           <ListEmpty filtered={Boolean(filters.status || filters.source || filters.q || filters.serviceId || filters.from || filters.to)} icon={Inbox} title={tr('No inquiries found.')} />
         ) : (
-          <Card className='gap-0 py-0'>
-            {access.update && (
-              <label className='flex items-center gap-2 border-b px-4 py-2 text-sm'>
-                <Checkbox disabled={leads.isPlaceholderData} checked={items.every((lead) => chosen.has(lead.id))} onCheckedChange={(checked) => choose(items, checked === true)} />
-                {tr('Select all on this page')}
-              </label>
-            )}
-            <ul className='divide-y'>
-              {items.map((lead) => (
-                <LeadRow
-                  key={lead.id}
-                  lead={lead}
-                  templates={templates.data ?? DEFAULT_FOLLOW_UP_TEMPLATES}
-                  selected={chosen.has(lead.id)}
-                  onSelect={access.update ? (on) => choose([lead], on) : undefined}
-                  // The rows of the previous filter stay on screen while the next ones load: they cannot be chosen.
-                  selectDisabled={leads.isPlaceholderData}
-                />
-              ))}
-            </ul>
-          </Card>
+          <div className='rounded-md border'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {access.update && (
+                    <TableHead className='w-10'>
+                      <Checkbox
+                        aria-label={tr('Select all on this page')}
+                        disabled={leads.isPlaceholderData}
+                        checked={items.every((lead) => chosen.has(lead.id))}
+                        onCheckedChange={(checked) => choose(items, checked === true)}
+                      />
+                    </TableHead>
+                  )}
+                  <TableHead>{tr('Sender')}</TableHead>
+                  <TableHead>{tr('Inquiry')}</TableHead>
+                  <TableHead>{tr('Status')}</TableHead>
+                  <TableHead>{tr('Assignee')}</TableHead>
+                  <TableHead className='text-end'>{tr('Actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((lead) => (
+                  <LeadRow
+                    key={lead.id}
+                    lead={lead}
+                    templates={templates.data ?? DEFAULT_FOLLOW_UP_TEMPLATES}
+                    selected={chosen.has(lead.id)}
+                    onSelect={access.update ? (on) => choose([lead], on) : undefined}
+                    // The rows of the previous filter stay on screen while the next ones load: they cannot be chosen.
+                    selectDisabled={leads.isPlaceholderData}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
         {(total > 0 || page > 1) && (
           <ServerSidePagination

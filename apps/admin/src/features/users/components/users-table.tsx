@@ -186,7 +186,7 @@ export function UsersTable({ data, search, navigate, pageCount }: DataTableProps
           }
         />
       )}
-      <DataTablePagination table={table} />
+      {table.getRowModel().rows.length > 0 && <DataTablePagination table={table} />}
       <DataTableBulkActions table={table} />
     </div>
   )

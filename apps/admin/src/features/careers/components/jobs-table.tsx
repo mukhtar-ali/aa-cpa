@@ -180,7 +180,7 @@ export function JobsTable({ data, search, navigate, pageCount }: JobsTableProps)
           }
         />
       )}
-      <DataTablePagination table={table} />
+      {table.getRowModel().rows.length > 0 && <DataTablePagination table={table} />}
       <JobsBulkActions table={table} />
     </div>
   )

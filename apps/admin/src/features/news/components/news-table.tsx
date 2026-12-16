@@ -169,7 +169,7 @@ export function NewsTable({ data, search, navigate, pageCount }: NewsTableProps)
           }
         />
       )}
-      <DataTablePagination table={table} />
+      {table.getRowModel().rows.length > 0 && <DataTablePagination table={table} />}
       <NewsBulkActions table={table} />
     </div>
   )

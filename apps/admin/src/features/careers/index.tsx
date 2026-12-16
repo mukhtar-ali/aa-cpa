@@ -140,6 +140,7 @@ export function Careers() {
                 <ApplicationsList
                   view={JSON.stringify([applicationFilters, applicationsPage, applicationsPageSize])}
                   isStale={applicationsQuery.isPlaceholderData}
+                  filtered={Boolean(applicationFilters.q || applicationFilters.jobId || applicationFilters.status)}
                   items={applicationsQuery.data?.items ?? []}
                   isLoading={applicationsQuery.isLoading}
                 />
