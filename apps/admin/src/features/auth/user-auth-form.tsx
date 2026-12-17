@@ -46,7 +46,6 @@ export function UserAuthForm({ className, redirectTo, ...props }: UserAuthFormPr
             } catch { /* relative path */ }
             // Only a path inside this app: `//host` or `\\host` would leave it.
             if (!/^\/(?![/\\])/.test(targetPath)) targetPath = '/'
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             // The profile's language differs from this browser's: open the page fresh so every label follows it.
             if (adoptLanguage(response.user.adminLanguage)) {
                 window.location.replace(String(targetPath))

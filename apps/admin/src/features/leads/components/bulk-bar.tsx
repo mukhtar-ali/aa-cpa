@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGr
 import { apiErrorMessage } from '@/lib/api-error'
 import { bulkUpdateAdminLeads } from '@/lib/leads-api'
 import { getAssignableStaff } from '@/lib/staff-api'
-import { LEAD_STATUSES } from './lead-row'
+import { LEAD_STATUSES } from '../lib/constants'
 
 const KEEP = '__keep__'
 const UNASSIGNED = '__unassigned__'

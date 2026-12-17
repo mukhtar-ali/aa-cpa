@@ -14,7 +14,7 @@ import {
   type ChangePasswordModel,
   type ChangeUsernameModel,
 } from '@repo/shared'
-import { useAuth } from '@/context/auth-provider'
+import { useAuth } from '@/context/auth-context'
 import { changeEmail, changePassword, changeUsername } from '@/lib/auth-api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'

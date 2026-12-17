@@ -26,18 +26,9 @@ import {
 } from '@/components/ui/select'
 import { apiErrorMessage } from '@/lib/api-error'
 import { addAdminLeadNote, getAdminLeadActivity, getAdminLeadById, logAdminLeadFollowUp, updateAdminLead } from '@/lib/leads-api'
+import { LEAD_STATUSES, SOURCE_LABELS } from '../lib/constants'
 import { mailtoUrl, whatsappUrl } from '../lib/follow-up'
 import { LeadTimeline } from './lead-timeline'
-
-export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'closed', 'spam']
-
-/** What each way of sending an inquiry from the website is called here. */
-export const SOURCE_LABELS: Record<string, string> = {
-  quote: tr('Quote request'),
-  contact: tr('Contact form'),
-  estimator: tr('Fee estimator'),
-  service_page: tr('Service page'),
-}
 
 type Props = {
   lead: LeadAdmin

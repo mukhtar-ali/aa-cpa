@@ -34,7 +34,8 @@ import {
   useUpdateJobApplication,
 } from '../hooks/use-job-applications'
 import { ApplicationsBulkBar, type BulkOutcome } from './applications-bulk-bar'
-import { CvDialog, downloadResume } from './cv-dialog'
+import { downloadResume } from '../lib/download-resume'
+import { CvDialog } from './cv-dialog'
 import { APPLICATION_STATUS_OPTIONS, applicationStatusLabel } from './application-status'
 
 interface ApplicationsListProps {

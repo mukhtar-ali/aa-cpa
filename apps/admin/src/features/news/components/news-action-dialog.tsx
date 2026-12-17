@@ -2,7 +2,7 @@ import { pickText, tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { PublishNote } from '@/components/publish-note'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { RelatedChecklist, TagRows } from '@/components/cms/RowEditors'
 import { getAdminSectors } from '@/lib/sectors-api'
@@ -114,11 +114,24 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
     resolver: formResolver(NewsFormSchema),
     defaultValues: toFormValues(currentRow),
   })
+  // What the search preview shows follows the fields as they are typed.
+  const typed = useWatch({ control: form.control })
+  const tags = useWatch({ control: form.control, name: 'tags' }) ?? []
+  const sectorIds = useWatch({ control: form.control, name: 'sectorIds' }) ?? []
+  const serviceIds = useWatch({ control: form.control, name: 'serviceIds' }) ?? []
+
+  // Each opening, and each other row opened, starts on the Arabic tab. Adjusted while rendering: setting state inside an
+  // effect would draw the dialog twice.
+  const openingKey = open ? (currentRow?.id ?? 'new') : null
+  const [shownKey, setShownKey] = useState(openingKey)
+  if (shownKey !== openingKey) {
+    setShownKey(openingKey)
+    if (open) setLang('ar')
+  }
 
   useEffect(() => {
     if (open) {
       form.reset(toFormValues(currentRow))
-      setLang('ar')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentRow])
@@ -180,12 +193,12 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
               <SearchSnippetPreview
-                title={form.watch(`metaTitle.${lang}`) || form.watch(`title.${lang}`) || ''}
-                description={form.watch(`metaDescription.${lang}`) || form.watch(`excerpt.${lang}`) || ''}
-                slug={form.watch('slug') || ''}
+                title={typed.metaTitle?.[lang] || typed.title?.[lang] || ''}
+                description={typed.metaDescription?.[lang] || typed.excerpt?.[lang] || ''}
+                slug={typed.slug || ''}
                 pathPrefix='articles'
                 lang={lang}
-                noindex={form.watch('noindex')}
+                noindex={typed.noindex}
               />
 
                 {LANGUAGES.map((l) => (
@@ -414,7 +427,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                 </div>
 
                 <TagRows
-                  rows={form.watch('tags') ?? []}
+                  rows={tags}
                   language={lang}
                   onChange={(next) => form.setValue('tags', next, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })}
                   errorFor={(index) => form.formState.errors.tags?.[index]?.ar?.message}
@@ -425,7 +438,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   options={linkOptions(sectors.data?.items as never)}
                   isLoading={sectors.isLoading}
                   loadError={sectors.isError}
-                  selected={form.watch('sectorIds') ?? []}
+                  selected={sectorIds}
                   onChange={(next) => form.setValue('sectorIds', next, { shouldDirty: true })}
                 />
                 <RelatedChecklist
@@ -434,7 +447,7 @@ export function NewsActionDialog({ open, onOpenChange, currentRow }: NewsActionD
                   options={linkOptions(services.data?.items as never)}
                   isLoading={services.isLoading}
                   loadError={services.isError}
-                  selected={form.watch('serviceIds') ?? []}
+                  selected={serviceIds}
                   onChange={(next) => form.setValue('serviceIds', next, { shouldDirty: true })}
                 />
 

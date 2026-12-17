@@ -32,7 +32,8 @@ import { exportAdminLeadsCsv, getAdminLeads } from '@/lib/leads-api'
 import { getAdminServices } from '@/lib/services-api'
 import { getFollowUpTemplates } from '@/lib/system-api'
 import { BulkBar, type BulkOutcome } from './components/bulk-bar'
-import { LEAD_STATUSES, LeadRow, SOURCE_LABELS } from './components/lead-row'
+import { LeadRow } from './components/lead-row'
+import { LEAD_STATUSES, SOURCE_LABELS } from './lib/constants'
 import { PrivacyCard } from './components/privacy-card'
 
 const SOURCES = ['quote', 'contact', 'estimator', 'service_page']

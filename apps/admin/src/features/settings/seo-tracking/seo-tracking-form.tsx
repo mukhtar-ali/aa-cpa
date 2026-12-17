@@ -1,7 +1,7 @@
 import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -38,6 +38,8 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
     resolver: formResolver(GlobalSeoSettingsSchema),
     defaultValues: getDefaultGlobalSeoSettings(),
   })
+  const currentTitle = useWatch({ control: form.control, name: `metaTitleTemplate.${lang}` }) || ''
+  const currentDesc = useWatch({ control: form.control, name: `metaDescription.${lang}` }) || ''
 
   // ADM-14: leaving the page or reloading with unsaved changes asks first.
   useUnsavedChanges(form.formState.isDirty)
@@ -64,9 +66,6 @@ export function SeoTrackingForm({ section = 'all' }: { section?: 'defaults' | 't
       </div>
     )
   }
-
-  const currentTitle = form.watch(`metaTitleTemplate.${lang}`) || ''
-  const currentDesc = form.watch(`metaDescription.${lang}`) || ''
 
   return (
     <Form {...form}>

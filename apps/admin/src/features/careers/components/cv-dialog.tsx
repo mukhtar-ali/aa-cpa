@@ -2,29 +2,11 @@ import { tr } from '@/i18n/tr'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { apiErrorMessage } from '@/lib/api-error'
 import { getJobApplicationResumeLink } from '@/lib/careers-api'
-
-// Asked for through the API so each download is logged. The tab is opened first (inside the click) so pop-up
-// blockers allow it, then pointed at the short-lived link.
-export async function downloadResume(id: string) {
-  const tab = window.open('about:blank', '_blank')
-  try {
-    const { url } = await getJobApplicationResumeLink(id)
-    if (tab) {
-      tab.opener = null
-      tab.location.href = url
-    } else {
-      window.location.assign(url)
-    }
-  } catch {
-    tab?.close()
-    toast.error(tr('Could not download the CV. Please try again.'))
-  }
-}
+import { downloadResume } from '../lib/download-resume'
 
 /** A PDF CV shown inside the admin through the short-lived private link; each opening is logged (FR-028). */
 export function CvDialog({ applicationId, name, onClose }: { applicationId: string; name: string; onClose: () => void }) {

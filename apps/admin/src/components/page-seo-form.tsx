@@ -2,7 +2,7 @@ import { tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { LoadError } from '@/components/load-error'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
@@ -79,9 +79,9 @@ export function PageSeoForm({ pageKey }: { pageKey?: SeoPage } = {}) {
     await updateSeoMutation.mutateAsync(values)
   }
 
-  const currentTitle = form.watch(`title.${lang}`) || ''
-  const currentDesc = form.watch(`description.${lang}`) || ''
-  const currentNoindex = form.watch('noindex') || false
+  const currentTitle = useWatch({ control: form.control, name: `title.${lang}` }) || ''
+  const currentDesc = useWatch({ control: form.control, name: `description.${lang}` }) || ''
+  const currentNoindex = useWatch({ control: form.control, name: 'noindex' }) || false
   const currentPageObj = PAGE_KEYS.find((p) => p.key === activePageKey)
 
   return (

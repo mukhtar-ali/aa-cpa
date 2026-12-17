@@ -9,18 +9,11 @@
  * - Provides authentication context via React Context
  * - Provides helper hooks for authentication state
  */
-import { type ReactNode, createContext, useContext } from 'react'
-import type { AuthStore } from '@/types/auth'
+import type { ReactNode } from 'react'
+import { AuthContext, type AuthContextValue } from './auth-context'
 import { useAuthStore } from '@/stores/auth-store'
 import { getCurrentUser } from '@/lib/auth-api'
 import { isSessionRejected } from '@/lib/session-rejected'
-
-interface AuthContextValue {
-  auth: AuthStore
-  refreshUser: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export interface AuthProviderProps {
   children: ReactNode
@@ -70,45 +63,4 @@ export function AuthProvider({ children }: AuthProviderProps) {
   return (
     <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   )
-}
-
-/**
- * Hook to access authentication context
- *
- * Throws an error if used outside of AuthProvider.
- *
- * @returns AuthContextValue with auth store state and refreshUser function
- *
- * @example
- * ```tsx
- * const { auth, refreshUser } = useAuth()
- * const { user, accessToken, reset } = auth
- * ```
- */
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
-}
-
-/**
- * Hook to check if user is authenticated
- *
- * @returns boolean indicating if user has valid token
- */
-export function useIsAuthenticated(): boolean {
-  const { auth } = useAuth()
-  return !!auth.accessToken && !!auth.user
-}
-
-/**
- * Hook to get current user
- *
- * @returns AuthUser or null if not authenticated
- */
-export function useCurrentUser() {
-  const { auth } = useAuth()
-  return auth.user
 }

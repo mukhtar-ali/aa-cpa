@@ -6,7 +6,7 @@ import { formResolver } from '@/lib/form-resolver'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { UpdateFullNameSchema, type UpdateFullNameModel } from '@repo/shared'
-import { useAuth, useCurrentUser } from '@/context/auth-provider'
+import { useAuth, useCurrentUser } from '@/context/auth-context'
 import { updateFullName } from '@/lib/auth-api'
 import { Button } from '@/components/ui/button'
 import {

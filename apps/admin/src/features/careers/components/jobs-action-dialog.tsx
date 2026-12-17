@@ -2,7 +2,7 @@ import { pickText, tr } from '@/i18n/tr'
 import { useAreaAccess } from '@/hooks/use-area-access'
 import { PublishNote } from '@/components/publish-note'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { BenefitRows } from '@/components/cms/RowEditors'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -115,10 +115,18 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
     defaultValues: toFormValues(currentRow),
   })
 
+  // Each opening, and each other row opened, starts on the Arabic tab. Adjusted while rendering: setting state inside an
+  // effect would draw the dialog twice.
+  const openingKey = open ? (currentRow?.id ?? 'new') : null
+  const [shownKey, setShownKey] = useState(openingKey)
+  if (shownKey !== openingKey) {
+    setShownKey(openingKey)
+    if (open) setLang('ar')
+  }
+
   useEffect(() => {
     if (open) {
       form.reset(toFormValues(currentRow))
-      setLang('ar')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentRow])
@@ -141,9 +149,11 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
   const [confirmClose, setConfirmClose] = useState(false)
   useUnsavedChanges(open && form.formState.isDirty)
   const isLoading = createJob.isPending || updateJob.isPending
-  const responsibilities = form.watch('responsibilities') ?? []
-  const requirements = form.watch('requirements') ?? []
-  const benefits = form.watch('benefits') ?? []
+  const responsibilities = useWatch({ control: form.control, name: 'responsibilities' }) ?? []
+  const requirements = useWatch({ control: form.control, name: 'requirements' }) ?? []
+  const benefits = useWatch({ control: form.control, name: 'benefits' }) ?? []
+  // What the search preview shows follows the fields as they are typed.
+  const typed = useWatch({ control: form.control })
   // setValue alone does not mark the form changed, so the unsaved-changes warnings (ADM-14) missed these lists.
   const setList = (name: 'responsibilities' | 'requirements' | 'benefits', value: never) =>
     form.setValue(name, value, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
@@ -180,12 +190,12 @@ export function JobsActionDialog({ open, onOpenChange, currentRow }: JobsActionD
                 <LanguageTabs value={lang} onValueChange={setLang} />
 
                 <SearchSnippetPreview
-                  title={form.watch(`metaTitle.${lang}`) || form.watch(`title.${lang}`) || ''}
-                  description={form.watch(`metaDescription.${lang}`) || form.watch(`summary.${lang}`) || ''}
-                  slug={form.watch('slug') || ''}
+                  title={typed.metaTitle?.[lang] || typed.title?.[lang] || ''}
+                  description={typed.metaDescription?.[lang] || typed.summary?.[lang] || ''}
+                  slug={typed.slug || ''}
                   pathPrefix='careers'
                   lang={lang}
-                  noindex={form.watch('noindex')}
+                  noindex={typed.noindex}
                 />
 
                 {LANGUAGES.map((l) => (
