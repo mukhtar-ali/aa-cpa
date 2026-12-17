@@ -27,7 +27,7 @@ export function Dashboard() {
             <RefreshCw className='size-4' />{' '}{tr('Refresh')}
           </Button>
 </>}>
-        <Tabs defaultValue='overview' className='gap-6'>
+        <Tabs defaultValue='overview' className='gap-4'>
           <div className='w-full overflow-x-auto pb-2'>
             <TabsList>
               <TabsTrigger value='overview'>{tr('Overview')}</TabsTrigger>

@@ -39,7 +39,7 @@ export function MonitoringShell({
         </Button>
       }
     >
-      <Tabs value={activeTab} activationMode='manual' className='gap-6'>
+      <Tabs value={activeTab} activationMode='manual' className='gap-4'>
         <div className='w-full overflow-x-auto pb-2'>
           <TabsList>
             {MONITORING_TABS.map((tab) => (

@@ -13,8 +13,8 @@ export function SettingsSeo() {
       title={tr('SEO settings')}
       desc={tr('Configure search engine optimization, Open Graph social images, robots directives, and per-page metadata with live Google search snippet previews.')}
     >
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'per-page' | 'site-defaults')} className='gap-8'>
-        <TabsList className='grid w-full grid-cols-2 max-w-md'>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'per-page' | 'site-defaults')} className='gap-6'>
+        <TabsList>
           <TabsTrigger value='per-page'>{tr('Per-page SEO')}</TabsTrigger>
           <TabsTrigger value='site-defaults'>{tr('Site defaults & tracking')}</TabsTrigger>
         </TabsList>
