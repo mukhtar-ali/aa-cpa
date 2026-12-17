@@ -13,7 +13,8 @@ import { tr } from '@/i18n/tr'
 import { useState } from 'react'
 import { AlertTriangle, Bug, Clock, ExternalLink } from 'lucide-react'
 import { ServerSidePagination } from '@/components/data-table/server-side-pagination'
-import { EmptyState } from '@/components/empty-state'
+import { ListEmpty } from '@/components/list-empty'
+import { ListToolbar } from '@/components/list-toolbar'
 import { LoadError } from '@/components/load-error'
 import { TableSkeleton } from '@/components/table-skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -40,7 +41,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useErrors } from '../hooks/use-errors'
 import type { ErrorType, MonitoringError } from '../types'
 
@@ -101,13 +109,12 @@ function ErrorList({
 
   if (!data || data.data.length === 0) {
     return (
-      <div className='rounded-md border'>
-        <EmptyState
-          icon={AlertTriangle}
-          title={tr('No errors recorded')}
-          description={tr('JavaScript errors will appear here when they occur.')}
-        />
-      </div>
+      <ListEmpty
+        filtered={type !== 'all'}
+        icon={AlertTriangle}
+        title={tr('No errors recorded')}
+        description={tr('JavaScript errors will appear here when they occur.')}
+      />
     )
   }
 
@@ -332,27 +339,21 @@ export function ErrorsDashboard() {
 
   return (
     <div className='flex flex-col gap-6'>
-      {/* Type Filter */}
-      <div className='flex items-center justify-between'>
-        <h2 className='text-lg font-semibold'>{tr('Error log')}</h2>
-
-        <div className='flex items-center gap-4'>
-          <div className='flex items-center gap-2'>
-            <span className='text-sm text-muted-foreground'>{tr('Filter:')}</span>
-            <Tabs
-              value={type}
-              onValueChange={(v) => handleTypeChange(v as ErrorType | 'all')}
-            >
-              <TabsList className='grid w-full grid-cols-4'>
-                <TabsTrigger value='all'>{tr('All')}</TabsTrigger>
-                <TabsTrigger value='error'>{tr('JS errors')}</TabsTrigger>
-                <TabsTrigger value='api'>{tr('API errors')}</TabsTrigger>
-                <TabsTrigger value='unhandledrejection'>{tr('Rejections')}</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        </div>
-      </div>
+      <ListToolbar onClear={type !== 'all' ? () => handleTypeChange('all') : undefined}>
+        <Select value={type} onValueChange={(v) => handleTypeChange(v as ErrorType | 'all')}>
+          <SelectTrigger className='w-[160px]' aria-label={tr('Filter by type')}>
+            <SelectValue placeholder={tr('Type')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value='all'>{tr('All types')}</SelectItem>
+              <SelectItem value='error'>{tr('JS errors')}</SelectItem>
+              <SelectItem value='api'>{tr('API errors')}</SelectItem>
+              <SelectItem value='unhandledrejection'>{tr('Rejections')}</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </ListToolbar>
 
       {/* Error List */}
       <ErrorList
