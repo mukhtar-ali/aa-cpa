@@ -94,7 +94,7 @@ services:
       NODE_ENV: production
       APP_ENV: ${APP_ENV:?Set APP_ENV to staging or production}
       BUILD_SHA: ${IMAGE_TAG:-dev}
-      CSP_MODE: ${CSP_MODE:-report-only}
+      CSP_MODE: ${CSP_MODE:-enforce}
       BASE_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_SITE_URL: https://${WEB_DOMAIN}

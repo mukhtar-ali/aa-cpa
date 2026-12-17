@@ -169,5 +169,5 @@ docker compose up -d                 # apply an edited .env
 
 - The web and admin images bake their API/site URLs in at **build** time. Changing a domain means re-running the workflow, not just editing `.env`.
 - `deploy/vps/docker-compose.prod.yml` is a separate file from the root one. When you change a service's env vars, healthcheck or volumes in the root file, mirror it there. The older `deploy/vps/docker-compose.yml` is the previous single-stack file, kept for reference; the workflow no longer uses it.
-- Production runs the CSP in `report-only` first (`CSP_MODE`); switch to `enforce` after a clean week on staging. Go-live steps: `docs/launch/runbook.md`.
+- Production enforces the CSP (`CSP_MODE=enforce`, the default in `deploy/vps/docker-compose.prod.yml`); a crawl of the main pages with it enforced showed no blocked resources. If a page ever loses a script, image or frame after a change, set `CSP_MODE=report-only` in the server's `.env` to see what it blocks. Go-live steps: `docs/launch/runbook.md`.
 - Only ports 80/443 are published (Caddy). MySQL and the app containers are reachable only inside the compose network.
