@@ -1,8 +1,18 @@
 # Automatic HTTPS (Let's Encrypt) for the three public hostnames. DNS A records for all three must point at
 # this server before the first start, otherwise certificate issuance fails.
 
+# Headers the web app and the API cannot add to every response themselves (static files, robots.txt, sitemap.xml, error answers).
+# `?` means "only when the application did not already send it". ADMIN_HSTS is the one HSTS switch for all three hosts:
+# production sets it, staging keeps max-age=0 so a browser never pins the staging host.
+(hardening) {
+	header ?Strict-Transport-Security "{$ADMIN_HSTS:max-age=0}"
+	header ?X-Content-Type-Options "nosniff"
+	header ?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+}
+
 {$WEB_DOMAIN} {
 	encode gzip zstd
+	import hardening
 	# Staging sets WEB_ROBOTS_TAG="noindex, nofollow"; production leaves the default.
 	header X-Robots-Tag "{$WEB_ROBOTS_TAG:index, follow}"
 	reverse_proxy web:3000 {
@@ -22,6 +32,7 @@
 
 {$API_DOMAIN} {
 	encode gzip zstd
+	import hardening
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy api:3001
 }
