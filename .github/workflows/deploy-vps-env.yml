@@ -158,6 +158,10 @@ jobs:
           { cat .env.tmp; echo "IMAGE_PREFIX=$3"; echo "IMAGE_TAG=$2"; } > .env && rm .env.tmp
           docker compose pull
           docker compose up -d --remove-orphans
+          # The Caddyfile is a bind-mounted file, so Compose does not restart Caddy when only that file changed. Reload it
+          # gracefully; Caddy checks the file first and keeps serving the old configuration if the new one is invalid.
+          docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
+            || echo "::warning::Caddy did not reload its configuration; the previous one is still serving."
           docker image prune -f >/dev/null
           docker compose ps
           REMOTE
