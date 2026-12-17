@@ -1,7 +1,9 @@
 name: ZAP baseline (staging)
 
 # Feature 004 (FR-032): passive OWASP ZAP scan of the public web site on staging. Never point it at production.
-# Run manually before go-live, and weekly while on staging. Rules to ignore go in .zap/rules.tsv with a reason.
+# The target is its own variable, ZAP_TARGET_DOMAIN (the staging web host, no https://). It is deliberately NOT the
+# VPS_WEB_DOMAIN used for deploys: that one is the live site. While ZAP_TARGET_DOMAIN is unset the job is skipped, so the
+# weekly schedule neither fails nor scans production. Rules to ignore go in .zap/rules.tsv with a reason.
 
 on:
   workflow_dispatch:
@@ -17,12 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: staging
+    if: ${{ vars.ZAP_TARGET_DOMAIN != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: ZAP baseline scan
         uses: zaproxy/action-baseline@v0.14.0
         with:
-          target: https://${{ vars.VPS_WEB_DOMAIN }}/ar
+          target: https://${{ vars.ZAP_TARGET_DOMAIN }}/ar
           rules_file_name: .zap/rules.tsv
           cmd_options: '-a'
           allow_issue_writing: false

@@ -1,1 +1,5 @@
 # rule-id	IGNORE|WARN|FAIL	(optional comment: always give the reason)
+# Anything not listed stays a warning, and a new FAIL-level finding fails the scan.
+10202	IGNORE	(Absence of Anti-CSRF Tokens) The contact, quote and careers forms are submitted by Next.js Server Actions, which only accept same-origin requests and carry an action id; there is no login session or cookie for a forged request to ride on.
+90003	IGNORE	(Sub Resource Integrity missing) Our own scripts are same-origin and carry a per-request CSP nonce. The only third-party script is Google Tag Manager, whose content changes by design, so an integrity hash would break it.
+90004	IGNORE	(Spectre site isolation: COEP/CORP) Cross-origin-embedder-policy would block the images served from the API origin and the Tag Manager and Turnstile frames. Cross-origin-opener-policy is already sent.
