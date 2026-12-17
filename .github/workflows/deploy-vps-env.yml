@@ -97,6 +97,7 @@ jobs:
           tags: ${{ steps.meta.outputs.prefix }}/admin:${{ steps.meta.outputs.tag }}
           build-args: |
             VITE_API_URL=https://${{ vars.VPS_API_DOMAIN }}
+            APT_REFRESH=${{ steps.refresh.outputs.date }}
           cache-from: type=gha,scope=admin
           cache-to: type=gha,mode=max,scope=admin
 

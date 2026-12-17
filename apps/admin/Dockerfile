@@ -39,7 +39,10 @@ RUN pnpm --filter @repo/shared build \
 # ---------------------------------------------------------------------------
 FROM nginx:1.29-alpine AS runtime
 
-# Pick up the Alpine security fixes published since the nginx image was last built (musl, openssl, curl, libxml2, ...).
+# Pick up the Alpine security fixes published since the nginx image was last built (musl, openssl, curl, libxml2, busybox, ...).
+# The CI layer cache would otherwise keep serving the packages of the day this layer was first built, so the fixes never
+# arrive. The workflows pass today's date (APT_REFRESH, as in the api and web Dockerfiles), which expires the layer daily.
+ARG APT_REFRESH=none
 RUN apk upgrade --no-cache
 
 # Rendered at container start by the nginx image (envsubst); ADMIN_HSTS must exist, or the literal ${ADMIN_HSTS} would be sent.
