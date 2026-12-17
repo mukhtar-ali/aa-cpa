@@ -98,17 +98,19 @@ export function LeadRow({ lead, templates, selected, onSelect, selectDisabled }:
         </div>
       </TableCell>
       <TableCell className='w-full whitespace-normal [overflow-wrap:anywhere]'>
-        {lead.message && (
-          <p className='line-clamp-2'>
-            <bdi>{lead.message}</bdi>
-          </p>
-        )}
-        {service && (
-          <p className='text-xs'>
-            {tr('Service:')}{' '}<bdi className='font-medium'>{service}</bdi>
-          </p>
-        )}
-        <p className='text-xs text-muted-foreground'>{received}</p>
+        <div className='min-w-56'>
+          {lead.message && (
+            <p className='line-clamp-2'>
+              <bdi>{lead.message}</bdi>
+            </p>
+          )}
+          {service && (
+            <p className='text-xs'>
+              {tr('Service:')}{' '}<bdi className='font-medium'>{service}</bdi>
+            </p>
+          )}
+          <p className='text-xs text-muted-foreground'>{received}</p>
+        </div>
       </TableCell>
       <TableCell>
         {canUpdate ? (

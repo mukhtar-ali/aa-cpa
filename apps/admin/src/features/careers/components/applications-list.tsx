@@ -112,10 +112,12 @@ function ApplicationRow({
         </div>
       </TableCell>
       <TableCell className='w-full whitespace-normal'>
-        <p>
-          <bdi>{jobTitle(application)}</bdi>
-        </p>
-        <p className='text-xs text-muted-foreground'>{applied}</p>
+        <div className='min-w-48'>
+          <p>
+            <bdi>{jobTitle(application)}</bdi>
+          </p>
+          <p className='text-xs text-muted-foreground'>{applied}</p>
+        </div>
       </TableCell>
       <TableCell>
         {canUpdate ? (
