@@ -47,8 +47,11 @@ test.describe('Module 13: Working through leads (feature 005, Q5)', () => {
     }
 
     await page.goto(`${ADMIN_URL}/leads`);
+    // The list follows the search box after a short pause, and a new search clears any selection: wait for its answer
+    // first. Without that, a list that already holds just these three inquiries looks done before the search applies.
+    const searched = page.waitForResponse((res) => res.url().includes('/api/admin/leads?') && res.url().includes('q='));
     await page.getByLabel('Search inquiries').fill(tag);
-    // The list follows the search box after a short pause.
+    await searched;
     await expect(page.getByTestId(/^lead-row-/)).toHaveCount(3);
     await page.getByRole('checkbox', { name: 'Select all on this page' }).click();
     await expect(page.getByTestId('lead-bulk-bar')).toContainText('3 selected');
