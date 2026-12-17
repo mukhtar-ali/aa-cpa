@@ -70,6 +70,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # See APT_REFRESH in the api and web Dockerfiles.
+      - id: refresh
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push api
         if: inputs.rollback_tag == ''
         uses: docker/build-push-action@v6
@@ -78,6 +82,8 @@ jobs:
           file: apps/api/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.prefix }}/api:${{ steps.meta.outputs.tag }}
+          build-args: |
+            APT_REFRESH=${{ steps.refresh.outputs.date }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
@@ -107,6 +113,7 @@ jobs:
             NEXT_PUBLIC_SITE_URL=https://${{ vars.VPS_WEB_DOMAIN }}
             BASE_URL=https://${{ vars.VPS_API_DOMAIN }}
             NEXT_PUBLIC_FB_PIXEL_ID=${{ vars.VPS_FB_PIXEL_ID }}
+            APT_REFRESH=${{ steps.refresh.outputs.date }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 

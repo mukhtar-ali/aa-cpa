@@ -6,6 +6,9 @@ FROM node:22-bookworm-slim AS base
 # fontconfig + Noto fonts: the Open Graph image renderer (src/og, sharp/librsvg) draws text with SYSTEM fonts, and the slim image
 # has none, which would render every title as empty boxes. Noto Naskh/Sans Arabic cover Arabic shaping; Noto Sans covers Latin.
 # `upgrade` picks up the Debian security fixes published since the node image was last built (util-linux, glibc, zlib, zstd, pam).
+# The CI layer cache would otherwise keep serving the packages of the day this layer was first built, so the security
+# fixes below never arrive. The workflows pass today's date, which expires the cached layer once a day.
+ARG APT_REFRESH=none
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends openssl ca-certificates curl fontconfig fonts-noto-core \
