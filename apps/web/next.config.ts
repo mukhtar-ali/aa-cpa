@@ -42,6 +42,8 @@ for (const name of ['BASE_URL', 'NEXT_PUBLIC_API_URL', 'NEXT_PUBLIC_SITE_URL'] a
 }
 
 const nextConfig: NextConfig = {
+    // Do not tell every visitor (and scanner) which framework answers.
+    poweredByHeader: false,
     transpilePackages: ['@repo/design-system'],
     // Job applications carry a CV (up to 5 MB in 002) through a Server Action; the default 1 MB would reject it.
     experimental: { serverActions: { bodySizeLimit: '6mb' } },

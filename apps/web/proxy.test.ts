@@ -70,6 +70,7 @@ describe('proxy', () => {
         const res = await proxy(req('/en/services', { cookie: 'NEXT_LOCALE=ar' }));
         expect(res.cookies.get('NEXT_LOCALE')?.value).toBe('en');
         expect(res.cookies.get('NEXT_LOCALE')?.maxAge).toBe(31536000);
+        expect(res.cookies.get('NEXT_LOCALE')?.httpOnly).toBe(true);
     });
 
     it('does not touch the cookie when it already matches', async () => {

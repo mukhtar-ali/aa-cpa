@@ -4,7 +4,14 @@ import { defaultLocale, isLang, locales, type Lang } from './dictionaries';
 
 /** Cookie remembering the visitor's language choice (1 year, path `/`). Research R5. */
 export const LOCALE_COOKIE = 'NEXT_LOCALE';
-export const LOCALE_COOKIE_OPTIONS = { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' as const };
+// No script reads it (only the server does), so scripts are kept away from it; `secure` only on the HTTPS hosts, so plain-http local runs still remember the choice.
+export const LOCALE_COOKIE_OPTIONS = {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax' as const,
+    httpOnly: true,
+    secure: process.env.APP_ENV === 'production' || process.env.APP_ENV === 'staging',
+};
 
 export function fromAcceptLanguage(acceptLanguage: string | null | undefined): Lang {
     if (!acceptLanguage) return defaultLocale;
