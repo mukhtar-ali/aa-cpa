@@ -2,10 +2,9 @@
 # this server before the first start, otherwise certificate issuance fails.
 
 # Headers the web app and the API cannot add to every response themselves (static files, robots.txt, sitemap.xml, error answers).
-# `?` means "only when the application did not already send it". ADMIN_HSTS is the one HSTS switch for all three hosts:
-# production sets it, staging keeps max-age=0 so a browser never pins the staging host.
+# `?` means "only when the application did not already send it". No HSTS here on purpose: the web app and the API send their
+# own on production, and a fallback of max-age=0 on static files would make a browser forget it.
 (hardening) {
-	header ?Strict-Transport-Security "{$ADMIN_HSTS:max-age=0}"
 	header ?X-Content-Type-Options "nosniff"
 	header ?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 }
